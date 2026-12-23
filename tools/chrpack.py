@@ -1,0 +1,104 @@
+"""Pack the fighters' data for the image (0x240000): the build's step after data/*.c is compiled.
+
+Each fighter has three parts: its animations (plNN_tbl), its boxes and attacks (plNN_hit) and the
+computer's play, made of six files (emNN_taiki to emNN_sub, joined by em_join); each file is one of
+data/, linked alone at 0 (DIR/NAME.bin). A part is padded with
+zeros to 32 bytes; a table of 8 offsets goes before the three, and the whole is packed with Capcom's
+LZ (lz_unpack16 unpacks it) and padded to 32 bytes. A table of 64 offsets goes before the packs, and
+0xFF after them to 0x90000 bytes, the length the main program reads.
+The packer is greedy, as Capcom's was: at each word the longest run of two words or more that
+starts in the 0x7FF words before, the nearest of them if several are as long, else the word itself.
+usage: chrpack.py DIR OUT
+"""
+import bisect
+import struct
+import sys
+from pathlib import Path
+
+PARTS = ("pl%02x_tbl", "pl%02x_hit")
+# the computer's play: its six parts, in the order of its table of 8 offsets (PL_DATA_WORK's bin_emt on)
+EM_PARTS = ("em%02d_taiki", "em%02d_atck", "em%02d_yoke", "em%02d_answer", "em%02d_chance", "em%02d_sub")
+# the fighter whose table gives the attack scripts' part a second time, as bin_em0: Geese, whose EX
+# form's picks atck_reset reads there
+ATCK2 = (22,)
+FIGHTERS = 35
+SIZE = 0x90000
+
+
+def pad(b, fill=b"\0", to=32):
+    return b + fill * (-len(b) % to)
+
+
+def em_join(no, parts):
+    """A fighter's play (EMxx_DAT.BIN on the Dreamcast) of its six parts: a table of 8 offsets, then
+    the parts, each but the last padded to 4 bytes."""
+    offs, at = [], 0x20
+    for p in parts[:-1]:
+        offs.append(at)
+        at += len(pad(p, to=4))
+    offs.append(at)
+    offs += [offs[1] if no in ATCK2 else 0, 0]
+    return struct.pack("<8I", *offs) + b"".join(pad(p, to=4) for p in parts[:-1]) + parts[-1]
+
+
+def pack(words):
+    """The packed form of words: flag words, each before its 16 codes (the first code's bit is the
+    top one). A clear bit is a word as it is; a set bit is a run: its length in the top five bits
+    and how far back it starts in the low eleven, or, for 32 words and more, the distance alone
+    and then the length. A run of no length from no distance ends it."""
+    codes, at, n = [], 0, len(words)
+    seen = {}  # a pair of words: where it has been, in order
+    while at < n:
+        best, back = 1, 0
+        if at + 1 < n:
+            was = seen.get((words[at], words[at + 1]), ())
+            for q in was[bisect.bisect_left(was, at - 0x7ff):]:
+                run = 2
+                while at + run < n and words[q + run] == words[at + run]:
+                    run += 1
+                if run >= best:
+                    best, back = run, at - q
+        best = min(best, 0xffff)
+        codes.append((best, back) if back else None)
+        for i in range(at, min(at + best, n - 1)):
+            seen.setdefault((words[i], words[i + 1]), []).append(i)
+        at += best
+    codes.append((0, 0))
+    out, at = [], 0
+    for i in range(0, len(codes), 16):
+        group = codes[i:i + 16]
+        out.append(sum(0x8000 >> j for j, c in enumerate(group) if c))
+        for c in group:
+            if c is None:
+                out.append(words[at])
+                at += 1
+            else:
+                out += [c[0] << 11 | c[1]] if 0 < c[0] < 32 else [c[1], c[0]]
+                at += c[0]
+    return struct.pack("<%dH" % len(out), *out)
+
+
+def main():
+    if len(sys.argv) != 3 or not Path(sys.argv[1]).is_dir():
+        sys.exit(__doc__)
+    folder, out = Path(sys.argv[1]), Path(sys.argv[2])
+    table, packs = [], b""
+    for no in range(FIGHTERS):
+        parts = [(folder / (name % no + ".bin")).read_bytes() for name in PARTS]
+        parts.append(em_join(no, [(folder / (name % no + ".bin")).read_bytes() for name in EM_PARTS]))
+        parts = [pad(p) for p in parts]
+        offs, at = [], 0x20
+        for p in parts:
+            offs.append(at)
+            at += len(p)
+        whole = struct.pack("<8I", *offs, *[0] * 5) + b"".join(parts)
+        table.append(0x100 + len(packs))
+        packs += pad(pack(struct.unpack("<%dH" % (len(whole) // 2), whole)))
+    data = struct.pack("<64I", *table, *[0] * (64 - FIGHTERS)) + packs
+    if len(data) > SIZE:
+        sys.exit(f"the packs are {len(data):#x} bytes: over {SIZE:#x}")
+    out.write_bytes(data + b"\xff" * (SIZE - len(data)))
+
+
+if __name__ == "__main__":
+    main()

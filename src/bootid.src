@@ -1,0 +1,68 @@
+; bootid: the head of SNKGD_SL.BIN, which the BIOS reads: what the game is, the coin settings,
+; and where the two programs lie and start. It is linked at 0C020000, before the main program.
+
+          .SECTION  P,CODE,ALIGN=4
+          .SECTION  BOOTID,DATA,ALIGN=4
+
+ROM_NONE: .EQU      -1                  ; a ROM's type in the sum table: none
+
+          .SDATA    "NAOMI           "                    ; the board
+          .SDATA    "CAPCOM.,LTD.                    "    ; the maker
+          .SDATA    "CAPCOM VS SNK PRO  JAPAN        "    ; the title in each region: Japan,
+          .SDATA    "CAPCOM VS SNK PRO  USA          "    ; USA,
+          .SDATA    "CAPCOM VS SNK PRO  EXPORT       "    ; export,
+          .SDATA    "CAPCOM VS SNK PRO  KOREA        "    ; Korea,
+          .SDATA    "CAPCOM VS SNK PRO  AUSTRALIA    "    ; Australia,
+          .SDATA    "CAPCOM VS SNK PRO               "    ; and three not used
+          .SDATA    "CAPCOM VS SNK PRO               "
+          .SDATA    "CAPCOM VS SNK PRO               "
+          .DATA.W   2001                ; the date
+          .DATA.B   5,2
+          .SDATA    "BDQ0"              ; the game's ID (the backup data is kept under it)
+          .DATA.W   1                   ; the board's mode
+          .DATA.W   0                   ; no ROM wait values of our own:
+          .DATAB.L  8,0                 ; the eight values
+
+; each ROM's type and sums (IC11, IC17 to IC32 and five more): a disc has none
+          .AREPEAT  22
+          .DATA.W   ROM_NONE,0,0
+          .AENDR
+
+; the coin settings in each of the eight regions: whether they are forced, the flags, the chute
+; type, the setting, the two chutes' rates and the bonus, and the credits each sequence takes
+          .DATA.B   1,0,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,12,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,1,1,1,0,0,2,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,2,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,2,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+
+; what each of the eight credit sequences is for
+          .SDATA    "CREDIT TO START                 "
+          .SDATA    "CREDIT TO CONTINUE              "
+          .DATAB.B  6*32,0
+
+; the main program: where it lies in the image, where it is loaded and how much is read
+          .DATA.L   H'00001000,(STARTOF P),H'00200000
+          .DATA.L   -1,0,0              ; the end of the list
+          .DATAB.L  6*3,0
+; the test program
+          .DATA.L   H'00200000,H'0C020000,H'00040000
+          .DATA.L   -1,0,0
+          .DATAB.L  6*3,0
+          .DATA.L   (STARTOF P)         ; where the main program starts
+          .DATA.L   H'0C020000          ; where the test program starts
+
+          .DATA.B   1                   ; the regions it runs in: Japan alone
+          .DATA.B   2                   ; the players
+          .DATA.B   0                   ; the monitor's frequency
+          .DATA.B   1                   ; the monitor's direction: horizontal
+          .DATA.B   0                   ; no check of the board's serial ID
+          .DATA.B   0                   ; the service button's setting
+          .DATAB.W  23*3,H'FFFF         ; the sums as the newer board's test counts them: unwritten
+          .DATAB.B  72,H'FF             ; not used
+; the rest of the head, up to the program at 0C021000, is the image's fill
+
+          .END

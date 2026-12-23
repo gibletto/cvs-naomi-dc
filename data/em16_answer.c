@@ -1,0 +1,145 @@
+/* Kyo Kusanagi (fighter 16): the computer's play, its answers to what the opponent does
+   (em_eye_ck). A part of EM10_DAT.BIN on the Dreamcast; PL_DATA_WORK's bin_eme points here.
+
+   em16_answer_tbl  a script for each answer, by its number (eye_reset)
+   em16_answer_NN   a script, in cpu_cmd.h's commands: first what it does when the fighter gets up
+                    (RC_), last the command that says what runs next (GO_), then CMD_FILL to four
+                    bytes */
+#include "work.h"
+#include "cpu_cmd.h"
+
+extern const Uint16 *const em16_answer_tbl[];
+extern const Uint16 em16_answer_00[], em16_answer_01[], em16_answer_02[], em16_answer_03[];
+
+const Uint16 *const em16_answer_tbl[] = {
+	em16_answer_00, em16_answer_01, em16_answer_02, em16_answer_03,
+};
+
+/* answer 0 */
+const Uint16 em16_answer_00[] = {
+	RC_RESTART,
+	ANSWER_WAIT,
+	CMD_IF( IS_RANDOM ),
+		CMD_SUB( 0 ),
+		ANSWER_WAIT,
+	CMD_ELSE,
+		CMD_IF( IS_RANDOM ),
+			CMD_ATCK( 0x2500 ),
+			ANSWER_WAIT,
+		CMD_ELSE,
+			ATCK_REQ( 0x0100 ),
+			ATCK_REQ( 0x0500 ),
+			CMD_IF( IS_EX ),
+				CMD_SPECIAL( 0x2870 ),
+			CMD_ELSE,
+				CMD_SPECIAL( 0x2830 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI, CMD_FILL,
+};
+
+/* answer 1 */
+const Uint16 em16_answer_01[] = {
+	RC_RESTART,
+	ANSWER_WAIT,
+	CMD_IF( IS_NEAR( 48 ) ),
+		CMD_IF( IS_EM_AIR ),
+			CMD_IF( IS_NEAR( 16 ) ),
+				ONE_WAIT,
+			CMD_ELSE,
+				CMD_IF( IS_RANDOM ),
+					CMD_ATCK( 0x2100 ),
+				CMD_ELSE,
+					CMD_GUARD,
+					ONE_WAIT,
+				CMD_ENDIF,
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_EM_CATCH ),
+				CMD_IF( IS_RANDOM ),
+					CMD_SUB( 0 ),
+				CMD_ELSE,
+					CMD_ATCK( 0x2000 ),
+				CMD_ENDIF,
+			CMD_ELSE,
+				CMD_ATCK( 0x2100 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_IF( IS_NEAR( 112 ) ),
+			CMD_IF( IS_EM_AIR ),
+				YOKE_OFF,
+				EM_HIGH_WAIT( 16 ),
+				YOKE_ON,
+			CMD_ENDIF,
+			CMD_IF( IS_RANDOM ),
+				CMD_IF( IS_LEVEL_GE( 20 ) ),
+					ANSWER_WAIT,
+					CMD_ATCK( 0x2000 ),
+				CMD_ELSE,
+					ANSWER_WAIT,
+					CMD_ATCK( 0x2100 ),
+				CMD_ENDIF,
+			CMD_ELSE,
+				ONE_WAIT,
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_RANDOM ),
+				CMD_ATCK( 0x2500 ),
+			CMD_ELSE,
+				CMD_ATCK( 0x2000 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI,
+};
+
+/* answer 2 */
+const Uint16 em16_answer_02[] = {
+	RC_RESTART,
+	ANSWER_WAIT,
+	WALK_NEAR( 160 ),
+	YOKE_OFF,
+	EM_CATCH_WAIT,
+	YOKE_ON,
+	CMD_JUMP( 0x2600, 0x0102, 36 ),
+	ANSWER_WAIT,
+	CMD_ATCK( 0x2000 ),
+	GO_TAIKI, CMD_FILL,
+};
+
+/* answer 3 */
+const Uint16 em16_answer_03[] = {
+	RC_RESTART,
+	ANSWER_WAIT,
+	CMD_IF( IS_FAR( 144 ) ),
+		WALK_NEAR( 144 ),
+	CMD_ELSE,
+		WALK_FAR( 144 ),
+	CMD_ENDIF,
+	YOKE_OFF,
+	EM_CATCH_WAIT,
+	YOKE_ON,
+	CMD_JUMP( 0x2200, 0x0102, 36 ),
+	ANSWER_WAIT,
+	CMD_IF( IS_LEVEL_GE( 20 ) ),
+		CMD_IF( IS_RANDOM ),
+			ATCK_REQ( 0x0100 ),
+			CMD_SUPER( 0x5050 ),
+		CMD_ELSE,
+			ATCK_REQ( 0x0500 ),
+			CMD_SUPER( 0x5060 ),
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_IF( IS_RANDOM ),
+			ATCK_REQ( 0x2400 ),
+			CMD_SPECIAL( 0x2840 ),
+		CMD_ELSE,
+			ATCK_REQ( 0x2000 ),
+			CMD_SPECIAL( 0x2810 ),
+		CMD_ENDIF,
+	CMD_ENDIF,
+	ANSWER_WAIT,
+	GO_TAIKI,
+};

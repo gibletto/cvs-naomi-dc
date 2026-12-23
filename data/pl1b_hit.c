@@ -1,0 +1,2609 @@
+/* Benimaru (fighter 27): the boxes and attacks, PL1B_HIT.BIN on the Dreamcast. PL_DATA_WORK's
+   bin_hit points here, at the head (PL_DATA_HEAD).
+
+   pl1b_frame_act_tbl  four bytes a frame picks by its act (FRAME_ACT)
+   pl1b_frame_box_tbl  the frames' boxes (FRAME_BOX), a row for each frame's hit: the numbers of its
+                       boxes in body_box0 to body_box2 (head, body and foot), of its push box and of
+                       the box it is caught by
+   pl1b_box_tbl        its boxes and attacks, as pl_type_set takes them
+   pl1b_body_box0      the body boxes, with body_box1 and body_box2 (HIT_BOX: a place from the
+                       fighter's and a half width and height)
+   pl1b_push_box       the boxes the two push each other by
+   pl1b_hit_data       the attacks (HIT_DATA), a row for each frame's atck: the attack's box and
+                       what a hit does; a box of -1 ends them
+   pl1b_catch_pos_tbl  where a throw holds the one it throws (CATCH_POS), a list for each character
+                       it can throw, by its pl_type, and a row for each frame's catch
+   pl1b_ef_pos_tbl     the places of the four pictures of an effect round the fighter (ef_fire.c),
+                       by a frame's ef_pos
+   pl1b_box_set_tbl    its shots' frame boxes, body boxes and attacks (pshl_tbl_set): for each kind
+                       of shot, the three for each of the shot's vitality
+   pl1b_unk_14         what the program is not seen to read */
+#include "work.h"
+#include "char_tbl.h"
+
+extern const void *const pl1b_data_head[], *const pl1b_box_set_tbl[], *const pl1b_box_set_00[],
+	*const pl1b_box_set_01[], *const pl1b_box_set_02[], *const pl1b_box_set_03[], *const pl1b_box_set_04[],
+	*const pl1b_box_set_05[], *const pl1b_box_set_06[], *const pl1b_box_set_07[], *const pl1b_box_set_08[],
+	*const pl1b_box_set_09[], *const pl1b_box_tbl[], *const pl1b_catch_pos_tbl[];
+extern const FRAME_ACT pl1b_frame_act_tbl[];
+extern const FRAME_BOX pl1b_frame_box_tbl[], pl1b_frame_box_00[];
+extern const HIT_BOX pl1b_body_box0[], pl1b_body_box1[], pl1b_body_box2[], pl1b_push_box[],
+	pl1b_hit_data_end[], pl1b_body_box_00[];
+extern const HIT_DATA pl1b_hit_data[], pl1b_hit_data_00[], pl1b_hit_data_01[], pl1b_hit_data_02[],
+	pl1b_hit_data_03[], pl1b_hit_data_04[], pl1b_hit_data_05[], pl1b_hit_data_06[], pl1b_hit_data_07[],
+	pl1b_hit_data_08[], pl1b_hit_data_09[], pl1b_hit_data_10[], pl1b_hit_data_11[], pl1b_hit_data_12[],
+	pl1b_hit_data_13[], pl1b_hit_data_14[], pl1b_hit_data_15[], pl1b_hit_data_16[], pl1b_hit_data_17[],
+	pl1b_hit_data_18[], pl1b_hit_data_19[], pl1b_hit_data_20[], pl1b_hit_data_21[], pl1b_hit_data_22[],
+	pl1b_hit_data_23[], pl1b_hit_data_24[], pl1b_hit_data_25[], pl1b_hit_data_26[], pl1b_hit_data_27[],
+	pl1b_hit_data_28[], pl1b_hit_data_29[], pl1b_hit_data_30[], pl1b_hit_data_31[], pl1b_hit_data_32[],
+	pl1b_hit_data_33[], pl1b_hit_data_34[], pl1b_hit_data_35[], pl1b_hit_data_36[], pl1b_hit_data_37[],
+	pl1b_hit_data_38[], pl1b_hit_data_39[], pl1b_hit_data_40[], pl1b_hit_data_41[], pl1b_hit_data_42[],
+	pl1b_hit_data_43[], pl1b_hit_data_44[], pl1b_hit_data_45[], pl1b_hit_data_46[], pl1b_hit_data_47[],
+	pl1b_hit_data_48[], pl1b_hit_data_49[], pl1b_hit_data_50[];
+extern const Sint16 pl1b_catch_pos_00[], pl1b_catch_pos_01[], pl1b_catch_pos_02[], pl1b_catch_pos_03[],
+	pl1b_catch_pos_04[], pl1b_catch_pos_05[], pl1b_catch_pos_06[], pl1b_catch_pos_07[], pl1b_catch_pos_08[],
+	pl1b_catch_pos_09[], pl1b_catch_pos_10[], pl1b_catch_pos_11[], pl1b_catch_pos_12[], pl1b_catch_pos_13[],
+	pl1b_catch_pos_14[], pl1b_catch_pos_15[], pl1b_catch_pos_16[], pl1b_catch_pos_17[], pl1b_catch_pos_18[],
+	pl1b_catch_pos_19[], pl1b_catch_pos_20[], pl1b_catch_pos_21[], pl1b_catch_pos_22[], pl1b_catch_pos_23[],
+	pl1b_catch_pos_24[], pl1b_catch_pos_25[], pl1b_catch_pos_26[], pl1b_catch_pos_27[], pl1b_catch_pos_28[],
+	pl1b_catch_pos_29[], pl1b_catch_pos_30[], pl1b_catch_pos_31[], pl1b_catch_pos_32[], pl1b_catch_pos_33[],
+	pl1b_catch_pos_34[];
+extern const Uint8 pl1b_unk_14[];
+extern const ATTR_SET pl1b_ef_pos_tbl[];
+
+const void *const pl1b_data_head[] = {
+	pl1b_frame_act_tbl, pl1b_frame_box_tbl, pl1b_box_tbl, pl1b_hit_data,
+	pl1b_catch_pos_tbl, pl1b_unk_14, pl1b_ef_pos_tbl, pl1b_box_set_tbl,
+	pl1b_box_set_tbl, pl1b_box_set_tbl,
+};
+
+const void *const pl1b_box_set_tbl[] = {
+	pl1b_box_set_00, pl1b_box_set_01, pl1b_box_set_02, pl1b_box_set_03, pl1b_box_set_04, pl1b_box_set_05,
+	pl1b_box_set_06, pl1b_box_set_07, pl1b_box_set_08, pl1b_box_set_09, 0,
+};
+
+const void *const pl1b_box_set_00[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_00,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_01,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_02,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_03,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_04,
+};
+
+const void *const pl1b_box_set_01[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_05,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_06,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_07,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_08,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_09,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_10,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_11,
+};
+
+const void *const pl1b_box_set_02[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_12,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_13,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_14,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_15,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_16,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_17,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_18,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_19,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_20,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_21,
+};
+
+const void *const pl1b_box_set_03[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_22,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_23,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_24,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_25,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_26,
+};
+
+const void *const pl1b_box_set_04[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_27,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_28,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_29,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_30,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_31,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_32,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_33,
+};
+
+const void *const pl1b_box_set_05[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_34,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_35,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_36,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_37,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_38,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_39,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_40,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_41,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_42,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_43,
+};
+
+const void *const pl1b_box_set_06[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_44,
+};
+
+const void *const pl1b_box_set_07[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_45,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_46,
+};
+
+const void *const pl1b_box_set_08[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_47,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_48,
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_49,
+};
+
+const void *const pl1b_box_set_09[] = {
+	pl1b_frame_box_00, pl1b_body_box_00, pl1b_hit_data_50,
+};
+
+const FRAME_ACT pl1b_frame_act_tbl[] = {
+	/* unk_00  hs_cancel  unk_02  yoke_no */
+	{      0,         0,      0,       0 },	/* 0 */
+	{      0,         0,      0,       1 },	/* 1 */
+	{      0,         0,      0,       2 },	/* 2 */
+	{      0,         0,      0,      -1 },	/* 3 */
+	{      0,         1,      0,       0 },	/* 4 */
+	{      0,         1,      0,      -1 },	/* 5 */
+};
+
+const FRAME_BOX pl1b_frame_box_tbl[] = {
+	/* body0  body1  body2  push  catch  unk_05             */
+	{     0,     0,     0,    0,     0,      0,    0,    0 },	/* 0 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 1 */
+	{     2,     2,     2,    2,     2,      0,    0,    0 },	/* 2 */
+	{     3,     0,     0,    3,     3,      0,    0,    0 },	/* 3 */
+	{     4,     0,     0,    3,     3,      0,    0,    0 },	/* 4 */
+	{     5,     0,     0,    0,     0,      0,    0,    0 },	/* 5 */
+	{     0,     0,     0,    4,     0,      0,    0,    0 },	/* 6 */
+	{     3,     0,     0,    3,     3,      0,    0,    0 },	/* 7 */
+	{     6,     0,     0,    4,     0,      0,    0,    0 },	/* 8 */
+	{     0,     0,     0,    1,     0,      0,    0,    0 },	/* 9 */
+	{     0,     0,     0,    2,     0,      0,    0,    0 },	/* 10 */
+	{     0,     0,     0,    3,     0,      0,    0,    0 },	/* 11 */
+	{     0,     0,     0,    0,     1,      0,    0,    0 },	/* 12 */
+	{     0,     0,     0,    0,     1,      0,    0,    0 },	/* 13 */
+	{     7,     3,     3,    1,     1,      0,    0,    0 },	/* 14 */
+	{     0,     0,     0,    0,     0,      0,    0,    0 },	/* 15 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 16 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 17 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 18 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 19 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 20 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 21 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 22 */
+	{     1,     1,     1,    1,     1,      0,    0,    0 },	/* 23 */
+	{     2,     2,     2,    2,     2,      0,    0,    0 },	/* 24 */
+	{     2,     2,     2,    2,     2,      0,    0,    0 },	/* 25 */
+	{     2,     2,     2,    2,     2,      0,    0,    0 },	/* 26 */
+	{     2,     2,     2,    2,     2,      0,    0,    0 },	/* 27 */
+	{    48,    42,    29,    0,     2,      0,    0,    0 },	/* 28 */
+	{    48,    42,    29,    0,     2,      0,    0,    0 },	/* 29 */
+	{    19,    13,     8,    1,     1,      0,    0,    0 },	/* 30 */
+	{    20,    14,     9,    1,     1,      0,    0,    0 },	/* 31 */
+	{    21,    16,    10,    1,     1,      0,    0,    0 },	/* 32 */
+	{    22,    17,    11,    1,     1,      0,    0,    0 },	/* 33 */
+	{    23,    18,     0,    1,     1,      0,    0,    0 },	/* 34 */
+	{    24,    18,    12,    1,     1,      0,    0,    0 },	/* 35 */
+	{    25,     2,     2,    2,     2,      0,    0,    0 },	/* 36 */
+	{    26,    19,    13,    2,     2,      0,    0,    0 },	/* 37 */
+	{    27,    20,    13,    2,     2,      0,    0,    0 },	/* 38 */
+	{    28,    21,    14,    2,     2,      0,    0,    0 },	/* 39 */
+	{    29,     2,     2,    2,     2,      0,    0,    0 },	/* 40 */
+	{    29,     2,    15,    2,     2,      0,    0,    0 },	/* 41 */
+	{    30,     0,     0,    3,     3,      0,    0,    0 },	/* 42 */
+	{    31,     0,     0,    3,     3,      0,    0,    0 },	/* 43 */
+	{    32,     0,     0,    3,     3,      0,    0,    0 },	/* 44 */
+	{    32,    22,     0,    3,     3,      0,    0,    0 },	/* 45 */
+	{    33,     0,     0,    6,     6,      0,    0,    0 },	/* 46 */
+	{    34,    23,    16,    5,     5,      0,    0,    0 },	/* 47 */
+	{    35,    24,    17,    1,     1,      0,    0,    0 },	/* 48 */
+	{    36,    25,    18,    1,     1,      0,    0,    0 },	/* 49 */
+	{    37,    26,    19,    1,     1,      0,    0,    0 },	/* 50 */
+	{    38,    27,    19,    1,     1,      0,    0,    0 },	/* 51 */
+	{    39,    28,    20,    1,     1,      0,    0,    0 },	/* 52 */
+	{    40,    29,    21,    1,     1,      0,    0,    0 },	/* 53 */
+	{    41,    30,    22,    1,     1,      0,    0,    0 },	/* 54 */
+	{    42,    31,    23,    1,     1,      0,    0,    0 },	/* 55 */
+	{    43,    32,    24,    1,     1,      0,    0,    0 },	/* 56 */
+	{    44,    33,    25,    1,     1,      0,    0,    0 },	/* 57 */
+	{    45,    34,    25,    1,     1,      0,    0,    0 },	/* 58 */
+	{    46,    35,    26,    1,     1,      0,    0,    0 },	/* 59 */
+	{    46,    36,    26,    1,     1,      0,    0,    0 },	/* 60 */
+	{     0,    37,    27,    2,     2,      0,    0,    0 },	/* 61 */
+	{     0,    38,    27,    2,     2,      0,    0,    0 },	/* 62 */
+	{     0,    39,    27,    2,     2,      0,    0,    0 },	/* 63 */
+	{     0,    40,    27,    2,     2,      0,    0,    0 },	/* 64 */
+	{    47,    41,    28,    2,     2,      0,    0,    0 },	/* 65 */
+	{    49,    43,    30,    2,     2,      0,    0,    0 },	/* 66 */
+	{    21,    44,    31,    1,     1,      0,    0,    0 },	/* 67 */
+};
+
+const void *const pl1b_box_tbl[] = {
+	pl1b_body_box0, pl1b_body_box1, pl1b_body_box2, pl1b_push_box, pl1b_hit_data,
+};
+
+const HIT_BOX pl1b_body_box0[] = {
+	/*    x     y     w     h */
+	{    0,    0,    0,    0 },
+	{    0,   94,    9,   12 },
+	{   -4,   60,    9,   11 },
+	{    0,   60,   21,   33 },
+	{   -6,   55,   36,   33 },
+	{    0,   12,   24,   12 },
+	{    0,    6,   72,    6 },
+	{  -40,   72,   10,   14 },
+	{    9,   97,   10,   12 },
+	{   21,   97,   10,   12 },
+	{   47,   97,   11,   12 },
+	{   58,   89,   12,   12 },
+	{   -2,   90,   11,   12 },
+	{   -2,   84,   11,   12 },
+	{    4,   77,   11,   12 },
+	{    8,   64,   10,   11 },
+	{   20,   66,   11,   12 },
+	{   42,   66,   12,   12 },
+	{   46,   59,   12,   12 },
+	{  -15,   91,   21,   15 },
+	{  -39,   88,   27,   15 },
+	{   10,   94,   11,   12 },
+	{   -6,   94,   17,   12 },
+	{   12,  102,   12,   12 },
+	{   -9,  104,   13,   12 },
+	{  -14,   56,   21,   16 },
+	{  -38,   62,   15,   12 },
+	{  -67,   52,   15,   12 },
+	{   18,   55,   14,   14 },
+	{  -11,   60,   16,   11 },
+	{    0,   54,   21,   46 },
+	{    0,   58,   21,   42 },
+	{    0,   65,   21,   39 },
+	{   35,   65,   30,   39 },
+	{   76,   85,   16,   14 },
+	{  -21,   94,   12,   12 },
+	{    6,   96,   14,   12 },
+	{   26,   99,   14,   12 },
+	{   19,   87,   22,   24 },
+	{   13,   94,   11,   12 },
+	{   -8,   94,   17,   12 },
+	{  -59,   78,   17,   12 },
+	{   23,   94,   12,   12 },
+	{   10,   94,   14,   12 },
+	{  -43,   97,   14,   13 },
+	{  -15,   97,   14,   13 },
+	{   -9,   98,   12,   12 },
+	{  -48,   44,    9,   12 },
+	{  -34,   52,   12,   14 },
+	{   -5,   50,   12,   14 },
+	{   -1,   -1,   -1,   -1 },
+};
+
+const HIT_BOX pl1b_body_box1[] = {
+	/*    x     y     w     h */
+	{    0,    0,    0,    0 },
+	{    5,   59,   20,   27 },
+	{    0,   40,   27,   13 },
+	{   -6,   59,   24,   27 },
+	{   11,   60,   22,   28 },
+	{   17,   60,   23,   28 },
+	{   27,   60,   24,   28 },
+	{   37,   59,   27,   27 },
+	{   14,   57,   26,   25 },
+	{    5,   42,   28,   14 },
+	{   10,   43,   29,   15 },
+	{   16,   43,   29,   15 },
+	{   25,   42,   29,   14 },
+	{   -4,   59,   20,   27 },
+	{  -19,   59,   19,   27 },
+	{   20,   57,   27,   25 },
+	{   10,   59,   25,   27 },
+	{  -36,   74,   55,   20 },
+	{    0,   65,   22,   35 },
+	{  -28,   47,   25,   19 },
+	{  -46,   42,   32,   14 },
+	{   10,   41,   28,   14 },
+	{  -45,   47,   28,    9 },
+	{   41,   58,   28,   28 },
+	{   -9,   61,   24,   29 },
+	{    6,   61,   24,   29 },
+	{   -1,   79,   56,   15 },
+	{  -10,   44,   40,   20 },
+	{   18,   61,   27,   29 },
+	{    2,   61,   27,   29 },
+	{  -22,   67,   22,   35 },
+	{   19,   59,   27,   27 },
+	{    1,   59,   27,   27 },
+	{   -7,   68,   22,   36 },
+	{   -7,   61,   22,   29 },
+	{  -24,   65,   50,   27 },
+	{   -9,   65,   35,   27 },
+	{    9,   50,   56,   18 },
+	{  -33,   46,   74,   16 },
+	{   19,   46,   74,   16 },
+	{    0,   46,   53,   16 },
+	{  -13,   40,   31,   12 },
+	{   13,   49,   36,   17 },
+	{   11,   37,   28,   15 },
+	{   10,   43,   25,   43 },
+	{   -1,   -1,   -1,   -1 },
+};
+
+const HIT_BOX pl1b_body_box2[] = {
+	/*    x     y     w     h */
+	{    0,    0,    0,    0 },
+	{    5,   16,   20,   16 },
+	{   -1,   14,   26,   14 },
+	{   13,   16,   39,   16 },
+	{    7,   16,   22,   16 },
+	{   10,   16,   25,   16 },
+	{   14,   16,   29,   16 },
+	{   10,   16,   25,   16 },
+	{   -3,   16,   21,   16 },
+	{  -10,   16,   28,   16 },
+	{   10,   16,   25,   16 },
+	{  -14,   27,   12,   27 },
+	{  -47,   64,   29,   12 },
+	{  -14,   14,   39,   14 },
+	{   -6,   14,   44,   14 },
+	{  -22,   14,   49,   14 },
+	{   -4,   26,   20,   20 },
+	{   -1,   16,   32,   16 },
+	{    6,   16,   24,   16 },
+	{   14,   32,   16,   32 },
+	{   15,   16,   30,   16 },
+	{    5,   16,   30,   16 },
+	{   -6,   16,   37,   16 },
+	{   15,   16,   31,   16 },
+	{    5,   16,   31,   16 },
+	{    3,   16,   32,   16 },
+	{  -19,   20,   18,   20 },
+	{    0,   16,   20,   16 },
+	{   12,   16,   56,   16 },
+	{   33,   16,   48,   16 },
+	{   17,   16,   34,   16 },
+	{  -33,   36,   20,   13 },
+	{   -1,   -1,   -1,   -1 },
+};
+
+const HIT_BOX pl1b_push_box[] = {
+	/*    x     y     w     h */
+	{    0,    0,    0,    0 },
+	{    0,   40,   18,   40 },
+	{    0,   25,   18,   25 },
+	{    0,   56,   18,   29 },
+	{    0,    6,   18,    6 },
+	{   32,   56,   18,   29 },
+	{   16,   56,   34,   29 },
+	{   -1,   -1,   -1,   -1 },
+};
+
+const HIT_DATA pl1b_hit_data[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    1,    0,    0,    0,    0,     0,    1,    0,    0,     0,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 0 */
+	{ {  -35,   79,   18,    8 },    2,    0,    5,    0,    2,     0,    1,    0,   10,     2,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      1,     0 },	/* 1 */
+	{ {  -44,   80,   27,    3 },    2,    0,    5,    0,    2,     0,    1,    0,   10,     2,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 2 */
+	{ {  -41,   29,   25,   15 },    3,    0,    1,    0,    2,     0,    1,    3,   10,     2,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 3 */
+	{ {  -77,   82,   27,   10 },    3,    0,    1,    0,    2,     0,    1,    3,   10,     2,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 4 */
+	{ {  -39,   73,   28,   14 },    8,    2,    7,    0,    4,     2,    1,    1,   14,     6,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      1,     0 },	/* 5 */
+	{ {  -62,   79,   27,    4 },    9,    2,    2,    0,    4,     2,    1,    1,   14,     6,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 6 */
+	{ {  -39,   56,   23,   21 },    9,    2,    3,    0,    5,     5,    1,    4,   12,     4,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 7 */
+	{ {  -54,   61,   41,   15 },    7,    2,    5,    0,    4,     2,    1,    4,   14,     6,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 8 */
+	{ {  -40,   47,   22,    4 },    2,    0,    1,    0,    2,     0,    1,    0,   10,     2,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 9 */
+	{ {  -49,    6,   31,    6 },    2,    0,    1,    0,    2,     0,    1,    3,   10,     1,      0,  WAZA_NORMAL,    0,    5,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 10 */
+	{ {  -54,   12,   36,   12 },    9,    2,    7,    0,    4,     2,    1,    1,   14,     6,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 11 */
+	{ {  -60,    6,   42,    6 },    7,    2,   23,    0,    4,    14,    1,    4,   14,     6,      0,  WAZA_NORMAL,    0,    5,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 12 */
+	{ {  -27,   62,   19,   11 },    4,    0,    5,    0,    2,     0,    1,    0,   10,     2,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 13 */
+	{ {  -14,   39,   31,    6 },    4,    0,    7,    0,    2,     0,    1,    3,   10,     2,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 14 */
+	{ {  -34,   65,   21,   14 },   10,    2,    7,    0,    4,     2,    1,    1,   14,     6,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 15 */
+	{ {  -54,   45,   37,   11 },    9,    2,    1,    0,    4,     2,    1,    4,   14,     6,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 16 */
+	{ {  -37,   53,   23,   21 },    5,    0,    5,    0,    2,     0,    1,    0,   10,     2,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 17 */
+	{ {  -14,   39,   31,    6 },    6,    0,    7,    0,    2,     0,    1,    3,   10,     2,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 18 */
+	{ {  -37,   37,   35,    9 },   10,    2,    7,    0,    4,     2,    1,    1,   14,     6,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 19 */
+	{ {  -21,   66,   27,   20 },   13,    2,    1,    0,    4,     2,    1,    4,   14,     6,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 20 */
+	{ {  -75,   78,   36,    8 },   15,    2,   26,    0,    4,    13,    1,   14,   14,     3,      6, WAZA_SPECIAL,    0,    4,    2,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 21 */
+	{ {  -75,   78,   36,    8 },   15,    2,   26,    0,    4,    13,    1,   14,   14,     3,      6, WAZA_SPECIAL,    0,    4,    2,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 22 */
+	{ {  -47,  100,   26,   17 },   15,    2,   26,    0,    4,    13,    1,    1,   14,     3,      6, WAZA_SPECIAL,    0,    4,    2,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 23 */
+	{ {  -47,  100,   26,   17 },   15,    2,   26,    0,    4,    13,    1,    1,   14,     3,      6, WAZA_SPECIAL,    0,    4,    2,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 24 */
+	{ {  -59,   59,   41,   21 },   10,    2,    1,    0,    4,    17,    1,    1,   14,     3,      6, WAZA_SPECIAL,    0,    4,    2,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 25 */
+	{ {  -59,   59,   41,   21 },   10,    2,    1,    0,    4,    17,    1,    1,   14,     3,      6, WAZA_SPECIAL,    0,    4,    2,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 26 */
+	{ {  -26,   38,   26,   38 },   19,    0,    3,    1,    2,    28,    1,    9,    0,     2,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 27 */
+	{ {  -26,   38,   26,   38 },   19,    0,    3,    0,    2,    15,    1,    9,    0,     2,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 28 */
+	{ {  -20,   66,    2,    4 },   19,    0,    3,    1,    2,    28,    1,    9,    0,     8,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 29 */
+	{ {  -36,   62,   16,    8 },   19,    3,    3,    1,    0,    33,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 30 */
+	{ {  -36,   62,   16,    8 },   19,    3,    3,    1,    0,    33,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 31 */
+	{ {  -36,   62,   16,    8 },   19,    3,    3,    1,    0,    33,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 32 */
+	{ {  -36,   62,   16,    8 },   19,    3,    3,    1,    0,    33,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 33 */
+	{ {  -36,   62,   16,    8 },   19,    3,    3,    1,    0,    33,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 34 */
+	{ {  -29,   34,   25,   16 },    0,    3,    3,    1,    0,    36,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 35 */
+	{ {   -7,  108,   18,   23 },    9,    2,    1,    0,    4,     2,    1,    1,   14,     6,      0,  WAZA_NORMAL,    0,    2,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 36 */
+	{ {  -17,   13,    4,    4 },    2,    2,    1,    0,    1,     2,    1,    4,    4,     1,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 37 */
+	{ {  -39,   79,   25,   14 },    6,    2,    5,    0,    4,     2,    1,    4,   14,     6,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 38 */
+	{ {  -17,   13,    4,    4 },    3,    2,    1,    0,    1,     2,    2,    4,    4,     1,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 39 */
+	{ {  -73,   39,   35,   39 },   12,    0,   48,    0,    0,    27,    1,   14,    0,     0,      6, WAZA_SPECIAL,    0,    0,    2,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 40 */
+	{ {  -73,   39,   35,   39 },   12,    0,   48,    0,    0,    27,    1,   14,    0,     0,      6, WAZA_SPECIAL,    0,    0,    2,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 41 */
+	{ {  -70,   43,   51,    7 },   10,    4,   78,    1,    1,    26,    1,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 42 */
+	{ {   61,   43,   43,    7 },   10,    4,   78,    0,    1,    26,    2,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 43 */
+	{ {  -70,   43,   51,    7 },   12,    4,   78,    1,    1,    26,    1,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 44 */
+	{ {   61,   43,   43,    7 },   12,    4,   78,    0,    1,    26,    2,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 45 */
+	{ {  -55,  101,   34,   30 },   14,    2,   23,    0,    4,    27,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 46 */
+	{ {  -55,  101,   34,   30 },   14,    2,   23,    0,    4,    27,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 47 */
+	{ {  -35,   52,   35,   54 },    0,    3,    3,    1,    0,    33,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 48 */
+	{ {  -35,   52,   35,   54 },    0,    3,    3,    1,    0,    33,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 49 */
+	{ {  -35,   52,   35,   54 },    0,    3,    3,    1,    0,    33,    1,    1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 50 */
+	{ {  -28,   31,   17,   19 },    6,    2,    5,    0,    4,     2,    1,    4,   14,     6,      0,  WAZA_NORMAL,    0,    4,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 51 */
+	{ {  -37,   85,   25,   11 },   26,    0,   50,    0,    0,    29,    1,    9,    0,     0,      6,   WAZA_SUPER,    0,    0,    2,    0,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 52 */
+	{ {  -36,   38,   16,   38 },    0,    0,   48,    0,    0,    27,    1,    9,    0,     0,      6, WAZA_SPECIAL,    0,    0,    2,    0,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 53 */
+	{ {  -36,   38,   16,   38 },    0,    0,   50,    0,    0,    27,    1,    9,    0,     0,      6, WAZA_SPECIAL,    0,    0,    2,    0,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 54 */
+	{ {  -36,   38,   16,   38 },   19,    0,    3,    0,    2,    13,    1,   -1,    0,     2,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 55 */
+	{ {  -36,   38,   16,   38 },   16,    0,    3,    1,    2,    15,    1,   -1,    0,     2,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 56 */
+	{ {  -36,   62,   16,    8 },   19,    0,    3,    1,    2,    28,    1,   -1,    0,     8,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,    -1,    0,    0,      0,     0 },	/* 57 */
+	{ {  -36,   62,   16,    8 },   19,    0,    3,    1,    0,    33,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    0,    1,    0,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 58 */
+	{ {  -36,   62,   16,    8 },  135,    0,    3,    1,    0,    17,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    0,    1,    0,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 59 */
+	{ {  -73,   39,   35,   39 },    8,    3,    3,    0,    0,    27,    1,   14,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 60 */
+	{ {  -73,   39,   35,   39 },   13,    3,    3,    0,    0,    27,    1,   14,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 61 */
+	{ {  -73,   39,   35,   39 },   25,    3,    3,    0,    0,    27,    1,   14,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 62 */
+	{ {  -36,   62,   16,    8 },   18,    0,    3,    0,    2,    28,    1,   -1,    2,     8,      0,  WAZA_NORMAL,    0,    0,    1,    0,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 63 */
+	{ {  -70,   43,   51,    7 },   10,    2,   78,    1,    1,    26,    6,    4,   14,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 64 */
+	{ {  -70,   43,   51,    7 },   12,    2,   78,    1,    1,    26,    6,    4,   14,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 65 */
+	{ {  -73,   39,   35,   39 },  129,    3,    3,    1,    0,    33,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 66 */
+	{ {  -73,   39,   35,   39 },  129,    3,    3,    1,    0,    33,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 67 */
+	{ {  -73,   39,   35,   39 },  129,    3,    3,    1,    0,    33,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    4,    1,    1,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 68 */
+	{ {  -70,   43,   51,    7 },    3,    4,    1,    1,    1,    17,    1,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 69 */
+	{ {   61,   43,   43,    7 },    3,    4,    1,    0,    1,    17,    2,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 70 */
+	{ {  -70,   43,   51,    7 },    2,    4,    1,    1,    1,    17,    1,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 71 */
+	{ {   61,   43,   43,    7 },    2,    4,    1,    0,    1,    17,    1,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 72 */
+	{ {  -70,   43,   51,    7 },    4,    2,    1,    0,    1,    13,    6,    4,   14,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 73 */
+	{ {  -70,   43,   51,    7 },    4,    2,    1,    0,    1,    13,    6,    4,   14,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 74 */
+	{ {  -36,   62,   16,    8 },  134,    0,    3,    1,    0,    36,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    0,    1,    0,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 75 */
+	{ {  -36,   62,   16,    8 },  134,    0,    3,    1,    0,    36,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    0,    1,    0,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 76 */
+	{ {  -36,   62,   16,    8 },  135,    0,    3,    1,    0,    36,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    0,    1,    0,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 77 */
+	{ {  -36,   62,   16,    8 },   14,    0,    3,    1,    0,    33,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    0,    1,    0,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 78 */
+	{ {  -36,   62,   16,    8 },   19,    0,    3,    1,    0,    33,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    0,    1,    0,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 79 */
+	{ {  -36,   62,   16,    8 },   26,    0,    3,    1,    0,    33,    1,   -1,    0,     0,      6,   WAZA_SUPER,    0,    0,    1,    0,    0,      0,     0,     3,    0,    0,      0,     0 },	/* 80 */
+	{ {  -37,   85,   25,   11 },  130,    0,   48,    0,    0,    29,    1,   -1,    0,     0,      6, WAZA_SPECIAL,    0,    0,    2,    0,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 81 */
+	{ {  -37,   85,   25,   11 },  130,    0,   50,    0,    0,    29,    1,   -1,    0,     0,      6, WAZA_SPECIAL,    0,    0,    2,    0,    0,      0,     0,     1,    0,    0,      0,     0 },	/* 82 */
+	{ {  -70,   43,   51,    7 },    1,    4,    1,    1,    1,    17,    2,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 83 */
+	{ {   61,   43,   43,    7 },    1,    4,    1,    0,    1,    17,    2,    4,    4,     1,      6, WAZA_SPECIAL,    0,    4,    1,    0,    0,      0,     2,     2,    0,    0,      0,     0 },	/* 84 */
+};
+
+const HIT_BOX pl1b_hit_data_end[] = {	/* the end */
+	{ -1, -1, -1, -1 },
+};
+
+const void *const pl1b_catch_pos_tbl[] = {
+	pl1b_catch_pos_00, pl1b_catch_pos_01, pl1b_catch_pos_02, pl1b_catch_pos_03, pl1b_catch_pos_04, pl1b_catch_pos_05,
+	pl1b_catch_pos_06, pl1b_catch_pos_07, pl1b_catch_pos_08, pl1b_catch_pos_09, pl1b_catch_pos_10, pl1b_catch_pos_11,
+	pl1b_catch_pos_12, pl1b_catch_pos_13, pl1b_catch_pos_14, pl1b_catch_pos_15, pl1b_catch_pos_16, pl1b_catch_pos_17,
+	pl1b_catch_pos_18, pl1b_catch_pos_19, pl1b_catch_pos_20, pl1b_catch_pos_21, pl1b_catch_pos_22, pl1b_catch_pos_23,
+	pl1b_catch_pos_24, pl1b_catch_pos_25, pl1b_catch_pos_26, pl1b_catch_pos_27, pl1b_catch_pos_28, pl1b_catch_pos_29,
+	pl1b_catch_pos_30, pl1b_catch_pos_31, pl1b_catch_pos_32, pl1b_catch_pos_33, pl1b_catch_pos_34,
+};
+
+const Sint16 pl1b_catch_pos_00[] = {
+	CATCH(  -25,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -39,    7, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -23,   27, 0,    0,  10,    0 ),
+	CATCH(    7,   56, 0,    0,  19,    0 ),
+	CATCH(   22,   40, 0,    0,  20,    0 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(  -11,   28, 1, -128,   6,    0 ),
+	CATCH(  -37,   31, 1, -128,   6,   16 ),
+	CATCH(  -46,   41, 1, -128,   6,   32 ),
+	CATCH(    9,  121, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   -6,    9, 1, -128,  29,    0 ),
+	CATCH(  -10,  -11, 1, -128,  27,    0 ),
+	CATCH(  -10,    0, 1, -128,  27,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   26, 1,    0,   5,    0 ),
+	CATCH(  -36,   22, 1,    0,   5,    0 ),
+	CATCH(  -43,   18, 1,    0,   5,    0 ),
+	CATCH(  -49,    5, 1,    0,  13,    0 ),
+	CATCH(  -56,    6, 1,    0,  13,    0 ),
+	CATCH(  -57,    7, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   27, 1, -128,   5,    0 ),
+	CATCH(  -24,   31, 1, -128,   5,    0 ),
+	CATCH(  -24,   19, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -22,    1, 1, -128,   2,    0 ),
+	CATCH(  -23,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   19, 1, -128,  13,    0 ),
+	CATCH(    0,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_01[] = {
+	CATCH(  -25,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -39,    7, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -23,   27, 0,    0,  10,    0 ),
+	CATCH(    7,   56, 0,    0,  19,    0 ),
+	CATCH(   22,   40, 0,    0,  20,    0 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(  -11,   28, 1, -128,   6,    0 ),
+	CATCH(  -37,   31, 1, -128,   6,   16 ),
+	CATCH(  -46,   41, 1, -128,   6,   32 ),
+	CATCH(    9,  121, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   -6,    9, 1, -128,  27,    0 ),
+	CATCH(  -10,  -11, 1, -128,  27,    0 ),
+	CATCH(  -10,    0, 1, -128,  27,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   26, 1,    0,   5,    0 ),
+	CATCH(  -36,   22, 1,    0,   5,    0 ),
+	CATCH(  -43,   18, 1,    0,   5,    0 ),
+	CATCH(  -49,    5, 1,    0,  13,    0 ),
+	CATCH(  -56,    6, 1,    0,  13,    0 ),
+	CATCH(  -57,    7, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   27, 1, -128,   5,    0 ),
+	CATCH(  -24,   31, 1, -128,   5,    0 ),
+	CATCH(  -24,   19, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -22,    1, 1, -128,   2,    0 ),
+	CATCH(  -23,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   19, 1, -128,  13,    0 ),
+	CATCH(    0,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_02[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -24,   31, 1, -128,   4,    0 ),
+	CATCH(  -32,   22, 1, -128,   5,    0 ),
+	CATCH(  -38,   33, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   38, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -38,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -24,   16, 0,    0,  10,    0 ),
+	CATCH(    6,   23, 0,    0,   9,    0 ),
+	CATCH(   27,   57, 0, -128,  29,    0 ),
+	CATCH(  -19,   18, 1, -128,   5,    0 ),
+	CATCH(  -21,   24, 1, -128,   5,    0 ),
+	CATCH(  -11,   43, 1, -128,   6,    0 ),
+	CATCH(  -27,   49, 1, -128,   6,   16 ),
+	CATCH(  -29,   54, 1, -128,   6,   32 ),
+	CATCH(    9,   98, 1, -128,   6, -128 ),
+	CATCH(   29,   13, 1, -128,   8,    0 ),
+	CATCH(    2,    9, 1, -128,  19,    0 ),
+	CATCH(    4,   -7, 1, -128,  27,    0 ),
+	CATCH(    4,    0, 1, -128,  29,    0 ),
+	CATCH(  -23,    0, 1, -128,   5,    0 ),
+	CATCH(  -24,   39, 1,    0,   5,    0 ),
+	CATCH(  -20,   37, 1,    0,   5,    0 ),
+	CATCH(  -43,    6, 1,    0,  13,    0 ),
+	CATCH(  -44,    1, 1,    0,  13,    0 ),
+	CATCH(  -49,    3, 1,    0,  13,    0 ),
+	CATCH(  -50,    4, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -22,   45, 1, -128,   5,    0 ),
+	CATCH(  -10,   48, 1, -128,   5,    0 ),
+	CATCH(  -10,   15, 1, -128,   5,    0 ),
+	CATCH(  -10,    0, 1, -128,   5,    0 ),
+	CATCH(  -10,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -10,    0, 1, -128,   2,    0 ),
+	CATCH(  -10,    0, 1, -128,   2,    0 ),
+	CATCH(  -21,    6, 1, -128,  13,    0 ),
+	CATCH(  -22,   16, 1, -128,  13,    0 ),
+	CATCH(    2,   16, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_03[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   18, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -28,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -38,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -41,    2, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -25,   25, 0,    0,  10,    0 ),
+	CATCH(    7,   20, 0,    0,  10,    0 ),
+	CATCH(   22,   55, 0,    0,  20,    0 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(   -6,   30, 1, -128,   6,    0 ),
+	CATCH(  -24,   36, 1, -128,   6,   16 ),
+	CATCH(  -34,   41, 1, -128,   6,   32 ),
+	CATCH(    9,  117, 1, -128,   6, -128 ),
+	CATCH(    9,    4, 1, -128,   8,    0 ),
+	CATCH(    1,    7, 1, -128,  29,    0 ),
+	CATCH(    0,   -9, 1, -128,  28,    0 ),
+	CATCH(    0,    0, 1, -128,  27,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -24,   15, 1, -128,   1,    0 ),
+	CATCH(  -19,   12, 1, -128,   1,    0 ),
+	CATCH(  -25,    9, 1, -128,   1,    0 ),
+	CATCH(  -52,    2, 1,    0,  13,    0 ),
+	CATCH(  -59,    5, 1,    0,  13,    0 ),
+	CATCH(  -60,    6, 1,    0,  13,    0 ),
+	CATCH(  -33,    0, 1, -128,   1,    0 ),
+	CATCH(  -25,   17, 1, -128,   1,    0 ),
+	CATCH(  -12,   18, 1, -128,   1,    0 ),
+	CATCH(  -12,   10, 1, -128,   1,    0 ),
+	CATCH(  -12,    0, 1, -128,   1,    0 ),
+	CATCH(  -12,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -12,    0, 1, -128,   2,    0 ),
+	CATCH(  -11,    0, 1, -128,   2,    0 ),
+	CATCH(  -28,    8, 1, -128,  13,    0 ),
+	CATCH(  -29,   19, 1, -128,  13,    0 ),
+	CATCH(   -2,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_04[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   0,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(   -4,    5, 0,    0,  10,    0 ),
+	CATCH(    2,   19, 0,    0,  15,    0 ),
+	CATCH(   23,   33, 0,    0,  16,    0 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(  -11,   28, 1, -128,   6,    0 ),
+	CATCH(  -37,   31, 1, -128,   6,   16 ),
+	CATCH(  -46,   41, 1, -128,   6,   32 ),
+	CATCH(    9,  121, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   15,    9, 1, -128,  29,    0 ),
+	CATCH(    6,  -10, 1, -128,  27,    0 ),
+	CATCH(    6,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   0,    0 ),
+	CATCH(  -34,    0, 1, -128,   1,    0 ),
+	CATCH(  -28,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -41,    0, 1, -128,   1,    0 ),
+	CATCH(  -41,    0, 1, -128,   2,    0 ),
+	CATCH(  -42,    1, 1, -128,   2,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   27, 1, -128,   5,    0 ),
+	CATCH(  -24,   31, 1, -128,   5,    0 ),
+	CATCH(  -24,   16, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -22,    0, 1, -128,   1,    0 ),
+	CATCH(  -35,   21, 1, -128,   4,    0 ),
+	CATCH(  -37,   31, 1, -128,   4,    0 ),
+	CATCH(  -12,   29, 1, -128,   4,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_05[] = {
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -37,   18, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -21,    0, 1,    0,   1,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -11,   38, 0,    0,  10,    0 ),
+	CATCH(    6,   36, 0,    0,  10,    0 ),
+	CATCH(   27,   14, 0,    0,  15,    0 ),
+	CATCH(  -32,    8, 1, -128,   4,    0 ),
+	CATCH(  -32,   16, 1, -128,   5,    0 ),
+	CATCH(  -17,   28, 1, -128,   6,    0 ),
+	CATCH(  -48,   29, 1, -128,   6,   16 ),
+	CATCH(  -56,   41, 1, -128,   6,   32 ),
+	CATCH(    7,  115, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   -1,    9, 1, -128,  29,    0 ),
+	CATCH(    0,   -7, 1, -128,  27,    0 ),
+	CATCH(    0,    0, 1, -128,  28,    0 ),
+	CATCH(  -39,    0, 1, -128,   4,    0 ),
+	CATCH(  -50,   25, 1, -128,   4,    0 ),
+	CATCH(  -48,   23, 1, -128,   4,    0 ),
+	CATCH(  -54,   20, 1, -128,   4,    0 ),
+	CATCH(  -69,   11, 1,    0,  13,    0 ),
+	CATCH(  -75,   15, 1,    0,  13,    0 ),
+	CATCH(  -76,   16, 1,    0,  13,    0 ),
+	CATCH(  -48,    0, 1, -128,   1,    0 ),
+	CATCH(  -28,   15, 1, -128,   1,    0 ),
+	CATCH(  -38,   30, 1, -128,   4,    0 ),
+	CATCH(  -38,   15, 1, -128,   4,    0 ),
+	CATCH(  -38,    0, 1, -128,   4,    0 ),
+	CATCH(  -38,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -38,    0, 1, -128,   2,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -45,   18, 1, -128,  13,    0 ),
+	CATCH(  -47,   29, 1, -128,  13,    0 ),
+	CATCH(  -18,   29, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_06[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   38, 1, -128,   4,    0 ),
+	CATCH(  -41,   34, 1, -128,   5,    0 ),
+	CATCH(  -38,   38, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   38, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   0,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(   -9,    5, 1,    0,   3,    0 ),
+	CATCH(   -6,    9, 1,    0,   3,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -25,   10, 0,    0,  10,    0 ),
+	CATCH(  -13,    8, 0,    0,  10,   -8 ),
+	CATCH(   19,   49, 0, -128,  20,    0 ),
+	CATCH(  -29,   12, 1, -128,   4,    0 ),
+	CATCH(  -30,   20, 1, -128,   5,    0 ),
+	CATCH(  -11,   41, 1, -128,   6,    0 ),
+	CATCH(  -33,   40, 1, -128,   6,   16 ),
+	CATCH(  -39,   48, 1, -128,   6,   32 ),
+	CATCH(   10,  117, 1, -128,   6, -128 ),
+	CATCH(    9,    0, 1, -128,   8,    0 ),
+	CATCH(    0,    9, 1, -128,  29,    0 ),
+	CATCH(  -10,  -10, 1, -128,  27,    0 ),
+	CATCH(  -10,    0, 1, -128,  28,    0 ),
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -22,   15, 1, -128,   1,    0 ),
+	CATCH(  -19,   10, 1, -128,   1,    0 ),
+	CATCH(  -26,    7, 1, -128,   1,    0 ),
+	CATCH(  -29,    0, 1, -128,   1,    0 ),
+	CATCH(  -29,    0, 1, -128,   1,    0 ),
+	CATCH(  -30,    1, 1, -128,   1,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -24,   21, 1, -128,   1,    0 ),
+	CATCH(   -8,   19, 1, -128,   1,    0 ),
+	CATCH(   -8,   13, 1, -128,   5,    0 ),
+	CATCH(   -8,    0, 1, -128,   4,    0 ),
+	CATCH(   -8,    0, 1, -128,   0,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(   -8,    0, 1, -128,   2,    0 ),
+	CATCH(   -8,    0, 1, -128,   3,    0 ),
+	CATCH(    9,   12, 1, -128,   2,    0 ),
+	CATCH(   11,   20, 1, -128,   2,    0 ),
+	CATCH(   -2,    0, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_07[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -44,   39, 1, -128,   4,    0 ),
+	CATCH(  -44,   26, 1, -128,   5,    0 ),
+	CATCH(  -38,   45, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -48,   56, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -26,   20, 1,    0,   1,    0 ),
+	CATCH(  -19,   23, 1,    0,   1,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -29,    0, 0,    0,  10,    0 ),
+	CATCH(  -20,   12, 0,    0,  10,  -12 ),
+	CATCH(   22,   48, 0, -128,  20,    0 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -29,   23, 1, -128,   5,    0 ),
+	CATCH(  -11,   43, 1, -128,   6,    0 ),
+	CATCH(  -31,   43, 1, -128,   6,   16 ),
+	CATCH(  -32,   53, 1, -128,   6,   32 ),
+	CATCH(   13,  114, 1, -128,   6, -128 ),
+	CATCH(   12,    8, 1, -128,   8,    0 ),
+	CATCH(    1,    5, 1, -128,  29,    0 ),
+	CATCH(  -10,  -10, 1, -128,  27,    0 ),
+	CATCH(  -10,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   50, 1,    0,   5,    0 ),
+	CATCH(  -35,   46, 1,    0,   5,    0 ),
+	CATCH(  -40,   44, 1,    0,   5,    0 ),
+	CATCH(  -33,   14, 1,    0,   1,    0 ),
+	CATCH(  -41,   17, 1,    0,   1,    0 ),
+	CATCH(  -42,   18, 1,    0,   1,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   51, 1, -128,   5,    0 ),
+	CATCH(  -23,   57, 1, -128,   5,    0 ),
+	CATCH(  -23,   19, 1, -128,   5,    0 ),
+	CATCH(  -23,    0, 1, -128,   5,    0 ),
+	CATCH(  -19,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(    5,    0, 1, -128,   2,    0 ),
+	CATCH(   11,    0, 1, -128,   3,    0 ),
+	CATCH(  -35,   29, 1, -128,   0,    0 ),
+	CATCH(  -30,    0, 1, -128,  13,    0 ),
+	CATCH(   -3,    0, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_08[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -26,   20, 1, -128,   4,    0 ),
+	CATCH(  -28,   16, 1, -128,   5,    0 ),
+	CATCH(  -30,   33, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -42,   47, 1, -128,   7,    0 ),
+	CATCH(  -23,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -15,    0, 1,    0,   5,    0 ),
+	CATCH(  -38,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -39,   19, 0, -128,  10,    0 ),
+	CATCH(   11,   72, 0,    0,  19,    0 ),
+	CATCH(   23,   55, 0,    0,  18,    0 ),
+	CATCH(  -13,   10, 1, -128,   5,    0 ),
+	CATCH(  -18,    4, 1, -128,   5,    0 ),
+	CATCH(    4,   27, 1, -128,   6,    0 ),
+	CATCH(  -24,   21, 1, -128,   6,   16 ),
+	CATCH(  -38,   29, 1, -128,   6,   32 ),
+	CATCH(   -4,  128, 1, -128,   6, -128 ),
+	CATCH(    2,   10, 1, -128,   8,    0 ),
+	CATCH(    0,    5, 1, -128,  19,    0 ),
+	CATCH(    0,   -8, 1, -128,  28,    0 ),
+	CATCH(    0,    0, 1, -128,  27,    0 ),
+	CATCH(  -40,    0, 1, -128,   4,    0 ),
+	CATCH(  -22,   33, 1,    0,   5,    0 ),
+	CATCH(  -15,   28, 1,    0,   5,    0 ),
+	CATCH(  -22,   25, 1,    0,   5,    0 ),
+	CATCH(  -25,   19, 1,    0,   5,    0 ),
+	CATCH(  -30,   23, 1,    0,   5,    0 ),
+	CATCH(  -31,   22, 1,    0,   5,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -20,   36, 1, -128,   5,    0 ),
+	CATCH(   -9,   37, 1, -128,   5,    0 ),
+	CATCH(   -9,   18, 1, -128,   5,    0 ),
+	CATCH(   -9,    0, 1, -128,   5,    0 ),
+	CATCH(   -9,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(   -9,    0, 1, -128,   2,    0 ),
+	CATCH(   -9,    0, 1, -128,   1,    0 ),
+	CATCH(  -51,    8, 1, -128,   1,   24 ),
+	CATCH(  -53,   16, 1, -128,   1,   24 ),
+	CATCH(  -25,   17, 1, -128,   1,   24 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_09[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -29,    4, 1, -128,   4,    0 ),
+	CATCH(  -34,   10, 1, -128,   5,    0 ),
+	CATCH(  -47,   10, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -54,   22, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -40,    0, 1,    0,   4,    0 ),
+	CATCH(  -33,    0, 1,    0,   1,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -23,    0, 0,    0,  10,    0 ),
+	CATCH(  -60,   33, 0,    0,  14,  -28 ),
+	CATCH(   25,   24, 0,    0,  16,    0 ),
+	CATCH(  -25,    3, 1, -128,   5,    0 ),
+	CATCH(  -25,    2, 1, -128,   5,    0 ),
+	CATCH(  -20,   12, 1, -128,   6,    0 ),
+	CATCH(  -48,   22, 1, -128,   7,   16 ),
+	CATCH(  -68,   34, 1, -128,   6,   32 ),
+	CATCH(    9,  121, 1, -128,   6, -128 ),
+	CATCH(    6,   13, 1, -128,   8,    0 ),
+	CATCH(    7,   16, 1, -128,  20,    0 ),
+	CATCH(   -4,  -10, 1, -128,  27,    0 ),
+	CATCH(   -4,    0, 1, -128,  28,    0 ),
+	CATCH(  -32,    0, 1, -128,   1,    0 ),
+	CATCH(  -32,    0, 1,    0,   1,    0 ),
+	CATCH(  -45,    0, 1,    0,   4,    0 ),
+	CATCH(  -51,    4, 1,    0,   5,    0 ),
+	CATCH(  -55,    2, 1,    0,   5,    0 ),
+	CATCH(  -62,    4, 1,    0,   5,    0 ),
+	CATCH(  -63,    5, 1,    0,   5,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -25,    0, 1, -128,   1,    0 ),
+	CATCH(    5,    0, 1, -128,   2,    0 ),
+	CATCH(   -5,    0, 1, -128,   1,    0 ),
+	CATCH(   -5,    0, 1, -128,   1,    0 ),
+	CATCH(   -5,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(   -5,    0, 1, -128,   2,    0 ),
+	CATCH(   -5,    0, 1, -128,   3,    0 ),
+	CATCH(  -13,   13, 1, -128,  24,    0 ),
+	CATCH(  -11,   22, 1, -128,  24,    0 ),
+	CATCH(    2,    5, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_10[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -32,   20, 1, -128,   4,    0 ),
+	CATCH(  -41,   17, 1, -128,   5,    0 ),
+	CATCH(  -46,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -54,   36, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -36,    0, 1,    0,  13,    0 ),
+	CATCH(  -35,    1, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -31,   24, 0,    0,  10,    0 ),
+	CATCH(   10,   67, 0,    0,  19,    0 ),
+	CATCH(   33,   53, 0,    0,  18,    0 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -23,   15, 1, -128,   6,    0 ),
+	CATCH(  -12,   26, 1, -128,   6,    0 ),
+	CATCH(  -37,   29, 1, -128,   6,   16 ),
+	CATCH(  -46,   40, 1, -128,   6,   32 ),
+	CATCH(   11,  122, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   -3,    7, 1, -128,  20,    0 ),
+	CATCH(   -2,  -10, 1, -128,  27,    0 ),
+	CATCH(   -2,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   26, 1,    0,   5,    0 ),
+	CATCH(  -36,   22, 1,    0,   5,    0 ),
+	CATCH(  -43,   18, 1,    0,   5,    0 ),
+	CATCH(  -43,   12, 1,    0,   0,    0 ),
+	CATCH(  -35,   12, 1,    0,   1,    0 ),
+	CATCH(  -36,   13, 1,    0,   1,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   27, 1, -128,   5,    0 ),
+	CATCH(  -24,   31, 1, -128,   5,    0 ),
+	CATCH(  -24,   19, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -22,    0, 1, -128,   2,    0 ),
+	CATCH(  -23,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   19, 1, -128,  13,    0 ),
+	CATCH(    0,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_11[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -36,   30, 1, -128,   4,    0 ),
+	CATCH(  -45,   26, 1, -128,   5,    0 ),
+	CATCH(  -44,   37, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -56,   47, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -29,    6, 1,    0,   0,    0 ),
+	CATCH(  -31,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -22,   23, 0,    0,  24,    0 ),
+	CATCH(  -38,   59, 0,    0,  25,  -40 ),
+	CATCH(  -34,   60, 0,    0,  24,  -52 ),
+	CATCH(  -29,   20, 1, -128,   5,    0 ),
+	CATCH(  -38,   20, 1, -128,   5,    0 ),
+	CATCH(  -18,   40, 1, -128,   6,    0 ),
+	CATCH(  -40,   44, 1, -128,   6,   16 ),
+	CATCH(  -42,   51, 1, -128,   6,   32 ),
+	CATCH(   18,  117, 1, -128,   6, -128 ),
+	CATCH(   10,   13, 1, -128,   8,    0 ),
+	CATCH(   -6,    9, 1, -128,  28,    0 ),
+	CATCH(    0,  -10, 1, -128,  27,    0 ),
+	CATCH(    0,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -31,   28, 1,    0,   1,    0 ),
+	CATCH(  -33,   24, 1,    0,   0,    0 ),
+	CATCH(  -39,   21, 1,    0,   0,    0 ),
+	CATCH(  -53,    4, 1,    0,  13,    0 ),
+	CATCH(  -54,    5, 1,    0,  13,    0 ),
+	CATCH(  -55,    5, 1,    0,  13,    0 ),
+	CATCH(  -49,    0, 1, -128,  13,    0 ),
+	CATCH(  -46,   17, 1, -128,  13,    0 ),
+	CATCH(  -32,   18, 1, -128,  13,    0 ),
+	CATCH(  -32,   10, 1, -128,  13,    0 ),
+	CATCH(  -24,    0, 1, -128,   4,    0 ),
+	CATCH(  -24,    0, 1, -128,   1,    0 ),
+	CATCH(   45,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -24,    0, 1, -128,   3,    0 ),
+	CATCH(  -30,   13, 1, -128,  13,    0 ),
+	CATCH(  -26,   19, 1, -128,  13,    0 ),
+	CATCH(   -5,   23, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_12[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -22,   23, 1, -128,   4,    0 ),
+	CATCH(  -39,   17, 1, -128,   5,    0 ),
+	CATCH(  -38,   19, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -50,   26, 1, -128,   7,    0 ),
+	CATCH(  -33,    0, 1, -128,   0,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -43,    0, 1,    0,  13,    0 ),
+	CATCH(  -42,    1, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -23,   27, 0,    0,  10,    0 ),
+	CATCH(   15,   68, 0,    0,  20,    0 ),
+	CATCH(  -40,   43, 0,    0,  14,  -44 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -27,   15, 1, -128,   5,    0 ),
+	CATCH(   -7,   28, 1, -128,   6,    0 ),
+	CATCH(  -37,   28, 1, -128,   6,   16 ),
+	CATCH(  -45,   37, 1, -128,   6,   32 ),
+	CATCH(   11,  129, 1, -128,   6, -128 ),
+	CATCH(    9,   13, 1, -128,   8,    0 ),
+	CATCH(  -27,    9, 1, -128,  29,    0 ),
+	CATCH(  -24,   -7, 1, -128,  27,    0 ),
+	CATCH(  -24,    0, 1, -128,  28,    0 ),
+	CATCH(  -39,    0, 1, -128,   0,    0 ),
+	CATCH(  -39,   26, 1,    0,   0,    0 ),
+	CATCH(  -31,   21, 1,    0,   0,    0 ),
+	CATCH(  -30,   17, 1,    0,   1,    0 ),
+	CATCH(  -31,   11, 1,    0,   1,    0 ),
+	CATCH(  -60,    2, 1,    0,  13,    0 ),
+	CATCH(  -61,    3, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -26,   25, 1, -128,   1,    0 ),
+	CATCH(  -16,   29, 1, -128,   0,    0 ),
+	CATCH(  -16,   14, 1, -128,   0,    0 ),
+	CATCH(  -16,    0, 1, -128,   0,    0 ),
+	CATCH(  -16,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -16,    0, 1, -128,   2,    0 ),
+	CATCH(  -16,    0, 1, -128,   3,    0 ),
+	CATCH(  -32,   12, 1, -128,  13,    0 ),
+	CATCH(  -33,   22, 1, -128,  13,    0 ),
+	CATCH(   -9,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_13[] = {
+	CATCH(  -25,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -39,    7, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -23,   27, 0,    0,  10,    0 ),
+	CATCH(    7,   56, 0,    0,  19,    0 ),
+	CATCH(   22,   40, 0,    0,  20,    0 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(  -11,   28, 1, -128,   6,    0 ),
+	CATCH(  -37,   31, 1, -128,   6,   16 ),
+	CATCH(  -46,   41, 1, -128,   6,   32 ),
+	CATCH(    9,  121, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   -6,    9, 1, -128,  27,    0 ),
+	CATCH(  -10,  -12, 1, -128,  27,    0 ),
+	CATCH(  -10,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   26, 1,    0,   5,    0 ),
+	CATCH(  -36,   22, 1,    0,   5,    0 ),
+	CATCH(  -43,   18, 1,    0,   5,    0 ),
+	CATCH(  -49,    5, 1,    0,  13,    0 ),
+	CATCH(  -56,    6, 1,    0,  13,    0 ),
+	CATCH(  -57,    7, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   27, 1, -128,   5,    0 ),
+	CATCH(  -24,   31, 1, -128,   5,    0 ),
+	CATCH(  -24,   19, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -22,    1, 1, -128,   2,    0 ),
+	CATCH(  -23,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   19, 1, -128,  13,    0 ),
+	CATCH(    0,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_14[] = {
+	CATCH(  -29,    0, 1, -128,   0,    0 ),
+	CATCH(  -29,   27, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -43,   26, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -57,   35, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -38,   13, 1,    0,  13,    0 ),
+	CATCH(  -37,   14, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -28,   39, 0,    0,  10,    0 ),
+	CATCH(  -38,   95, 0,    0,  13,  -68 ),
+	CATCH(   32,   51, 0, -128,  22,    0 ),
+	CATCH(  -30,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(  -18,   30, 1, -128,   6,    0 ),
+	CATCH(  -43,   31, 1, -128,   6,   16 ),
+	CATCH(  -52,   41, 1, -128,   6,   32 ),
+	CATCH(   15,  123, 1, -128,   6, -128 ),
+	CATCH(   16,    5, 1, -128,   8,    0 ),
+	CATCH(   32,    8, 1, -128,  14,  -44 ),
+	CATCH(  -12,   -6, 1, -128,  28,    0 ),
+	CATCH(  -12,    0, 1, -128,  29,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -35,   32, 1,    0,   5,    0 ),
+	CATCH(  -33,   29, 1,    0,   5,    0 ),
+	CATCH(  -37,   25, 1,    0,   5,    0 ),
+	CATCH(  -51,   21, 1,    0,  13,    0 ),
+	CATCH(  -60,   22, 1,    0,  13,    0 ),
+	CATCH(  -61,   23, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -35,   38, 1, -128,   5,    0 ),
+	CATCH(  -21,   41, 1, -128,   5,    0 ),
+	CATCH(  -21,   19, 1, -128,   5,    0 ),
+	CATCH(  -21,    0, 1, -128,   5,    0 ),
+	CATCH(  -21,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -21,    0, 1, -128,   2,    0 ),
+	CATCH(  -21,    0, 1, -128,   3,    0 ),
+	CATCH(  -27,   32, 1, -128,  13,    0 ),
+	CATCH(  -28,   38, 1, -128,  13,    0 ),
+	CATCH(    0,   42, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_15[] = {
+	CATCH(  -25,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -39,    7, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -23,   27, 0,    0,  10,    0 ),
+	CATCH(    7,   56, 0,    0,  19,    0 ),
+	CATCH(   22,   40, 0,    0,  20,    0 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(  -11,   28, 1, -128,   6,    0 ),
+	CATCH(  -37,   31, 1, -128,   6,   16 ),
+	CATCH(  -46,   41, 1, -128,   6,   32 ),
+	CATCH(    9,  121, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   -6,    9, 1, -128,  27,    0 ),
+	CATCH(  -10,  -12, 1, -128,  27,    0 ),
+	CATCH(  -10,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   26, 1,    0,   5,    0 ),
+	CATCH(  -36,   22, 1,    0,   5,    0 ),
+	CATCH(  -43,   18, 1,    0,   5,    0 ),
+	CATCH(  -49,    5, 1,    0,  13,    0 ),
+	CATCH(  -56,    6, 1,    0,  13,    0 ),
+	CATCH(  -57,    7, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   27, 1, -128,   5,    0 ),
+	CATCH(  -24,   31, 1, -128,   5,    0 ),
+	CATCH(  -24,   19, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -22,    1, 1, -128,   2,    0 ),
+	CATCH(  -23,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   19, 1, -128,  13,    0 ),
+	CATCH(    0,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_16[] = {
+	CATCH(  -38,    1, 1, -128,   0,    0 ),
+	CATCH(  -32,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -33,   26, 0,    0,  10,    0 ),
+	CATCH(   -2,   69, 0,    0,  19,    0 ),
+	CATCH(   18,   50, 0,    0,  20,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -35,   15, 1, -128,   5,    0 ),
+	CATCH(  -23,   28, 1, -128,   6,    0 ),
+	CATCH(  -52,   33, 1, -128,   6,   16 ),
+	CATCH(  -54,   48, 1, -128,   6,   32 ),
+	CATCH(   20,  120, 1, -128,   6, -128 ),
+	CATCH(   10,    6, 1, -128,   8,    0 ),
+	CATCH(    2,   16, 1, -128,  29,    0 ),
+	CATCH(    4,  -10, 1, -128,  27,    0 ),
+	CATCH(    4,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   26, 1,    0,   5,    0 ),
+	CATCH(  -36,   22, 1,    0,   5,    0 ),
+	CATCH(  -43,   18, 1,    0,   5,    0 ),
+	CATCH(  -55,    0, 1,    0,  13,    0 ),
+	CATCH(  -61,    2, 1,    0,  13,    0 ),
+	CATCH(  -62,    3, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -43,   29, 1, -128,   5,    0 ),
+	CATCH(  -30,   31, 1, -128,   5,    0 ),
+	CATCH(  -30,   16, 1, -128,   5,    0 ),
+	CATCH(  -30,    0, 1, -128,   5,    0 ),
+	CATCH(  -30,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -30,    0, 1, -128,   2,    0 ),
+	CATCH(  -29,    1, 1, -128,   2,    0 ),
+	CATCH(  -28,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   19, 1, -128,  13,    0 ),
+	CATCH(    0,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_17[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -32,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -53,   23, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -57,   35, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -19,   19, 0,    0,   9,    0 ),
+	CATCH(  -43,   45, 0,    0,   9,  -32 ),
+	CATCH(   18,   50, 0,    0,  20,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -44,   16, 1, -128,   5,    0 ),
+	CATCH(  -38,   28, 1, -128,   6,    0 ),
+	CATCH(  -67,   38, 1, -128,   6,   16 ),
+	CATCH(  -66,   56, 1, -128,   6,   32 ),
+	CATCH(   20,  120, 1, -128,   6, -128 ),
+	CATCH(   -5,   10, 1, -128,   8,    0 ),
+	CATCH(    8,   12, 1, -128,  29,    0 ),
+	CATCH(   -5,  -12, 1, -128,  27,    0 ),
+	CATCH(   -5,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -48,   29, 1,    0,   5,    0 ),
+	CATCH(  -44,   26, 1,    0,   5,    0 ),
+	CATCH(  -49,   22, 1,    0,   5,    0 ),
+	CATCH(  -37,   12, 1,    0,   1,    0 ),
+	CATCH(  -57,    0, 1,    0,  13,    0 ),
+	CATCH(  -58,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -43,   29, 1, -128,   5,    0 ),
+	CATCH(  -30,   31, 1, -128,   5,    0 ),
+	CATCH(  -30,   16, 1, -128,   5,    0 ),
+	CATCH(  -30,    0, 1, -128,   5,    0 ),
+	CATCH(  -30,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -30,    0, 1, -128,   2,    0 ),
+	CATCH(  -29,    1, 1, -128,   2,    0 ),
+	CATCH(  -24,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   16, 1, -128,  13,    0 ),
+	CATCH(    1,   18, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_18[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -41,   19, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -41,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -33,   26, 0,    0,  10,    0 ),
+	CATCH(    7,   77, 0,    0,  19,    0 ),
+	CATCH(   28,   57, 0,    0,  20,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -35,   15, 1, -128,   5,    0 ),
+	CATCH(  -11,   29, 1, -128,   6,    0 ),
+	CATCH(  -43,   29, 1, -128,   6,   16 ),
+	CATCH(  -48,   40, 1, -128,   6,   32 ),
+	CATCH(   14,  116, 1, -128,   6, -128 ),
+	CATCH(   21,    6, 1, -128,   8,    0 ),
+	CATCH(  -10,   10, 1, -128,  29,    0 ),
+	CATCH(   -9,  -12, 1, -128,  27,    0 ),
+	CATCH(   -9,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -43,   35, 1,    0,   5,    0 ),
+	CATCH(  -39,   31, 1,    0,   5,    0 ),
+	CATCH(  -44,   28, 1,    0,   5,    0 ),
+	CATCH(  -42,   10, 1,    0,   0,    0 ),
+	CATCH(  -43,   13, 1,    0,   1,    0 ),
+	CATCH(  -44,   14, 1,    0,   1,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -38,   39, 1, -128,   5,    0 ),
+	CATCH(  -25,   42, 1, -128,   5,    0 ),
+	CATCH(  -25,   20, 1, -128,   5,    0 ),
+	CATCH(  -25,    0, 1, -128,   5,    0 ),
+	CATCH(  -25,    0, 1, -128,   1,    0 ),
+	CATCH(   39,    0, 0, -128,  19,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -25,    0, 1, -128,   2,    0 ),
+	CATCH(  -24,    1, 1, -128,   2,    0 ),
+	CATCH(  -31,    2, 1, -128,  13,    0 ),
+	CATCH(  -29,    9, 1, -128,  13,    0 ),
+	CATCH(   -6,   12, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_19[] = {
+	CATCH(  -28,    0, 1, -128,   0,    0 ),
+	CATCH(  -29,   27, 1, -128,   4,    0 ),
+	CATCH(  -41,   21, 1, -128,   5,    0 ),
+	CATCH(  -38,   34, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -54,   39, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -38,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -29,   16, 0,    0,  10,    0 ),
+	CATCH(   -2,   20, 0,    0,  14,    0 ),
+	CATCH(   20,   60, 0,    0,  20,    0 ),
+	CATCH(  -16,   15, 1, -128,   5,    0 ),
+	CATCH(  -22,   14, 1, -128,   5,    0 ),
+	CATCH(   -5,   28, 1, -128,   6,    0 ),
+	CATCH(  -33,   27, 1, -128,   6,   16 ),
+	CATCH(  -40,   36, 1, -128,   6,   32 ),
+	CATCH(    7,  116, 1, -128,   6, -128 ),
+	CATCH(   12,   10, 1, -128,   8,    0 ),
+	CATCH(   -1,   12, 1, -128,  21,    0 ),
+	CATCH(    2,  -12, 1, -128,  27,    0 ),
+	CATCH(    2,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -27,   35, 1,    0,   5,    0 ),
+	CATCH(  -23,   32, 1,    0,   5,    0 ),
+	CATCH(  -27,   27, 1,    0,   5,    0 ),
+	CATCH(  -41,   11, 1,    0,   0,    0 ),
+	CATCH(  -36,   16, 1,    0,   1,    0 ),
+	CATCH(  -37,   17, 1,    0,   1,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -26,   41, 1, -128,   5,    0 ),
+	CATCH(  -14,   42, 1, -128,   5,    0 ),
+	CATCH(  -14,   21, 1, -128,   5,    0 ),
+	CATCH(  -14,    0, 1, -128,   5,    0 ),
+	CATCH(  -14,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -14,    0, 1, -128,   2,    0 ),
+	CATCH(  -13,    1, 1, -128,   2,    0 ),
+	CATCH(  -25,    3, 1, -128,  13,    0 ),
+	CATCH(  -26,   10, 1, -128,  13,    0 ),
+	CATCH(    2,   11, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_20[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -30,   31, 1, -128,   4,    0 ),
+	CATCH(  -41,   20, 1, -128,   5,    0 ),
+	CATCH(  -43,   29, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -62,   40, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -19,   22, 0,    0,   9,    0 ),
+	CATCH(  -41,   49, 0,    0,   9,  -32 ),
+	CATCH(   29,   57, 0,    0,  20,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -34,   16, 1, -128,   5,    0 ),
+	CATCH(  -20,   29, 1, -128,   6,    0 ),
+	CATCH(  -46,   31, 1, -128,   6,   16 ),
+	CATCH(  -53,   45, 1, -128,   6,   32 ),
+	CATCH(   20,  119, 1, -128,   6, -128 ),
+	CATCH(   12,   10, 1, -128,   8,    0 ),
+	CATCH(    4,   12, 1, -128,  29,    0 ),
+	CATCH(   -5,  -11, 1, -128,  27,    0 ),
+	CATCH(   -5,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -34,   40, 1,    0,   5,    0 ),
+	CATCH(  -31,   36, 1,    0,   5,    0 ),
+	CATCH(  -35,   31, 1,    0,   5,    0 ),
+	CATCH(  -37,   25, 1,    0,   0,    0 ),
+	CATCH(  -63,    0, 1,    0,  13,    0 ),
+	CATCH(  -64,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -31,   39, 1, -128,   5,    0 ),
+	CATCH(  -20,   44, 1, -128,   5,    0 ),
+	CATCH(  -20,   16, 1, -128,   5,    0 ),
+	CATCH(  -20,    0, 1, -128,   0,    0 ),
+	CATCH(  -20,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -20,    0, 1, -128,   2,    0 ),
+	CATCH(  -19,    1, 1, -128,   2,    0 ),
+	CATCH(  -30,    8, 1, -128,  13,    0 ),
+	CATCH(  -31,   14, 1, -128,  13,    0 ),
+	CATCH(   -3,   17, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_21[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -29,   17, 1, -128,   4,    0 ),
+	CATCH(  -42,   15, 1, -128,   5,    0 ),
+	CATCH(  -41,   29, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -54,   40, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -33,    0, 1,    0,   0,    0 ),
+	CATCH(  -35,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -20,   22, 0,    0,   9,    0 ),
+	CATCH(  -41,   51, 0,    0,   9,  -32 ),
+	CATCH(   27,   55, 0,    0,  20,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -26,   14, 1, -128,   5,    0 ),
+	CATCH(  -11,   29, 1, -128,   6,    0 ),
+	CATCH(  -35,   31, 1, -128,   6,   16 ),
+	CATCH(  -42,   40, 1, -128,   6,   32 ),
+	CATCH(   13,  123, 1, -128,   6, -128 ),
+	CATCH(   12,    2, 1, -128,   8,    0 ),
+	CATCH(    0,    7, 1, -128,  29,    0 ),
+	CATCH(   -3,  -12, 1, -128,  27,    0 ),
+	CATCH(   -3,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -31,   30, 1,    0,   5,    0 ),
+	CATCH(  -26,   26, 1,    0,   5,    0 ),
+	CATCH(  -29,   21, 1,    0,   5,    0 ),
+	CATCH(  -39,   14, 1,    0,   0,    0 ),
+	CATCH(  -56,    0, 1,    0,  13,    0 ),
+	CATCH(  -57,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -31,   31, 1, -128,   5,    0 ),
+	CATCH(  -20,   32, 1, -128,   5,    0 ),
+	CATCH(  -20,   16, 1, -128,   5,    0 ),
+	CATCH(  -20,    0, 1, -128,   0,    0 ),
+	CATCH(  -20,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -20,    0, 1, -128,   2,    0 ),
+	CATCH(  -19,    1, 1, -128,   2,    0 ),
+	CATCH(  -30,    5, 1, -128,  13,    0 ),
+	CATCH(  -31,   14, 1, -128,  13,    0 ),
+	CATCH(   -3,   15, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_22[] = {
+	CATCH(  -28,    0, 1, -128,   0,    0 ),
+	CATCH(  -32,   13, 1, -128,   4,    0 ),
+	CATCH(  -42,   15, 1, -128,   5,    0 ),
+	CATCH(  -43,   22, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -62,   40, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -19,   22, 0,    0,   9,    0 ),
+	CATCH(  -41,   49, 0,    0,   9,  -32 ),
+	CATCH(   58,   39, 0,    0,  20,    0 ),
+	CATCH(  -27,   15, 1, -128,   5,    0 ),
+	CATCH(  -22,    0, 1, -128,  24,    0 ),
+	CATCH(  -30,   28, 1, -128,  19,    0 ),
+	CATCH(  -71,   48, 1, -128,  19,   28 ),
+	CATCH(  -80,   70, 1, -128,  19,   48 ),
+	CATCH(   31,  115, 1, -128,  20, -128 ),
+	CATCH(   12,    0, 1, -128,  21,    0 ),
+	CATCH(    6,    6, 1, -128,  28,    0 ),
+	CATCH(   -2,  -12, 1, -128,  27,    0 ),
+	CATCH(   -2,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -40,   28, 1,    0,   5,    0 ),
+	CATCH(  -37,   23, 1,    0,   5,    0 ),
+	CATCH(  -43,   21, 1,    0,   5,    0 ),
+	CATCH(  -44,    7, 1,    0,   0,    0 ),
+	CATCH(  -60,    0, 1,    0,  13,    0 ),
+	CATCH(  -61,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   30, 1, -128,   5,    0 ),
+	CATCH(  -25,   31, 1, -128,   5,    0 ),
+	CATCH(  -25,   16, 1, -128,   5,    0 ),
+	CATCH(  -25,    0, 1, -128,   0,    0 ),
+	CATCH(  -25,    0, 1, -128,   1,    0 ),
+	CATCH(   58,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -25,    0, 1, -128,   2,    0 ),
+	CATCH(  -24,    1, 1, -128,   2,    0 ),
+	CATCH(  -30,    4, 1, -128,  13,    0 ),
+	CATCH(  -28,   14, 1, -128,  13,    0 ),
+	CATCH(   -1,   17, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_23[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -30,    8, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -41,   19, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -53,   33, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -19,   22, 0,    0,   9,    0 ),
+	CATCH(  -41,   49, 0,    0,   9,  -32 ),
+	CATCH(   56,   39, 0, -128,  20,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -34,   16, 1, -128,  24,    0 ),
+	CATCH(  -34,   29, 1, -128,  19,    0 ),
+	CATCH(  -56,   35, 1, -128,  19,   16 ),
+	CATCH(  -64,   57, 1, -128,  19,   32 ),
+	CATCH(   26,  119, 1, -128,  20, -128 ),
+	CATCH(   12,   10, 1, -128,  22,    0 ),
+	CATCH(    4,    8, 1, -128,  28,    0 ),
+	CATCH(   -6,  -12, 1, -128,  27,    0 ),
+	CATCH(   -6,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -40,   22, 1,    0,   5,    0 ),
+	CATCH(  -36,   19, 1,    0,   5,    0 ),
+	CATCH(  -40,   16, 1,    0,   5,    0 ),
+	CATCH(  -47,    0, 1,    0,   0,    0 ),
+	CATCH(  -67,    0, 1,    0,  13,    0 ),
+	CATCH(  -68,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -41,   24, 1, -128,   5,    0 ),
+	CATCH(  -27,   26, 1, -128,   5,    0 ),
+	CATCH(  -27,   11, 1, -128,   5,    0 ),
+	CATCH(  -27,    0, 1, -128,   0,    0 ),
+	CATCH(  -27,    0, 1, -128,   1,    0 ),
+	CATCH(   60,    0, 0, -128,  22,    0 ),
+	CATCH(   80,   12, 0, -128,  14,    0 ),
+	CATCH(  -27,    0, 1, -128,   2,    0 ),
+	CATCH(  -26,    1, 1, -128,   2,    0 ),
+	CATCH(  -34,    3, 1, -128,  13,    0 ),
+	CATCH(  -35,   14, 1, -128,  13,    0 ),
+	CATCH(   -8,   15, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_24[] = {
+	CATCH(  -45,    1, 1, -128,   0,    0 ),
+	CATCH(  -45,   14, 1, -128,   4,    0 ),
+	CATCH(  -50,   14, 1, -128,   5,    0 ),
+	CATCH(  -77,   17, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -90,   30, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -51,    0, 1,    0,   6,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -28,    1, 0,    0,   9,    0 ),
+	CATCH(  -70,   39, 0,    0,   9,  -32 ),
+	CATCH(   11,    0, 0, -128,  26,    0 ),
+	CATCH(  -38,    1, 1, -128,   5,    0 ),
+	CATCH(  -44,    9, 1, -128,   5,    0 ),
+	CATCH(  -34,   13, 1, -128,   6,    0 ),
+	CATCH(  -63,   26, 1, -128,   6,   16 ),
+	CATCH(  -70,   44, 1, -128,   6,   32 ),
+	CATCH(   20,  125, 1, -128,   6, -128 ),
+	CATCH(    0,   16, 1, -128,   8,    0 ),
+	CATCH(   11,   14, 1, -128,  29,    0 ),
+	CATCH(   -5,  -12, 1, -128,  27,    0 ),
+	CATCH(   -5,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -54,   34, 1,    0,   5,    0 ),
+	CATCH(  -55,   36, 1,    0,   5,    0 ),
+	CATCH(  -59,   33, 1,    0,   5,    0 ),
+	CATCH(  -60,   22, 1,    0,   0,    0 ),
+	CATCH(  -70,    0, 1,    0,  13,    0 ),
+	CATCH(  -71,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -55,   26, 1, -128,   5,    0 ),
+	CATCH(  -42,   27, 1, -128,   5,    0 ),
+	CATCH(  -42,   15, 1, -128,   5,    0 ),
+	CATCH(  -42,    0, 1, -128,   0,    0 ),
+	CATCH(  -42,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -42,    0, 1, -128,   2,    0 ),
+	CATCH(  -41,    1, 1, -128,   2,    0 ),
+	CATCH(  -30,    0, 1, -128,  13,    0 ),
+	CATCH(  -31,    0, 1, -128,  13,    0 ),
+	CATCH(   -4,    0, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_25[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -36,    4, 1, -128,   4,    0 ),
+	CATCH(  -45,   12, 1, -128,   5,    0 ),
+	CATCH(  -43,   23, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -62,   40, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -22,   25, 0,    0,   9,    0 ),
+	CATCH(  -34,   51, 0,    0,   9,  -32 ),
+	CATCH(  -19,   65, 0,    0,  25,  -52 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -34,    8, 1, -128,   5,    0 ),
+	CATCH(  -20,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   27, 1, -128,   6,   16 ),
+	CATCH(  -60,   45, 1, -128,   6,   32 ),
+	CATCH(   20,  112, 1, -128,   6, -128 ),
+	CATCH(    7,    8, 1, -128,   8,    0 ),
+	CATCH(   -1,    9, 1, -128,  29,    0 ),
+	CATCH(   -5,  -11, 1, -128,  27,    0 ),
+	CATCH(   -5,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -36,   21, 1, -128,   5,    0 ),
+	CATCH(  -32,   17, 1, -128,   5,    0 ),
+	CATCH(  -37,   14, 1,    0,   5,    0 ),
+	CATCH(  -41,    0, 1,    0,   0,    0 ),
+	CATCH(  -63,    0, 1,    0,  13,    0 ),
+	CATCH(  -64,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -38,   19, 1, -128,   5,    0 ),
+	CATCH(  -28,   22, 1, -128,   5,    0 ),
+	CATCH(  -28,   11, 1, -128,   5,    0 ),
+	CATCH(  -28,    0, 1, -128,   0,    0 ),
+	CATCH(  -28,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -28,    0, 1, -128,   2,    0 ),
+	CATCH(  -27,    1, 1, -128,   2,    0 ),
+	CATCH(  -30,    8, 1, -128,  13,    0 ),
+	CATCH(  -31,   14, 1, -128,  13,    0 ),
+	CATCH(   -3,   17, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_26[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -32,   27, 1, -128,   4,    0 ),
+	CATCH(  -37,   19, 1, -128,   5,    0 ),
+	CATCH(  -31,   32, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -46,   44, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -30,    0, 1,    0,   0,    0 ),
+	CATCH(  -30,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -24,   20, 0,    0,   9,    0 ),
+	CATCH(  -40,   49, 0,    0,   9,  -32 ),
+	CATCH(   18,   50, 0,    0,  20,    0 ),
+	CATCH(  -28,   16, 1, -128,   5,    0 ),
+	CATCH(  -28,   18, 1, -128,   5,    0 ),
+	CATCH(    0,   42, 1, -128,   6,    0 ),
+	CATCH(  -22,   35, 1, -128,   6,   16 ),
+	CATCH(  -29,   42, 1, -128,   6,   32 ),
+	CATCH(    5,  110, 1, -128,   6, -128 ),
+	CATCH(   12,   10, 1, -128,   8,    0 ),
+	CATCH(   -6,   15, 1, -128,  29,    0 ),
+	CATCH(   -3,  -12, 1, -128,  27,    0 ),
+	CATCH(   -3,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -29,   39, 1,    0,   5,    0 ),
+	CATCH(  -24,   36, 1,    0,   5,    0 ),
+	CATCH(  -29,   31, 1,    0,   5,    0 ),
+	CATCH(  -36,   16, 1,    0,   0,    0 ),
+	CATCH(  -57,    1, 1,    0,  13,    0 ),
+	CATCH(  -58,    2, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -26,   39, 1, -128,   5,    0 ),
+	CATCH(  -10,   44, 1, -128,   5,    0 ),
+	CATCH(  -10,   22, 1, -128,   5,    0 ),
+	CATCH(  -10,    0, 1, -128,   0,    0 ),
+	CATCH(  -10,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -10,    0, 1, -128,   2,    0 ),
+	CATCH(   -9,    1, 1, -128,   2,    0 ),
+	CATCH(  -27,    8, 1, -128,  13,    0 ),
+	CATCH(  -27,   17, 1, -128,  13,    0 ),
+	CATCH(   -2,   18, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_27[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -31,   15, 1, -128,   4,    0 ),
+	CATCH(  -42,    7, 1, -128,   5,    0 ),
+	CATCH(  -45,   17, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -62,   36, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -33,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -19,   22, 0,    0,   9,    0 ),
+	CATCH(  -41,   49, 0,    0,   9,  -32 ),
+	CATCH(   41,   31, 0,    0,  16,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -34,    5, 1, -128,   5,    0 ),
+	CATCH(  -20,   25, 1, -128,   6,    0 ),
+	CATCH(  -47,   28, 1, -128,   6,   16 ),
+	CATCH(  -54,   40, 1, -128,   6,   32 ),
+	CATCH(   20,  115, 1, -128,   6, -128 ),
+	CATCH(   10,   12, 1, -128,   8,    0 ),
+	CATCH(   -6,   12, 1, -128,  29,    0 ),
+	CATCH(   -3,  -12, 1, -128,  27,    0 ),
+	CATCH(   -3,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -35,   21, 1,    0,   5,    0 ),
+	CATCH(  -31,   18, 1,    0,   5,    0 ),
+	CATCH(  -35,   14, 1,    0,   5,    0 ),
+	CATCH(  -37,    7, 1,    0,   0,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -40,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -31,   26, 1, -128,   5,    0 ),
+	CATCH(  -20,   28, 1, -128,   5,    0 ),
+	CATCH(  -20,   14, 1, -128,   5,    0 ),
+	CATCH(  -20,    0, 1, -128,   0,    0 ),
+	CATCH(  -20,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -20,    0, 1, -128,   2,    0 ),
+	CATCH(  -19,    1, 1, -128,   2,    0 ),
+	CATCH(  -12,   13, 1, -128,  13,    0 ),
+	CATCH(  -11,   22, 1, -128,  13,    0 ),
+	CATCH(   15,   23, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_28[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -30,   31, 1, -128,   4,    0 ),
+	CATCH(  -41,   20, 1, -128,   5,    0 ),
+	CATCH(  -43,   29, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -62,   40, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -30,    0, 1,    0,   0,    0 ),
+	CATCH(  -31,   10, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(   -8,   34, 0,    0,   9,    0 ),
+	CATCH(  -22,   48, 0,    0,   9,  -32 ),
+	CATCH(   43,   54, 0,    0,  20,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -26,   17, 1, -128,   5,    0 ),
+	CATCH(   -9,   28, 1, -128,   6,    0 ),
+	CATCH(  -40,   29, 1, -128,   6,   16 ),
+	CATCH(  -46,   41, 1, -128,   6,   32 ),
+	CATCH(   15,  114, 1, -128,   6, -128 ),
+	CATCH(   15,    9, 1, -128,   8,    0 ),
+	CATCH(   -9,   20, 1, -128,  21,    0 ),
+	CATCH(   -9,   -5, 1, -128,  27,    0 ),
+	CATCH(   -9,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -28,   36, 1,    0,   5,    0 ),
+	CATCH(  -22,   30, 1,    0,   5,    0 ),
+	CATCH(  -26,   26, 1,    0,   5,    0 ),
+	CATCH(  -39,   21, 1,    0,   0,    0 ),
+	CATCH(  -52,   16, 1,    0,  13,    0 ),
+	CATCH(  -53,   17, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -24,   39, 1, -128,   5,    0 ),
+	CATCH(   -8,   40, 1, -128,   5,    0 ),
+	CATCH(   -8,   20, 1, -128,   5,    0 ),
+	CATCH(   -8,    0, 1, -128,   0,    0 ),
+	CATCH(   -8,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(   -8,    0, 1, -128,   2,    0 ),
+	CATCH(   -7,    1, 1, -128,   2,    0 ),
+	CATCH(  -20,   21, 1, -128,  13,    0 ),
+	CATCH(  -22,   30, 1, -128,  13,    0 ),
+	CATCH(    6,   30, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_29[] = {
+	CATCH(  -31,    1, 1, -128,   0,    0 ),
+	CATCH(  -31,   17, 1, -128,   4,    0 ),
+	CATCH(  -42,   11, 1, -128,   5,    0 ),
+	CATCH(  -51,   24, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -62,   40, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -36,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(   -6,   10, 0,    0,   9,    0 ),
+	CATCH(  -41,   33, 0,    0,   9,  -32 ),
+	CATCH(   19,   53, 0,    0,  20,    0 ),
+	CATCH(  -36,   12, 1, -128,   5,    0 ),
+	CATCH(  -39,   12, 1, -128,   5,    0 ),
+	CATCH(  -25,   32, 1, -128,   6,    0 ),
+	CATCH(  -52,   38, 1, -128,   6,   16 ),
+	CATCH(  -56,   49, 1, -128,   6,   32 ),
+	CATCH(   26,  115, 1, -128,   6, -128 ),
+	CATCH(    7,   14, 1, -128,   8,    0 ),
+	CATCH(    9,   12, 1, -128,  29,    0 ),
+	CATCH(    9,  -12, 1, -128,  27,    0 ),
+	CATCH(    9,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -35,   34, 1,    0,   5,    0 ),
+	CATCH(  -31,   30, 1,    0,   5,    0 ),
+	CATCH(  -38,   27, 1,    0,   5,    0 ),
+	CATCH(  -43,   21, 1,    0,   0,    0 ),
+	CATCH(  -59,    0, 1,    0,  13,    0 ),
+	CATCH(  -60,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -39,   33, 1, -128,   5,    0 ),
+	CATCH(  -31,   35, 1, -128,   5,    0 ),
+	CATCH(  -31,   17, 1, -128,   5,    0 ),
+	CATCH(  -31,    0, 1, -128,   0,    0 ),
+	CATCH(  -31,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -31,    0, 1, -128,   2,    0 ),
+	CATCH(  -30,    1, 1, -128,   2,    0 ),
+	CATCH(  -26,    0, 1, -128,  13,    0 ),
+	CATCH(  -26,    7, 1, -128,  13,    0 ),
+	CATCH(    1,    9, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_30[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -36,   37, 1, -128,   4,    0 ),
+	CATCH(  -44,   25, 1, -128,   5,    0 ),
+	CATCH(  -56,   36, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -79,   53, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   0,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -19,   22, 0,    0,   9,    0 ),
+	CATCH(  -41,   49, 0,    0,   9,  -32 ),
+	CATCH(   29,   57, 0,    0,  20,    0 ),
+	CATCH(  -32,   22, 1, -128,   5,    0 ),
+	CATCH(  -39,   26, 1, -128,   5,    0 ),
+	CATCH(  -26,   38, 1, -128,   6,    0 ),
+	CATCH(  -47,   40, 1, -128,   6,   16 ),
+	CATCH(  -49,   53, 1, -128,   6,   32 ),
+	CATCH(   22,  105, 1, -128,   6, -128 ),
+	CATCH(    6,   14, 1, -128,   8,    0 ),
+	CATCH(  -11,    9, 1, -128,  29,    0 ),
+	CATCH(   -5,   -9, 1, -128,  29,    0 ),
+	CATCH(   -5,    0, 1, -128,  29,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -44,   44, 1,    0,   5,    0 ),
+	CATCH(  -41,   41, 1,    0,   5,    0 ),
+	CATCH(  -47,   37, 1,    0,   5,    0 ),
+	CATCH(  -41,   25, 1,    0,   0,    0 ),
+	CATCH(  -53,   13, 1,    0,  13,    0 ),
+	CATCH(  -54,   14, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -45,   50, 1, -128,   5,    0 ),
+	CATCH(  -30,   52, 1, -128,   5,    0 ),
+	CATCH(  -30,   26, 1, -128,   5,    0 ),
+	CATCH(  -30,    0, 1, -128,   0,    0 ),
+	CATCH(  -30,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -30,    0, 1, -128,   2,    0 ),
+	CATCH(  -29,    1, 1, -128,   2,    0 ),
+	CATCH(  -20,   17, 1, -128,  13,    0 ),
+	CATCH(  -22,   25, 1, -128,  13,    0 ),
+	CATCH(    5,   26, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_31[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -32,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -53,   23, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -57,   35, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1,    0,   4,    0 ),
+	CATCH(  -39,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -19,   19, 0,    0,   9,    0 ),
+	CATCH(  -43,   45, 0,    0,   9,  -32 ),
+	CATCH(   18,   50, 0,    0,  20,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -44,   16, 1, -128,   5,    0 ),
+	CATCH(  -38,   28, 1, -128,   6,    0 ),
+	CATCH(  -67,   38, 1, -128,   6,   16 ),
+	CATCH(  -66,   56, 1, -128,   6,   32 ),
+	CATCH(   20,  120, 1, -128,   6, -128 ),
+	CATCH(   -5,   10, 1, -128,   8,    0 ),
+	CATCH(    8,   12, 1, -128,  29,    0 ),
+	CATCH(   -5,  -12, 1, -128,  29,    0 ),
+	CATCH(   -5,    0, 1, -128,  29,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -48,   29, 1,    0,   5,    0 ),
+	CATCH(  -44,   26, 1,    0,   5,    0 ),
+	CATCH(  -49,   22, 1,    0,   5,    0 ),
+	CATCH(  -37,   12, 1,    0,   1,    0 ),
+	CATCH(  -57,    0, 1,    0,  13,    0 ),
+	CATCH(  -58,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -43,   29, 1, -128,   5,    0 ),
+	CATCH(  -30,   31, 1, -128,   5,    0 ),
+	CATCH(  -30,   16, 1, -128,   5,    0 ),
+	CATCH(  -30,    0, 1, -128,   5,    0 ),
+	CATCH(  -30,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -30,    0, 1, -128,   2,    0 ),
+	CATCH(  -29,    1, 1, -128,   2,    0 ),
+	CATCH(  -24,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   16, 1, -128,  13,    0 ),
+	CATCH(    1,   18, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_32[] = {
+	CATCH(  -28,    1, 1, -128,   0,    0 ),
+	CATCH(  -31,   12, 1, -128,   4,    0 ),
+	CATCH(  -35,   16, 1, -128,   5,    0 ),
+	CATCH(  -43,   27, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -61,   42, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -44,    0, 1,    0,  13,    0 ),
+	CATCH(  -44,    0, 1,    0,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -26,   17, 0,    0,   9,    0 ),
+	CATCH(  -51,   52, 0,    0,   9,  -32 ),
+	CATCH(   45,   57, 0,    0,  18,    0 ),
+	CATCH(  -29,   11, 1, -128,   5,    0 ),
+	CATCH(  -32,   12, 1, -128,   5,    0 ),
+	CATCH(  -20,   29, 1, -128,   6,    0 ),
+	CATCH(  -46,   31, 1, -128,   6,   16 ),
+	CATCH(  -53,   45, 1, -128,   6,   32 ),
+	CATCH(   20,  119, 1, -128,   6, -128 ),
+	CATCH(    6,   10, 1, -128,   8,    0 ),
+	CATCH(  -10,    9, 1, -128,  29,    0 ),
+	CATCH(   -5,  -12, 1, -128,  27,    0 ),
+	CATCH(   -5,    0, 1, -128,  28,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -31,   34, 1,    0,   5,    0 ),
+	CATCH(  -31,   30, 1,    0,   5,    0 ),
+	CATCH(  -35,   25, 1,    0,   5,    0 ),
+	CATCH(  -54,    9, 1,    0,   0,    0 ),
+	CATCH(  -51,    0, 1,    0,  13,    0 ),
+	CATCH(  -52,    1, 1,    0,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -34,   33, 1, -128,   5,    0 ),
+	CATCH(  -20,   36, 1, -128,   5,    0 ),
+	CATCH(  -20,   16, 1, -128,   5,    0 ),
+	CATCH(  -20,    0, 1, -128,   0,    0 ),
+	CATCH(  -20,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(  -20,    0, 1, -128,   2,    0 ),
+	CATCH(  -19,    1, 1, -128,   2,    0 ),
+	CATCH(  -14,    0, 1, -128,  13,    0 ),
+	CATCH(  -15,    8, 1, -128,  13,    0 ),
+	CATCH(   11,   10, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_33[] = {
+	CATCH(  -25,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -51,   14, 1, -128,   5,   12 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -31,   88, 1, -128,  21,   88 ),
+	CATCH(   13,  107, 1, -128,  21, -128 ),
+	CATCH(   62,   78, 1, -128,  20,  -76 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(  -11,   28, 1, -128,   6,    0 ),
+	CATCH(  -37,   31, 1, -128,   6,   16 ),
+	CATCH(  -46,   41, 1, -128,   6,   32 ),
+	CATCH(    9,  121, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   -6,    9, 1, -128,  29,    0 ),
+	CATCH(  -10,  -11, 1, -128,  27,    0 ),
+	CATCH(  -10,    0, 1, -128,  27,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   26, 1, -128,   5,    0 ),
+	CATCH(  -36,   22, 1, -128,   5,    0 ),
+	CATCH(  -43,   18, 1, -128,   5,    0 ),
+	CATCH(  -42,   21, 1, -128,   5,    0 ),
+	CATCH(  -46,   24, 1, -128,   5,    0 ),
+	CATCH(  -48,   23, 1, -128,   5,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   27, 1, -128,   5,    0 ),
+	CATCH(  -24,   31, 1, -128,   5,    0 ),
+	CATCH(  -24,   29, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   65,   24, 0, -128,  13,    0 ),
+	CATCH(  -24,    0, 1, -128,   2,    0 ),
+	CATCH(  -22,    1, 1, -128,   2,    0 ),
+	CATCH(  -18,   33, 1, -128,   5,    0 ),
+	CATCH(  -17,   42, 1, -128,   5,    0 ),
+	CATCH(   10,   40, 1, -128,   5,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Sint16 pl1b_catch_pos_34[] = {
+	CATCH(  -25,    0, 1, -128,   0,    0 ),
+	CATCH(  -37,   14, 1, -128,   4,    0 ),
+	CATCH(  -41,   14, 1, -128,   5,    0 ),
+	CATCH(  -38,   25, 1, -128,   6,    0 ),
+	CATCH(  -39,   26, 1, -128,   6,    0 ),
+	CATCH(  -51,   34, 1, -128,   7,    0 ),
+	CATCH(  -37,    0, 1, -128,   4,    0 ),
+	CATCH(  -70,    0, 1, -128,   0,    0 ),
+	CATCH(  -36,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,    7, 1, -128,  13,    0 ),
+	CATCH(  -39,    8, 1,    0,  13,    0 ),
+	CATCH(  -23,   27, 0, -128,  10,    0 ),
+	CATCH(   11,   69, 0, -128,  19,    0 ),
+	CATCH(   24,   60, 0, -128,  20,  -36 ),
+	CATCH(  -25,   10, 1, -128,   5,    0 ),
+	CATCH(  -30,   15, 1, -128,   5,    0 ),
+	CATCH(  -11,   28, 1, -128,   6,    0 ),
+	CATCH(  -37,   31, 1, -128,   6,   16 ),
+	CATCH(  -46,   41, 1, -128,   6,   32 ),
+	CATCH(    9,  121, 1, -128,   6, -128 ),
+	CATCH(   15,   13, 1, -128,   8,    0 ),
+	CATCH(   -6,    9, 1, -128,  29,    0 ),
+	CATCH(  -10,  -11, 1, -128,  27,    0 ),
+	CATCH(  -10,    0, 1, -128,  27,    0 ),
+	CATCH(  -48,    0, 1, -128,   4,    0 ),
+	CATCH(  -39,   26, 1,    0,   5,    0 ),
+	CATCH(  -36,   22, 1,    0,   5,    0 ),
+	CATCH(  -43,   18, 1,    0,   5,    0 ),
+	CATCH(  -49,    5, 1,    0,  13,    0 ),
+	CATCH(  -56,    6, 1, -128,  13,    0 ),
+	CATCH(  -57,    7, 1, -128,  13,    0 ),
+	CATCH(  -37,    0, 1, -128,   1,    0 ),
+	CATCH(  -37,   27, 1, -128,   5,    0 ),
+	CATCH(  -24,   31, 1, -128,   5,    0 ),
+	CATCH(  -24,   19, 1, -128,   5,    0 ),
+	CATCH(  -24,    0, 1, -128,   5,    0 ),
+	CATCH(    3,    0, 1, -128,   1,    0 ),
+	CATCH(   35,    0, 0, -128,  21,    0 ),
+	CATCH(   41,    0, 0, -128,   9,    0 ),
+	CATCH(   11,    0, 1, -128,   2,    0 ),
+	CATCH(   18,    1, 1, -128,   2,    0 ),
+	CATCH(  -23,    8, 1, -128,  13,    0 ),
+	CATCH(  -26,   19, 1, -128,  13,    0 ),
+	CATCH(    0,   21, 1, -128,  13,    0 ),
+	CATCH(  -39,   45, 1, -128,  14,    0 ),
+	CATCH_END,
+};
+
+const Uint8 pl1b_unk_14[] = {
+	 26,  65,  26,  65,  19,  84,  32,  84,  43,  81,  47,  81,  33,  63,  40,  63,
+	 47,  63,  48,  53,  33,  52,  45,  52,  53,  52,
+};
+
+const ATTR_SET pl1b_ef_pos_tbl[] = {
+	/*   x0    y0    x1    y1    x2    y2    x3    y3 */
+	{    8,   75,    3,   48,  -14,   23,   16,   23 },
+	{   16,   75,    7,   47,  -12,   22,   19,   23 },
+	{   28,   74,   11,   45,  -10,   23,   23,   22 },
+	{   39,   69,   14,   46,   -8,   21,   29,   21 },
+	{    4,   70,    3,   48,  -17,   23,   15,   21 },
+	{   10,   67,    9,   45,  -15,   23,   16,   22 },
+	{   17,   65,   13,   45,  -14,   29,   20,   23 },
+	{   26,   64,   18,   44,  -12,   32,   25,   21 },
+	{    8,   40,    0,   18,  -27,   18,   20,   18 },
+	{   15,   41,   -2,   19,  -25,   17,   19,   17 },
+	{   20,   41,   -1,   20,  -30,   17,   18,   18 },
+	{   28,   38,   -4,   25,  -37,   18,   17,   19 },
+	{   28,   14,  -14,   15,  -50,   15,  -74,   14 },
+	{   10,   76,    2,   49,   -8,   20,   19,   19 },
+	{   18,   69,   -9,   49,  -44,   36,  -10,   18 },
+	{   16,   57,  -14,   54,  -44,   64,  -46,   33 },
+	{   14,   37,   -9,   58,  -37,   75,  -54,   52 },
+	{    9,   27,    5,   61,   19,   86,  -24,   85 },
+	{   14,   66,  -12,   48,  -47,   37,  -11,   18 },
+	{   22,   63,   -8,   40,  -48,   44,  -22,   15 },
+	{   22,   67,   -3,   46,  -25,   23,  -48,   42 },
+	{   13,   73,  -15,   50,  -26,   23,  -53,   38 },
+};
+
+const FRAME_BOX pl1b_frame_box_00[] = {
+	/* body0  body1  body2  push  catch  unk_05             */
+	{     0,     0,     0,    0,     0,      0,    0,    0 },	/* 0 */
+	{     1,     0,     0,    0,     0,      0,    0,    0 },	/* 1 */
+	{     2,     0,     0,    0,     0,      0,    0,    0 },	/* 2 */
+};
+
+const HIT_BOX pl1b_body_box_00[] = {
+	/*    x     y     w     h */
+	{    0,    0,    0,    0 },
+	{    0,    0,   28,   28 },
+	{   19,    1,   48,   28 },
+};
+
+const HIT_DATA pl1b_hit_data_00[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    4,    1,    7,    0,    0,     0,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   10,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   10,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   10,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_01[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    4,    1,    7,    0,    0,     0,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    36,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {    0,    0,   24,   24 },    4,    1,    7,    0,    0,    36,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_02[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    4,    1,    7,    0,    0,     0,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    35,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    35,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_03[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    4,    1,    7,    0,    0,     0,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    36,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    36,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_04[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    4,    1,    7,    0,    0,     0,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    35,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {   14,    0,   38,   24 },    4,    1,    7,    0,    0,    35,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_05[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_06[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_07[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_08[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_09[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_10[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    6,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    6,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    6,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_11[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    7,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    7,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    7,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_12[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_13[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    2,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    2,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    2,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_14[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    3,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    3,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    3,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_15[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    4,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    4,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    4,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_16[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    5,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    5,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    5,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_17[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    6,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    6,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    6,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_18[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    7,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    7,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    7,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_19[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    8,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    8,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,    8,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_20[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    9,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    9,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    35,    9,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_21[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,   10,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,   10,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {   14,    0,   38,   24 },    5,    1,    7,    0,    0,    36,   10,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_22[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   10,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   10,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   10,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_23[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_24[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    4,    1,    7,    0,    0,     0,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {    0,    0,   24,   24 },    4,    1,    7,    0,    0,    35,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {    0,    0,   24,   24 },    4,    1,    7,    0,    0,    35,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_25[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    4,    1,    7,    0,    0,     0,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {    0,    0,   24,   24 },    4,    1,    7,    0,    0,    36,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {    0,    0,   24,   24 },    4,    1,    7,    0,    0,    36,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_26[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    4,    1,    7,    0,    0,     0,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 0 */
+	{ {    0,    0,   24,   24 },    4,    1,    7,    0,    0,    35,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 1 */
+	{ {    0,    0,   24,   24 },    4,    1,    7,    0,    0,    35,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     5 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_27[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    6,    1,    7,    0,    0,     0,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_28[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    6,    1,    7,    0,    0,     0,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    36,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    36,    2,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_29[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    6,    1,    7,    0,    0,     0,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    35,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    35,    3,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_30[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    4,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_31[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    5,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_32[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    6,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    6,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    6,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_33[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    7,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    7,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    7,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   11,    6,    0,      0,     0,     2,    0,    0,      0,     7 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_34[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    6,    1,    7,    0,    0,     0,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    27,    1,    2,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_35[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    6,    1,    7,    0,    0,     0,    2,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    36,    2,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    36,    2,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_36[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    6,    1,    7,    0,    0,     0,    3,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    35,    3,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    35,    3,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_37[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    6,    1,    7,    0,    0,     0,    4,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    36,    4,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    6,    1,    7,    0,    0,    36,    4,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_38[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    5,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    5,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    5,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_39[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    6,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    6,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    6,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_40[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    7,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    7,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    7,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_41[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    8,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    8,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,    8,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_42[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,    9,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    9,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    35,    9,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_43[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    5,    1,    7,    0,    0,     0,   10,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 0 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,   10,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 1 */
+	{ {    0,    0,   24,   24 },    5,    1,    7,    0,    0,    36,   10,    1,   12,     0,      6,   WAZA_SUPER,    0,    4,   12,    6,    0,      0,     0,     2,    0,    0,      0,    10 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_44[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    8,    1,   23,    0,    4,     2,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 0 */
+	{ {   28,    0,   52,    8 },    8,    1,    7,    0,    3,    35,    1,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 1 */
+	{ {    0,    0,   18,   18 },    8,    1,    7,    0,    3,    35,    2,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_45[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    2,    1,   23,    0,    4,     2,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 0 */
+	{ {   28,    0,   52,    8 },    2,    1,    7,    0,    3,    35,    1,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 1 */
+	{ {    0,    0,   18,   18 },    2,    1,    7,    0,    3,    35,    2,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_46[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    8,    1,   23,    0,    4,     2,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 0 */
+	{ {   28,    0,   52,    8 },    8,    1,    7,    0,    3,    35,    1,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 1 */
+	{ {    0,    0,   18,   18 },    8,    1,    7,    0,    3,    35,    2,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_47[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    2,    1,   23,    0,    4,     2,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 0 */
+	{ {   28,    0,   52,    8 },    2,    1,    7,    0,    3,    35,    1,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 1 */
+	{ {    0,    0,   18,   18 },    2,    1,    7,    0,    3,    35,    2,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_48[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    2,    1,   23,    0,    4,     2,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 0 */
+	{ {   28,    0,   52,    8 },    2,    1,    7,    0,    3,    35,    1,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 1 */
+	{ {    0,    0,   18,   18 },    2,    1,    7,    0,    3,    35,    2,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_49[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },    8,    1,   23,    0,    4,     2,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 0 */
+	{ {   28,    0,   52,    8 },    8,    1,    7,    0,    3,    35,    1,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 1 */
+	{ {    0,    0,   18,   18 },    8,    1,    7,    0,    3,    35,    2,   14,   20,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 2 */
+};
+
+const HIT_DATA pl1b_hit_data_50[] = {
+	/*      x     y     w     h   pow  back   vec    rl  piyo  react  type    se  stop  gauge  kezuri          waza  mark  g_ng  b_ng  u_ng  a_ng  juggle  g_pow  quake  down  slow  cancel  combo */
+	{ {    0,    0,    0,    0 },   15,    1,   23,    0,    4,     2,    1,   14,   14,     6,      6, WAZA_SPECIAL,    0,    5,    1,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 0 */
+	{ {   28,    0,   52,    8 },   10,    1,    7,    0,    3,    35,    1,   14,   12,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 1 */
+	{ {    0,    0,   16,   16 },   10,    1,    7,    0,    3,    35,    2,   14,   12,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 2 */
+	{ {   28,    0,   52,    8 },   11,    1,    7,    0,    3,    35,    1,   14,   12,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 3 */
+	{ {    0,    0,   18,   18 },   11,    1,    7,    0,    3,    35,    2,   14,   12,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 4 */
+	{ {    0,    0,   18,   18 },   11,    1,    7,    0,    3,    35,    1,   14,   12,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 5 */
+	{ {    0,    0,   16,   16 },   11,    1,    7,    0,    3,    35,    2,   14,   12,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 6 */
+	{ {    0,    0,   16,   16 },   12,    1,    7,    0,    3,    35,    1,   14,   12,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 7 */
+	{ {    0,    0,   16,   16 },   12,    1,    7,    0,    3,    35,    2,   14,   12,     0,      6, WAZA_SPECIAL,    0,    4,   12,    0,    0,      0,     0,     2,    0,    0,      0,     0 },	/* 8 */
+};

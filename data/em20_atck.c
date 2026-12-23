@@ -1,0 +1,262 @@
+/* Mai Shiranui (fighter 20): the computer's play, its second scripts, attacking. A part of
+   EM14_DAT.BIN on the Dreamcast; PL_DATA_WORK's bin_ema points here.
+
+   em20_atck_tbl         a picker for each em_level, which goes up as the time and its vitality run
+                         down (atck_reset)
+   em20_atck_pick_NN     a picker (CPU_PICK): three rows of 32 numbers, a row for each em_pick_top
+                         (0, 32 or 64, by the difficulty and the round), of which one is taken at
+                         random
+   em20_atck_pick_NN_sc  the picker's scripts, which its numbers pick
+   em20_atck_NN          a script, in cpu_cmd.h's commands: first what it does when the fighter gets
+                         up (RC_), last the command that says what runs next (GO_), then CMD_FILL to
+                         four bytes */
+#include "work.h"
+#include "cpu_cmd.h"
+
+extern const Uint8 *const em20_atck_tbl[];
+extern const Uint8 em20_atck_pick_00[];
+extern const Uint16 *const em20_atck_pick_00_sc[];
+extern const Uint16 em20_atck_00[], em20_atck_01[], em20_atck_02[], em20_atck_03[], em20_atck_04[],
+	em20_atck_05[], em20_atck_06[];
+
+const Uint8 *const em20_atck_tbl[] = {
+	em20_atck_pick_00, em20_atck_pick_00, em20_atck_pick_00, em20_atck_pick_00,
+};
+
+/* em_level 0, em_level 1, em_level 2, em_level 3 */
+const Uint8 em20_atck_pick_00[] = {
+	/* em_pick_top 0 */
+	 0,  0,  0,  0,  0,  0,  0,  2,  0,  0,  0,  6,  2,  4,  4,  5,
+	 1,  1,  1,  1,  1,  1,  3,  5,  1,  1,  1,  1,  2,  2,  2,  5,
+	/* em_pick_top 32 */
+	 0,  0,  0,  0,  0,  0,  5,  5,  6,  6,  4,  4,  4,  4,  2,  5,
+	 1,  1,  1,  1,  1,  1,  3,  5,  1,  1,  2,  2,  2,  2,  5,  5,
+	/* em_pick_top 64 */
+	 0,  0,  0,  0,  0,  5,  5,  5,  4,  4,  6,  6,  2,  2,  3,  5,
+	 6,  6,  1,  1,  1,  5,  3,  5,  2,  2,  2,  2,  2,  5,  2,  5,
+};
+
+const Uint16 *const em20_atck_pick_00_sc[] = {
+	em20_atck_00, em20_atck_01, em20_atck_02, em20_atck_03,
+	em20_atck_04, em20_atck_05, em20_atck_06,
+};
+
+const Uint16 em20_atck_00[] = {
+	RC_RESTART,
+	COUNT_WAIT,
+	CMD_IF( IS_EM_SHOT ),
+		CMD_IF( IS_RANDOM ),
+			CMD_IF( IS_RANDOM ),
+				CMD_JUMP_1( 0x0600, 0x0102, 20 ),
+			CMD_ELSE,
+				CMD_SPECIAL( 0x2880 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_RANDOM ),
+				CMD_ROLL,
+				COUNT_WAIT,
+				CMD_THROW( 0x0100 ),
+			CMD_ELSE,
+				CMD_SPECIAL( 0x2800 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ELSE,
+		COUNT_WAIT,
+		CMD_IF( IS_FAR( 80 ) ),
+			CMD_IF( IS_RANDOM ),
+				CMD_SPECIAL( 0x2840 ),
+			CMD_ELSE,
+				CMD_JUMP_1( 0x2600, 0x0102, 20 ),
+				CMD_ATCK( 0x0500 ),
+				CMD_SPECIAL( 0x2820 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_RANDOM ),
+				CMD_IF( IS_RANDOM ),
+					CMD_ATCK( 0x0500 ),
+					CMD_ATCK( 0x0500 ),
+					CMD_ATCK( 0x2400 ),
+					COUNT_WAIT,
+				CMD_ELSE,
+					CMD_ATCK( 0x0400 ),
+					CMD_ATCK( 0x0100 ),
+					CMD_ATCK( 0x2000 ),
+					COUNT_WAIT,
+				CMD_ENDIF,
+			CMD_ELSE,
+				CMD_IF( IS_RANDOM ),
+					CMD_THROW( 0x0000 ),
+				CMD_ELSE,
+					CMD_JUMP( 0x2200, 0xff03, 80 ),
+				CMD_ENDIF,
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em20_atck_01[] = {
+	RC_RESTART,
+	CMD_IF( IS_EM_SHOT ),
+		CMD_IF( IS_RANDOM ),
+			CMD_IF( IS_RANDOM ),
+				CMD_JUMP_1( 0x2600, 0x0102, 20 ),
+			CMD_ELSE,
+				CMD_SPECIAL( 0x2880 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_RANDOM ),
+				CMD_SPECIAL( 0x0800 ),
+			CMD_ELSE,
+				CMD_SPECIAL( 0x2800 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ELSE,
+		COUNT_WAIT,
+		CMD_IF( IS_FAR( 80 ) ),
+			CMD_IF( IS_RANDOM ),
+				CMD_JUMP_1( 0x2600, 0x0102, 20 ),
+			CMD_ELSE,
+				CMD_SPECIAL( 0x2800 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_RANDOM ),
+				CMD_SPECIAL( 0x2820 ),
+			CMD_ELSE,
+				CMD_ATCK( 0x0500 ),
+				CMD_ATCK( 0x0500 ),
+				CMD_ATCK( 0x0400 ),
+				CMD_SPECIAL( 0x2800 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI,
+};
+
+const Uint16 em20_atck_02[] = {
+	RC_RESTART,
+	CMD_IF( IS_GAUGE( 144 ) ),
+		CMD_SUPER( 0x5050 ),
+	CMD_ELSE,
+		CMD_IF( IS_FAR( 80 ) ),
+			CMD_JUMP( 0x2860, 0xff02, 48 ),
+		CMD_ELSE,
+			CMD_IF( IS_GAUGE( 48 ) ),
+				CMD_IF( IS_RANDOM ),
+					CMD_SPECIAL( 0x2840 ),
+				CMD_ELSE,
+					CMD_SUPER( 0x1050 ),
+				CMD_ENDIF,
+			CMD_ELSE,
+				CMD_SPECIAL( 0x2800 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em20_atck_03[] = {
+	RC_RESTART,
+	CMD_IF( IS_EM_AIR ),
+		CMD_IF( IS_FAR( 80 ) ),
+			CMD_JUMP( 0x2860, 0xff02, 48 ),
+		CMD_ELSE,
+			JUMP_CATCH( 0x0001, 0x0101, 24 ),
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_IF( IS_FAR( 80 ) ),
+			CMD_JUMP_1( 0x2600, 0x0102, 20 ),
+		CMD_ELSE,
+			CMD_ROLL,
+			CMD_IF( IS_RANDOM ),
+				CMD_THROW( 0x0000 ),
+			CMD_ELSE,
+				CMD_THROW( 0x0100 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em20_atck_04[] = {
+	RC_RESTART,
+	CMD_IF( IS_EM_AIR ),
+		JUMP_CATCH( 0x0001, 0x0101, 24 ),
+	CMD_ELSE,
+		CMD_IF( IS_FAR( 80 ) ),
+			CMD_IF( IS_RANDOM ),
+				CMD_JUMP_1( 0x2600, 0x0102, 20 ),
+			CMD_ELSE,
+				CMD_ROLL,
+				CMD_ROLL,
+				COUNT_WAIT,
+				CMD_THROW( 0x0100 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_FAR( 80 ) ),
+				CMD_ROLL,
+				COUNT_WAIT,
+				CMD_THROW( 0x0000 ),
+			CMD_ELSE,
+				CMD_IF( IS_RANDOM ),
+					CMD_THROW( 0x0000 ),
+				CMD_ELSE,
+					CMD_THROW( 0x0100 ),
+				CMD_ENDIF,
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em20_atck_05[] = {
+	RC_RESTART,
+	CMD_IF( IS_EM_AIR ),
+		CMD_IF( IS_NEAR( 96 ) ),
+			CMD_SPECIAL( 0x2820 ),
+		CMD_ELSE,
+			CMD_ROLL,
+			COUNT_WAIT,
+			CMD_SPECIAL( 0x2820 ),
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_IF( IS_NEAR( 96 ) ),
+			CMD_SPECIAL( 0x2820 ),
+		CMD_ELSE,
+			CMD_ATCK( 0x2500 ),
+			CMD_SPECIAL( 0x2820 ),
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI,
+};
+
+const Uint16 em20_atck_06[] = {
+	RC_RESTART,
+	CMD_IF( IS_RANDOM ),
+		CMD_IF( IS_EM_AIR ),
+			CMD_ROLL,
+			COUNT_WAIT,
+			CMD_JUMP( 0x2860, 0xff02, 32 ),
+		CMD_ELSE,
+			CMD_ROLL,
+			CMD_JUMP_1( 0x2600, 0xff02, 20 ),
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_IF( IS_EM_AIR ),
+			CMD_IF( IS_NEAR( 96 ) ),
+				CMD_ROLL,
+				COUNT_WAIT,
+				CMD_JUMP( 0x2860, 0xff02, 32 ),
+			CMD_ELSE,
+				CMD_JUMP( 0x2860, 0xff02, 32 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_NEAR( 96 ) ),
+				CMD_JUMP( 0x2860, 0xff02, 32 ),
+			CMD_ELSE,
+				CMD_JUMP( 0x2860, 0xff02, 48 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	GO_TAIKI,
+};

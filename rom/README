@@ -1,0 +1,5 @@
+Put your copy of the arcade game here (or in MAME's folder of the set, cvsgd/):
+- gdl-0004.chd, the GD-ROM (MAME's cvsgd), or SNKGD_SL.BIN as the disc has it;
+- the PIC, 317-5076-jpn.pic, as it is or in cvsgd.zip: its key decrypts the disc's image.
+The arcade build takes from them only the game's data and the program Sega's library sends to the I/O
+controller (tools/cvsrom.py). The Dreamcast build needs nothing from here.

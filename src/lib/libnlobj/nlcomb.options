@@ -1,0 +1,1 @@
+-cpu=sh3e -endian=little -fpu=single -round=zero -pic=0 -optimize=1 -size -string=const -division=cpu -comment=nonest -sjis -macsave=0 -define=__SHC__,__NAOMI_HW__

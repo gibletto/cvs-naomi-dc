@@ -1,0 +1,345 @@
+/* M. Bison (fighter 10): the computer's play, its third scripts, dodging. A part of EM0A_DAT.BIN on
+   the Dreamcast; PL_DATA_WORK's bin_emy points here.
+
+   em10_yoke_tbl         a picker for each of the opponent's frames, by its frame_act's yoke_no
+                         (yoke_reset)
+   em10_yoke_pick_NN     a picker (CPU_PICK): three rows of 32 numbers, a row for each em_pick_top
+                         (0, 32 or 64, by the difficulty and the round), of which one is taken at
+                         random
+   em10_yoke_pick_NN_sc  the picker's scripts, which its numbers pick
+   em10_yoke_NN          a script, in cpu_cmd.h's commands: first what it does when the fighter gets
+                         up (RC_), last the command that says what runs next (GO_), then CMD_FILL to
+                         four bytes */
+#include "work.h"
+#include "cpu_cmd.h"
+
+extern const Uint8 *const em10_yoke_tbl[];
+extern const Uint8 em10_yoke_pick_00[], em10_yoke_pick_01[];
+extern const Uint16 *const em10_yoke_pick_00_sc[], *const em10_yoke_pick_01_sc[];
+extern const Uint16 em10_yoke_00[], em10_yoke_01[], em10_yoke_02[], em10_yoke_03[], em10_yoke_04[],
+	em10_yoke_05[], em10_yoke_06[], em10_yoke_07[], em10_yoke_08[], em10_yoke_09[];
+
+const Uint8 *const em10_yoke_tbl[] = {
+	em10_yoke_pick_00, em10_yoke_pick_01, em10_yoke_pick_00,
+};
+
+/* yoke_no 0, yoke_no 2 */
+const Uint8 em10_yoke_pick_00[] = {
+	/* em_pick_top 0 */
+	 1,  1,  1,  1,  2,  3,  4,  5,  1,  1,  1,  1,  2,  3,  4,  5,
+	 1,  1,  1,  1,  2,  3,  4,  5,  1,  1,  1,  1,  2,  3,  4,  5,
+	/* em_pick_top 32 */
+	 1,  1,  2,  3,  4,  5,  5,  5,  1,  1,  2,  3,  4,  5,  5,  5,
+	 1,  1,  2,  3,  4,  5,  5,  5,  1,  1,  2,  3,  4,  5,  5,  5,
+	/* em_pick_top 64 */
+	 1,  1,  2,  3,  5,  5,  5,  5,  1,  1,  2,  3,  5,  5,  5,  5,
+	 1,  1,  2,  3,  5,  5,  5,  5,  1,  1,  2,  3,  5,  5,  5,  5,
+};
+
+const Uint16 *const em10_yoke_pick_00_sc[] = {
+	em10_yoke_00, em10_yoke_00, em10_yoke_01, em10_yoke_02,
+	em10_yoke_03, em10_yoke_04,
+};
+
+/* yoke_no 1 */
+const Uint8 em10_yoke_pick_01[] = {
+	/* em_pick_top 0 */
+	 1,  1,  1,  1,  2,  3,  4,  5,  1,  1,  1,  1,  2,  3,  4,  5,
+	 1,  1,  1,  1,  2,  3,  4,  5,  1,  1,  1,  1,  2,  3,  4,  5,
+	/* em_pick_top 32 */
+	 1,  1,  2,  4,  5,  5,  5,  5,  1,  1,  2,  4,  5,  5,  5,  5,
+	 1,  1,  2,  4,  5,  5,  5,  5,  1,  1,  2,  4,  5,  5,  5,  5,
+	/* em_pick_top 64 */
+	 1,  1,  2,  4,  5,  5,  5,  5,  1,  1,  2,  4,  5,  5,  5,  5,
+	 1,  1,  2,  4,  5,  5,  5,  5,  1,  1,  2,  4,  5,  5,  5,  5,
+};
+
+const Uint16 *const em10_yoke_pick_01_sc[] = {
+	em10_yoke_09, em10_yoke_05, em10_yoke_06, em10_yoke_07,
+	em10_yoke_08, em10_yoke_09,
+};
+
+const Uint16 em10_yoke_00[] = {
+	RC_RESTART,
+	CMD_GUARD,
+	ONE_WAIT,
+	GO_TAIKI,
+};
+
+const Uint16 em10_yoke_01[] = {
+	RC_RESTART,
+	YOKE_OFF,
+	CMD_IF( IS_NEAR( 160 ) ),
+		CMD_ROLL,
+		CMD_IF( IS_CHANCE( 28 ) ),
+			CMD_SUB( 4 ),
+		CMD_ENDIF,
+	CMD_ENDIF,
+	YOKE_ON,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em10_yoke_02[] = {
+	RC_RESTART,
+	YOKE_OFF,
+	CMD_IF( IS_EM_ATCK ),
+		CMD_SUB( 0 ),
+	CMD_ELSE,
+		CMD_IF( IS_EM_AIR ),
+			CMD_IF( IS_NEAR( 80 ) ),
+				CMD_IF( IS_CHANCE( 16 ) ),
+					CMD_IF( IS_CHANCE( 16 ) ),
+						CMD_SUB( 0 ),
+					CMD_ELSE,
+						CMD_ROLL,
+					CMD_ENDIF,
+				CMD_ELSE,
+					CMD_ATCK( 0x2000 ),
+				CMD_ENDIF,
+			CMD_ELSE,
+				CMD_SUB( 14 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_NEAR( 128 ) ),
+				CMD_ATCK( 0x2400 ),
+			CMD_ELSE,
+				CMD_SUB( 3 ),
+				CMD_SUB( 2 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	YOKE_ON,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em10_yoke_03[] = {
+	RC_RESTART,
+	YOKE_OFF,
+	CMD_IF( IS_EM_ATCK ),
+		CMD_SUB( 0 ),
+	CMD_ENDIF,
+	CMD_IF( IS_EM_AIR ),
+		CMD_IF( IS_NEAR( 80 ) ),
+			CMD_IF( IS_CHANCE( 16 ) ),
+				CMD_IF( IS_CHANCE( 16 ) ),
+					CMD_SUB( 0 ),
+				CMD_ELSE,
+					CMD_ROLL,
+				CMD_ENDIF,
+			CMD_ELSE,
+				CMD_ATCK( 0x2000 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_NEAR( 176 ) ),
+				CMD_SUB( 14 ),
+			CMD_ELSE,
+				CMD_ATCK( 0x0100 ),
+				CMD_SUB( 8 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_SUB( 4 ),
+		CMD_IF( IS_NEAR( 48 ) ),
+			CMD_SUB( 5 ),
+		CMD_ELSE,
+			CMD_IF( IS_NEAR( 128 ) ),
+				CMD_ATCK( 0x2400 ),
+			CMD_ELSE,
+				CMD_IF( IS_CHANCE( 16 ) ),
+					CMD_SUB( 3 ),
+					CMD_SUB( 2 ),
+				CMD_ELSE,
+					CMD_ATCK( 0x2500 ),
+				CMD_ENDIF,
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	YOKE_ON,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em10_yoke_04[] = {
+	RC_RESTART,
+	YOKE_OFF,
+	CMD_IF( IS_EM_ATCK ),
+		CMD_SUB( 0 ),
+	CMD_ENDIF,
+	CMD_IF( IS_EM_AIR ),
+		CMD_IF( IS_NEAR( 80 ) ),
+			CMD_IF( IS_CHANCE( 16 ) ),
+				CMD_IF( IS_CHANCE( 16 ) ),
+					CMD_SUB( 0 ),
+				CMD_ELSE,
+					CMD_ROLL,
+					CMD_IF( IS_CHANCE( 28 ) ),
+						CMD_SUB( 4 ),
+					CMD_ENDIF,
+				CMD_ENDIF,
+			CMD_ELSE,
+				CMD_ATCK( 0x2000 ),
+				CMD_SUB( 15 ),
+				CMD_SUB( 2 ),
+			CMD_ENDIF,
+		CMD_ELSE,
+			CMD_IF( IS_NEAR( 160 ) ),
+				CMD_SUB( 14 ),
+			CMD_ELSE,
+				CMD_ATCK( 0x0100 ),
+				CMD_SUB( 8 ),
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_SUB( 4 ),
+		CMD_IF( IS_NEAR( 64 ) ),
+			CMD_SUB( 13 ),
+		CMD_ELSE,
+			CMD_IF( IS_NEAR( 128 ) ),
+				CMD_ATCK( 0x2400 ),
+				CMD_SUB( 11 ),
+			CMD_ELSE,
+				CMD_IF( IS_CHANCE( 24 ) ),
+					CMD_SUB( 3 ),
+					ATCK_REQ( 0x0400 ),
+					CMD_IF( IS_GAUGE( 48 ) ),
+						CMD_SUB( 6 ),
+					CMD_ELSE,
+						CMD_SUB( 11 ),
+					CMD_ENDIF,
+				CMD_ELSE,
+					CMD_ATCK( 0x2500 ),
+				CMD_ENDIF,
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	YOKE_ON,
+	GO_TAIKI,
+};
+
+const Uint16 em10_yoke_05[] = {
+	RC_RESTART,
+	CMD_GUARD,
+	ONE_WAIT,
+	GO_TAIKI,
+};
+
+const Uint16 em10_yoke_06[] = {
+	RC_RESTART,
+	YOKE_OFF,
+	CMD_IF( IS_NEAR( 160 ) ),
+		CMD_ROLL,
+		CMD_IF( IS_CHANCE( 28 ) ),
+			CMD_SUB( 4 ),
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_IF( IS_EM_SHOT ),
+		CMD_ELSE,
+			CMD_WAIT( 16 ),
+		CMD_ENDIF,
+		EM_SHOT_WAIT( 96 ),
+		CMD_ROLL,
+		CMD_IF( IS_CHANCE( 28 ) ),
+			CMD_SUB( 4 ),
+		CMD_ENDIF,
+	CMD_ENDIF,
+	YOKE_ON,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em10_yoke_07[] = {
+	RC_RESTART,
+	YOKE_OFF,
+	CMD_IF( IS_NEAR( 128 ) ),
+		CMD_JUMP( 0x0000, 0x0100, 0 ),
+	CMD_ELSE,
+		CMD_IF( IS_EM_SHOT ),
+		CMD_ELSE,
+			CMD_WAIT( 16 ),
+		CMD_ENDIF,
+		CMD_IF( IS_CHANCE( 16 ) ),
+			EM_SHOT_WAIT( 80 ),
+			CMD_JUMP( 0x0000, 0x0000, 0 ),
+		CMD_ELSE,
+			EM_SHOT_WAIT( 160 ),
+			CMD_JUMP( 0x0000, 0x0100, 0 ),
+		CMD_ENDIF,
+	CMD_ENDIF,
+	YOKE_ON,
+	GO_TAIKI,
+};
+
+const Uint16 em10_yoke_08[] = {
+	RC_RESTART,
+	YOKE_OFF,
+	CMD_IF( IS_EM_SHOT ),
+		CMD_SUB( 0 ),
+	CMD_ELSE,
+		CMD_IF( IS_NEAR( 192 ) ),
+			CMD_SUB( 3 ),
+			CMD_ATCK( 0x2400 ),
+			CMD_SUB( 11 ),
+		CMD_ELSE,
+			CMD_IF( IS_EM_SHOT ),
+			CMD_ELSE,
+				CMD_WAIT( 16 ),
+			CMD_ENDIF,
+			EM_SHOT_WAIT( 160 ),
+			CMD_SUB( 3 ),
+			CMD_ATCK( 0x2400 ),
+			CMD_SUB( 11 ),
+		CMD_ENDIF,
+	CMD_ENDIF,
+	YOKE_ON,
+	GO_TAIKI, CMD_FILL,
+};
+
+const Uint16 em10_yoke_09[] = {
+	RC_RESTART,
+	YOKE_OFF,
+	CMD_IF( IS_EM_SHOT ),
+		CMD_SUB( 0 ),
+	CMD_ENDIF,
+	CMD_IF( IS_EM_AIR ),
+		CMD_IF( IS_NEAR( 80 ) ),
+			CMD_ATCK( 0x2000 ),
+		CMD_ELSE,
+			CMD_IF( IS_NEAR( 144 ) ),
+				CMD_IF( IS_CHANCE( 24 ) ),
+					CMD_SUB( 14 ),
+				CMD_ELSE,
+					CMD_ROLL,
+				CMD_ENDIF,
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ELSE,
+		CMD_IF( IS_CHANCE( 8 ) ),
+			CMD_SUB( 0 ),
+		CMD_ENDIF,
+		CMD_SUB( 4 ),
+		CMD_IF( IS_NEAR( 48 ) ),
+			CMD_SUB( 13 ),
+		CMD_ELSE,
+			CMD_IF( IS_NEAR( 120 ) ),
+				CMD_ATCK( 0x2400 ),
+				CMD_IF( IS_GAUGE( 48 ) ),
+					CMD_SUB( 6 ),
+				CMD_ELSE,
+					CMD_SUB( 11 ),
+				CMD_ENDIF,
+			CMD_ELSE,
+				CMD_IF( IS_NEAR( 224 ) ),
+					CMD_SUB( 15 ),
+					ATCK_REQ( 0x0400 ),
+					CMD_IF( IS_GAUGE( 48 ) ),
+						CMD_SUB( 6 ),
+					CMD_ELSE,
+						CMD_SUB( 11 ),
+					CMD_ENDIF,
+				CMD_ELSE,
+					CMD_SUB( 8 ),
+				CMD_ENDIF,
+			CMD_ENDIF,
+		CMD_ENDIF,
+	CMD_ENDIF,
+	YOKE_ON,
+	GO_TAIKI, CMD_FILL,
+};

@@ -1,0 +1,232 @@
+; _in_exps: the run-time library's routine, as assembler.
+
+          .EXPORT __in_exps
+          .IMPORT __IFINFS
+          .IMPORT __IFNANS
+          .IMPORT __IFONES
+          .IMPORT __IFZEROS
+          .IMPORT __LOGE2S
+          .IMPORT __NIFONES
+          .IMPORT __in_ldexps
+          .SECTION P,CODE,ALIGN=4
+__in_exps:
+          sts.l pr,@-r15
+          add #-12,r15
+          mov r15,r3
+          add #8,r3
+          fmov fr4,@r3
+          mov #4,r0
+          mov #0,r4
+          fmov fr4,@(r0,r15)
+          mov.l @(4,r15),r3
+          cmp/pz r3
+          bt/s LC12A062
+          mov #8,r6
+          mov r6,r4
+LC12A062:
+          fldi0 fr3
+          fcmp/eq fr3,fr4
+          mov.l LC12A188,r5
+          bf/s LC12A072
+          mov #1,r7
+          mov #4,r2
+          bra LC12A088
+          or r2,r4
+LC12A072:
+          mov.l @(4,r15),r1
+          mov.l LC12A18C,r3
+          and r3,r1
+          cmp/eq r5,r1
+          bf LC12A082
+          mov #2,r1
+          bra LC12A088
+          or r1,r4
+LC12A082:
+          fcmp/eq fr4,fr4
+          bt LC12A088
+          or r7,r4
+LC12A088:
+          mov r4,r0
+          tst r0,r7
+          bt LC12A094
+          mov.l LC12A190,r3
+          bra LC12A0C0
+          nop
+LC12A094:
+          mov #4,r3
+          mov.l LC12A194,r7
+          tst r0,r3
+          bt LC12A0A6
+          fmov @r7,fr0
+          add #12,r15
+          lds.l @r15+,pr
+          rts
+          nop
+LC12A0A6:
+          mov r15,r3
+          add #8,r3
+          mov.l @r3,r2
+          mov #-23,r3
+          mov #15,r1
+          and r5,r2
+          shad r3,r2
+          add #-127,r2
+          cmp/ge r1,r2
+          bf LC12A0D6
+          tst r0,r6
+          bt LC12A0CA
+          mov.l LC12A198,r3
+LC12A0C0:
+          fmov @r3,fr0
+          add #12,r15
+          lds.l @r15+,pr
+          rts
+          nop
+LC12A0CA:
+          mov.l LC12A19C,r0
+          fmov @r0,fr0
+          add #12,r15
+          lds.l @r15+,pr
+          rts
+          nop
+LC12A0D6:
+          mov.l LC12A1A0,r3
+          mov #8,r0
+          fmov @(r0,r15),fr1
+          mov #4,r0
+          fmov @r3,fr3
+          mov.l LC12A1A4,r4
+          fmul fr3,fr1
+          mov.l LC12A1A8,r2
+          fmov fr1,@(r0,r15)
+          mov.l @(4,r15),r6
+          and r6,r4
+          and r5,r6
+          cmp/ge r2,r6
+          bt LC12A0FE
+          ftrc fr1,fpul
+          sts fpul,r0
+          lds r0,fpul
+          mov #4,r0
+          float fpul,fr2
+          fmov fr2,@(r0,r15)
+LC12A0FE:
+          mov.l @(4,r15),r3
+          mov #4,r0
+          fmov fr1,fr3
+          or r4,r3
+          mov.l r3,@(4,r15)
+          mov r15,r3
+          fmov @(r0,r15),fr0
+          fsub fr0,fr3
+          ftrc fr0,fpul
+          fmov fr3,@r15
+          mov.l @r3,r2
+          mov #-23,r3
+          and r2,r5
+          shad r3,r5
+          mov #-1,r2
+          add #-127,r5
+          cmp/ge r2,r5
+          bf/s LC12A146
+          sts fpul,r4
+          mov r15,r1
+          mov.l @r1,r0
+          mov.l LC12A1A4,r3
+          tst r3,r0
+          bt LC12A13A
+          fmov @r7,fr2
+          fmov @r15,fr3
+          fadd fr3,fr2
+          fmov fr2,@r15
+          bra LC12A146
+          add #-1,r4
+LC12A13A:
+          mov.l LC12A1AC,r1
+          add #1,r4
+          fmov @r15,fr3
+          fmov @r1,fr2
+          fadd fr3,fr2
+          fmov fr2,@r15
+LC12A146:
+          mov.l LC12A1B0,r3
+          mov #6,r7
+          fmov @r15,fr3
+          mov r7,r5
+          fmov @r3,fr1
+          mov.l LC12A1B4,r6
+          fmul fr3,fr1
+          fmov @r6+,fr4
+LC12A156:
+          fmov @r6+,fr3
+          add #-1,r5
+          fmov fr1,fr0
+          cmp/pl r5
+          fmac fr0,fr4,fr3
+          bt/s LC12A156
+          fmov fr3,fr4
+          mov.l LC12A1B8,r6
+          mov r7,r5
+          fmov @r6+,fr5
+LC12A16A:
+          fmov @r6+,fr3
+          add #-1,r5
+          fmov fr1,fr0
+          cmp/pl r5
+          fmac fr0,fr5,fr3
+          bt/s LC12A16A
+          fmov fr3,fr5
+          mov.l LC12A1BC,r3
+          fmov fr5,fr6
+          jsr @r3
+          fdiv fr6,fr4
+          add #12,r15
+          lds.l @r15+,pr
+          rts
+          nop
+LC12A188:
+          .DATA.L H'7F800000
+LC12A18C:
+          .DATA.L H'7FFFFFFF
+LC12A190:
+          .DATA.L __IFNANS
+LC12A194:
+          .DATA.L __IFONES
+LC12A198:
+          .DATA.L __IFZEROS
+LC12A19C:
+          .DATA.L __IFINFS
+LC12A1A0:
+          .DATA.L Lrodata+H'38
+LC12A1A4:
+          .DATA.L H'80000000
+LC12A1A8:
+          .DATA.L H'4F800000
+LC12A1AC:
+          .DATA.L __NIFONES
+LC12A1B0:
+          .DATA.L __LOGE2S
+LC12A1B4:
+          .DATA.L Lrodata+H'0
+LC12A1B8:
+          .DATA.L Lrodata+H'1C
+LC12A1BC:
+          .DATA.L __in_ldexps
+          .SECTION C,DATA,ALIGN=4
+Lrodata:
+          .DATA.L H'35A9C374
+          .DATA.L H'385EE4EC
+          .DATA.L H'3A8B5575
+          .DATA.L H'3C5104F8
+          .DATA.L H'3DC3F6BF
+          .DATA.L H'3ED79043
+          .DATA.L H'3F579042
+          .DATA.L H'35A9C374
+          .DATA.L H'B85EE4EC
+          .DATA.L H'3A8B5575
+          .DATA.L H'BC5104F8
+          .DATA.L H'3DC3F6BF
+          .DATA.L H'BED79043
+          .DATA.L H'3F579042
+          .DATA.L H'3FB8AA3C
+          .END

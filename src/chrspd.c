@@ -1,0 +1,355 @@
+/* Each character's own speeds: its jumps' (straight up, forward and back), its walk's (for each way), its
+   step dashes' (x, y, gx and gy, for each way), its roll's (for each way) and its escape's. A file of
+   data alone, linked after stage_demo; chrmove.c's tables point to them. */
+#include "chrmove.h"
+
+/* character 00 */
+const JUMP_SPD_TBL pl00_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl00_walk_spd[2] = { -0x30000, 0x20000 } ;
+const Sint32 pl00_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x48000, 0x68000, -0x1000, -0x8000 } ;
+const Sint32 pl00_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl00_escape_spd = -0x60000 ;
+/* character 01 */
+const JUMP_SPD_TBL pl01_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl01_walk_spd[2] = { -0x33000, 0x22000 } ;
+const Sint32 pl01_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x48000, 0x68000, -0x1000, -0x8000 } ;
+const Sint32 pl01_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl01_escape_spd = -0x66000 ;
+/* character 02 */
+const JUMP_SPD_TBL pl02_jump_spd = { {
+	{ 0, 0xa3000, 0, -0x7000 },
+	{ -0x42000, 0xa0000, 0x500, -0x7000 },
+	{ 0x44000, 0xa5000, -0x500, -0x7000 },
+} } ;
+const Sint32 pl02_walk_spd[2] = { -0x40000, 0x30000 } ;
+const Sint32 pl02_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl02_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x40000, -0x1000, -0x8000 } ;
+const Sint32 pl02_escape_spd = -0x80000 ;
+/* character 03 */
+const JUMP_SPD_TBL pl03_jump_spd = { {
+	{ 0, 0x6e000, 0, -0x4800 },
+	{ -0x38000, 0x6c000, 0x500, -0x4800 },
+	{ 0x40000, 0x70000, -0x500, -0x4800 },
+} } ;
+const Sint32 pl03_walk_spd[2] = { -0x36000, 0x28000 } ;
+const Sint32 pl03_dash_spd[8] = { -0x68000, 0x38000, 0x1000, -0x8000, 0x68000, 0x38000, -0x1000, -0x8000 } ;
+const Sint32 pl03_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl03_escape_spd = -0x6c000 ;
+/* character 04 */
+const JUMP_SPD_TBL pl04_jump_spd = { {
+	{ 0, 0x74000, 0, -0x5800 },
+	{ -0x2a000, 0x70000, 0x500, -0x5800 },
+	{ 0x2c000, 0x78000, -0x500, -0x5800 },
+} } ;
+const Sint32 pl04_walk_spd[2] = { -0x28000, 0x18000 } ;
+const Sint32 pl04_dash_spd[8] = { -0x40000, 0x48000, 0x1000, -0x8000, 0x40000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl04_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl04_escape_spd = -0x50000 ;
+/* character 05 */
+const JUMP_SPD_TBL pl05_jump_spd = { {
+	{ 0, 0x60000, 0, -0x3000 },
+	{ -0x24000, 0x60000, 0x500, -0x3000 },
+	{ 0x26000, 0x62000, -0x500, -0x3000 },
+} } ;
+const Sint32 pl05_walk_spd[2] = { -0x20000, 0x16000 } ;
+const Sint32 pl05_dash_spd[8] = { -0x48000, 0x48000, 0x1000, -0x8000, 0x38000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl05_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl05_escape_spd = -0x40000 ;
+/* character 06 */
+const JUMP_SPD_TBL pl06_jump_spd = { {
+	{ 0, 0x6a000, 0, -0x4c00 },
+	{ -0x34000, 0x68000, 0x500, -0x4c00 },
+	{ 0x36000, 0x6a000, -0x500, -0x4c00 },
+} } ;
+const Sint32 pl06_walk_spd[2] = { -0x26000, 0x1a000 } ;
+const Sint32 pl06_dash_spd[8] = { -0x48000, 0x38000, 0x1000, -0x5800, 0x48000, 0x38000, -0x1000, -0x5800 } ;
+const Sint32 pl06_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl06_escape_spd = -0x4c000 ;
+/* character 07 */
+const JUMP_SPD_TBL pl07_jump_spd = { {
+	{ 0, 0xb2000, 0, -0x9000 },
+	{ -0x38000, 0xb0000, 0x500, -0x9000 },
+	{ 0x39800, 0xb4000, -0x500, -0x9000 },
+} } ;
+const Sint32 pl07_walk_spd[2] = { -0x24000, 0x1e000 } ;
+const Sint32 pl07_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl07_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl07_escape_spd = -0x48000 ;
+/* character 08 */
+const JUMP_SPD_TBL pl08_jump_spd = { {
+	{ 0, 0xc2000, 0, -0xa800 },
+	{ -0x50000, 0xc0000, 0x1000, -0xa800 },
+	{ 0x58000, 0xc4000, -0x1000, -0xa800 },
+} } ;
+const Sint32 pl08_walk_spd[2] = { -0x42000, 0x34000 } ;
+const Sint32 pl08_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl08_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl08_escape_spd = -0x84000 ;
+/* character 09 */
+const JUMP_SPD_TBL pl09_jump_spd = { {
+	{ 0, 0x76000, 0, -0x5800 },
+	{ -0x2a000, 0x72000, 0x500, -0x5800 },
+	{ 0x2c000, 0x7a000, -0x500, -0x5800 },
+} } ;
+const Sint32 pl09_walk_spd[2] = { -0x28000, 0x20000 } ;
+const Sint32 pl09_dash_spd[8] = { -0x48000, 0, 0x1000, 0, 0x58000, 0x20000, -0x1000, -0x4000 } ;
+const Sint32 pl09_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl09_escape_spd = -0x50000 ;
+/* character 10 */
+const JUMP_SPD_TBL pl0a_jump_spd = { {
+	{ 0, 0x93000, 0, -0x6000 },
+	{ -0x48000, 0x90000, 0x500, -0x6000 },
+	{ 0x50000, 0x96000, -0x500, -0x6000 },
+} } ;
+const Sint32 pl0a_walk_spd[2] = { -0x40000, 0x30000 } ;
+const Sint32 pl0a_dash_spd[8] = { -0x60000, 0x48000, 0x1000, -0x7800, 0x58000, 0, -0x1000, 0 } ;
+const Sint32 pl0a_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl0a_escape_spd = -0x80000 ;
+/* character 11 */
+const JUMP_SPD_TBL pl0b_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x6e000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl0b_walk_spd[2] = { -0x30000, 0x28000 } ;
+const Sint32 pl0b_dash_spd[8] = { -0x58000, 0x24000, 0x1000, -0x4000, 0x58000, 0x24000, -0x1000, -0x4000 } ;
+const Sint32 pl0b_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl0b_escape_spd = -0x60000 ;
+/* character 12 */
+const JUMP_SPD_TBL pl0c_jump_spd = { {
+	{ 0, 0x78000, 0, -0x5000 },
+	{ -0x38000, 0x75000, 0x500, -0x5000 },
+	{ 0x40000, 0x79000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl0c_walk_spd[2] = { -0x3e000, 0x2e000 } ;
+const Sint32 pl0c_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x50000, 0x44000, -0x1000, -0x8000 } ;
+const Sint32 pl0c_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl0c_escape_spd = -0x7c000 ;
+/* character 13 */
+const JUMP_SPD_TBL pl0d_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl0d_walk_spd[2] = { -0x31800, 0x21000 } ;
+const Sint32 pl0d_dash_spd[8] = { -0x58000, 0x48000, 0x1000, -0x8000, 0x58000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl0d_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl0d_escape_spd = -0x63000 ;
+/* character 14 */
+const JUMP_SPD_TBL pl0e_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl0e_walk_spd[2] = { -0x30000, 0x20000 } ;
+const Sint32 pl0e_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl0e_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl0e_escape_spd = -0x60000 ;
+/* character 15 */
+const JUMP_SPD_TBL pl0f_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl0f_walk_spd[2] = { -0x30000, 0x20000 } ;
+const Sint32 pl0f_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x48000, 0x68000, -0x1000, -0x8000 } ;
+const Sint32 pl0f_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl0f_escape_spd = -0x60000 ;
+/* character 16 */
+const JUMP_SPD_TBL pl10_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl10_walk_spd[2] = { -0x30000, 0x20000 } ;
+const Sint32 pl10_dash_spd[8] = { -0x58000, 0x20000, 0x1000, -0x3000, 0x58000, 0x20000, -0x1000, -0x3000 } ;
+const Sint32 pl10_roll_spd[2] = { -0x60000, 0x48000 } ;
+const Sint32 pl10_escape_spd = -0x60000 ;
+/* character 17 */
+const JUMP_SPD_TBL pl11_jump_spd = { {
+	{ 0, 0x76000, 0, -0x5800 },
+	{ -0x30000, 0x72000, 0x500, -0x5800 },
+	{ 0x32000, 0x7a000, -0x500, -0x5800 },
+} } ;
+const Sint32 pl11_walk_spd[2] = { -0x28000, 0x20000 } ;
+const Sint32 pl11_dash_spd[8] = { -0x60000, 0, 0x1000, 0, 0x58000, 0x34800, -0x1000, -0x4800 } ;
+const Sint32 pl11_roll_spd[2] = { -0x58000, 0x48000 } ;
+const Sint32 pl11_escape_spd = -0x50000 ;
+/* character 18 */
+const JUMP_SPD_TBL pl12_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl12_walk_spd[2] = { -0x33000, 0x22000 } ;
+const Sint32 pl12_dash_spd[8] = { -0x68000, 0x3a000, 0x1000, -0x8000, 0x68000, 0x3a000, -0x1000, -0x8000 } ;
+const Sint32 pl12_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl12_escape_spd = -0x60000 ;
+/* character 19 */
+const JUMP_SPD_TBL pl13_jump_spd = { {
+	{ 0, 0x74000, 0, -0x5800 },
+	{ -0x2a000, 0x70000, 0x500, -0x5800 },
+	{ 0x2c000, 0x78000, -0x500, -0x5800 },
+} } ;
+const Sint32 pl13_walk_spd[2] = { -0x28000, 0x18000 } ;
+const Sint32 pl13_dash_spd[8] = { -0x58000, 0x24000, 0x1000, -0x4000, 0x58000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl13_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl13_escape_spd = -0x60000 ;
+/* character 20 */
+const JUMP_SPD_TBL pl14_jump_spd = { {
+	{ 0, 0xb2000, 0, -0x9000 },
+	{ -0x38000, 0xb0000, 0x500, -0x9000 },
+	{ 0x39800, 0xb4000, -0x500, -0x9000 },
+} } ;
+const Sint32 pl14_walk_spd[2] = { -0x40000, 0x30000 } ;
+const Sint32 pl14_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl14_dash_spd[8] = { -0x68000, 0x20000, 0x1000, -0x3c00, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl14_escape_spd = -0x80000 ;
+/* character 21 */
+const JUMP_SPD_TBL pl15_jump_spd = { {
+	{ 0, 0x6e000, 0, -0x4800 },
+	{ -0x38000, 0x6c000, 0x500, -0x4800 },
+	{ 0x40000, 0x70000, -0x500, -0x4800 },
+} } ;
+const Sint32 pl15_walk_spd[2] = { -0x36000, 0x28000 } ;
+const Sint32 pl15_dash_spd[8] = { -0x58000, 0x48000, 0x1000, -0x8000, 0x58000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl15_roll_spd[2] = { -0x60000, 0x48000 } ;
+const Sint32 pl15_escape_spd = -0x60000 ;
+/* character 22 */
+const JUMP_SPD_TBL pl16_jump_spd = { {
+	{ 0, 0x78000, 0, -0x5000 },
+	{ -0x38000, 0x75000, 0x500, -0x5000 },
+	{ 0x40000, 0x79000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl16_walk_spd[2] = { -0x24000, 0x1e000 } ;
+const Sint32 pl16_dash_spd[8] = { -0x48000, 0, 0x1000, 0, 0x48000, 0, -0x1000, 0 } ;
+const Sint32 pl16_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl16_escape_spd = -0x60000 ;
+/* character 23 */
+const JUMP_SPD_TBL pl17_jump_spd = { {
+	{ 0, 0x76000, 0, -0x5800 },
+	{ -0x2a000, 0x72000, 0x500, -0x5800 },
+	{ 0x2c000, 0x7a000, -0x500, -0x5800 },
+} } ;
+const Sint32 pl17_walk_spd[2] = { -0x28000, 0x20000 } ;
+const Sint32 pl17_dash_spd[8] = { -0x48000, 0, 0x1000, 0, 0x48000, 0, -0x1000, 0 } ;
+const Sint32 pl17_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl17_escape_spd = -0x60000 ;
+/* character 24 */
+const JUMP_SPD_TBL pl18_jump_spd = { {
+	{ 0, 0x74000, 0, -0x5800 },
+	{ -0x2a000, 0x70000, 0x500, -0x5800 },
+	{ 0x2c000, 0x78000, -0x500, -0x5800 },
+} } ;
+const Sint32 pl18_walk_spd[2] = { -0x26000, 0x1a000 } ;
+const Sint32 pl18_dash_spd[8] = { -0x48000, 0x48000, 0x1000, -0x8000, 0x48000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl18_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl18_escape_spd = -0x60000 ;
+/* character 25 */
+const JUMP_SPD_TBL pl19_jump_spd = { {
+	{ 0, 0x6e000, 0, -0x4800 },
+	{ -0x38000, 0x6c000, 0x500, -0x4800 },
+	{ 0x40000, 0x70000, -0x500, -0x4800 },
+} } ;
+const Sint32 pl19_walk_spd[2] = { -0x32000, 0x26000 } ;
+const Sint32 pl19_dash_spd[8] = { -0x5c000, 0xc000, 0x1000, -0x2000, 0x58000, 0x28000, -0x1000, -0x5000 } ;
+const Sint32 pl19_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl19_escape_spd = -0x60000 ;
+/* character 26 */
+const JUMP_SPD_TBL pl1a_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl1a_walk_spd[2] = { -0x28000, 0x18000 } ;
+const Sint32 pl1a_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl1a_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl1a_escape_spd = -0x60000 ;
+/* character 27 */
+const JUMP_SPD_TBL pl1b_jump_spd = { {
+	{ 0, 0xa3000, 0, -0x7000 },
+	{ -0x42000, 0xa0000, 0x500, -0x7000 },
+	{ 0x44000, 0xa5000, -0x500, -0x7000 },
+} } ;
+const Sint32 pl1b_walk_spd[2] = { -0x33000, 0x22000 } ;
+const Sint32 pl1b_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl1b_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl1b_escape_spd = -0x60000 ;
+/* character 28 */
+const JUMP_SPD_TBL pl1c_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x6e000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl1c_walk_spd[2] = { -0x30000, 0x28000 } ;
+const Sint32 pl1c_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl1c_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl1c_escape_spd = -0x60000 ;
+/* character 29 */
+const JUMP_SPD_TBL pl1d_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl1d_walk_spd[2] = { -0x33000, 0x22000 } ;
+const Sint32 pl1d_dash_spd[8] = { -0x58000, 0x48000, 0x1000, -0x8000, 0x58000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl1d_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl1d_escape_spd = -0x60000 ;
+/* character 30 */
+const JUMP_SPD_TBL pl1e_jump_spd = { {
+	{ 0, 0xb2000, 0, -0x9000 },
+	{ -0x38000, 0xb0000, 0x500, -0x9000 },
+	{ 0x39800, 0xb4000, -0x500, -0x9000 },
+} } ;
+const Sint32 pl1e_walk_spd[2] = { -0x3e000, 0x2e000 } ;
+const Sint32 pl1e_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl1e_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl1e_escape_spd = -0x60000 ;
+/* character 31 */
+const JUMP_SPD_TBL pl1f_jump_spd = { {
+	{ 0, 0xc2000, 0, -0xa800 },
+	{ -0x50000, 0xc0000, 0x1000, -0xa800 },
+	{ 0x58000, 0xc4000, -0x1000, -0xa800 },
+} } ;
+const Sint32 pl1f_walk_spd[2] = { -0x42000, 0x34000 } ;
+const Sint32 pl1f_dash_spd[8] = { -0x68000, 0, 0x1000, 0, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl1f_roll_spd[2] = { -0x60000, 0x60000 } ;
+const Sint32 pl1f_escape_spd = -0x84000 ;
+/* character 32 */
+const JUMP_SPD_TBL pl20_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x30000, 0x70000, 0x500, -0x5000 },
+	{ 0x38000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl20_walk_spd[2] = { -0x38000, 0x30000 } ;
+const Sint32 pl20_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x68000, 0x48000, -0x1000, -0x8000 } ;
+const Sint32 pl20_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl20_escape_spd = -0x70000 ;
+/* character 33 */
+const JUMP_SPD_TBL pl21_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl21_walk_spd[2] = { -0x30000, 0x20000 } ;
+const Sint32 pl21_dash_spd[8] = { -0x68000, 0x38000, 0x1000, -0x7000, 0x48000, 0x58000, -0x1000, -0x7000 } ;
+const Sint32 pl21_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl21_escape_spd = -0x60000 ;
+/* character 34 */
+const JUMP_SPD_TBL pl22_jump_spd = { {
+	{ 0, 0x72000, 0, -0x5000 },
+	{ -0x38000, 0x70000, 0x500, -0x5000 },
+	{ 0x40000, 0x74000, -0x500, -0x5000 },
+} } ;
+const Sint32 pl22_walk_spd[2] = { -0x30000, 0x20000 } ;
+const Sint32 pl22_dash_spd[8] = { -0x68000, 0x48000, 0x1000, -0x8000, 0x48000, 0x68000, -0x1000, -0x8000 } ;
+const Sint32 pl22_roll_spd[2] = { -0x48000, 0x60000 } ;
+const Sint32 pl22_escape_spd = -0x60000 ;

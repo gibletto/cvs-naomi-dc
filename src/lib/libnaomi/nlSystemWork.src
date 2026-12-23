@@ -1,0 +1,94 @@
+; nlSystemWork: the library's work, which GBR holds while it runs, 0x64 bytes on a cache line: the
+; palette's flag and mode, the routines and draw table chosen for the lights, the clip distances,
+; the vertex and light buffers and the write pointers of the lists.
+
+          .SECTION  B,DATA,ALIGN=32
+          .EXPORT   _NLSystemWork_
+          .EXPORT   _PaletteChangeFlag
+          .EXPORT   _PaletteMode
+          .EXPORT   _PaletteOffset
+          .EXPORT   _NbPalette
+          .EXPORT   _nl_vertex_depth
+          .EXPORT   _PaletteGroup
+          .EXPORT   _DrawFuncTable
+          .EXPORT   _ScreenTransFunc
+          .EXPORT   _LightTransFunc
+          .EXPORT   _nl_Palette_lst
+          .EXPORT   _nl_nearClipDist
+          .EXPORT   _nl_farClipDist
+          .EXPORT   _nl_invNearClipDist
+          .EXPORT   _nl_scale_factor
+          .EXPORT   _nl_vertex_ptr
+          .EXPORT   _nl_vertex_end_ptr
+          .EXPORT   _nl_vertex_work
+          .EXPORT   _nl_lit_ptr
+          .EXPORT   _nl_lit_end_ptr
+          .EXPORT   _nl_lit_work
+          .EXPORT   _nl_model_buff_flag
+          .EXPORT   _OpaqueWritePtr
+          .EXPORT   _OpaqueModifireVolumeWritePtr
+          .EXPORT   _TranslucentWritePtr
+          .EXPORT   _TranslucentModifireVolumeWritePtr
+          .EXPORT   _PunchThroughWritePtr
+          .EXPORT   _PunchThroughModifireVolumeWritePtr
+          .EXPORT   _nlDiffuseColor
+
+_NLSystemWork_:
+_PaletteChangeFlag:
+          .RES.B    1
+_PaletteMode:
+          .RES.B    1
+_PaletteOffset:
+          .RES.W    1
+_NbPalette:
+          .RES.W    1
+_nl_vertex_depth:
+          .RES.W    1
+_PaletteGroup:
+          .RES.L    1
+_DrawFuncTable:
+          .RES.L    1
+_ScreenTransFunc:
+          .RES.L    1
+_LightTransFunc:
+          .RES.L    1
+_nl_Palette_lst:
+          .RES.L    1
+_nl_nearClipDist:
+          .RES.L    1
+_nl_farClipDist:
+          .RES.L    1
+_nl_invNearClipDist:
+          .RES.L    1
+_nl_scale_factor:
+          .RES.L    1
+_nl_vertex_ptr:
+          .RES.L    1
+_nl_vertex_end_ptr:
+          .RES.L    1
+_nl_vertex_work:
+          .RES.L    1
+_nl_lit_ptr:
+          .RES.L    1
+_nl_lit_end_ptr:
+          .RES.L    1
+_nl_lit_work:
+          .RES.L    1
+_nl_model_buff_flag:
+          .RES.L    1
+_OpaqueWritePtr:
+          .RES.L    1
+_OpaqueModifireVolumeWritePtr:
+          .RES.L    1
+_TranslucentWritePtr:
+          .RES.L    1
+_TranslucentModifireVolumeWritePtr:
+          .RES.L    1
+_PunchThroughWritePtr:
+          .RES.L    1
+_PunchThroughModifireVolumeWritePtr:
+          .RES.L    1
+_nlDiffuseColor:
+          .RES.L    1
+
+          .END

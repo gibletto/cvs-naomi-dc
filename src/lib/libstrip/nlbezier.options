@@ -1,0 +1,1 @@
+-cpu=sh3e -double=float -endian=little -optimize=1 -size

@@ -1,0 +1,28 @@
+/* The test program's main(): the set-up, then the test menus once each vertical blank. */
+#include "nl.h"
+#include "libc.h"
+#include "system.h"
+#include "work.h"
+#include "test.h"
+
+/****************************************************************/
+void main( void )
+{
+	system_init( 1 ) ;
+	Sys = &SystemWork ;
+	memset( Sys, 0, SYS_HALF ) ;
+	while( 1 ){
+		book_coin_ck() ;
+		if( !SystemSleep ) test_main() ;
+		nlWaitVSync() ;
+	}
+}
+
+/*==============================================================*/
+/*			The vertical blank interrupt's routine				*/
+/*==============================================================*/
+Sint32 vblank_func( void )
+{
+	vsync_flag = 1 ;
+	return 0 ;
+}
