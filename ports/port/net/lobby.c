@@ -649,6 +649,14 @@ void lobby_meet_end(void) {
     meet_from = meet_retry = 0;
 }
 
+void lobby_meet_leave(void) {
+    if (meet_id[0] != 0) {
+        link_close(meet_sock);
+        meet_sock = NULL;
+        meet_over = 1;
+    }
+}
+
 static double login_ms(void) {
     const char* e = getenv("CVSPRO_LOGIN_MS");        /* tests: sooner */
     return e != NULL ? atof(e) : LOGIN_MS;
@@ -710,6 +718,14 @@ int lobby_meet_way(const char** relay, const char** ticket) {
     *relay = relay_at;
     *ticket = relay_ticket;
     return meet_over && way == 0 ? -1 : way;
+}
+
+int lobby_meet_direct(void) {
+    return way == 1 && way_ask == 0;
+}
+
+int lobby_meet_slow(double ms) {
+    return ms > (way == 1 ? 6000 : 20000);      /* directly it takes a second or two */
 }
 
 int lobby_meet_asks(void) {

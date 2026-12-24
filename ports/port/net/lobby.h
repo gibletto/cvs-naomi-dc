@@ -67,9 +67,12 @@ int lobby_meeting(void);                    /* this session came from the lobby 
 int lobby_meet_host(void);
 const char* lobby_meet_name(void);
 void lobby_meet_end(void);
+void lobby_meet_leave(void);                /* it won't start: the other player hears so now, not once the message here is read */
 /* how the two connect, known before the session: 0 not yet, 1 directly (both chose it), 2 through the relay at relay with
    ticket, -1 not at all (lobby_note) */
 int lobby_meet_way(const char** relay, const char** ticket);
+int lobby_meet_direct(void);                /* they connect directly by choice, so the relay could be used instead */
+int lobby_meet_slow(double ms);             /* connecting for ms is long enough to say something */
 /* the relay is off, and they can only play directly: 1 when this player has to say (lobby_meet_agree, or lobby_meet_end
    for no), 2 while the other does */
 int lobby_meet_asks(void);
