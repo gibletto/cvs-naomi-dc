@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Capcom vs. SNK Pro
+Comment=The arcade game and the Dreamcast version
+Exec=cvspro
+Icon=cvspro
+Categories=Game;
+Terminal=false

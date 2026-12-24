@@ -1,0 +1,9 @@
+pl17	pl17_sp53	ef_bomb_set( w, ( Rnd() & 15 ) - 59, ( Rnd() & 15 ) + 77 ) ;	{ Uint32 rnd = Rnd() ; ef_bomb_set( w, ( Rnd() & 15 ) - 59, ( rnd & 15 ) + 77 ) ; }	1
+pl17	pl17_sp53	ef_bomb_set( w, ( Rnd() & 15 ) - 59, 77 - ( Rnd() & 15 ) ) ;	{ Uint32 rnd = Rnd() ; ef_bomb_set( w, ( Rnd() & 15 ) - 59, 77 - ( rnd & 15 ) ) ; }	1
+pl17	pl17_sp53	ef_bomb_set( w, -59 - ( Rnd() & 15 ), ( Rnd() & 15 ) + 77 ) ;	{ Uint32 rnd = Rnd() ; ef_bomb_set( w, -59 - ( Rnd() & 15 ), ( rnd & 15 ) + 77 ) ; }	1
+pl17	pl17_sp53	ef_bomb_set( w, -59 - ( Rnd() & 15 ), 77 - ( Rnd() & 15 ) ) ;	{ Uint32 rnd = Rnd() ; ef_bomb_set( w, -59 - ( Rnd() & 15 ), 77 - ( rnd & 15 ) ) ; }	1
+pshl10_part	pshl10_part_flame_mov	dx = pshl10_part_tbl[0].key[no = w->routine_1].scale_x	no = w->routine_1 ; dx = pshl10_part_tbl[0].key[no].scale_x	1
+pshl10_part2	pshl10_part2_flame_mov	dx = pshl10_part2_tbl[0].key[no = w->routine_1].scale_x	no = w->routine_1 ; dx = pshl10_part2_tbl[0].key[no].scale_x	1
+pshl11_part	pshl11_part_flame_mov	dx = pshl11_part_tbl[0].key[no = w->routine_1].scale_x	no = w->routine_1 ; dx = pshl11_part_tbl[0].key[no].scale_x	1
+pshl1f_part	pshl1f_part_flame_mov	dx = pshl1f_part_tbl[0].key[no = w->routine_1].scale_x	no = w->routine_1 ; dx = pshl1f_part_tbl[0].key[no].scale_x	1
+st07_05	st07_05_init	part_cel_set( w, &st07_05_cel[id], &st07_05_pos[id = w->id].scale ) ;	id = w->id ; part_cel_set( w, &st07_05_cel[id], &st07_05_pos[id].scale ) ;	1

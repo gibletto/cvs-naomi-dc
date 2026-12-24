@@ -1,0 +1,11 @@
+buAnalyzeBackupFileImage	the arcade's VMS card (vms.c): its tasks start from a slot that buInit's callback marks as a card, and the port's buInit (a stub) marks none
+buDeleteFile	the arcade's VMS card, as above
+buGetDiskFree	the arcade's VMS card, as above
+buGetFileInfo	the arcade's VMS card, as above
+buGetFileSize	the arcade's VMS card, as above
+buIsExistFile	the arcade's VMS card, as above
+buLoadFile	the arcade's VMS card, as above
+buMakeBackupFileImage	the arcade's VMS card, as above
+buMountDisk	the arcade's VMS card, as above
+buSaveFile	the arcade's VMS card, as above
+buUnmount	the arcade's VMS card, as above

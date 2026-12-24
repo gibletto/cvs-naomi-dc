@@ -1,0 +1,110 @@
+name: Build
+
+# Builds the ports for Windows, Linux and the MiSTer, and checks what of the decomp can be checked without the game's
+# files: the ROM-exact builds can't run here, as SHC and Sega's SDK libraries can't be redistributed.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  decomp:
+    name: Decomp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check
+        run: python3 -I .github/tree_check.py
+
+  mister:
+    name: MiSTer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: sh ports/tools/mister/build.sh "${GITHUB_SHA::7}" dist
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mister
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        run: sh ports/tools/linux/build.sh "${GITHUB_SHA::7}" dist
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: linux
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  pc:
+    name: Windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      SDL3_VERSION: 3.4.22
+      SDL3_SHA256: ae41d22d9ce52214e9d691415caaa1205d9e3eedd0a903a87b0202dba73975c0
+    defaults:
+      run:
+        shell: msys2 {0}
+        working-directory: ports
+    steps:
+      - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+        with:
+          msystem: MINGW32
+          update: false
+          install: >-
+            mingw-w64-i686-gcc
+            mingw-w64-i686-cmake
+            mingw-w64-i686-ninja
+            mingw-w64-i686-python
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get SDL3
+        working-directory: .
+        run: |
+          curl -fsSL -o sdl3.tar.gz "https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-devel-$SDL3_VERSION-mingw.tar.gz"
+          echo "$SDL3_SHA256  sdl3.tar.gz" | sha256sum -c
+          dir="$(cygpath -u "$RUNNER_TEMP")/sdl3"
+          mkdir -p "$dir"
+          tar -xzf sdl3.tar.gz -C "$dir" --strip-components=1
+          rm sdl3.tar.gz
+
+      # MSYS2's packages aren't pinned: their versions, so that a cvspro.exe unlike another build's can be explained
+      - name: The toolchain's versions
+        run: pacman -Q | grep -E '^mingw-w64-i686-(gcc|gcc-libs|binutils|crt|headers|winpthreads|libwinpthread|cmake|ninja)(-git)? ' || pacman -Q
+
+      - name: Build
+        run: |
+          cmake -G Ninja -B build -DCMAKE_C_COMPILER=gcc -DCMAKE_PREFIX_PATH="$(cygpath -m "$RUNNER_TEMP")/sdl3/i686-w64-mingw32"
+          sh tools/ninja_check.sh build

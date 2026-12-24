@@ -1,0 +1,229 @@
+/*
+ * nl_sprite.c  The NAOMI library's sprites (libspr): a common texture's rectangle, anchored, zoomed
+ * and turned in screen space
+ */
+
+#include <math.h>
+
+#include "naomi_host.h"
+#include "nl_port.h"
+#include "prof.h"
+
+typedef struct {
+    int32_t sprno;
+    float x, y, z;
+    float zm_x, zm_y;
+    float u0, v0, u1, v1;
+    int32_t ang;
+    float trnsl;
+    int32_t listType;
+    int32_t attr;
+    int32_t base_color;
+    int32_t offset_color;
+    int32_t reserved[4];
+} NLsprarg;
+
+/* attr */
+#define NLSPR_DISP_MASK     0x0000000F  /* bits 0-1 across (1 left, 2 centre, 3 right), 2-3 down */
+#define NLSPR_FLIP_H        0x00000010
+#define NLSPR_FLIP_V        0x00000020
+#define NLSPR_DEPTH_SHIFT   8           /* 0 for greater */
+#define NLSPR_FOG_EBL       0x00000800
+#define NLSPR_BILINEAR      0x00001000
+#define NLSPR_FADE          0x00002000
+#define NLSPR_SUPERSAMPLE   0x00010000
+#define NLSPR_COLORSET      0x00020000
+
+/* listType */
+#define NLSPR_LISTTYPE_OPAQUE 0
+
+static int max_spr = NL_MAX_TEX;
+static float screen_x = 1.0f, screen_y = 1.0f;     /* 640 and 480 over the imaginary screen's size */
+
+void nlInitSprite(int* work, int nbLoadSpr, int nbMaxSpr) {
+    (void)work;
+    (void)nbLoadSpr;
+    max_spr = nbMaxSpr < NL_MAX_TEX ? nbMaxSpr : NL_MAX_TEX;
+}
+
+void nlSpriteSetImaginaryScreenSize(float w, float h) {
+    screen_x = 640.0f / w;
+    screen_y = 480.0f / h;
+}
+
+int nlSpriteLoadTextureOnce(const NLthd* thd, const int32_t* pal, int i) {
+    int index = nl_tex_offset + i;
+    NL_TEX* t;
+    if (index < 0 || index >= NL_MAX_TEX) {
+        return 1;
+    }
+    t = &nl_tex[index];
+    if (!nl_tex_take(index, &thd[i])) {
+        return 1;
+    }
+    t->palette = pal != NULL ? pal[i] : 0;
+    return 0;
+}
+
+int nlSpriteLoadTexture(const NLthd* thd, const int32_t* pal) {
+    int i, r = 0;
+    for (i = 0; thd[i].type != -1; i++) {
+        r |= nlSpriteLoadTextureOnce(thd, pal, i);
+    }
+    return r;
+}
+
+int nlSpriteFreeTexture(const NLthd* thd, const int32_t* pal) {
+    int i;
+    (void)pal;
+    for (i = 0; thd[i].type != -1; i++) {
+        if (nl_tex_offset + i < NL_MAX_TEX) {
+            nl_tex_let_go(nl_tex_offset + i);
+        }
+    }
+    return 0;
+}
+
+/* the number counts from the offset */
+int nlSpriteChangePalette(int index, int bank) {
+    int old;
+    index += nl_tex_offset;
+    if (index < 0 || index >= NL_MAX_TEX) {
+        return 0;
+    }
+    old = nl_tex[index].palette;
+    nl_tex[index].palette = bank;
+    return old;
+}
+
+static int has_alpha(const NL_TEX* t) {
+    switch (t->tex.format) {
+    case RD_RGB565:
+        return 0;
+    default:
+        return 1;   /* the palettes are 4444 */
+    }
+}
+
+/* nlSpriteF2C: cut, not rounded, and full for what is past either end, below 0 too */
+static uint32_t spr_byte(float f) {
+    f *= 255.0f;
+    return f > -1.0f && f < 256.0f ? (uint32_t)(int)f : 255;
+}
+
+static int spr_put(const NLsprarg* a);
+
+int nlSprPut(const NLsprarg* a) {
+    PROF_START(t0);
+    int r = spr_put(a);
+    PROF_STOP(PZ_NL_SPRITE, t0);
+    return r;
+}
+
+static int spr_put(const NLsprarg* a) {
+    static const float corner[4][2] = { { 1, 1 }, { 3, 1 }, { 3, 3 }, { 1, 3 } };
+    NL_TEX* t;
+    RD_STATE s = { 0 };
+    RD_VTX v[4];
+    float sx = screen_x, sy = screen_y;
+    float hw, hh, ah, av, c, sn, trnsl, u0 = a->u0, v0 = a->v0, u1 = a->u1, v1 = a->v1, z;
+    uint32_t base, offset = 0;
+    int i, translucent, depth;
+
+    if (a->sprno >= max_spr) {
+        return -1;
+    }
+    if (a->sprno < 0 || !nl_tex[a->sprno].loaded) {
+        return 0;
+    }
+    t = &nl_tex[a->sprno];
+    if (nl_trace) {
+        host_log("spr %d %dx%d type %X at %.1f,%.1f zoom %.3f,%.3f uv %.3f,%.3f-%.3f,%.3f attr %X list %d",
+                 a->sprno, t->tex.width, t->tex.height, t->type, a->x, a->y, a->zm_x, a->zm_y, a->u0, a->v0, a->u1,
+                 a->v1, a->attr, a->listType);
+    }
+    if (a->listType == NLSPR_LISTTYPE_OPAQUE) {
+        translucent = 0;
+    } else if (a->listType == 2 || a->listType == 4) {
+        translucent = 1;
+    } else {
+        translucent = a->trnsl < 1.0f || has_alpha(t);
+    }
+    trnsl = translucent ? a->trnsl : 1.0f;
+
+    hw = t->tex.width * a->zm_x * 0.5f;
+    hh = t->tex.height * a->zm_y * 0.5f;
+    if (a->attr & NLSPR_DISP_MASK) {
+        ah = (float)(a->attr & 3);
+        av = (float)(a->attr >> 2 & 3);
+    } else {
+        ah = av = 1.0f;
+    }
+    if ((a->ang & 0xffff) == 0) {
+        c = 1.0f;
+        sn = 0.0f;
+    } else {
+        c = cosf((a->ang & 0xffff) * (6.2831853f / 65536.0f));
+        sn = sinf((a->ang & 0xffff) * (6.2831853f / 65536.0f));
+    }
+    if (a->attr & NLSPR_FLIP_H) {
+        u0 = 1.0f - u0;
+        u1 = 1.0f - u1;
+    }
+    /* v runs up the texture: the game's cells are stored bottom row first */
+    if (!(a->attr & NLSPR_FLIP_V)) {
+        v0 = 1.0f - v0;
+        v1 = 1.0f - v1;
+    }
+
+    base = spr_byte(trnsl) << 24;
+    if (a->attr & NLSPR_FADE) {
+        base |= spr_byte(nl_fade_r) << 16 | spr_byte(nl_fade_g) << 8 | spr_byte(nl_fade_b);
+    } else if (a->attr & NLSPR_COLORSET) {
+        base |= (uint32_t)a->base_color;        /* a colour of 0 is black, not clear: stage 3's figures */
+    } else {
+        base |= 0xFFFFFF;
+    }
+    if (a->attr & NLSPR_COLORSET) {
+        offset = (uint32_t)a->offset_color;
+    }
+    z = a->z != 0.0f ? 1.0f / a->z : 0.0f;
+    for (i = 0; i < 4; i++) {
+        float dx = (corner[i][0] - ah) * hw, dy = (corner[i][1] - av) * hh;
+        v[i].x = (a->x + dx * c + dy * sn) * sx;
+        v[i].y = (a->y - dx * sn + dy * c) * sy;
+        v[i].z = z;
+        v[i].u = i == 0 || i == 3 ? u0 : u1;
+        v[i].v = i < 2 ? v0 : v1;
+        v[i].base = base;
+        v[i].offset = offset;
+    }
+
+    depth = a->attr >> NLSPR_DEPTH_SHIFT & 7;
+    s.list = translucent ? RD_TRANS : RD_OPAQUE;
+    s.depth = (uint8_t)(translucent || depth == 0 ? RD_GREATER : depth);
+    s.zwrite = !translucent;
+    s.src = RD_SRC_ALPHA;
+    s.dst = RD_INV_SRC_ALPHA;
+    if (translucent && a->listType != 4) {      /* 4, the punch-through list, keeps its own */
+        nl_trnsl_mode_get(&s.src, &s.dst);
+    }
+    s.shading = RD_MODULATE_ALPHA;
+    s.use_alpha = (uint8_t)translucent;
+    s.tex_alpha = 1;
+    s.bilinear = (a->attr & NLSPR_BILINEAR) != 0;
+    s.offset = (a->attr & NLSPR_COLORSET) != 0;
+    s.origin = RD_SPRITE;
+    s.fog = (uint8_t)(((a->attr & NLSPR_FOG_EBL) ? RD_FOG_TABLE : RD_FOG_NONE) | nl_gp_fog);
+    nl_tex_use(t);
+    s.tex = &t->tex;
+    s.palette = nl_palette_base(t, t->palette);
+    rd_quad(&s, v);
+    return 0;
+}
+
+void nl_sprite_state(void (*add)(void* p, size_t n, const char* name)) {
+    add(&max_spr, sizeof max_spr, "sprite max");
+    add(&screen_x, sizeof screen_x, "sprite screen_x");
+    add(&screen_y, sizeof screen_y, "sprite screen_y");
+}

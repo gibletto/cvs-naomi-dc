@@ -1,0 +1,51 @@
+--- a/core/rend/gles/gles.cpp
++++ b/core/rend/gles/gles.cpp
+@@ -1,5 +1,8 @@
+ #include "glcache.h"
+ #include "gles.h"
++#include "dojo/DojoSession.hpp"
++#include <string>
++#include <vector>
+ #include "hw/pvr/ta.h"
+ #ifndef LIBRETRO
+ #include "rend/gui.h"
+@@ -1414,10 +1417,39 @@
+ 	gles_term();
+ }
+ 
++// FC_SHOTS=folder, FC_SHOT_EVERY=n: the pictures of the first 4 of each n replay frames, by Dojo's frame number
++static void fc_shot()
++{
++	static const char *dir = getenv("FC_SHOTS");
++	static u32 every = getenv("FC_SHOT_EVERY") ? atoi(getenv("FC_SHOT_EVERY")) : 300;
++	if (dir == nullptr || *dir == 0 || !dojo.PlayMatch)
++		return;
++	u32 clock = dojo.FrameNumber;
++	if (clock % every >= 4)
++		return;
++	GlFramebuffer *fb = gl.ofbo.framebuffer.get();
++	if (fb == nullptr)
++		return;
++	int w = fb->getWidth(), h = fb->getHeight();
++	std::vector<u8> img(w * h * 3);
++	fb->bind(GL_READ_FRAMEBUFFER);
++	glPixelStorei(GL_PACK_ALIGNMENT, 1);
++	glReadPixels(0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, img.data());
++	std::string path = std::string(dir) + "/fc_" + std::to_string(clock) + ".ppm";
++	FILE *f = fopen(path.c_str(), "wb");
++	if (f == nullptr)
++		return;
++	fprintf(f, "P6\n%d %d\n255\n", w, h);
++	fwrite(img.data(), 1, img.size(), f);
++	fclose(f);
++}
++
+ bool OpenGLRenderer::Render()
+ {
+ 	saveCurrentFramebuffer();
+ 	renderFrame(pvrrc.framebufferWidth, pvrrc.framebufferHeight);
++	if (!pvrrc.isRTT)
++		fc_shot();
+ 	if (pvrrc.isRTT) {
+ 		restoreCurrentFramebuffer();
+ 		return false;

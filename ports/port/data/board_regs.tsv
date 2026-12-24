@@ -1,0 +1,13 @@
+wipe	*	obj_uv_begin( common_head->obj[8], common_head[7] ) ;	obj_uv_begin( common_head->obj[8], common_head->obj[8] ) ;	1
+sound	pl_speech	if( Sys->voice_type ) return ;	if( Sys->voice_type ) return 56 ;	1
+vib	vib_move	int no ;	int no = BY_PROGRAM( 2, 0 ) ;	1
+win_mes	win_mes_set	int n, key, chr, i ;	int n, key = 1, chr, i ;	1
+train_menu	TrainingMenuDisp	nlSetScaleFactor( obj_scale_max( &scale ) ) ;	nlSetScaleFactor( 8.0f ) ;	1
+net_mode	msg_win_main	if( ( w = Pull_work( NULL, 8, 0 ) ) == NULL ) return ;	if( ( w = Pull_work( NULL, 8, 0 ) ) == NULL ) return 0 ;	1
+net_sub	net_menu_again	if( ret == -1 ) return ;	if( ret == -1 ) return -1 ;	2
+net_mdm	match_IO_ready	return ;	return 0 ;	1
+replay_menu	replay_save_move	if( LoadBusyCheck() ) return ;	if( LoadBusyCheck() ) return 1 ;	1
+st03_05	st03_05_set	int i ;	int i = 0 ;	1
+opt_card	mc_card_move_0003	VEC3 pos ;	VEC3 pos = { 0.0f, 0.0f, 0.0f } ;	1
+replay_menu	gr_move0007	VEC3 pos ;	VEC3 pos = { 0.0f, 0.0f, 0.0f } ;	1
+bg	*	stage_set_tbl[stage_work.stage][stage_script_tbl[stage_work.stage][stage_work.script_idx]]() ;	( ( void ( * )( void * ) )stage_set_tbl[stage_work.stage][stage_script_tbl[stage_work.stage][stage_work.script_idx]] )( 0 ) ;	1

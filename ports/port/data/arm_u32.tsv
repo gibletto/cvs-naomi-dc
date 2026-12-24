@@ -1,0 +1,26 @@
+akebono	ake1_main	no = ( 20 - w->timer0 ) * 12.8f ;	no = sh_u32( ( 20 - w->timer0 ) * 12.8f ) ;	1
+back_color	back_color_tbl_set	r = bright_work.rate[1] * COL_R( back_col_tbl[i] ) ;	r = sh_u32( bright_work.rate[1] * COL_R( back_col_tbl[i] ) ) ;	3
+back_color	back_color_tbl_set	g = bright_work.rate[2] * COL_G( back_col_tbl[i] ) ;	g = sh_u32( bright_work.rate[2] * COL_G( back_col_tbl[i] ) ) ;	3
+back_color	back_color_tbl_set	b = bright_work.rate[3] * COL_B( back_col_tbl[i] ) ;	b = sh_u32( bright_work.rate[3] * COL_B( back_col_tbl[i] ) ) ;	3
+disp	pl_light_disp	len = alpha * w->tile.trnsl ;	len = sh_u32( alpha * w->tile.trnsl ) ;	4
+fog	fog_table_set	r = bright_work.rate[1] * FOG_COL( 0 ) ;	r = sh_u32( bright_work.rate[1] * FOG_COL( 0 ) ) ;	1
+fog	fog_table_set	g = bright_work.rate[2] * FOG_COL( 1 ) ;	g = sh_u32( bright_work.rate[2] * FOG_COL( 1 ) ) ;	1
+fog	fog_table_set	b = bright_work.rate[3] * FOG_COL( 2 ) ;	b = sh_u32( bright_work.rate[3] * FOG_COL( 2 ) ) ;	1
+hit	piyo_calc	w->stun_point = at_tbl->piyo_pnt * 0.5f + w->stun_point ;	w->stun_point = sh_u32( at_tbl->piyo_pnt * 0.5f + w->stun_point ) ;	1
+o_sub1	screen_in_ck	if( ( Uint16 )( scr.x + side ) > ( Uint16 )( range[0] + range[1] + 640.0f ) )	if( ( Uint16 )sh_u32( scr.x + side ) > ( Uint16 )sh_u32( range[0] + range[1] + 640.0f ) )	1
+o_sub1	screen_in_ck	if( ( Uint16 )( scr.y + range[1] ) > ( Uint16 )( range[0] + range[1] + 480.0f ) )	if( ( Uint16 )sh_u32( scr.y + range[1] ) > ( Uint16 )sh_u32( range[0] + range[1] + 480.0f ) )	1
+o_sub1	screen_lr_ck	if( ( Uint16 )( scr.x + side ) > ( Uint16 )( range[0] + range[1] + 640.0f ) )	if( ( Uint16 )sh_u32( scr.x + side ) > ( Uint16 )sh_u32( range[0] + range[1] + 640.0f ) )	1
+o_sub1	scr_in_y_ck	if( ( Uint16 )( scr.y + range[1] ) > ( Uint16 )( range[0] + range[1] + 480.0f ) )	if( ( Uint16 )sh_u32( scr.y + range[1] ) > ( Uint16 )sh_u32( range[0] + range[1] + 480.0f ) )	1
+sound	s3l_fade_move	if( s3l_max[S3L_SONG] < ( Uint8 )vol )	if( s3l_max[S3L_SONG] < ( Uint8 )sh_u32( vol ) )	1
+sound	s3l_fade_move	if( ( Uint8 )vol != s3l_now[S3L_SONG] )	if( ( Uint8 )sh_u32( vol ) != s3l_now[S3L_SONG] )	1
+sound	voice_fade_move	if( s3l_max[no] < ( Uint8 )vol )	if( s3l_max[no] < ( Uint8 )sh_u32( vol ) )	1
+sound	voice_fade_move	if( ( Uint8 )vol != s3l_now[no] )	if( ( Uint8 )sh_u32( vol ) != s3l_now[no] )	1
+sound	se_fade_move	if( pack_w[pack].vol_max < ( Uint8 )vol )	if( pack_w[pack].vol_max < ( Uint8 )sh_u32( vol ) )	1
+sound	se_fade_move	if( ( Uint8 )vol != pack_w[pack].vol_now )	if( ( Uint8 )sh_u32( vol ) != pack_w[pack].vol_now )	1
+st03_anm2	st03_anm2_disp	ms = w->timer0 * 16.666666f ;	ms = sh_u32( w->timer0 * 16.666666f ) ;	1
+st13_anm2	st13_anm2_fade	rgb[i].r = nlRoundOff( lw->col[i].x ) ;	rgb[i].r = sh_u32( nlRoundOff( lw->col[i].x ) ) ;	1
+st13_anm2	st13_anm2_fade	rgb[i].g = nlRoundOff( lw->col[i].y ) ;	rgb[i].g = sh_u32( nlRoundOff( lw->col[i].y ) ) ;	1
+st13_anm2	st13_anm2_fade	rgb[i].b = nlRoundOff( lw->col[i].z ) ;	rgb[i].b = sh_u32( nlRoundOff( lw->col[i].z ) ) ;	1
+sound	s3l_fade_move	s3l_now[S3L_SONG] = vol ;	s3l_now[S3L_SONG] = sh_u32( vol ) ;	1
+sound	voice_fade_move	s3l_now[no] = vol ;	s3l_now[no] = sh_u32( vol ) ;	1
+sound	se_fade_move	pack_w[pack].vol_now = vol ;	pack_w[pack].vol_now = sh_u32( vol ) ;	1

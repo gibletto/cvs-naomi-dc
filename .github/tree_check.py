@@ -13,7 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LISTS = ("cvs.sub", "cvstest.sub", "cvsdc.sub")
 # an object's folder under build\obj, and where its source is looked for
-FOLDERS = {"": ("src", "src/lib/*"), "test": ("src/test",), "dc": ("src/dc", "src/dc/lib/*", "src", "src/lib/*")}
+FOLDERS = {"": ("src", "src/lib/*"), "test": ("src/test",),
+           "dc": ("src/dc", "src/dc/lib/*", "src", "src/lib/*")}
 SOURCES = (".c", ".src", ".cpp")
 DATA = (".bin", ".chd", ".gdi", ".cdi", ".iso", ".cue", ".zip", ".7z", ".bmp", ".raw", ".adx", ".afs", ".pvr")
 BIG = 5 << 20
@@ -64,7 +65,8 @@ def main():
             linked += 1
             if source(FOLDERS[folder], parts[-1][:-4]) is None:
                 errors.append("%s: no source for %s" % (sub, words[1]))
-    tools = sorted({*ROOT.glob("tools/*.py"), *ROOT.glob(".github/*.py")})
+    tools = sorted({*ROOT.glob("tools/*.py"), *ROOT.glob(".github/*.py"), *ROOT.glob("ports/port/tools/*.py"),
+                    *ROOT.glob("ports/tools/**/*.py")})
     with tempfile.TemporaryDirectory() as tmp:
         for t in tools:
             try:

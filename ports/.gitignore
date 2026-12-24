@@ -1,0 +1,18 @@
+build/
+build-*/
+roms/
+disc/
+# an install, a run's folder and the packages, in the tree
+/install/
+/run/
+/dist/
+*.log
+__pycache__/
+# saves and shots
+eeprom.bin
+backup.bin
+vmu_save_*
+*.bmp
+# the lobby sign-in, and games it has not been sent
+lobby.key
+lobby.games

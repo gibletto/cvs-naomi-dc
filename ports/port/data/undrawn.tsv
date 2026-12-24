@@ -1,0 +1,6 @@
+sys_trans	SysTrans	( *func )() ;	if( trans_run( *func ) ) ( *func )() ;	1
+sys_trans	SysTrans	i = str_cnt ;	i = trans_undrawn ? 0 : str_cnt ;	1
+disp	wipe_move_disp	Work_move( 8 ) ;	Work_move( 8 ) ; if( trans_undrawn ) return ;	1
+stage_demo	*	static void st12_disp( void )	void st12_disp( void )	2
+vm_point	replay_load_disp	if( Sys->cnt_0 ) Sys->cnt_0 -- ;	if( Sys->cnt_0 ) Sys->cnt_0 -- ; if( trans_undrawn ) return ;	1
+train_menu	cmd_list_disp	rp_from_net = 0 ;	rp_from_net = 0 ; if( trans_undrawn ) return ;	1

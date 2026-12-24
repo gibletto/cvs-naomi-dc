@@ -1,0 +1,15 @@
+win_mes	win_mes_set	no_tbl = WIN_NO_TBL ;	no_tbl = BOARD_PTR( WIN_NO_TBL ) ;	1
+win_mes	win_mes_set	WIN_MES_TBL[chr]	BOARD_PTR( BOARD_PTR( WIN_MES_TBL )[chr] )	3
+win_mes	win_mes_set	WIN_LINES_TBL[chr]	BOARD_PTR( BOARD_PTR( WIN_LINES_TBL )[chr] )	3
+win_mes	win_message	win_mes_tbl[0]	BOARD_PTR( BOARD_PTR( win_mes_tbl )[0] )	3
+win_mes	win_message	win_mes_tbl[1]	BOARD_PTR( BOARD_PTR( win_mes_tbl )[1] )	3
+s_play	talk_msg	talk_data->msg[boss][no][page]	BOARD_PTR( BOARD_PTR( BOARD_PTR( talk_data->msg )[boss] )[no] )[page]	1
+s_play	talk_lines	talk_data->lines[boss][no][page]	BOARD_PTR( BOARD_PTR( BOARD_PTR( talk_data->lines )[boss] )[no] )[page]	1
+s_play	talk_pages	talk_data->pages[boss][no]	BOARD_PTR( BOARD_PTR( talk_data->pages )[boss] )[no]	1
+s_play	boss_talk	strcpy( str, msg[0] )	strcpy( str, BOARD_PTR( BOARD_PTR( msg )[0] ) )	4
+s_play	boss_talk	strcpy( str, msg[1] )	strcpy( str, BOARD_PTR( BOARD_PTR( msg )[1] ) )	4
+staff	ending_mes_disp	END_MES_TBL[Sys->r_no_5][Sys->cnt_1]	BOARD_PTR( BOARD_PTR( END_MES_TBL )[Sys->r_no_5] )[Sys->cnt_1]	1
+staff	ending_mes_disp	END_LINE_TBL[Sys->r_no_5][Sys->cnt_1]	BOARD_PTR( BOARD_PTR( END_LINE_TBL )[Sys->r_no_5] )[Sys->cnt_1]	1
+staff	ending_mes_disp	mes = tbl ;	mes = BOARD_PTR( tbl ) ;	1
+staff	ending_mes_disp	strcpy( str, *mes ) ;	strcpy( str, BOARD_PTR( *mes ) ) ;	1
+win_mes	win_mes_set	n = n & 7 ;	n = n & 7 ; if( BY_PROGRAM( Sys->country_flag, 0 ) && chr > 32 ) { static char *none[1] = { "" } ; mes_kind = 2 ; win_mes_tbl = none ; win_mes_lines = 1 ; win_mes_no = n ; return ; }	1

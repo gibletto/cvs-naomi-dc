@@ -1,0 +1,4 @@
+disp	pl_light_disp	len = nlRoundOff( fabs( shadow_vtx[0].y + -429.0f ) ) ;	len = sh_int( nlRoundOff( fabs( shadow_vtx[0].y + -429.0f ) ) ) ;	1
+disp	pl_light_disp	len = nlRoundOff( fabs( shadow_vtx[1].y + -429.0f ) ) ;	len = sh_int( nlRoundOff( fabs( shadow_vtx[1].y + -429.0f ) ) ) ;	1
+disp	pl_light_disp	len = nlRoundOff( fabs( shadow_vtx[2].y + -429.0f ) ) ;	len = sh_int( nlRoundOff( fabs( shadow_vtx[2].y + -429.0f ) ) ) ;	1
+disp	pl_light_disp	len = nlRoundOff( fabs( shadow_vtx[3].y + -429.0f ) ) ;	len = sh_int( nlRoundOff( fabs( shadow_vtx[3].y + -429.0f ) ) ) ;	1

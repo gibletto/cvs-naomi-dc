@@ -1,0 +1,13 @@
+sound	*	void CpSnd_st_vo_Req( Uint8 no )	void CpSnd_st_vo_Req( no ) Uint8 no ;	1
+sound	*	void sound_tbl_set( Uint8 no )	void sound_tbl_set( no ) Uint8 no ;	1
+sound	*	void sdStrVolumeSetN( Uint8 vol )	void sdStrVolumeSetN( vol ) Uint8 vol ;	1
+o_sub1	*	void RndSet( Uint16 seed )	void RndSet( seed ) Uint16 seed ;	1
+fog	*	void fog_init( Sint8 no )	void fog_init( no ) Sint8 no ;	1
+net_win	*	void tk_disp_dialog( Sint8 no )	void tk_disp_dialog( no ) Sint8 no ;	1
+net_win	*	void tk_disp_dialog2( Sint8 no, Sint8 *p )	void tk_disp_dialog2( no, p ) Sint8 no ; Sint8 *p ;	1
+net_sub	*	Sint32 tk_lever_ck( Uint8 *p, Uint8 max, Uint8 mode )	Sint32 tk_lever_ck( p, max, mode ) Uint8 *p ; Uint8 max ; Uint8 mode ;	1
+net_sub	*	Sint32 tk_lever_ck3( Uint8 *p, Uint8 max, Uint8 mode )	Sint32 tk_lever_ck3( p, max, mode ) Uint8 *p ; Uint8 max ; Uint8 mode ;	1
+net_sub	*	Sint32 tk_lever_ck_tou( Uint8 *x, Uint8 *y, Uint8 cols, Uint8 rows, Sint8 *shut )	Sint32 tk_lever_ck_tou( x, y, cols, rows, shut ) Uint8 *x ; Uint8 *y ; Uint8 cols ; Uint8 rows ; Sint8 *shut ;	1
+st10_demo	*	const NLVERTEX00 st10_fade_vtx[4]	NLVERTEX00 st10_fade_vtx[4]	1
+s_play	*	unk_00 : 28;	unk_00 : 3;	1
+s_play	*	unk_00_0 : 3;	unk_00_0 : 28;	1

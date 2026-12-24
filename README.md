@@ -21,6 +21,8 @@ SNKGD_SL.BIN   125,829,120 bytes   sha1 7462c2166d329c655b4b6ec312c069e886056349
 
 Most files are shared by both. Where the Dreamcast version differs, the file marks it with `TARGET_DC`.
 
+The same C runs on other machines too. `ports/` builds Windows, Linux and MiSTer versions, which play from your own disc.
+
 It follows the Marvel vs. Capcom 2 and Capcom vs. SNK 2 decomps, which are for the same arcade board and compiler. It
 borrows their layout, style and tools, and their names where the games share code.
 
@@ -31,6 +33,14 @@ borrows their layout, style and tools, and their names where the games share cod
 
 Both need Windows, Hitachi's compiler and Sega's SDK libraries. We can't include those here, but the sections below
 say where to find them.
+
+To play the game on another machine, use a port. The releases have them ready to play:
+
+- Windows and Linux: [ports/README.md](ports/README.md)
+- MiSTer: [ports/MISTER.md](ports/MISTER.md)
+
+[ports/NETPLAY.md](ports/NETPLAY.md) shows how to play online. To build a port yourself you only need its own tools, which
+ports/README.md lists.
 
 ## Building
 
