@@ -32,6 +32,11 @@ is read where it is, except a CHD, which the PC unpacks once. The MiSTer reads a
 running it unpacks the disc into memory in the background, so loads don't stutter. The disc's files are read ahead into
 memory as the game starts. `CVSPRO_DC_HOLD=0` turns that off.
 
+The Dreamcast version also plays in English with
+[Justin Gibbins's translation patch](https://romhackplaza.org/translations/capcom-vs-snk-millennium-fight-2000-pro-english-translation-sega-dreamcast), which isn't included: either a disc
+already patched, or its `.xdelta` beside the original disc's image. The port makes the English files once, keeps
+them in a small file with the saves and leaves the disc alone ([PLAYING.md](port/dist/PLAYING.md) has the details).
+
 The Dreamcast's network menus work, but with no server to call, dialling up ends at the game's own "couldn't
 connect" message. The Neo Geo Pocket link and the disc's web browser aren't there.
 
@@ -45,7 +50,10 @@ connect" message. The Neo Geo Pocket link and the disc's web browser aren't ther
   asks (`naomi_gd.c`), handles interrupts and has Sega's NAOMI library routines. The test button switches between the
   game and its test program. `naomi_state.c` saves and loads the game's state, which netplay uses.
 - `port/dc/` is what the Dreamcast adds: its program, the disc from a folder or an image (`dc_image.c`), the memory
-  card and the music decoder. The modem and serial port are there but switched off.
+  card and the music decoder. The modem and serial port are there but switched off. `dc_eng.c` is the English patch's
+  side of it: `dc_xdelta.c` makes the files it changes from the delta, the text it changes is listed by place and
+  CRC-32 in `port/data/english_text.tsv` (none of it is in the repository), and its changes to the code are in
+  `port/data/english.tsv`.
 - `port/snd/` is the sound: an emulated sound CPU running the game's own driver, with Sega's sound library on top.
   The MiSTer uses `snd_drv.c` instead, the same driver rewritten in C, which is faster but can play a
   sound a hair early.

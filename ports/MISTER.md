@@ -38,6 +38,12 @@ No game data comes with it. You need at least one of these:
   its `.bin`s, an `.iso` of track 3, or its files (`1ST_READ.BIN` and the rest). Once the game is running, it reads
   the disc into memory in the background (under a minute for a CHD), so loads stay smooth.
 
+The Dreamcast version plays in English with
+[Justin Gibbins's translation patch](https://romhackplaza.org/translations/capcom-vs-snk-millennium-fight-2000-pro-english-translation-sega-dreamcast): put its `.xdelta` in `games/cvspro/disc`
+next to your disc's image, or use a disc that's already patched. The first start makes the English files, which
+takes about four seconds, and keeps them in `cvspro-english.pak` (8 MB) with your saves. For Japanese, set `language = ja` in `cvspro.cfg`. [PLAYING.md](port/dist/PLAYING.md)
+has the rest, under "The Dreamcast's language".
+
 The arcade's first start turns the CHD into a plain image next to it, so later loads are quick. It takes a minute or
 two and 126 MB of space. After that you can delete the CHD and the zip.
 

@@ -144,6 +144,12 @@ def namer(table):
 # one it may write in any
 POOLS = {"Global_work": 0x1CC, "player_work": 0x614}
 
+# a word of each slot that only the drawing reads, but the game writes: a pool work's model (obj). The Dreamcast's two
+# languages show some names with other models, and may play each other
+MODELS = {"Global_work": 0x78}
+# and what is read from the two languages' own files, only to be drawn: the win quote's lines
+TEXTS = {"win_mes_tbl", "win_mes_lines"}
+
 # the buffers the game hands Sega's and CRI's libraries (the common textures, the sprites, the memory card's disk, the
 # controllers, and the Dreamcast's streams and its disc's folders). The port's own libraries don't use them, so nothing
 # ever reads or writes them
@@ -194,6 +200,10 @@ def program_names(trace, syms_txt):
         pool = POOLS.get(base(key))
         if pool:
             drawn |= {at % pool + s for at in drawn for s in range(0, size, pool)}
+        if base(key) in MODELS:
+            drawn |= set(range(MODELS[base(key)], size, pool))
+        if base(key) in TEXTS:
+            drawn |= set(range(size))
     return kept, {ident: [size, key] for _, size, ident, key in rows["b"] if ident not in kept}
 
 

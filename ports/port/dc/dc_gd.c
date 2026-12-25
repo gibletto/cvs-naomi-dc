@@ -754,6 +754,7 @@ int dc_gd_mount(const char* disc_path) {
 struct DC_FILE {
     FILE* f;                    /* the folder's file, or NULL: the image's, or one not opened yet */
     uint32_t lba, size;
+    const uint8_t* mem;         /* the English patch's, made in memory (dc_eng.c) */
     char later[32];             /* a folder's file opened at its first read, on whichever thread reads it */
 };
 
@@ -835,6 +836,11 @@ DC_FILE* dc_file_open(const char* path, long* size) {
     }
     d->f = NULL;
     d->later[0] = 0;
+    d->mem = strncmp(path, root, n) == 0 && path[n] == '/' ? dc_eng_file(path + n + 1, &d->size) : NULL;
+    if (d->mem != NULL) {
+        *size = (long)d->size;
+        return d;
+    }
     if (dc_image_mounted()) {
         if (strncmp(path, root, n) == 0 && path[n] == '/' && dc_image_file(path + n + 1, &d->lba, &d->size)) {
             *size = (long)d->size;
@@ -896,6 +902,12 @@ static int file_now(DC_FILE* d, const char* path) {
 
 size_t dc_file_read(DC_FILE* d, long off, void* to, size_t want) {
     state_undo_touch(to, want);     /* the kernel's writes into main RAM are no fault the undo log's watch sees */
+    if (d->mem != NULL) {
+        size_t left = off >= 0 && (uint32_t)off < d->size ? d->size - (uint32_t)off : 0;
+        want = want < left ? want : left;
+        memcpy(to, d->mem + off, want);
+        return want;
+    }
     if (d->f == NULL && d->later[0] == 0) {
         return dc_image_read(d->lba, d->size, (uint32_t)off, to, want);
     }

@@ -11,7 +11,7 @@ in another order than gcc's, the floats made int past an int's range, through sh
 float-to-unsigned conversions, through sh_u32). A routine whose sums or statements changed stops it: run `find` on that module again.
 
 usage: fmac.py find DECOMP SITES.tsv [MODULE.c ...]     (SHC set in the environment)
-       fmac.py rewrite SITES.tsv SRC.c OUT.c [EDITS.tsv ...]
+       fmac.py rewrite SITES.tsv SRC.c OUT.c [EDITS.tsv ...] [--english=TEXT.tsv]
 """
 import os
 import re
@@ -19,6 +19,8 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import english
 
 # the C as Shift JIS, as the Dreamcast's modules' strings are (a byte 0x5C inside a character is not a
 # backslash), and any other byte kept as it was
@@ -665,7 +667,7 @@ def arm_edits(text, stem, edits):
     return text
 
 
-def rewrite(sites, src, out, edits=()):
+def rewrite(sites, src, out, edits=(), literals=None):
     """A host copy of src with its fused sums as FMAC( a, b, c ), and the statements edits lists changed
     (such as, on an ARM host, each float made unsigned through sh_u32)."""
     want = {}
@@ -675,7 +677,10 @@ def rewrite(sites, src, out, edits=()):
         want.setdefault(stem, set()).add((name, n, total, side))
     path = Path(src)
     mine = want.get(path.stem, set())
-    text = arm_edits(path.read_text(**C_TEXT), path.stem, edits)
+    text = path.read_text(**C_TEXT)
+    if literals:
+        text = english.named(text, path.stem, literals)
+    text = arm_edits(text, path.stem, edits)
     if mine:
         root = next(d for d in path.resolve().parents if (d / "include").is_dir())
         inc = [p.read_text(**C_TEXT) for p in (root / "include").glob("*.h")]
@@ -703,4 +708,5 @@ if __name__ == "__main__":
             srcs = [p for p in srcs if p.name not in {d.name for d in dc}] + dc
         find_sites(decomp, sys.argv[4:] or srcs, sys.argv[3])
     elif sys.argv[1] == "rewrite":
-        rewrite(*sys.argv[2:5], sys.argv[5:])
+        rewrite(*sys.argv[2:5], [a for a in sys.argv[5:] if not a.startswith("--")],
+                next((a[10:] for a in sys.argv[5:] if a.startswith("--english=")), None))

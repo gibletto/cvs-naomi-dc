@@ -61,6 +61,9 @@ enum {
 #ifdef CVSPRO_ARCADE
     ROW_REGION,
 #endif
+#ifdef CVSPRO_DC
+    ROW_LANGUAGE,
+#endif
     ROW_TEST, ROW_RESTART, ROW_UPDATE, ROW_CHECK, ROW_DONE, ROW_EXIT, ROWS
 };
 
@@ -95,6 +98,11 @@ static void change_scale(int way) {
 
 /* a row left out: the sound's mode but on Windows; the update's check in a build without a version */
 static int row_hidden(int a) {
+#ifdef CVSPRO_DC
+    if (a == ROW_LANGUAGE) {
+        return !host_english_found;     /* the English patch's file isn't there to turn on or off */
+    }
+#endif
     return (a == ROW_MODE && sdl_audio_mode() < 0) || (a == ROW_CHECK && !update_can_ask());
 }
 
@@ -315,7 +323,20 @@ static int region_waiting(void) {
 #endif
 
 /* a row whose change waits for a restart: its "*", and "(NEW)" while the change waits */
+#ifdef CVSPRO_DC
+/* the Dreamcast's language, cvspro.cfg's language, from its next start: English with the patch (port/dc/dc_eng.c) */
+static int english_set(void) {
+    const char* l = config_get("language");
+    return l == NULL || strcmp(l, "ja") != 0;
+}
+#endif
+
 static int row_star(int a) {
+#ifdef CVSPRO_DC
+    if (a == ROW_LANGUAGE) {
+        return 1;
+    }
+#endif
 #ifdef CVSPRO_ARCADE
     if (a == ROW_REGION) {
         return 1;
@@ -326,6 +347,11 @@ static int row_star(int a) {
 }
 
 static int row_new(int a) {
+#ifdef CVSPRO_DC
+    if (a == ROW_LANGUAGE) {
+        return host_english_found && !arcade() && english_set() != host_english;
+    }
+#endif
 #ifdef CVSPRO_ARCADE
     if (a == ROW_REGION) {
         return region_waiting();
@@ -438,6 +464,10 @@ static const char* setting(int a, char* buf, size_t size) {
         snprintf(buf, size, "%s", words_japanese() ? "日本語" : "ENGLISH");
     } else if (a == ROW_COLORS) {
         snprintf(buf, size, "%s", tr(custom_color_word()));
+#ifdef CVSPRO_DC
+    } else if (a == ROW_LANGUAGE) {
+        snprintf(buf, size, "%s", tr(english_set() ? "ENGLISH" : "JAPANESE"));
+#endif
     } else if (a == ROW_FREEPLAY) {
         snprintf(buf, size, "%s", tr(host_freeplay ? "ON" : "OFF"));
     } else if (a == ROW_UPDATE) {
@@ -582,6 +612,9 @@ static const char* row_name(int a) {
     case ROW_FREEPLAY: return "FREE PLAY";
 #ifdef CVSPRO_ARCADE
     case ROW_REGION: return "REGION*";
+#endif
+#ifdef CVSPRO_DC
+    case ROW_LANGUAGE: return "DC LANGUAGE*";
 #endif
     case ROW_TEST: return "TEST MENU";
     case ROW_RESTART: return changes_waiting() ? "RESTART TO TAKE THE CHANGES" : "RESTART THE GAME";
@@ -1108,6 +1141,10 @@ static void act(int up, int down, int left, int right, int enter, int reset, int
         }
     } else if ((left || right || enter) && row == ROW_WORDS) {
         words_turn();
+#ifdef CVSPRO_DC
+    } else if ((left || right || enter) && row == ROW_LANGUAGE) {
+        config_set("language", english_set() ? "ja" : "en");
+#endif
     } else if ((left || right || enter) && row == ROW_COLORS) {
         custom_color_turn(left ? -1 : 1);
     } else if (enter && row == ROW_TEST) {

@@ -1,0 +1,50 @@
+font	font_print	if( !Sys->country_flag ) x += font_w->zoom_x * size / 1.5f ;	if( host_english ) x += font_w->zoom_x * size / ( ( Uint16 )code == 0x8166 ? 4.0f : 2.0f ) ; else if( !Sys->country_flag ) x += font_w->zoom_x * size / 1.5f ;	1
+sys_task	*	file_load( COUNTRY_SPR_FILE, COUNTRY_SPR_ADRS, 1 ) ;	file_load( COUNTRY_SPR_FILE + host_english, COUNTRY_SPR_ADRS, 1 ) ;	1
+sel_side	*	< 33 ? 84 : 101	< ( host_english ? 7 : 33 ) ? 84 : 101	3
+side_obj	side_name_init	w->type >= 33	w->type >= ( host_english ? 7 : 33 )	1
+order_obj	*	obj[sel_cap_tbl[mw->id * 4 + i]]	obj[( host_english && player_work[0].team_pl_type[sel_team_no[0][mw->id]] >= 7 ? sel_snk_tbl : sel_cap_tbl )[mw->id * 4 + i]]	1
+order_obj	*	obj[sel_cap_tbl1[mw->id * 4 + i]]	obj[( host_english && player_work[1].team_pl_type[sel_team_no[1][mw->id]] >= 7 ? sel_snk_tbl1 : sel_cap_tbl1 )[mw->id * 4 + i]]	1
+order_obj	sel_card_move	src = cont_head->obj[w->type0] ;	chr = player_work[w->pl_no].team_pl_type[sel_team_no[w->pl_no][w->type]] ; src = cont_head->obj[host_english && chr >= 7 && chr < 33 ? ( w->pl_no ? sel_snk_tbl1 : sel_snk_tbl )[w->type * 4 + 1] : w->type0] ;	1
+option	op_model_008	if( Sys->country_flag &&	if( ( host_english || Sys->country_flag ) &&	1
+sel_main	esel_obj_09	font_print( 472 - w->id * 464, 276.0f,	font_print( host_english ? 508 - w->id * 500 : 472 - w->id * 464, 276.0f,	1
+sel_main	esel_obj_09	font_print( 472 - w->id * 464, 300.0f,	font_print( host_english ? 508 - w->id * 464 : 472 - w->id * 464, 300.0f,	1
+sel_main	esel_obj_09	font_print( 472 - w->id * 464, 324.0f,	font_print( host_english ? 508 - w->id * 508 : 472 - w->id * 464, 324.0f,	1
+sel_main	esel_obj_10	rank_face_tbl[pl->pl_type]	( ( const Sint8 * )host_eng_tbl( 0x8C185ABF, rank_face_tbl ) )[pl->pl_type]	2
+ranking	*	cell = rank_face_tbl[	cell = ( ( const Sint8 * )host_eng_tbl( 0x8C185A9C, rank_face_tbl ) )[	1
+net_mode	msg_str_w	w += 13.333333f ;	w += host_english ? 10.0f : 13.333333f ;	1
+tex_load	win_file_load	FILE_MESJ_WIN,	FILE_MESJ_WIN + ( host_english && player_work[Sys->win_player].pl_type >= 33 ? 3 : 0 ),	1
+tex_load	scene_file_load	FILE_MESJ_BOS,	FILE_MESJ_BOS + ( host_english ? 3 : 0 ),	1
+tex_load	scene_file_req	case SCENE_EFFECT :	case SCENE_EFFECT : if( host_eng_yellow( CS_Option_Work.bgm_type, CS_Option_Work.purupuru ) ) file = host_eng_life ;	1
+tex_load	*	stream_tbl[file[0]]	( ( const FILE_DATA * )host_eng_tbl( 0x8C16C5E8, stream_tbl ) )[file[0]]	1
+system	*	&stream_tbl[	&( ( const FILE_DATA * )host_eng_tbl( 0x8C16C5E8, stream_tbl ) )[	4
+system	load_main	[req->no] ;	[host_eng_file( req->no, player_work[Sys->win_player].pl_type )] ;	1
+train_menu	cmd_list_disp	x = 262.0f ;	x = host_eng_x( c, 262.0f ) ;	2
+train_menu	cmd_list_disp	x = 295.0f ;	x = host_eng_x( c, 295.0f ) ;	2
+train_menu	cmd_list_disp	x = 327.0f ;	x = host_eng_x( c, 327.0f ) ;	1
+train_menu	cmd_list_disp	x = 343.0f ;	x = host_eng_x( c, 343.0f ) ;	1
+train_menu	cmd_list_disp	x = 376.0f ;	x = host_eng_x( c, 376.0f ) ;	1
+train_menu	cmd_list_disp	x = 408.0f ;	x = host_eng_x( c, 408.0f ) ;	1
+train_menu	cmd_list_disp	x = 306.0f ;	x = host_eng_x( c, 306.0f ) ;	2
+train_menu	cmd_list_disp	x = 339.0f ;	x = host_eng_x( c, 339.0f ) ;	2
+train_menu	cmd_list_disp	x = 371.0f ;	x = host_eng_x( c, 371.0f ) ;	2
+train_menu	cmd_list_disp	x = 428.0f ;	x = host_eng_x( c, 428.0f ) ;	2
+train_menu	cmd_list_disp	x = 548.0f ;	x = host_eng_x( c, 548.0f ) ;	2
+train_menu	cmd_list_disp	x += 120.0f ;	x += host_eng_x( c, 120.0f ) ;	4
+train_menu	cmd_list_disp	x += 140.0f ;	x += host_eng_x( c, 140.0f ) ;	3
+train_menu	cmd_list_disp	x += 340.0f ;	x += host_eng_x( c, 340.0f ) ;	2
+train_menu	cmd_list_disp	x += 80.0f ;	x += host_eng_x( c, 80.0f ) ;	2
+train_menu	cmd_list_disp	x += 56.0f ;	x += host_eng_x( c, 56.0f ) ;	1
+train_menu	cmd_list_disp	x += cmd_width[c] ;	x += ( ( const Float * )host_eng_tbl( 0x8C1AB260, cmd_width ) )[c] ;	1
+net_data	*	quick_msg_def[i],	( const char * )host_eng_tbl( 0x8C17BB00 + i * 16, quick_msg_def[i] ),	1
+net_data	*	msg = quick_msg_def[pl->quick_msg_no - 1] ;	msg = ( const char * )host_eng_tbl( 0x8C17BB00 + ( pl->quick_msg_no - 1 ) * 16, quick_msg_def[pl->quick_msg_no - 1] ) ;	1
+net_user	*	858.0f, dummy_d_mail_yes )	858.0f, host_eng_tbl( 0x8C1ADDF0, dummy_d_mail_yes ) )	2
+net_user	*	858.0f, dummy_d_mail_no )	858.0f, host_eng_tbl( 0x8C1ADDFB, dummy_d_mail_no ) )	2
+vms	*	( char * )&vms_comment_0 )	( char * )host_eng_tbl( 0x8C1B1CB2, vms_comment_0 ) )	1
+vms	*	( char * )&vms_comment_1 )	( char * )host_eng_tbl( 0x8C1B1CF6, vms_comment_1 ) )	1
+vms	*	( char * )&vms_comment_2 )	( char * )host_eng_tbl( 0x8C1B1D3A, vms_comment_2 ) )	10
+vms	*	( char * )&vms_comment_3 )	( char * )host_eng_tbl( 0x8C1B1E0E, vms_comment_3 ) )	1
+vms	*	( char * )&vms_comment_5 )	( char * )host_eng_tbl( 0x8C1B1E96, vms_comment_5 ) )	1
+vms	*	head.comment, vms_comment_0 )	head.comment, ( char * )host_eng_tbl( 0x8C1B1CB2, vms_comment_0 ) )	1
+vms	*	( char * )&vms_name_5 )	( char * )host_eng_tbl( 0x8C1B1E84, vms_name_5 ) )	1
+vms	*	buIsExistFile( port, VMS_CVS_NAME )	buIsExistFile( port, ( char * )host_eng_tbl( 0x8C17AE58, VMS_CVS_NAME ) )	2
+vms	*	name = VMS_CVS_NAME ;	name = ( char * )host_eng_tbl( 0x8C17AE58, VMS_CVS_NAME ) ;	2

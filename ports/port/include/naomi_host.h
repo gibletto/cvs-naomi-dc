@@ -231,6 +231,27 @@ DC_FILE* dc_file_open(const char* path, long* size);
 size_t dc_file_read(DC_FILE* f, long off, void* to, size_t want);
 void dc_file_close(DC_FILE* f);
 
+/* the Dreamcast version in English (dc_eng.c) */
+extern int host_english;                /* the program running is the English patch's */
+extern int host_english_found;          /* its .xdelta is there, so the language can be picked */
+/* before dc_init: its files made ready, if they are wanted; progress(done, total) while they are made, the one time */
+void dc_eng_start(const char* disc_path, int wanted, void (*progress)(uint32_t done, uint32_t total));
+void dc_eng_program(void);              /* the program read: its text put in the game's */
+const uint8_t* dc_eng_file(const char* name, uint32_t* size);   /* a file of the patch's, or NULL: the disc's own */
+void dc_eng_drop(void);
+const void* host_eng(uint32_t address); /* the English program's data there */
+typedef struct {
+    uint32_t at, room, address;         /* in port_eng_text, and in the English program */
+    const char* japanese;
+} ENG_TEXT;
+extern char port_eng_text[];            /* made by port/tools/english.py */
+extern const ENG_TEXT port_eng_list[];  /* ended by a NULL */
+/* the image in a folder, its track 3 read by the sector (dc_image.c); NULL when open, else why not */
+const char* dc_track_open(const char* dir);
+int dc_track_sector(uint32_t lba, uint8_t* to);
+uint32_t dc_track_align(uint32_t n);        /* what a sector's number is short of its place in a CHD's hunks of n */
+void dc_track_close(void);
+
 /* the 3DS's read-ahead of one file (ctr_stream.c) */
 int ctr_stream_open(const char* path, uint32_t most);
 void ctr_stream_drop(void);

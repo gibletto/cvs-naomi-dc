@@ -447,13 +447,14 @@ int state_init(void) {
     if (p == NULL) {
         return 0;
     }
-    if (!whole_state() && !state_sums_only) {
+    /* delay-based play sums main RAM too, but not the Dreamcast's: its two languages have other files there */
+    if (!whole_state() && (!state_sums_only || p->team != NULL)) {
         int first;
         if (!min_read(p)) {
             return 0;
         }
         /* the big tables that seldom change (the textures', the Dreamcast's memory card) to the undo log, as main RAM */
-        watch = min_ram ? NULL : state_watch_host();
+        watch = min_ram || state_sums_only ? NULL : state_watch_host();
         kept_live = watch != NULL;
         /* the port's own state, with the part of the graphics library's the game reads back summed (nl_state_min) */
         board_state(add);
@@ -1448,12 +1449,20 @@ static void pieces_part(PIECES* p, unsigned part, unsigned parts, const void* m,
     }
 }
 
+static uint32_t min_hash(const STATE* s, unsigned frame);
+
 /* Delay-based play's checksum, where no frame is ever run again: each frame hashes one part in parts of main RAM
    and the names again (the first, all of them), so a checksum costs a part a frame rather than the whole state. Both
    sides hash the same parts at the same frames, so their sums agree while their states do. */
 uint32_t state_sum_rolling(unsigned frame, unsigned parts) {
     const void* m;
     size_t mn;
+    if (nmin > 0) {
+        /* the Dreamcast's: the small state's sum, every 16th frame as in rollback */
+        static uint32_t sum;
+        sum = parts == 1 || frame % 16 == 0 ? min_hash(NULL, frame) : sum;
+        return sum;
+    }
     sums_init();
     sums_open(frame);
     if (!pieces_ok) {
@@ -1479,11 +1488,11 @@ static void later_drop(void);
 
 static void min_compare(const STATE* s);
 
-/* The small state's checksum, the same on every host. It covers the port's regions the peers compare and each
+/* The small state's checksum, the same on every host: of the save s, or of the state as it is now. It covers the port's regions the peers compare and each
    checksummed range (hash_words makes pointers host-independent and drops trailing zero words, since padding before
    the next variable differs by host). Main RAM isn't in it: a fight has no works there, only files, and the sprites,
    textures and models made from them */
-static uint32_t min_hash(const STATE* s) {
+static uint32_t min_hash(const STATE* s, unsigned frame) {
     /* CVSPRO_STATE_MIN_PARTS=file: log each range's hash for every frame from CVSPRO_STATE_MIN_PARTS_AT on (board frames,
        not session frames), or every 500th frame, to compare hosts. CVSPRO_STATE_MIN_WORDS=hash: the words of the range
        with that first number, too */
@@ -1491,7 +1500,8 @@ static uint32_t min_hash(const STATE* s) {
     static int parts_on = -1;
     static unsigned parts_at;
     static uint32_t parts_words;
-    const unsigned char* at = s->data;
+    const unsigned char* at = s != NULL ? s->data : NULL;
+    int live = min_live || s == NULL;
     uint32_t h = 0, x;
     int i, log;
     syms_init();
@@ -1502,38 +1512,39 @@ static uint32_t min_hash(const STATE* s) {
         parts_at = getenv("CVSPRO_STATE_MIN_PARTS_AT") != NULL ? (unsigned)atoi(getenv("CVSPRO_STATE_MIN_PARTS_AT")) : 0;
         parts_words = getenv("CVSPRO_STATE_MIN_WORDS") != NULL ? (uint32_t)strtoul(getenv("CVSPRO_STATE_MIN_WORDS"), NULL, 16) : 0;
     }
-    log = parts_on && (parts_at > 0 ? s->frame >= parts_at : s->frame % 500 == 0);
+    log = parts_on && (parts_at > 0 ? frame >= parts_at : frame % 500 == 0);
     for (i = 0; i < nregions; i++) {
         if (kept(i) > 0 && !region[i].nosum && peer_summed(region[i].name)) {
-            h = hash_canon(h, at, kept(i));
+            const unsigned char* d = s != NULL ? at : (const unsigned char*)region[i].p;
+            h = hash_canon(h, d, kept(i));
             if (log) {
-                fprintf(parts, "%u r %s %08X\n", s->frame, region[i].name, (unsigned)hash_canon(0, at, kept(i)));
+                fprintf(parts, "%u r %s %08X\n", frame, region[i].name, (unsigned)hash_canon(0, d, kept(i)));
             }
         }
-        at += kept(i);
+        at += s != NULL ? kept(i) : 0;
     }
-    if (min_live && s->frame != host_frame()) {
+    if (min_live && s != NULL && frame != host_frame()) {
         /* the ranges are read in place, so only the frame just saved can be checksummed */
-        host_log("state: frame %u's checksum asked at frame %u", s->frame, host_frame());
+        host_log("state: frame %u's checksum asked at frame %u", frame, host_frame());
         abort();
     }
     for (i = 0; i < nmin; i++) {
         if (min_r[i].sum) {
-            x = hash_words(min_r[i].seed, min_live ? (const unsigned char*)min_r[i].p : at, min_r[i].n);
+            x = hash_words(min_r[i].seed, live ? (const unsigned char*)min_r[i].p : at, min_r[i].n);
             h = (h ^ x) * FNV;
             if (log) {
-                fprintf(parts, "%u s %08X %u %08X\n", s->frame, (unsigned)min_r[i].seed, (unsigned)min_r[i].n,
+                fprintf(parts, "%u s %08X %u %08X\n", frame, (unsigned)min_r[i].seed, (unsigned)min_r[i].n,
                         (unsigned)x);
                 if (min_r[i].seed == parts_words && parts_words != 0) {
-                    const uint32_t* w = (const uint32_t*)(min_live ? (const unsigned char*)min_r[i].p : at);
+                    const uint32_t* w = (const uint32_t*)(live ? (const unsigned char*)min_r[i].p : at);
                     size_t k;
                     for (k = 0; k < min_r[i].n / 4; k++) {
-                        fprintf(parts, "%u w %X %08X\n", s->frame, (unsigned)(k * 4), (unsigned)w[k]);
+                        fprintf(parts, "%u w %X %08X\n", frame, (unsigned)(k * 4), (unsigned)w[k]);
                     }
                 }
             }
         }
-        at += min_r[i].n;
+        at += s != NULL ? min_r[i].n : 0;
     }
     return h;
 }
@@ -1570,7 +1581,7 @@ static uint32_t min_later(const STATE* s, unsigned frame, unsigned before) {
     }
     min_compare(s);
     sums[put].frame = frame;
-    sums[put].sum = min_hash(s);
+    sums[put].sum = min_hash(s, s->frame);
     sums[put].set = 1;
     return sum;
 }
@@ -1651,7 +1662,7 @@ uint32_t state_checksum(const STATE* s) {
     int seen, whole;
     if (nmin > 0) {
         min_compare(s);
-        return min_hash(s);
+        return min_hash(s, s->frame);
     }
     sums_init();
     later_drop();

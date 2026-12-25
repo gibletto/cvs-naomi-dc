@@ -186,6 +186,34 @@ The country the arcade board is set to. It changes the text and a few rules, lik
 
 Changing the country resets the arcade's own settings (the test menu's) once.
 
+### The Dreamcast's language (`language`)
+
+The Dreamcast version can play in English with Justin Gibbins's English translation patch, version 1.0
+(https://romhackplaza.org/translations/capcom-vs-snk-millennium-fight-2000-pro-english-translation-sega-dreamcast).
+Its file is `cvsproE.xdelta`. There are two ways:
+
+- Put the patch's `.xdelta` in `disc`, next to your disc's image, or beside the executable. Don't patch the disc
+  yourself. The first start makes the English files, which takes a few seconds at most, and keeps them in
+  `cvspro-english.pak` (8 MB) with your saves. Your disc isn't changed. After that you can delete the `.xdelta`.
+- Or use a disc that's already patched. It always plays in English.
+
+With the `.xdelta` or `cvspro-english.pak`, you can choose:
+
+- `language = en` (default): English.
+- `language = ja`: Japanese.
+
+F1's DC LANGUAGE sets it too, from the next start. The `.xdelta` needs the disc's image (a CHD, GDI, CUE, BIN or ISO),
+not just its extracted files, and only works with the Japanese disc, version 1.001, as Redump has it. If it can't be
+used, the game plays in Japanese and the log says why.
+
+The menus, move names, win quotes, boss talks and endings are all in English. The patch also adds GAME THEME to the
+Dreamcast's options: NORMAL has green life bars, ORIGINAL yellow ones and the original stage music.
+
+In netplay, an English player and a Japanese one can play each other. Each sees their own language.
+
+The patch isn't part of this release, and the arcade version doesn't use it. For the arcade in English, see `country`
+above.
+
 ### Custom colours
 
 `custom_colors` is `all`, `mine` or `off`. You can give the fighters your own colours:

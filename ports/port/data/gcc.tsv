@@ -11,3 +11,4 @@ net_sub	*	Sint32 tk_lever_ck_tou( Uint8 *x, Uint8 *y, Uint8 cols, Uint8 rows, Si
 st10_demo	*	const NLVERTEX00 st10_fade_vtx[4]	NLVERTEX00 st10_fade_vtx[4]	1
 s_play	*	unk_00 : 28;	unk_00 : 3;	1
 s_play	*	unk_00_0 : 3;	unk_00_0 : 28;	1
+st04_07	*	const ST04_07_CHR st04_07_chr0[35] = {	ST04_07_CHR st04_07_chr0[35] = {	1

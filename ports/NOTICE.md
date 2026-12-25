@@ -5,6 +5,10 @@
 This repository holds source code only. The game's program, graphics and sound come from the user's own copy,
 read at start-up: the arcade's GD-ROM and PIC from MAME's set, or the Japanese Dreamcast disc.
 
+The English translation of the Dreamcast version is
+[Justin Gibbins's patch](https://romhackplaza.org/translations/capcom-vs-snk-millennium-fight-2000-pro-english-translation-sega-dreamcast), and isn't here either: the player supplies
+it. `port/data/english_text.tsv` lists only where its text goes.
+
 ## port/data/art
 
 `cvspro_logo.png` (the game's logo) and `cvspro_icon.png` (the same, as an icon) are Capcom's and SNK's

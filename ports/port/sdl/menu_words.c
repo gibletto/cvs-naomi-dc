@@ -167,6 +167,7 @@ static const char* const ja[][2] = {
     /* SETTINGS */
     { "GAME", "ゲーム" }, { "PALETTES", "カスタムカラー" }, { "all", "全員" }, { "mine", "自分のみ" },
     { "FREE PLAY", "フリープレイ" }, { "REGION*", "地域*" },
+    { "DC LANGUAGE*", "DC版の言語*" },
     { "DC LANGUAGE*", "DC版の言語*" }, { "ARCADE DISC*", "ACのディスク*" },
     { "TEST MENU", "テストメニュー" }, { "RESTART THE GAME", "ゲームを再起動" },
     { "RESTART TO TAKE THE CHANGES", "再起動して変更を反映" },
@@ -256,7 +257,7 @@ static const char* const ja[][2] = {
     { "The two games went out of step, so the match was stopped.", "ゲームの同期がずれたため、対戦を中止しました。" },
     { "One side's game data could not be read.", "片方のゲームデータを読み取れませんでした。" },
     { "The two sides' game data differ (another dump or version of the ROM or disc).",
-      "2人のゲームデータが違います（ROMやディスクの版が別です）。" },
+      "2人のゲームデータが違います（ROMやディスクの版か、言語が別です）。" },
     { "For a long distance, Auto (prefer delay) can make it steadier.",
       "遠い相手とは「自動（遅延優先）」で安定することがあります。" },
     { "The connection to the other player was lost.", "相手との接続が切れました。" },

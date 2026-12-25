@@ -66,6 +66,18 @@ static __inline__ void *board_ptr( unsigned a )
 #define BY_PROGRAM( arcade, dc )	( arcade )
 #endif
 
+#if defined( TARGET_DC )
+/* port/dc/dc_eng.c: the Dreamcast version in English. port/data/english.tsv has where the game asks */
+extern int host_english ;
+extern char port_eng_text[] ;
+extern const unsigned short host_eng_life[2] ;
+extern const void *host_eng( unsigned address ) ;
+extern int host_eng_file( int no, int winner ) ;
+extern int host_eng_yellow( int bgm_type, int packs ) ;
+extern float host_eng_x( int sign, float x ) ;
+#define host_eng_tbl( address, own )	( host_english ? ( void * )host_eng( address ) : ( void * )( own ) )
+#endif
+
 /* port/game/draw_wrap.c: a queued drawing routine to run now or not, in a frame that isn't drawn (undrawn.tsv) */
 extern int trans_undrawn ;
 extern int trans_run( void ( *func )( void ) ) ;

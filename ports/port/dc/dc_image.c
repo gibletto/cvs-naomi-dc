@@ -974,6 +974,30 @@ static int open_track(TRACK* t, const char* dir, const char* image, const char**
     return file_track(t, path, 0, ends_with(image, ".iso") ? SECTOR : 2352);
 }
 
+/* the track read by the sector, apart from the image mounted (dc_eng.c) */
+static TRACK by_sector;
+
+const char* dc_track_open(const char* dir) {
+    const char* image = dc_image_find(dir);
+    const char* err = NULL;
+    if (image == NULL) {
+        return "it needs the disc's image (a CHD, GDI, CUE or ISO), and only its files are there";
+    }
+    return open_track(&by_sector, dir, image, &err) ? NULL : err != NULL ? err : "the disc's image can't be read";
+}
+
+int dc_track_sector(uint32_t lba, uint8_t* to) {
+    return read_sectors(&by_sector, lba, 1, to);
+}
+
+uint32_t dc_track_align(uint32_t n) {
+    return by_sector.chd != NULL ? (by_sector.frame0 + n - HD_FIRST % n) % n : 0;
+}
+
+void dc_track_close(void) {
+    track_close(&by_sector);
+}
+
 /* the files of track 3, in entries */
 static int read_directory(TRACK* t) {
     uint8_t vol[SECTOR];

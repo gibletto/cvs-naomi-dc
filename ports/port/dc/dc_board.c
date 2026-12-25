@@ -38,6 +38,7 @@ int dc_init(const HOST_PROGRAM* program, const char* disc_path) {
         host_log("no 1ST_READ.BIN in %s", disc_path);
         return 0;
     }
+    dc_eng_program();
     board_at_stop(dc_stop);
     state_program = dc_state;
     state_loaded = dc_state_loaded;

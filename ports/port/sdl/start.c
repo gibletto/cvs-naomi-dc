@@ -271,6 +271,9 @@ static const struct {
       "Whether a newer release is out: on or off. At each start it asks GitHub for the latest\n"
       "release's version (GitHub sees your IP address). A newer one shows in F1 with UPDATE NOW. Nothing is downloaded\n"
       "unless you pick that; then the release's package is checked against its signature before it's used" },
+    { "language", "en", ON_PC | ON_MISTER, NEEDS_ANY,
+      "The Dreamcast version's language, when the English patch's .xdelta is beside its disc: en or ja. A disc already\n"
+      "patched is always in English" },
     { "menu_language", "auto", ON_PC | ON_MISTER, NEEDS_ANY,
       "The menus' language: en, ja or auto (the computer's; the MiSTer's is English). F5, or Y on a pad, changes it\n"
       "in the menus, and button 3 in the MiSTer's lobby. The game's own language isn't this one" },
@@ -784,6 +787,15 @@ static void unpack_progress(uint32_t done, uint32_t total) {
 }
 #endif
 
+/* the English patch's files made, the first time (port/dc/dc_eng.c) */
+static void english_progress(uint32_t done, uint32_t total) {
+#ifdef CVSPRO_MISTER
+    mister_unpacking("the English patch", done, total);
+#else
+    sdl_progress("ENGLISH PATCH\n\nJustin Gibbins's English translation is made ready once, from your disc and the patch, and kept with "
+                 "your saves. Your disc isn't changed.\n\nIt takes a moment, and happens only once.", done, total);
+#endif
+}
 
 /* the disc's files from the image in dir, once; 0 when they could not be had */
 static int unpack_disc(const char* dir) {
@@ -1029,7 +1041,10 @@ static uint64_t fnv(uint64_t h, const unsigned char* p, size_t n) {
     return h;
 }
 
-/* the running game's data: 64 pieces of the arcade's image, or the Dreamcast's 1ST_READ.BIN */
+/* the running game's data: 64 pieces of the arcade's image, or the Dreamcast's 1ST_READ.BIN. The English patch's has
+   the Japanese one's: they are the same game but for the words and pictures, so the two may play each other */
+#define JAPANESE_ID 0xb41c76e7041f5199ull    /* V1.001's 1ST_READ.BIN */
+
 uint64_t game_data_id(void) {
     static unsigned char buf[4096];
     uint64_t h = 1469598103934665603ull;
@@ -1049,7 +1064,11 @@ uint64_t game_data_id(void) {
 #ifdef CVSPRO_DC
     if (mode == DC) {
         long size = 0, at;
-        DC_FILE* f = dc_file_open(dc_gd_path("1ST_READ.BIN"), &size);
+        DC_FILE* f;
+        if (host_english) {
+            return JAPANESE_ID;
+        }
+        f = dc_file_open(dc_gd_path("1ST_READ.BIN"), &size);
         (void)i;
         if (f == NULL) {
             return 0;
@@ -1128,6 +1147,9 @@ int start_game(void) {
         if (!dc_gd_mount(path[mode]) && (again || dc_disc_missing(path[mode]) != NULL) && !unpack_disc(path[mode])) {
             return 0;
         }
+        dc_eng_start(path[mode], getenv("CVSPRO_LANGUAGE") != NULL ? strcmp(getenv("CVSPRO_LANGUAGE"), "ja") != 0
+                                                                  : config_flag("language", "en", "ja", 1),
+                     english_progress);
         HOST_CRUMB("host_keep_program");
         host_keep_program(&dc_program);
         HOST_CRUMB("dc_init");
