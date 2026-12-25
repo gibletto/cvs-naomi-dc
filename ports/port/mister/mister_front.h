@@ -86,7 +86,7 @@ void mister_settings_state(unsigned state, const int8_t* values, int count);
 #define MISTER_RESTART_EXIT 21
 /* SIGTERM or SIGINT came: the run ends */
 int mister_stopping(void);
-/* netplay (mister_net.c): the other side found and the settings agreed, or 0 */
+/* netplay (mister_net.c): 1 the other side found and the settings agreed, 0 not, -1 another way to connect to be tried */
 int mister_net_start(void);
 /* a match from the lobby, begun and ended while the program runs. mister_net_match: the other side met and the settings
    agreed, or 0; mister_net_end: over, and the lobby told why */

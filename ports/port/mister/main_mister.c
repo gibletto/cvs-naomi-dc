@@ -1545,7 +1545,7 @@ int main(int argc, char** argv) {
 #ifdef CVSPRO_NETPLAY
     /* CVSPRO_NET_SOCK_THREAD=1 puts the socket on a thread on CPU1; off, as it waits there behind the driver's thread */
     setenv("CVSPRO_NET_SOCK_CPU", "1", 0);
-    if (!mister_net_start()) {
+    if (mister_net_start() <= 0) {
         return MISTER_NET_EXIT;
     }
 #endif
