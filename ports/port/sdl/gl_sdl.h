@@ -15,6 +15,11 @@ SDL_Renderer* gl_open(SDL_Window* window);
 /* the frame's lists drawn at w by h (the game's 640 by 480 when the GL can't make that size): the texture that shows
    them, NULL when there is none */
 SDL_Texture* gl_frame(SDL_Renderer* renderer, int w, int h);
+/* frames handed to a second thread, which has the context meanwhile: it draws and shows one (show, on that thread) as the
+   game makes the next. gl_two_frame starts it, 0 when it can't, and calls ready while that thread waits;
+   gl_two_stop waits for the last frame to be shown and takes the context back, before anything else draws or reads */
+int gl_two_frame(SDL_Renderer* renderer, int w, int h, SDL_ScaleMode mode, void (*ready)(void), void (*show)(SDL_Texture*));
+void gl_two_stop(void);
 /* the last frame at the game's size, as ARGB */
 void gl_read(SDL_Renderer* renderer, uint32_t* argb);
 /* before renderer is destroyed */

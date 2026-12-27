@@ -106,6 +106,9 @@ Settings in `cvspro.cfg`:
 - `vsync = on` or `off`: decide vsync yourself
 - `scale`, `pillars`, `resolution`, `aa`, `sprites` and `hud`: the picture (`PLAYING.md` covers each one)
 - `renderer = gl` or `soft`: use OpenGL or software drawing
+- `gl_thread = on`: with `renderer = gl`, make OpenGL's calls on a second thread while the game runs its next frame.
+  Faster where one CPU core can't do both in a frame's time (small ARM boards), and up to a frame later on the screen.
+  Off by default. Netplay doesn't use it.
 
 Test runs show no message boxes, draw in software unless `cvspro.cfg` names a renderer, and run as fast as they can.
 They play the arcade version unless you pass `--dc`, and keep the arcade's `eeprom.bin` and `backup.bin` in the

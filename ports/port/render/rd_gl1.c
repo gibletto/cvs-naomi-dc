@@ -3978,6 +3978,8 @@ static void shrink_make(void) {
             win_h);
 }
 
+#include "rd_gl1_rec.h"
+
 unsigned rd_gl1_offscreen(int width, int height) {
     if (!fbo_calls()) {
         return 0;
@@ -4091,6 +4093,7 @@ int rd_gl1_init(RD_GL_PROC proc) {
 
 void rd_gl1_quit(void) {
     int i;
+    rec_quit();
     if (ord_frames > 0) {
         host_log("rd_gl1: %lu of %lu frames ordered here, for a corner past 4096", ord_far, ord_frames);
     }
