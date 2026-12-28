@@ -1534,6 +1534,21 @@ int nlObjPutLoadTexture(int* obj, const NLthd* thd) {
     return 0;
 }
 
+/* an object's palettes moved by ofs (the original's Neo Geo Pocket link, a face each) */
+void nlObjPutSetPaletteOffset(int* obj, int ofs) {
+    uint8_t* p;
+    if (!nl_palette_direct || obj == NULL || obj[0] < 0) {
+        return;
+    }
+    for (p = (uint8_t*)obj + 24; word(p) != 0; p += 80 + word(p + 76)) {
+        uint32_t tcw = word(p + 12);
+        if ((tcw >> 27 & 7) == 5 || (tcw >> 27 & 7) == 6) {
+            tcw = (tcw & 0xF81FFFFF) | ((word(p + 60) + (uint32_t)ofs) & 63) << 21;
+        }
+        memcpy(p + 12, &tcw, 4);
+    }
+}
+
 /* the light alone: the game sets it as it plays, the rest as it draws */
 void nl_light_state(void (*add)(void* p, size_t n, const char* name)) {
     add(&light, sizeof light, "obj light");

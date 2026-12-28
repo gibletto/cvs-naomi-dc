@@ -8,7 +8,7 @@
 typedef struct ST06_KEY {
 	Sint16	time;	/* 00: -1 ends them */
 	Sint8	cel;	/* 02 */
-	Uint8	dir;	/* 03 */
+	VER( Uint8, Sint8 )	dir;	/* 03 */
 } ST06_KEY ;
 
 /* a picture: its keys, its priority and its size */
@@ -29,7 +29,7 @@ typedef struct ST06_ANM_LOCAL {
 static void st06_anm_init( PLAYER_WORK *w ) ;
 static void st06_anm_move( PLAYER_WORK *w ) ;
 static void st06_anm_grow( PLAYER_WORK *w ) ;
-static int st06_anm_key( PLAYER_WORK *w ) ;
+static VER_JPDC( int, void ) st06_anm_key( PLAYER_WORK *w ) ;
 static void st06_anm_die( PLAYER_WORK *w ) ;
 
 const PART_CEL st06_anm_cel[9] = {
@@ -165,7 +165,7 @@ static void st06_anm_move( PLAYER_WORK *w )
 		st06_anm_die( w ) ;
 		return ;
 	}
-	if( st06_anm_key( w ) ) st06_anm_grow( w ) ;
+	VER_JPDC( if( st06_anm_key( w ) ), st06_anm_key( w ) ; ) st06_anm_grow( w ) ;
 }
 
 /* grown, after 195 frames */
@@ -180,16 +180,16 @@ static void st06_anm_grow( PLAYER_WORK *w )
 }
 
 /* its next key at its frame: 0 when the keys have ended and it has gone */
-static int st06_anm_key( PLAYER_WORK *w )
+static VER_JPDC( int, void ) st06_anm_key( PLAYER_WORK *w )
 {
 	ST06_ANM_LOCAL *lw = ST06_ANM_LW( w ) ;
 	int no ;
 
-	if( -- w->timer0 > 0 ) return 1 ;
+	if( -- w->timer0 > 0 ) return VER_JPDC( 1, ) ;
 	w->routine_0 ++ ;
 	if( st06_anm_tbl[w->id].key[w->routine_0].time == -1 ){
 		st06_anm_die( w ) ;
-		return 0 ;
+		return VER_JPDC( 0, ) ;
 	}
 	w->chr_dir = st06_anm_tbl[w->id].key[w->routine_0].dir ;
 	if( ( no = st06_anm_tbl[w->id].key[w->routine_0].cel ) == -1 ){
@@ -201,7 +201,7 @@ static int st06_anm_key( PLAYER_WORK *w )
 		w->disp_flag = 1 ;
 	}
 	w->timer0 = st06_anm_tbl[w->id].key[w->routine_0].time ;
-	return 1 ;
+	return VER_JPDC( 1, ) ;
 }
 
 static void st06_anm_die( PLAYER_WORK *w )

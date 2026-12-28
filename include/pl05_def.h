@@ -10,9 +10,14 @@ typedef struct {
 	Uint8	unk_3c5 ;
 	Uint8	win_step ;	/* 3c6: the win pose's step */
 	Uint8	air_move_flag ;	/* 3c7: set once a move in the air is used, till he lands */
-	Sint16	warp_em_x ;	/* 3c8: the opponent's place in x as the teleport starts */
+	SDOT	warp_em_x ;	/* 3c8: the opponent's place in x as the teleport starts */
+#ifndef CVS1
 	Sint16	warp_dist ;	/* 3ca: how far he has come from it */
+#endif
 	Float	warp_alpha ;	/* 3cc: how solid he is drawn as he goes and comes */
+#ifdef CVS1
+	Float	warp_dist ;
+#endif
 } PL05_LOCAL ;
 #define	PL05_LW( w )	( ( PL05_LOCAL * )( w )->local_work )
 

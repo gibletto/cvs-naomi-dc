@@ -88,7 +88,7 @@ static void st01_anm_move( PLAYER_WORK *w )
 		Sys->wait_appear_flag = 0 ;
 		w->disp_flag = 0 ;
 		st01_anm_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	w->pos.x += w->spd.x ;
 	w->pos.y += w->spd.y ;

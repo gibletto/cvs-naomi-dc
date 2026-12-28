@@ -1,6 +1,6 @@
 """SHC's FMACs in the game's C, for a host to round them once as the SH-4 does.
 
-SHC turns some float `c + a * b` into one FMAC (a single rounding); gcc on a host rounds the
+SHC turns some float `c + a * b` (and `a * b - c` with a constant c) into one FMAC (a single rounding); gcc on a host rounds the
 product and the sum apart, a ULP off now and then. This finds each `+` or `+=` with a product on
 one side, asks SHC which of them it fused (by recompiling the module with one product hidden in a
 call: a fused site's module has one FMAC fewer), and writes the fused sites to a list: module,
@@ -10,16 +10,20 @@ the statements the EDITS.tsv files list changed (every host's calls whose argume
 in another order than gcc's, the floats made int past an int's range, through sh_int, and the ARM hosts'
 float-to-unsigned conversions, through sh_u32). A routine whose sums or statements changed stops it: run `find` on that module again.
 
-usage: fmac.py find DECOMP SITES.tsv [MODULE.c ...]     (SHC set in the environment)
-       fmac.py rewrite SITES.tsv SRC.c OUT.c [EDITS.tsv ...] [--english=TEXT.tsv]
+Both read a module as its program has it, the other programs' arms left out (arms.py).
+
+usage: fmac.py find DECOMP SITES.tsv [MODULE.c ...]     (SHC and PROGRAM set in the environment)
+       fmac.py rewrite SITES.tsv SRC.c OUT.c [EDITS.tsv ...] --decomp=DIR --program=NAME [--macros=A,B] [--english=TEXT.tsv]
 """
 import os
 import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from fnmatch import fnmatchcase
 from pathlib import Path
 
+import arms
 import english
 
 # the C as Shift JIS, as the Dreamcast's modules' strings are (a byte 0x5C inside a character is not a
@@ -382,7 +386,7 @@ class Module:
         self.routines = routines(self.text)
 
     def keys(self, cands):
-        """{operator token: (routine, n, total)}: each site's + or += is the routine's nth of total that have
+        """{operator token: (routine, n, total)}: each site's +, += or - is the routine's nth of total that have
         a product on a side, so that the lists keep through edits elsewhere and a changed routine is seen."""
         ops = sorted({c[0] for c in cands if c[1]})
         names = {i: routine_of(self.routines, self.toks[i][2]) for i in ops}
@@ -424,10 +428,10 @@ class Module:
         return None
 
     def candidates(self):
-        """Each + or += with a product on one side: (op token, side, a, b, c, node)."""
+        """Each + or += with a product on one side, or - with one on its left: (op token, side, a, b, c, node)."""
         out = []
         for i, (k, v, s, e) in enumerate(self.toks):
-            if k != "p" or v not in ("+", "+="):
+            if k != "p" or v not in ("+", "+=", "-"):
                 continue
             lo, hi = region(self.toks, i)
             # a declaration's initialiser
@@ -447,11 +451,11 @@ class Module:
             if node is None:
                 out.append((i, None, None, None, None, None))
                 continue
-            if node.op == "u+":     # a sign, not a sum
+            if node.op in ("u+", "u-"):     # a sign, not a sum
                 continue
             left, right = node.kids
             for side, prod, other in (("r", right, left), ("l", left, right)):
-                if v == "+=" and side == "l":
+                if side == ("l" if v == "+=" else "r" if v == "-" else None):    # a - b * c has no FMAC
                     continue
                 ab = self.product(prod)
                 if ab:
@@ -523,6 +527,8 @@ def fmac_edit(mod, site):
         tc = go(*mod.span(other))
         if node.op == "+=":
             return "%s = FMAC( %s, %s, %s )" % (tc, ta, tb, tc)
+        if node.op == "-":
+            tc = "-( %s )" % tc
         return "FMAC( %s, %s, %s )" % (ta, tb, tc)
 
     return node, text
@@ -557,15 +563,27 @@ def shc_count(decomp, text, name, where):
         src.unlink(missing_ok=True)
 
 
+def headers(decomp, given):
+    """The decomp's headers' text as the program with these macros has it."""
+    return [arms.program_text(p.read_text(**C_TEXT), decomp, given, p.name) for p in (Path(decomp) / "include").glob("*.h")]
+
+
+def programs_of(decomp):
+    sys.path.insert(0, str(Path(decomp) / "tools"))
+    import programs
+    return programs
+
+
 def find_sites(decomp, srcs, out):
     decomp = Path(decomp).resolve()
-    inc = [p.read_text(**C_TEXT) for p in (decomp / "include").glob("*.h")]
+    given = programs_of(decomp).HERE.macros
+    inc = headers(decomp, given)
     types, macs = typedefs(inc), macros(inc)
     jobs, mods, unread = [], {}, []
     decl = "extern float fmac_block( float ) ;\n"
     for path in srcs:
-        own = Path(path).read_text(**C_TEXT)
-        mod = Module(Path(path).resolve(), types | typedefs([own]), {**macs, **macros([own])})
+        own = arms.program_text(Path(path).read_text(**C_TEXT), decomp, given)
+        mod = Module(Path(path).resolve(), types | typedefs([own]), {**macs, **macros([own])}, own)
         allc = mod.candidates()
         for c in allc:
             if not c[1] and c[2] is None and c[5] is None:
@@ -629,7 +647,7 @@ def find_sites(decomp, srcs, out):
             line, col = mod.line_col(site[0])
             if n is None or base is None:
                 odd.append("%s:%d:%d does not compile" % (stem, line, col))
-            elif n == base - 1:
+            elif n < base and (n == base - 1 or site[0] not in two):    # by more: worked out once in two arms
                 rows.append("%s\t%s" % (stem, key_text(keys[site[0]], site[1])))
                 got += 1
             elif n != base and site[0] not in two:
@@ -652,22 +670,33 @@ def find_sites(decomp, srcs, out):
     print("%d sites fused in %d modules" % (len(rows), len({r.split()[0] for r in rows})))
 
 
-def arm_edits(text, stem, edits):
+def times(count, program):
+    """An edit's count for a program: "1", or with some programs' own, "1,dc=2,cvs1*=0" (* any program so named), or - for one it isn't for."""
+    first, *own = count.split(",")
+    for name, n in (o.split("=") for o in own):
+        if fnmatchcase(program, name):
+            first = n
+            break
+    return None if first == "-" else int(first)
+
+
+def arm_edits(text, stem, edits, program):
     """The text with each statement the edits files list (module, routine, the statement, what it becomes, how
-    many times the routine has it) changed; an edit that no longer finds its statements stops."""
+    many times the routine has it, by program where that differs) changed; an edit that no longer finds its statements
+    stops."""
     rows = [l.split("\t") for e in edits for l in Path(e).read_text().splitlines()]
-    for _, name, old, new, count in (r for r in rows if r[0] == stem):
-        # one, or one in each program's arm; * the whole module
+    for _, name, old, new, count in (r for r in rows if r[0] == stem and times(r[4], program) is not None):
+        # * the whole module
         spans = [(0, len(text))] if name == "*" else [(s, e) for n, s, e in routines(text) if n == name]
         got = sum(text[s:e].count(old) for s, e in spans)
-        if got != int(count):
-            sys.exit("%s: %s has %r %d times, not %s" % (stem, name, old, got, count))
+        if got != times(count, program):
+            sys.exit("%s (%s): %s has %r %d times, not %s" % (stem, program, name, old, got, count))
         for s, e in reversed(spans):
             text = text[:s] + text[s:e].replace(old, new) + text[e:]
     return text
 
 
-def rewrite(sites, src, out, edits=(), literals=None):
+def rewrite(sites, src, out, edits, decomp, program, given, literals=None):
     """A host copy of src with its fused sums as FMAC( a, b, c ), and the statements edits lists changed
     (such as, on an ARM host, each float made unsigned through sh_u32)."""
     want = {}
@@ -677,13 +706,12 @@ def rewrite(sites, src, out, edits=(), literals=None):
         want.setdefault(stem, set()).add((name, n, total, side))
     path = Path(src)
     mine = want.get(path.stem, set())
-    text = path.read_text(**C_TEXT)
+    text = arms.program_text(path.read_text(**C_TEXT), decomp, given)
     if literals:
-        text = english.named(text, path.stem, literals)
-    text = arm_edits(text, path.stem, edits)
+        text = english.named(english.joined(text), path.stem, literals)
+    text = arm_edits(text, path.stem, edits, program)
     if mine:
-        root = next(d for d in path.resolve().parents if (d / "include").is_dir())
-        inc = [p.read_text(**C_TEXT) for p in (root / "include").glob("*.h")]
+        inc = headers(decomp, given)
         mod = Module(path, typedefs(inc + [text]), {**macros(inc), **macros([text])}, text)
         cands = mod.candidates()
         keys = mod.keys(cands)
@@ -702,11 +730,13 @@ def rewrite(sites, src, out, edits=(), literals=None):
 if __name__ == "__main__":
     if sys.argv[1] == "find":
         decomp = Path(sys.argv[2])
-        srcs = sorted((decomp / "src").glob("*.c"))
-        if os.environ.get("PROGRAM") == "dc":   # src/dc's modules in place of their namesakes, but not its start-up
-            dc = [p for p in sorted((decomp / "src/dc").glob("*.c")) if p.name != "strt2.c"]
-            srcs = [p for p in srcs if p.name not in {d.name for d in dc}] + dc
-        find_sites(decomp, sys.argv[4:] or srcs, sys.argv[3])
+        here, srcs = programs_of(decomp).HERE, {}
+        for d in here.sources:      # the first folder's module stands in for the next one's; not the discs' start-up
+            for p in sorted((decomp / d).glob("*.c")):
+                if p.stem not in here.without and p.name != "strt2.c":
+                    srcs.setdefault(p.name, p)
+        find_sites(decomp, sys.argv[4:] or sorted(srcs.values(), key=lambda p: p.name), sys.argv[3])
     elif sys.argv[1] == "rewrite":
-        rewrite(*sys.argv[2:5], [a for a in sys.argv[5:] if not a.startswith("--")],
-                next((a[10:] for a in sys.argv[5:] if a.startswith("--english=")), None))
+        opt = dict(a[2:].split("=", 1) for a in sys.argv[5:] if a.startswith("--"))
+        rewrite(*sys.argv[2:5], [a for a in sys.argv[5:] if not a.startswith("--")], opt["decomp"], opt["program"],
+                [m for m in opt.get("macros", "").split(",") if m], opt.get("english"))

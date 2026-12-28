@@ -114,8 +114,9 @@ static void pls19_move( PLAYER_WORK *ew )
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->tile.trnsl = w->tile.trnsl ;
+	NOT_CVS_JPDC( ew->tile.trnsl = w->tile.trnsl ; )
 	tbl[ew->type]( ew ) ;
+	CVS_JPDC( ew->tile.trnsl = w->tile.trnsl ; )
 }
 
 /* each kind's step, then its place */
@@ -229,10 +230,14 @@ static void pls19_int0( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
+#ifdef CVS1
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
+#else
 	ew->xyz = w->xyz ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h -= 96 ;
-	else ew->xyz.x.w.h += 96 ;
-	ew->xyz.z.w.h -= 4 ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) -= 96 ;
+	else PIX( ew->xyz.x ) += 96 ;
+	PIX( ew->xyz.z ) -= 4 ;
+#endif
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -255,6 +260,10 @@ static void pls19_int0( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + ( w->chr_dir == 0 ? -96.0f : 96.0f ) ;
+	ew->xyz.y = w->xyz.y ;
+#endif
 	ew->tile.attr = w->tile.attr ;
 	ew->tile.offset_color = w->tile.offset_color ;
 	ew->tile.base_color = w->tile.base_color ;
@@ -279,7 +288,7 @@ static void pls19_mov00( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( screen_lr_ck( ew ) ){
-		if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || ew->xyz.y.w.h < w->land_pos ) ew->routine_1 ++ ;
+		if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || PIX( ew->xyz.y ) < w->land_pos ) ew->routine_1 ++ ;
 		if( ew->cg_end_flag < 0 ) ew->routine_1 ++ ;
 	}
 	else ew->routine_1 ++ ;
@@ -289,6 +298,8 @@ static void pls19_mov00( PLAYER_WORK *ew )
 /* gone once off the screen */
 static void pls19_mov01( PLAYER_WORK *ew )
 {
+	CVS( PLAYER_WORK *w = ew->master_add ; )	/* never used */
+
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 }
 
@@ -311,10 +322,14 @@ static void pls19_int1( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
+#ifdef CVS1
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
+#else
 	ew->xyz = w->xyz ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h -= 32 ;
-	else ew->xyz.x.w.h += 32 ;
-	ew->xyz.z.w.h -= 4 ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) -= 32 ;
+	else PIX( ew->xyz.x ) += 32 ;
+	PIX( ew->xyz.z ) -= 4 ;
+#endif
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -337,6 +352,10 @@ static void pls19_int1( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + ( w->chr_dir == 0 ? -32.0f : 32.0f ) ;
+	ew->xyz.y = w->xyz.y ;
+#endif
 }
 
 static void pls19_mov1( PLAYER_WORK *ew )
@@ -352,7 +371,7 @@ static void pls19_mov1( PLAYER_WORK *ew )
 static void pls19_mov10( PLAYER_WORK *ew )
 {
 	if( screen_lr_ck( ew ) ){
-		ew->rate_x -- ;
+		VER( ew->rate_x --, ew->rate_x += -1 ) ;
 		if( !ew->rate_x ) ew->routine_0 ++ ;
 	}
 	else ew->routine_0 ++ ;
@@ -361,6 +380,8 @@ static void pls19_mov10( PLAYER_WORK *ew )
 
 static void pls19_mov11( PLAYER_WORK *ew )
 {
+	CVS( PLAYER_WORK *w = ew->master_add ; )	/* never used */
+
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 }
 
@@ -382,8 +403,7 @@ static void pls19_int2( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -403,10 +423,22 @@ static void pls19_int2( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
+#ifdef CVS1
+	if( w->chr_dir != 0 ){
+		ew->xyz.x = w->xyz.x + -32 ;
+		ew->xyz.x = w->xyz.x + 0.8f ;
+	}
+	else {
+		ew->xyz.x = w->xyz.x + 32 ;
+		ew->xyz.x = w->xyz.x + -0.8f ;
+	}
+	ew->xyz.y = w->xyz.y ;
+#else
 	ew->xyz = w->xyz ;
-	if( w->chr_dir != 0 ) ew->xyz.x.w.h -= 32 ;
-	else ew->xyz.x.w.h += 32 ;
-	ew->timer = 176 ;
+	if( w->chr_dir != 0 ) PIX( ew->xyz.x ) -= 32 ;
+	else PIX( ew->xyz.x ) += 32 ;
+#endif
+	ew->VER( timer, rate_x ) = 176 ;
 	ew->obj_prio = 3 ;
 	ew->tile.attr = w->tile.attr ;
 	ew->tile.offset_color = w->tile.offset_color ;
@@ -435,8 +467,8 @@ static void pls19_mov20( PLAYER_WORK *ew )
 
 	if( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) ew->routine_1 ++ ;
 	else {
-		ew->timer -- ;
-		if( !ew->timer ){
+		VER( ew->timer --, ew->rate_x -- ) ;
+		if( VER( !ew->timer, ew->rate_x == 0 ) ){
 			ew->routine_1 ++ ;
 			top = w->pl_data.bin_tbl ;
 			hd = ( PL_CHAR_HEAD * )top ;
@@ -473,8 +505,8 @@ static void pls19_mov22( PLAYER_WORK *ew )
 
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 	else {
-		if( w->chr_dir ) ew->xyz.x.w.h -= 3 ;
-		else ew->xyz.x.w.h += 3 ;
+		if( w->chr_dir ) VER( PIX( ew->xyz.x ) -= 3, ew->xyz.x = ew->xyz.x + -3.0f ) ;
+		else VER( PIX( ew->xyz.x ) += 3, ew->xyz.x = ew->xyz.x + 3.0f ) ;
 		ef_char_move( ew ) ;
 	}
 }
@@ -498,8 +530,7 @@ static void pls19_int3( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -520,10 +551,15 @@ static void pls19_int3( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + ( w->chr_dir != 0 ? -32.0f : 32.0f ) ;
+	ew->xyz.y = w->xyz.y ;
+#else
 	ew->xyz = w->xyz ;
-	if( w->chr_dir != 0 ) ew->xyz.x.w.h -= 32 ;
-	else ew->xyz.x.w.h += 32 ;
-	ew->timer = 176 ;
+	if( w->chr_dir != 0 ) PIX( ew->xyz.x ) -= 32 ;
+	else PIX( ew->xyz.x ) += 32 ;
+#endif
+	ew->VER( timer, rate_x ) = 176 ;
 	ew->obj_prio = 3 ;
 	ew->tile.attr = w->tile.attr ;
 	ew->tile.offset_color = w->tile.offset_color ;
@@ -552,8 +588,8 @@ static void pls19_mov30( PLAYER_WORK *ew )
 
 	if( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) ew->routine_1 ++ ;
 	else {
-		ew->timer -- ;
-		if( !ew->timer ){
+		VER( ew->timer --, ew->rate_x -- ) ;
+		if( VER( !ew->timer, ew->rate_x == 0 ) ){
 			ew->routine_1 ++ ;
 			top = w->pl_data.bin_tbl ;
 			hd = ( PL_CHAR_HEAD * )top ;
@@ -565,7 +601,7 @@ static void pls19_mov30( PLAYER_WORK *ew )
 	ef_char_move( ew ) ;
 	if( ew->cg_type == 2 ){
 		ew->cg_type = 0 ;
-		CpSnd_pl_vo_Req( w, 39 ) ;
+		CpSnd_pl_vo_Req( w, VER( 39, 0x3027 ) ) ;
 	}
 }
 
@@ -587,7 +623,7 @@ static void pls19_mov31( PLAYER_WORK *ew )
 	ef_char_move( ew ) ;
 	if( ew->cg_type == 2 ){
 		ew->cg_type = 0 ;
-		CpSnd_pl_vo_Req( w, 39 ) ;
+		CpSnd_pl_vo_Req( w, VER( 39, 0x3027 ) ) ;
 	}
 }
 
@@ -597,8 +633,8 @@ static void pls19_mov32( PLAYER_WORK *ew )
 
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 	else {
-		if( w->chr_dir ) ew->xyz.x.w.h -= 3 ;
-		else ew->xyz.x.w.h += 3 ;
+		if( w->chr_dir ) VER( PIX( ew->xyz.x ) -= 3, ew->xyz.x = ew->xyz.x + -3.0f ) ;
+		else VER( PIX( ew->xyz.x ) += 3, ew->xyz.x = ew->xyz.x + 3.0f ) ;
 		ef_char_move( ew ) ;
 	}
 }
@@ -622,8 +658,7 @@ static void pls19_int4( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -662,7 +697,7 @@ static void pls19_mov40( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	if( ew->pl_type != w->pl_type ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
@@ -686,8 +721,7 @@ static void pls19_int5( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 0.75f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -732,7 +766,9 @@ static void pls19_mov50( PLAYER_WORK *ew )
 	if( !screen_lr_ck( ew ) || ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || ew->cg_end_flag < 0 ) ew->routine_0 ++ ;
 	ef_char_move( ew ) ;
 	ew->tile.trnsl = ew->cg_type == 1 ? 0.5f : 0.75f ;
-	if( ew->cg_type != 2 ) ew->xyz = w->xyz ;
+	if( ew->cg_type != 2 ){
+		XY_COPY( ew->xyz, w->xyz ) ;
+	}
 }
 
 static void pls19_int6( PLAYER_WORK *ew )
@@ -750,8 +786,7 @@ static void pls19_int6( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 0.5f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -788,7 +823,7 @@ static void pls19_mov60( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	if( ew->pl_type != w->pl_type ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;

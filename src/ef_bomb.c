@@ -25,7 +25,7 @@ extern const PART_CEL ef_bomb_cel[20] ;
 /****************************************************************/
 /*			A blow's spark, x ahead of the fighter w and y up		*/
 /****************************************************************/
-void ef_bomb_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void ef_bomb_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y )
 {
 	PLAYER_WORK *ew ;
 	EF_BOMB_LOCAL *lw ;
@@ -37,9 +37,9 @@ void ef_bomb_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 	ew->pl_type = w->pl_type ;
 	ew->trans_type = 1 ;
 	ew->chr_dir = w->chr_dir ;
-	if( ew->chr_dir == 0 ) lw->x = w->xyz.x.w.h + x ;
-	else lw->x = w->xyz.x.w.h - x ;
-	lw->y = w->xyz.y.w.h + y ;
+	if( ew->chr_dir == 0 ) lw->x = PIX( w->xyz.x ) + x ;
+	else lw->x = PIX( w->xyz.x ) - x ;
+	lw->y = PIX( w->xyz.y ) + y ;
 	ew->obj_prio = 3 ;
 }
 
@@ -67,8 +67,8 @@ static void ef_bomb_int( PLAYER_WORK *w )
 	w->src_mode = 4 ;
 	w->dst_mode = 1 ;
 	lw->anm = &ef_bomb_anm ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = lw->scale.y = 2.4f ;
 	w->tile.listType = -1 ;
 	w->tile.attr = 10 ;
@@ -89,8 +89,8 @@ static void ef_bomb_mov( PLAYER_WORK *w )
 		w->disp_flag = 0 ;
 		return ;
 	}
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	if( part_anm_move( w, lw->anm, &lw->scale ) == -1 ){
 		w->disp_flag = 0 ;
 		w->routine_0 ++ ;

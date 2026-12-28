@@ -1097,6 +1097,11 @@ int nlCommonTextureReloadA(int index, const void* texels) {
     return nl_tex_reload(&nl_tex[index], texels);
 }
 
+/* one of a list of headers' texels (the original's; its library's routine keeps the offset) */
+int nlCommonTextureReloadI(int index, const NLthd* thd, int no) {
+    return nlCommonTextureReloadA(index, thd[no].address);
+}
+
 /* a PAL4 square whose sprite draws, point sampled, only the corner its first `drawn` bytes of source hold: the rest,
    never seen, doesn't make it a new texture */
 int nlCommonTextureReloadDrawn(int index, const void* texels, int drawn) {

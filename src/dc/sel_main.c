@@ -26,10 +26,11 @@
 #include "net_menu.h"
 #include "chrdef.h"
 
-#define PL_RANDOM	35	/* the select's "?" */
+#define PL_RANDOM	VER( 35, 33 )	/* the select's "?" */
 #define STG_RANDOM	15	/* the stages' "?" */
-#define ESEL_PL_MAX	35	/* the characters */
+#define ESEL_PL_MAX	VER( 35, 33 )	/* the characters */
 #define TEAM_MAX	4
+#define ESEL_OBJ_CUR	VER( 211, 42 )	/* the page's works: a side's cursor */
 
 /* a work of the page */
 typedef struct ESEL_OBJ {
@@ -39,7 +40,7 @@ typedef struct ESEL_OBJ {
 	Sint8	mode ;		/* 003: the modes it is in: 1 the fights, 2 the training, 4 the colour edit */
 } ESEL_OBJ ;
 
-extern const Sint8 rank_face_tbl[35 * 2] ;	/* ranking.c: each character's cell in the faces' picture */
+extern const Sint8 rank_face_tbl[PL_MAX * 2] ;	/* ranking.c: each character's cell in the faces' picture */
 extern void net_word_set( void ) ;
 extern void pe_init( void ) ;	/* plt_edit.c */
 extern void pe_move( void ) ;
@@ -128,8 +129,13 @@ const ESEL_OBJ esel_obj_tbl[] = {
 	{ 20, 8, 0, 7 }, { 21, 8, 0, 7 }, { 22, 8, 0, 7 }, { 23, 8, 0, 7 }, { 24, 8, 0, 7 }, { 25, 8, 0, 7 },
 	{ 26, 8, 0, 7 }, { 27, 8, 0, 7 }, { 28, 8, 0, 7 }, { 29, 8, 0, 7 }, { 30, 8, 0, 7 }, { 31, 8, 0, 7 },
 	{ 32, 8, 0, 7 }, { 33, 8, 0, 7 }, { 34, 8, 0, 7 }, { 35, 8, 0, 7 }, { 36, 8, 0, 7 }, { 37, 8, 0, 7 },
-	{ 38, 8, 0, 7 }, { 39, 8, 0, 7 }, { 40, 8, 0, 7 }, { 41, 8, 0, 7 }, { 42, 8, 0, 7 }, { 100, 8, 0, 7 },
-	{ 101, 8, 0, 7 }, { 43, 8, 0, 1 }, { 0, 13, 0, 0 }, { 0, 13, 0, 0 }, { 48, 9, 3, 7 }, { 48, 9, 5, 7 },
+	{ 38, 8, 0, 7 }, { 39, 8, 0, 7 }, { 40, 8, 0, 7 }, { 41, 8, 0, 7 }, { 42, 8, 0, 7 },
+#ifdef CVS1
+	{ 43, 8, 0, 1 }, { 44, 2, 0, 7 }, { 46, 2, 0, 7 }, { 45, 2, 0, 7 }, { 47, 2, 0, 7 },
+#else
+	{ 100, 8, 0, 7 }, { 101, 8, 0, 7 }, { 43, 8, 0, 1 }, { 0, 13, 0, 0 }, { 0, 13, 0, 0 },
+#endif
+	{ 48, 9, 3, 7 }, { 48, 9, 5, 7 },
 	{ 48, 9, 4, 7 }, { 48, 9, 6, 7 }, { 49, 9, 7, 7 }, { 49, 9, 8, 3 }, { 50, 13, 1, 3 }, { 50, 13, 2, 3 },
 	{ 51, 13, 0, 3 }, { 52, 13, 0, 3 }, { 54, 13, 0, 3 }, { 55, 13, 0, 3 }, { 57, 10, 0, 7 }, { 58, 10, 0, 7 },
 	{ 59, 10, 0, 7 }, { 60, 10, 0, 7 }, { 61, 10, 0, 7 }, { 62, 10, 0, 7 }, { 63, 6, 0, 1 }, { 64, 6, 0, 1 },
@@ -157,13 +163,16 @@ const ESEL_OBJ esel_obj_tbl[] = {
 	{ 108, 17, 0, 4 }, { 109, 17, 0, 4 }, { 110, 17, 0, 4 }, { 111, 17, 0, 4 }, { 112, 17, 0, 4 }, { 113, 17, 0, 4 },
 	{ 114, 17, 0, 4 }, { 115, 17, 0, 4 }, { 116, 17, 0, 4 }, { 117, 17, 0, 4 }, { 3, 18, 54, 4 }, { 4, 18, 54, 4 },
 	{ 5, 18, 54, 4 }, { 0, 18, 53, 4 }, { 1, 18, 53, 4 }, { 2, 18, 53, 4 }, { 5, 12, 0, 4 }, { 6, 12, 65, 4 },
-	{ 7, 12, 66, 4 }, { 44, 2, 0, 7 }, { 46, 2, 0, 7 }, { 45, 2, 0, 7 }, { 47, 2, 0, 7 },
+	{ 7, 12, 66, 4 },
+#ifndef CVS1
+	{ 44, 2, 0, 7 }, { 46, 2, 0, 7 }, { 45, 2, 0, 7 }, { 47, 2, 0, 7 },
+#endif
 } ;
 
 /* their places */
 const VEC3 esel_obj_pos[] = {
 	{ 0.0f, 0.0f, 0.0f }, { 10.9f, 0.0f, 0.0f }, { -10.9f, 0.0f, 0.0f },
-	{ -9.5f, 6.85f, 0.0f }, { -10.000000f, -8.0f, -0.02f }, { 9.5f, 6.85f, 0.0f },
+	{ VER( -9.5f, -7.5f ), 6.85f, 0.0f }, { -10.000000f, -8.0f, -0.02f }, { VER( 9.5f, 7.5f ), 6.85f, 0.0f },
 	{ 10.000000f, -8.0f, -0.02f }, { -10.9f, 3.2f, 0.0f }, { 10.9f, 3.2f, 0.0f },
 	{ -12.0f, 0.0f, 0.0f }, { -10.000000f, 0.0f, 0.0f }, { -8.0f, 0.0f, 0.0f },
 	{ -6.0f, 0.0f, 0.0f }, { 5.4f, 0.0f, 0.0f }, { 7.4f, 0.0f, 0.0f },
@@ -211,11 +220,34 @@ const VEC2 esel_pl_pos[PL_RANDOM + 1] = {
 	{ 3.0f, 1.7f }, { 3.0f, -0.3f }, { 5.0f, -2.3f }, { 1.0f, -2.3f },
 	{ 1.0f, -0.3f }, { 3.0f, -2.3f }, { 5.0f, 3.7f }, { 1.0f, 3.7f },
 	{ 7.0f, 3.7f }, { 3.0f, 3.7f }, { 7.0f, -0.3f }, { 2.0f, -4.3f },
-	{ -5.0f, -0.3f }, { -2.0f, 5.7f }, { 2.0f, 5.7f }, { 0.0f, 5.7f },
+	{ -5.0f, -0.3f },
+#ifndef CVS1
+	{ -2.0f, 5.7f }, { 2.0f, 5.7f },
+#endif
+	{ 0.0f, 5.7f },
 } ;
 
 /* the character up, down, left and right of each: with the page's board, then the edit's */
 const Sint8 esel_pl_next[( PL_RANDOM + 1 ) * 8] = {
+#ifdef CVS1
+	11, 14, 16, 1,  22, 30, 12, 32,  12, 32, 0, 2,  11, 14, 5, 6,
+	5, 6, 1, 3,  12, 32, 7, 4,  7, 4, 2, 18,  5, 6, 27, 24,
+	3, 8, 6, 24,  2, 9, 18, 23,  15, 2, 12, 7,  10, 1, 15, 3,
+	2, 9, 32, 4,  1, 10, 3, 8,  33, 3, 5, 27,  15, 2, 33, 18,
+	4, 13, 9, 23,  6, 15, 24, 31,  6, 15, 10, 8,  32, 12, 4, 13,
+	32, 12, 22, 9,  14, 11, 6, 5,  14, 0, 28, 12,  22, 16, 10, 1,
+	10, 1, 11, 5,  14, 0, 9, 2,  8, 33, 15, 31,  8, 7, 23, 27,
+	0, 11, 30, 32,  16, 22, 1, 10,  9, 5, 31, 13,  9, 5, 8, 7,
+	28, 30, 17, 0,  26, 19, 11, 14,  26, 19, 20, 16,  29, 21, 28, 30,
+	27, 24, 3, 20,  7, 4, 29, 21,  17, 22, 21, 30,  20, 25, 16, 11,
+	29, 21, 18, 17,  27, 24, 26, 19,  20, 25, 24, 19,  18, 23, 17, 22,
+	19, 26, 25, 10,  21, 31, 30, 28,  24, 13, 8, 25,  4, 13, 21, 31,
+	18, 23, 4, 21,  3, 8, 20, 25,  21, 31, 23, 22,  24, 31, 19, 26,
+	22, 17, 29, 28,  25, 20, 30, 16,  33, 18, 7, 29,  33, 3, 31, 20,
+	30, 16, 26, 11,  22, 17, 10, 0,  31, 20, 27, 26,  31, 18, 22, 17,
+	16, 28, 19, 14,  17, 22, 0, 10,  25, 29, 13, 15,  23, 33, 25, 29,
+	1, 10, 14, 6,  0, 11, 2, 9,  13, 7, 33, 33,  15, 7, 31, 27,
+#else
 	11, 14, 16, 1,  11, 14, 16, 1, 12, 32, 0, 2,  12, 32, 0, 2,
 	5, 6, 1, 3,  5, 6, 1, 3, 7, 4, 2, 18,  7, 4, 2, 18,
 	3, 8, 6, 24,  3, 8, 6, 24, 33, 2, 12, 7,  15, 2, 12, 7,
@@ -234,6 +266,7 @@ const Sint8 esel_pl_next[( PL_RANDOM + 1 ) * 8] = {
 	16, 28, 19, 14,  16, 28, 19, 14, 25, 34, 13, 15,  25, 29, 13, 15,
 	1, 10, 14, 6,  1, 10, 14, 6, 15, 5, 34, 35,  35, 7, 34, 34,
 	31, 29, 35, 33,  35, 27, 33, 33, 13, 7, 33, 34,  13, 33, 35, 35,
+#endif
 } ;
 
 /* the stages in the cursor's order */
@@ -248,11 +281,16 @@ const Sint8 esel_def_pl[TEAM_MAX * 4] = {
 } ;
 
 /* the characters' cells in the names' picture */
+#ifdef CVS1
+#define ESEL_NAME( chr )	( chr )
+#else
+#define ESEL_NAME( chr )	esel_name_tbl[chr]
 const Sint8 esel_name_tbl[PL_RANDOM + 1] = {
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
 	12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
 	24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 33,
 } ;
+#endif
 
 void ( *esel_jmp[] )( void ) = {
 	esel_init, esel_wait, esel_main, esel_exit,
@@ -296,10 +334,12 @@ void esel_init( void )
 	if( !Sys->speed_fix ){
 		esel_speed_end = 0 ;
 		Sys->turbo_speed = 5 ;
+#ifndef CVS1
 		if( Sys->cs_mode_flag == HOME_REPLAY ){
 			esel_speed_end = 3 ;
 			Sys->turbo_speed = 3 ;
 		}
+#endif
 	}else esel_speed_end = 3 ;
 	Palette_Init() ;
 	Texture_Init() ;
@@ -327,12 +367,12 @@ void esel_init( void )
 		Sys->groove_fix = 0 ;
 		Sys->member_ratio = 0 ;
 		Sys->ratio_free = 0 ;
-		Sys->use_player[0] = Sys->open_player[0] | vms_work.side0.open_player[0] ;
-		Sys->use_player[1] = Sys->open_player[1] | vms_work.side0.open_player[1] ;
-		Sys->ex_player[0] = Sys->open_player[2] | vms_work.side0.open_player[2] ;
-		Sys->ex_player[1] = Sys->open_player[3] | vms_work.side0.open_player[3] ;
-		Sys->col_player[0] = Sys->open_player[4] | vms_work.side0.open_player[4] ;
-		Sys->col_player[1] = Sys->open_player[5] | vms_work.side0.open_player[5] ;
+		Sys->use_player[0] = Sys->open_player[0] | vms_work.side0.use_player[0] ;
+		Sys->use_player[1] = Sys->open_player[1] | vms_work.side0.use_player[1] ;
+		Sys->ex_player[0] = Sys->open_player[2] | vms_work.side0.ex_player[0] ;
+		Sys->ex_player[1] = Sys->open_player[3] | vms_work.side0.ex_player[1] ;
+		Sys->col_player[0] = Sys->open_player[4] | vms_work.side0.col_player[0] ;
+		Sys->col_player[1] = Sys->open_player[5] | vms_work.side0.col_player[1] ;
 		nfInit( 0 ) ;
 		break ;
 	case HOME_ARCADE: case HOME_TEAM:
@@ -571,7 +611,7 @@ void ColorEditModeMain( void )
 	}
 	ce_sw_set() ;
 	esel_blink += 0x400 ;
-	Sys->esel_cnt ++ ;
+	PRO( Sys->esel_cnt ++ ; )
 	esel_jmp[Sys->r_no_3]() ;
 	Work_move( 4 ) ;
 	SysTransSet( scene_disp ) ;
@@ -735,7 +775,8 @@ int esel_ex_ck( int chr )
 	int i ;
 	Sint32 open ;
 
-	if( chr == 0 || chr == 13 || chr == 14 || chr == 17 || chr == 30 || chr == 15 || chr == 31 || chr == 33 || chr == 34 ) return 0 ;
+	if( chr == 0 || chr == 13 || chr == 14 || chr == 17 || chr == 30 || chr == 15 || chr == 31 PRO( || chr == 33 || chr == 34 ) ) return 0 ;
+	CVS( if( 0 ) i ++ ; )	/* makes no code: turns the choice of registers */
 	if( Sys->dummy_sel ) return 0 ;
 	i = 0 ;
 	bit = chr ;
@@ -850,10 +891,11 @@ void esel_timer_disp( void )
 	char str[16] ;
 	char zen[16] ;
 
-	font_print( 430.0f, 72.0f, 0, "残り　　　　　　秒" ) ;
+	CVS( font_print( 10.0f, 72.0f, 0, "１分以内に選択してください" ) ; )
+	font_print( VER( 430.0f, 400.0f ), 72.0f, 0, "残り　　　　　　秒" ) ;
 	sprintf( str, "%2d.%02d", Sys->cnt_3 / 60, Sys->cnt_3 % 60 * 100 / 60 ) ;
 	font_str_zen( str, zen ) ;
-	font_print( 480.0f, 72.0f, 0, zen ) ;
+	font_print( VER( 480.0f, 450.0f ), 72.0f, 0, zen ) ;
 }
 
 /****************************************************************/
@@ -1005,6 +1047,7 @@ void esel_gr( PLAYER_WORK *w )
 	}
 	w->routine_0 ++ ;
 	w->timer0 = 33 ;
+	CVS( w->timer1 = 1 ; )
 	w->dir = 0 ;
 	w->type = 0 ;
 	w->type0 = ( int )Rnd() % ESEL_PL_MAX ;
@@ -1019,9 +1062,11 @@ void esel_char( PLAYER_WORK *w )
 	int no ;
 	int chr ;
 	int n ;		/* the lever's way, then the character the random pick starts from, then the colour */
-	int next ;
+	PRO( int next ; )
 	int se ;
 	int ratio ;
+	CVS( int cnt ; )
+	CVS( int i ; )
 
 	if( w->timer0 ){
 		w->timer0 -- ;
@@ -1033,6 +1078,10 @@ void esel_char( PLAYER_WORK *w )
 	w->routine_1 = 6 ;
 	w->dir = no ;
 	w->type = 0 ;
+#ifdef CVS1
+	if( chr == 7 || chr == 8 ) esel_ex_way = 0 ;
+	if( chr == 23 || chr == 27 ) esel_ex_way = 1 ;
+#else
 	if( Sys->cs_mode_flag == HOME_TRAINING || Sys->cs_mode_flag == HOME_COLOR_EDIT ){
 		if( chr == 33 || chr == 8 ) esel_ex_way = 0 ;
 		if( chr == 23 || chr == 34 ) esel_ex_way = 1 ;
@@ -1040,12 +1089,51 @@ void esel_char( PLAYER_WORK *w )
 		if( chr == 7 || chr == 8 ) esel_ex_way = 0 ;
 		if( chr == 23 || chr == 27 ) esel_ex_way = 1 ;
 	}
+#endif
 	if( sw & KEY_LEVER ){
 		if( sw & KEY_UP ) n = 0 ;
 		if( sw & KEY_DOWN ) n = 1 ;
 		if( sw & KEY_LEFT ) n = 2 ;
 		if( sw & KEY_RIGHT ) n = 3 ;
 again :		/* the next character that way, until one can be chosen */
+#ifdef CVS1
+		chr = esel_pl_next[chr * 8 + n] ;
+		if( Sys->cs_mode_flag == HOME_NETWORK || Sys->cs_mode_flag == HOME_TRAINING ) if( chr == PL_RANDOM ) chr = esel_pl_next[chr * 8 + n] ;
+		if( esel_ex_way ){
+			if( n == 1 ) if( chr == 7 ) chr = 27 ;
+			if( n == 0 ) if( chr == 8 ) chr = 23 ;
+		}
+		/* a last point, with the two characters of one point by the "?" both closed or taken: past them */
+		if( !Sys->same_char && !Sys->ratio_free && esel_point_left[w->pl_id] == 1 ){
+			cnt = 0 ;
+			if( !( Sys->use_player[0] & ( 1 << 7 ) ) ) cnt ++ ;
+			if( !( Sys->use_player[0] & ( 1 << 27 ) ) ) cnt ++ ;
+			for( i = 0 ; i < Sys->sel_member[w->pl_id] ; i ++ ){
+				if( Sys->sel_pl_type[w->pl_id][i] == 7 ) cnt ++ ;
+				if( Sys->sel_pl_type[w->pl_id][i] == 27 ) cnt ++ ;
+			}
+			if( cnt == 2 ){
+				switch( chr ){
+				case 7:
+					if( n == 3 ){
+						if( Sys->cs_mode_flag == HOME_NETWORK ) chr = 27 ;
+						else chr = PL_RANDOM ;
+					}
+					break ;
+				case 27:
+					if( n == 2 ){
+						if( Sys->cs_mode_flag == HOME_NETWORK ) chr = 7 ;
+						else chr = PL_RANDOM ;
+					}
+					break ;
+				case PL_RANDOM:
+					if( n == 3 ) chr = 7 ;
+					if( n == 2 ) chr = 27 ;
+					break ;
+				}
+			}
+		}
+#else
 		next = chr * 8 + n ;
 		if( Sys->cs_mode_flag == HOME_TRAINING || Sys->cs_mode_flag == HOME_COLOR_EDIT ) next += 4 ;
 		chr = esel_pl_next[next] ;
@@ -1061,6 +1149,7 @@ again :		/* the next character that way, until one can be chosen */
 				if( n == 0 ) if( chr == 8 ) chr = 23 ;
 			}
 		}
+#endif
 		if( esel_same_ck( chr, w->pl_id, no ) ) if( chr != Sys->sel_pl_type[w->pl_id][no] ) goto again ;
 		if( !esel_open_ck( chr ) ) if( chr != Sys->sel_pl_type[w->pl_id][no] ) goto again ;
 		if( !Sys->ratio_free ) if( sel_ratio_get( chr ) >= esel_point_left[w->pl_id] ) goto again ;
@@ -1071,7 +1160,12 @@ again :		/* the next character that way, until one can be chosen */
 		Sys->sel_pl_type[w->pl_id][no] = chr ;
 	}
 	if( chr == PL_RANDOM && Sys->cs_mode_flag != HOME_COLOR_EDIT ){
+#ifdef CVS1
+		if( -- w->timer1 == 0 ){
+			w->timer1 = 3 ;
+#else
 		if( ( Uint8 )Sys->esel_cnt % 3 == 0 ){
+#endif
 			n = w->type0 ;
 			for( ; ; ){
 				w->type0 = ++ w->type0 % ESEL_PL_MAX ;
@@ -1085,12 +1179,18 @@ again :		/* the next character that way, until one can be chosen */
 			w->pl_type = w->type0 ;
 		}
 		chr = w->pl_type ;
+#ifdef CVS1
+	}else w->pl_type = chr ;
+	Sys->sel_ex[w->pl_id][no] = 0 ;
+	if( ce_sw_now[w->pl_id] & KEY_START ) Sys->sel_ex[w->pl_id][no] = esel_ex_ck( chr ) ;
+#else
 		Sys->sel_ex[w->pl_id][no] = esel_ex_ck( chr ) & Sys->esel_cnt & 1 ;
 	}else{
 		w->pl_type = chr ;
 		Sys->sel_ex[w->pl_id][no] = 0 ;
 		if( ce_sw_now[w->pl_id] & KEY_START ) Sys->sel_ex[w->pl_id][no] = esel_ex_ck( chr ) ;
 	}
+#endif
 	ratio = sel_ratio_get( chr ) ;
 	if( Sys->member_ratio ) ratio = 0 ;
 	Sys->sel_ratio[w->pl_id][no] = ratio ;
@@ -1150,7 +1250,7 @@ again :		/* the next character that way, until one can be chosen */
 	w->team_ratio[no] = Sys->sel_ratio[w->pl_id][no] ;
 	if( esel_point_left[w->pl_id] ){
 		if( !Sys->ratio_free ){
-			w->type0 = ( int )Rnd() % ESEL_PL_MAX ;
+			PRO( w->type0 = ( int )Rnd() % ESEL_PL_MAX ; )
 			esel_def_pl_set( w, Sys->sel_member[w->pl_id] ) ;
 		}else w->routine_0 ++ ;
 		w->timer0 = 33 ;
@@ -1199,7 +1299,7 @@ void esel_ratio( PLAYER_WORK *w )
 	if( esel_point_left[w->pl_id] ){
 		w->routine_0 = 6 ;
 		w->timer0 = 33 ;
-		w->type0 = ( int )Rnd() % ESEL_PL_MAX ;
+		PRO( w->type0 = ( int )Rnd() % ESEL_PL_MAX ; )
 		esel_def_pl_set( w, Sys->sel_member[w->pl_id] ) ;
 	}else{
 		w->routine_0 = 8 ;
@@ -1352,7 +1452,7 @@ void esel_obj_02( PLAYER_WORK *w )
 
 	if( w->routine_1 == 0 ){
 		w->routine_1 ++ ;
-		w->dir = ( w->id - 211 ) & 1 ;
+		w->dir = ( w->id - ESEL_OBJ_CUR ) & 1 ;
 		w->timer0 = 0 ;
 		w->scale = esel_scale_tbl[0] ;
 		w->draw_type |= 16 ;
@@ -1367,17 +1467,20 @@ void esel_obj_02( PLAYER_WORK *w )
 	w->draw_type = 17 ;
 	if( pl->timer0 ) chr = pl->pl_type ;
 	else chr = Sys->sel_pl_type[pl->pl_id][Sys->sel_member[pl->pl_id]] ;
+	CVS( if( 0 ) chr ++ ; )	/* makes no code: turns the choice of registers */
 	w->pos.x = esel_pl_pos[chr].x ;
 	w->pos.y = esel_pl_pos[chr].y ;
+#ifndef CVS1
 	if( Sys->cs_mode_flag == HOME_TRAINING || Sys->cs_mode_flag == HOME_COLOR_EDIT ){
 		if( chr == 33 ) w->pos.x = -1.0f ;
 		if( chr == 34 ) w->pos.x = 1.0f ;
 	}
-	if( 0 ) t = esel_pl_pos[chr].y ;	/* makes no code: one more use of chr, for its register */
+#endif
+	PRO( if( 0 ) t = esel_pl_pos[chr].y ; )	/* makes no code: one more use of chr, for its register */
 	w->pos.z = 0.0f ;
-	if( w->id == 213 ) w->pos.y += 0.6f ;
-	if( w->id == 214 ) w->pos.y -= 0.6f ;
-	if( w->id > 212 ) return ;
+	if( w->id == ESEL_OBJ_CUR + 2 ) w->pos.y += 0.6f ;
+	if( w->id == ESEL_OBJ_CUR + 3 ) w->pos.y -= 0.6f ;
+	if( w->id > ESEL_OBJ_CUR + 1 ) return ;
 	if( pl->timer0 == 0 ){
 		if( ++ w->timer1 >= 100 ) w->timer1 = 0 ;
 		if( w->timer1 / 10 & 1 ) t = 1.0f - w->timer1 % 10 / 10.0f ;
@@ -1558,8 +1661,8 @@ void esel_obj_06( PLAYER_WORK *w )
 		obj_uv_begin( cont_head->obj[w->type0], w->obj ) ;
 		while( !obj_uv_next() ){
 			obj_uv_get( &u, &v ) ;
-			u += esel_name_tbl[chr] % 10 * 48.0f / 512.0f ;
-			v -= esel_name_tbl[chr] / 10 * 48.0f / 512.0f ;
+			u += ESEL_NAME( chr ) % 10 * 48.0f / 512.0f ;
+			v -= ESEL_NAME( chr ) / 10 * 48.0f / 512.0f ;
 			obj_uv_put( &u, &v ) ;
 		}
 		break ;
@@ -1568,6 +1671,7 @@ void esel_obj_06( PLAYER_WORK *w )
 		sum = 0 ;
 		no = pl->dir ;
 		for( i = 0 ; i < no ; i ++ ) sum += Sys->sel_ratio[pl->pl_id][i] + 1 ;
+		CVS( if( 0 ) w->disp_flag = 1 ; )	/* makes no code: turns the choice of registers */
 		w->col = esel_col_tbl[1] ;
 		w->pos.z = 0.0f ;
 		if( pl->routine_1 != 4 ){
@@ -1583,6 +1687,7 @@ void esel_obj_06( PLAYER_WORK *w )
 			w->col.g = t ;
 			w->col.b = t ;
 		}
+		CVS( if( 0 ) w->disp_flag = 1 ; )	/* and again */
 		if( pl->routine_1 == 6 || pl->routine_1 == 7 ) w->pos.z = 0.1f ;
 		break ;
 	case 2: case 3:
@@ -1660,8 +1765,9 @@ void esel_stg_uv_set( PLAYER_WORK *w )
 		stg = esel_stg_no ;
 		if( stg ){
 			no = stg ;
+			CVS_WEST( if( no == 9 ) no = 16 ; )
 			u += ( ( no - 1 ) % 4 - 3 ) * 128.0f / 512.0f ;
-			v -= ( ( no - 1 ) / 4 - 3 ) * 32.0f / 512.0f ;
+			v -= VER( ( ( no - 1 ) / 4 - 3 ) * 32.0f, ( ( no - 1 ) / 4 * 32.0f + 240.0f ) ) / 512.0f ;
 		}
 		obj_uv_put( &u, &v ) ;
 	}
@@ -1703,7 +1809,7 @@ void esel_obj_08( PLAYER_WORK *w )
 			if( Sys->cs_mode_flag == HOME_NETWORK ) esel_stg_uv_set( w ) ;
 			break ;
 		default:
-			if( w->id >= 8 && w->id <= 43 ){
+			if( VER( w->id >= 8 && w->id <= 43, w->type0 >= 10 && w->type0 <= 43 ) ){
 				w->routine_3 = 5 ;
 				w->draw_type = 0x401 ;
 				w->col = esel_col_tbl[2] ;
@@ -1777,10 +1883,16 @@ void esel_obj_08( PLAYER_WORK *w )
 		esel_stg_uv_set( w ) ;
 		break ;
 	case 5:
-		if( !esel_open_ck( w->id - 8 ) ){
+		if( !esel_open_ck( VER( w->id - 8, w->type0 - 10 ) ) ){
 			w->disp_flag = 0 ;
 			break ;
 		}
+#ifdef CVS1
+		if( Sys->cs_mode_flag == HOME_NETWORK && w->type0 == 43 ){
+			w->disp_flag = 0 ;
+			break ;
+		}
+#endif
 		w->disp_flag = ( Sys->r_no_3 == 2 ) ? 1 : 0 ;
 		if( pl->routine_1 >= 4 ) w->draw_type = 1 ;
 		break ;
@@ -1845,9 +1957,14 @@ void esel_obj_09( PLAYER_WORK *w )
 		}
 		w->pos.x = w->spd.x ;
 		if( Sys->cs_mode_flag == HOME_COLOR_EDIT ){
+#ifndef CVS1_WEST
 			font_print( 472 - w->id * 464, 276.0f, 0, "カラーエディット" ) ;
 			font_print( 472 - w->id * 464, 300.0f, 0, "するキャラクター" ) ;
 			font_print( 472 - w->id * 464, 324.0f, 0, "を選んで下さい。" ) ;
+#else
+			font_print( 508 - w->id * 464, 284.0f, 0, "Select a" ) ;
+			font_print( 508 - w->id * 464, 316.0f, 0, "character." ) ;
+#endif
 		}
 		break ;
 	}
@@ -1859,6 +1976,7 @@ void esel_obj_10( PLAYER_WORK *w )
 	PLAYER_WORK *pl ;
 	Float u, v ;
 	int chr ;
+	CVS( int ofs ; )
 
 	if( w->routine_0 == 0 ){
 		w->routine_0 ++ ;
@@ -1888,6 +2006,17 @@ void esel_obj_10( PLAYER_WORK *w )
 	if( pl->routine_1 < 6 ) w->pos.x = w->spd.x + ( w->acc.v.x - w->spd.x ) * ( 1.0f - nlCos( DEG_ANG( pl->timer0 * 90.0f / 33.0f ) ) ) ;
 	switch( w->routine_3 ){
 	case 0:
+#ifdef CVS1
+		ofs = Sys->country_flag ? PL_MAX : 0 ;	/* the names in Japan, or the others' */
+		chr = rank_face_tbl[pl->pl_type + ofs] ;
+		obj_uv_begin( cont_head->obj[w->type0], w->obj ) ;
+		while( !obj_uv_next() ){
+			obj_uv_get( &u, &v ) ;
+			u += chr / 8 * 128.0f / 512.0f ;
+			v -= chr % 8 * 24.0f / 512.0f ;
+			obj_uv_put( &u, &v ) ;
+		}
+#else
 		obj_uv_begin( cont_head->obj[w->type0], w->obj ) ;
 		while( !obj_uv_next() ){
 			obj_uv_get( &u, &v ) ;
@@ -1900,6 +2029,7 @@ void esel_obj_10( PLAYER_WORK *w )
 			}
 			obj_uv_put( &u, &v ) ;
 		}
+#endif
 		break ;
 	case 1:
 		chr = pl->pl_type ;
@@ -1996,7 +2126,7 @@ void esel_obj_12( PLAYER_WORK *w )
 		if( Sys->r_no_3 == 1 ){
 			w->routine_0 = 1 ;
 			w->disp_flag = 1 ;
-			w->scale.x = 0.0f ;
+			PRO( w->scale.x = 0.0f ; )
 			if( w->id == 210 ) w->disp_flag = 0 ;
 		}
 		break ;

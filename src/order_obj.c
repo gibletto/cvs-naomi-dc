@@ -19,7 +19,7 @@ extern Sint32 sel_team_no[2][4] ;	/* each side's members, in the order chosen */
 #define SEL_FACE( side, no )	( ( SCENE_HEAD * )( SEL_FACE_ADRS + ( ( side ) * 4 + ( no ) ) * FACE_OBJ_SIZE ) )
 
 /* the characters whose face isn't turned about on the second side */
-#define FACE_ONE_WAY( chr )	( ( chr ) == PL_SAGAT || ( chr ) == PL_RUGAL || ( chr ) == PL_JOE || ( chr ) == PL_TERRY )
+#define FACE_ONE_WAY( chr )	( ( chr ) == PL_SAGAT || ( chr ) == PL_RUGAL PRO( || ( chr ) == PL_JOE ) || ( chr ) == PL_TERRY )
 
 /* a card's own work, from local_work: the ratio screen's values as the card now sees them, and as it
    saw them before */
@@ -40,37 +40,44 @@ static const Sint32 sel_piece_tbl[6][4] = {
 	{ 2, 2, 2, 2 }, { 16, 17, 18, 19 }, { 4, 5, 6, 7 },
 	{ 3, 3, 3, 3 }, { 20, 21, 22, 23 }, { 4, 5, 24, 25 },
 } ;
-/* a card's pieces, four to each member: the first side's for a Capcom character, */
-static const Sint32 sel_cap_tbl[16] = {
-	2, 16, 0, 0,
-	2, 17, 0, 0,
-	2, 18, 0, 0,
-	2, 19, 0, 0,
+/* a card's pieces, a row for each member: Pro's has room for four, as the original's western
+   discs, and its Japanese versions' for the two there are */
+#ifdef CVS1_JP
+#define CARD_PIECE	2
+#define PIECE( a, b )	a, b,
+#else
+#define CARD_PIECE	4
+#define PIECE( a, b )	a, b, 0, 0,
+#endif
+/* the first side's and the second's: in Pro for a Capcom character, in the original in Japan, */
+static const Sint32 sel_cap_tbl[4 * CARD_PIECE] = {
+	PIECE( 2, 16 )
+	PIECE( 2, 17 )
+	PIECE( 2, 18 )
+	PIECE( 2, 19 )
 } ;
-/* the second side's, */
-static const Sint32 sel_cap_tbl1[16] = {
-	3, 20, 0, 0,
-	3, 21, 0, 0,
-	3, 22, 0, 0,
-	3, 23, 0, 0,
+static const Sint32 sel_cap_tbl1[4 * CARD_PIECE] = {
+	PIECE( 3, 20 )
+	PIECE( 3, 21 )
+	PIECE( 3, 22 )
+	PIECE( 3, 23 )
 } ;
-/* the first side's for an SNK one */
-static const Sint32 sel_snk_tbl[16] = {
-	2, 26, 0, 0,
-	2, 27, 0, 0,
-	2, 28, 0, 0,
-	2, 29, 0, 0,
+/* and for an SNK one, or abroad */
+static const Sint32 sel_snk_tbl[4 * CARD_PIECE] = {
+	PIECE( 2, 26 )
+	PIECE( 2, 27 )
+	PIECE( 2, 28 )
+	PIECE( 2, 29 )
 } ;
-/* and the second's */
-static const Sint32 sel_snk_tbl1[16] = {
-	3, 30, 0, 0,
-	3, 31, 0, 0,
-	3, 32, 0, 0,
-	3, 33, 0, 0,
+static const Sint32 sel_snk_tbl1[4 * CARD_PIECE] = {
+	PIECE( 3, 30 )
+	PIECE( 3, 31 )
+	PIECE( 3, 32 )
+	PIECE( 3, 33 )
 } ;
 
 /* where each character's name is on its sheet */
-static const Float sel_name_uv[35][2] = {
+static const Float sel_name_uv[PL_MAX][2] = {
 	{ 0.5f, 0.0f }, { 0.5f, 0.0625f }, { 0.5f, 0.125f }, { 0.5f, 0.1875f },
 	{ 0.0f, 0.0625f }, { 0.0f, 0.125f }, { 0.0f, 0.0f }, { 0.0f, 0.1875f },
 	{ 0.0f, 0.3125f }, { 0.5f, 0.5625f }, { 0.5f, 0.5f }, { 0.0f, 0.375f },
@@ -79,7 +86,10 @@ static const Float sel_name_uv[35][2] = {
 	{ 0.5f, 0.3125f }, { 0.0f, 0.6875f }, { 0.5f, 0.6875f }, { 0.0f, 0.8125f },
 	{ 0.0f, 0.875f }, { 0.5f, 0.625f }, { 0.0f, 0.5f }, { 0.0f, 0.625f },
 	{ 0.0f, 0.5625f }, { 0.0f, 0.75f }, { 0.5f, 0.875f }, { 0.5f, 0.375f },
-	{ 0.0f, 0.25f }, { 0.0f, 0.0f }, { 0.0f, 0.0625f },
+	{ 0.0f, 0.25f },
+#ifndef CVS1
+	{ 0.0f, 0.0f }, { 0.0f, 0.0625f },
+#endif
 } ;
 
 /* the wheel's angle for a card, by the side, the ratio and the place away from the cursor */
@@ -252,13 +262,13 @@ static void sel_card_team_set( PLAYER_WORK *mw )
 			w->disp_flag = 0 ;
 			w->jmp_addr = sel_card_move ;
 			w->id = i ;
-			if( player_work[0].team_pl_type[sel_team_no[0][mw->id]] < 33 ){
-				w->type0 = sel_cap_tbl[mw->id * 4 + i] ;
-				w->obj = scene_head->obj[sel_cap_tbl[mw->id * 4 + i]] ;
+			if( VER( player_work[0].team_pl_type[sel_team_no[0][mw->id]] < 33, Sys->country_flag == 0 ) ){
+				w->type0 = sel_cap_tbl[mw->id * CARD_PIECE + i] ;
+				w->obj = scene_head->obj[sel_cap_tbl[mw->id * CARD_PIECE + i]] ;
 			}
 			else {
-				w->type0 = sel_snk_tbl[mw->id * 4 + i] ;
-				w->obj = scene_head->obj[sel_snk_tbl[mw->id * 4 + i]] ;
+				w->type0 = sel_snk_tbl[mw->id * CARD_PIECE + i] ;
+				w->obj = scene_head->obj[sel_snk_tbl[mw->id * CARD_PIECE + i]] ;
 			}
 			w->draw_type = 1 ;
 			w->trans_type = 9 ;
@@ -271,13 +281,13 @@ static void sel_card_team_set( PLAYER_WORK *mw )
 			w->disp_flag = 0 ;
 			w->jmp_addr = sel_card_move ;
 			w->id = i ;
-			if( player_work[1].team_pl_type[sel_team_no[1][mw->id]] < 33 ){
-				w->type0 = sel_cap_tbl1[mw->id * 4 + i] ;
-				w->obj = scene_head->obj[sel_cap_tbl1[mw->id * 4 + i]] ;
+			if( VER( player_work[1].team_pl_type[sel_team_no[1][mw->id]] < 33, Sys->country_flag == 0 ) ){
+				w->type0 = sel_cap_tbl1[mw->id * CARD_PIECE + i] ;
+				w->obj = scene_head->obj[sel_cap_tbl1[mw->id * CARD_PIECE + i]] ;
 			}
 			else {
-				w->type0 = sel_snk_tbl1[mw->id * 4 + i] ;
-				w->obj = scene_head->obj[sel_snk_tbl1[mw->id * 4 + i]] ;
+				w->type0 = sel_snk_tbl1[mw->id * CARD_PIECE + i] ;
+				w->obj = scene_head->obj[sel_snk_tbl1[mw->id * CARD_PIECE + i]] ;
 			}
 			w->draw_type = 1 ;
 			w->trans_type = 9 ;
@@ -1003,7 +1013,7 @@ static void sel_card_main( PLAYER_WORK *w )
 		break ;
 	case 3 :
 		Push_work( w ) ;
-		break ;
+		VER_JPDC( break, return ) ;
 	}
 }
 
@@ -1064,8 +1074,7 @@ static void sel_card_move( PLAYER_WORK *w )
 	}
 	w->pos = mw->pos ;
 	if( w->id == 2 && w->pl_no != 0 ){
-		chr = player_work[1].team_pl_type[w->type0] ;
-		if( FACE_ONE_WAY( chr ) ){
+		if( FACE_ONE_WAY( player_work[1].team_pl_type[w->type0] ) ){
 			w->scale.x = mw->scale.x ;
 			w->pos.x += 0.48f * 10.0f ;
 		}

@@ -17,7 +17,7 @@ typedef struct EF3_WORK {
 
 typedef struct EF3_POS {
 	Sint32	unk_00 ;	/* 010 */
-	Sint32	x ;		/* 014: its place in x from hers (types 0 to 3) */
+	SPEED	x ;		/* 014: its place in x from hers (types 0 to 3) */
 } EF3_POS ;
 #define EF3_PS( w )	( ( EF3_POS * )&( w )->local_work[16] )
 
@@ -25,23 +25,23 @@ static void pl0e_eff_main( PLAYER_WORK *ew ) ;
 static void pl0e_eff_init( PLAYER_WORK *ew ) ;
 static void pl0e_eff_move( PLAYER_WORK *ew ) ;
 static void type_0000( PLAYER_WORK *ew ) ;
-static void pos_set_00( PLAYER_WORK *ew ) ;
-static void move_0000( PLAYER_WORK *ew ) ;
-static void move_0001( PLAYER_WORK *ew ) ;
-static void move_0002( PLAYER_WORK *ew ) ;
+static void pos_set_00( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void move_0000( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void move_0001( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void move_0002( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void type_0004( PLAYER_WORK *ew ) ;
-static void move_0400( PLAYER_WORK *ew ) ;
-static void move_0401( PLAYER_WORK *ew ) ;
-static void move_0402( PLAYER_WORK *ew ) ;
+static void move_0400( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void move_0401( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void move_0402( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void type_0005( PLAYER_WORK *ew ) ;
 static void type_0006( PLAYER_WORK *ew ) ;
-static void move_0600( PLAYER_WORK *ew ) ;
-static void move_0601( PLAYER_WORK *ew ) ;
+static void move_0600( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void move_0601( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void type_0007( PLAYER_WORK *ew ) ;
-static void move_0700( PLAYER_WORK *ew ) ;
+static void move_0700( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void type_0008( PLAYER_WORK *ew ) ;
-static void move_0800( PLAYER_WORK *ew ) ;
-static void move_0801( PLAYER_WORK *ew ) ;
+static void move_0800( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void move_0801( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void pl0e_eff_die( PLAYER_WORK *ew ) ;
 static void pl0e_eff_erase( PLAYER_WORK *ew ) ;
 
@@ -49,7 +49,7 @@ static void pl0e_eff_erase( PLAYER_WORK *ew ) ;
 /*			Effect no, with its type, behind her own by her		*/
 /*			side; its work returned								*/
 /****************************************************************/
-PLAYER_WORK *pl0e_eff_set( PLAYER_WORK *w, Uint8 no, Uint8 type )
+PLAYER_WORK *pl0e_eff_set( PLAYER_WORK *w, VER( Uint8, Sint16 ) no, VER( Uint8, Sint16 ) type )
 {
 	PLAYER_WORK *ew ;
 
@@ -143,44 +143,44 @@ static void pl0e_eff_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_0000( PLAYER_WORK *ew )
 {
-	static void ( *type_0000_jp[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_0000_jp[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		move_0000,
 		move_0001,
 		move_0002
 	} ;
 
-	type_0000_jp[ew->routine_3]( ew ) ;
+	type_0000_jp[ew->routine_3]( ew OWNER( ew->master_add ) ) ;
 }
 
 /* at her place, the effect's distance in front of her and 5 up; behind her own by its side */
-static void pos_set_00( PLAYER_WORK *ew )
+static void pos_set_00( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static const Sint32 pos_00_tbl[] = { -0x100000, 0x3d0000, -0x100000, 0x3d0000 } ;
-	PLAYER_WORK *w = ew->master_add ;
+	static const SPEED pos_00_tbl[] = { SPD( -16 ), SPD( 61 ), SPD( -16 ), SPD( 61 ) } ;
+	OWNER_OF( w, ew )
 	EF3_POS *ef = EF3_PS( ew ) ;
 	PLAYER_WORK *em ;
-	Sint32 x ;
+	SPEED x ;
 
 	x = pos_00_tbl[ew->type] ;
 	ew->xyz = w->xyz ;
-	ew->xyz.y.l += 0x50000 ;
+	FIX( ew->xyz.y ) += SPD( 5 ) ;
 	if( w->chr_dir ) x = -x ;
-	ew->xyz.x.l += x ;
+	FIX( ew->xyz.x ) += x ;
 	ef->x = x ;
 	if( ew->type0 ){
 		ew->chr_dir ^= 1 ;
 		em = w->vs_player ;
-		x = em->xyz.x.l - ew->xyz.x.l ;
-		ew->xyz.x.l = em->xyz.x.l + x ;
+		x = FIX( em->xyz.x ) - FIX( ew->xyz.x ) ;
+		FIX( ew->xyz.x ) = FIX( em->xyz.x ) + x ;
 	}
 	if( w->id ) ew->obj_prio = -4 ;
 	else ew->obj_prio = -2 ;
 }
 
 /* the first step: picture 5, her way round */
-static void move_0000( PLAYER_WORK *ew )
+static void move_0000( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
@@ -191,16 +191,16 @@ static void move_0000( PLAYER_WORK *ew )
 	EF3_WK( ew )->tbl = ( Sint32 * )top ;
 	ef_char_set( ew, EF3_WK( ew )->tbl, 5 ) ;
 	ew->chr_dir = w->chr_dir ^ 1 ;
-	pos_set_00( ew ) ;
+	pos_set_00( ew OWNER( w ) ) ;
 }
 
 /* with her until she is hit or her dir is set; ended once her work is another fighter's */
-static void move_0001( PLAYER_WORK *ew )
+static void move_0001( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	EF3_POS *ef = EF3_PS( ew ) ;
 	PLAYER_WORK *em ;
-	Sint16 x ;
+	SDOT x ;
 
 	ew->chr_dir = w->chr_dir ^ 1 ;
 	if( w->pl_type != ew->pl_type ){
@@ -213,20 +213,20 @@ static void move_0001( PLAYER_WORK *ew )
 	}
 	if( w->dir != 0 ) ew->routine_3 ++ ;
 	else {
-		ew->xyz.x.l = w->xyz.x.l + ef->x ;
+		FIX( ew->xyz.x ) = FIX( w->xyz.x ) + ef->x ;
 		if( ew->type0 ){
 			em = w->vs_player ;
-			x = em->xyz.x.w.h - ew->xyz.x.w.h ;
-			ew->xyz.x.w.h = em->xyz.x.w.h + x ;
-			ew->xyz.y.w.h = w->xyz.y.w.h + 5 ;
+			x = PIX( em->xyz.x ) - PIX( ew->xyz.x ) ;
+			PIX( ew->xyz.x ) = PIX( em->xyz.x ) + x ;
+			PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 5 ;
 		}
 	}
 }
 
 /* to the end of its picture, or her work another fighter's */
-static void move_0002( PLAYER_WORK *ew )
+static void move_0002( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	if( w->pl_type != ew->pl_type || ew->cg_end_flag < 0 ) ew->routine_0 ++ ;
 	else ef_char_move( ew ) ;
@@ -237,20 +237,20 @@ static void move_0002( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_0004( PLAYER_WORK *ew )
 {
-	static void ( *type_0004_jp[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_0004_jp[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		move_0400,
 		move_0401,
 		move_0402
 	} ;
 
-	type_0004_jp[ew->routine_3]( ew ) ;
+	type_0004_jp[ew->routine_3]( ew OWNER( ew->master_add ) ) ;
 }
 
 /* the first step: at her place, 40 up and a little either way, sent back at her speed over
    twice its type, picture 2 or 3 for up to 31 steps */
-static void move_0400( register PLAYER_WORK *ew )
+static void move_0400( register PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint16 y ;
@@ -258,11 +258,11 @@ static void move_0400( register PLAYER_WORK *ew )
 
 	ew->routine_3 ++ ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	y = Rnd() & 15 ;
 	y -= 8 ;
-	ew->xyz.y.w.h += y ;
-	ew->xyz.y.w.h += 40 ;
+	PIX( ew->xyz.y ) += y ;
+	PIX( ew->xyz.y ) += 40 ;
 	ew->rate_gx = ew->rate_y = ew->rate_gy = 0 ;
 	ew->type0 &= 15 ;
 	ew->rate_x = w->rate_x / ( ew->type0 * 2 ) ;
@@ -278,7 +278,7 @@ static void move_0400( register PLAYER_WORK *ew )
 }
 
 /* flying; picture 4 once its frames are up */
-static void move_0401( PLAYER_WORK *ew )
+static void move_0401( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	ew->timer0 -- ;
 	if( ew->timer0 <= 0 ){
@@ -290,7 +290,7 @@ static void move_0401( PLAYER_WORK *ew )
 }
 
 /* flying to the end of its picture */
-static void move_0402( PLAYER_WORK *ew )
+static void move_0402( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	if( ew->cg_end_flag < 0 ) ew->routine_0 ++ ;
 	else {
@@ -312,8 +312,14 @@ static void type_0005( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
+#ifdef CVS1
+		ew->xyz.x = w->xyz.x + 80 ;
+		ew->xyz.y = w->xyz.y ;
+		ew->xyz.z = w->xyz.z ;
+#else
 		ew->xyz = w->xyz ;
-		ew->xyz.x.l += 0x500000 ;
+		FIX( ew->xyz.x ) += SPD( 80 ) ;
+#endif
 		adr = ( Sint32 )w->pl_data.bin_tbl ;
 		EF3_WK( ew )->tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->ef_tbl + w->pl_data.bin_tbl ) ;
 		ef_char_set( ew, EF3_WK( ew )->tbl, ew->type0 ) ;
@@ -343,27 +349,27 @@ static void type_0005( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_0006( PLAYER_WORK *ew )
 {
-	static void ( *type_0006_jp[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_0006_jp[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		move_0600,
 		move_0601
 	} ;
 	PLAYER_WORK *w = ew->master_add ;	/* unused: left from the priority it took from her */
 
-	type_0006_jp[ew->routine_3]( ew ) ;
+	type_0006_jp[ew->routine_3]( ew OWNER( w ) ) ;
 }
 
 /* the first step: picture 0 at her place, 32 behind her */
-static void move_0600( PLAYER_WORK *ew )
+static void move_0600( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
-	register PL_CHAR_HEAD *hd ;
+	OWNER_OF( w, ew )
+	PRO( register ) PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
 	ew->routine_3 ++ ;
 	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
-	if( ew->chr_dir ) ew->xyz.x.w.h -= 32 ;
-	else ew->xyz.x.w.h += 32 ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) VER( -= 32, += -32 ) ;
+	else PIX( ew->xyz.x ) += 32 ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->ef_tbl ;
@@ -372,7 +378,7 @@ static void move_0600( PLAYER_WORK *ew )
 }
 
 /* to the end of its picture */
-static void move_0601( PLAYER_WORK *ew )
+static void move_0601( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	if( ew->cg_end_flag < 0 ) ew->routine_0 ++ ;
 	else ef_char_move( ew ) ;
@@ -383,34 +389,35 @@ static void move_0601( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_0007( PLAYER_WORK *ew )
 {
-	static void ( *type_0007_jp[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_0007_jp[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		move_0700,
 		move_0601
 	} ;
 
-	type_0007_jp[ew->routine_3]( ew ) ;
+	type_0007_jp[ew->routine_3]( ew OWNER( ew->master_add ) ) ;
 }
 
 /* the first step: picture 0, moved its type's place her way */
-static void move_0700( PLAYER_WORK *ew )
+static void move_0700( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static Sint32 pos_tbl[][2] = {
+	/* the original has -4, -21, -35 and -48 as unsigned halfwords */
+	static SPEED pos_tbl[][2] = {
 		{ 0, 0 },
-		{ -0x40000, 0x40000 },
-		{ -0x150000, 0x30000 },
-		{ -0x230000, 0x10000 },
-		{ -0x300000, 0x10000 }
+		{ VER( SPD( -4 ), 65532 ), SPD( 4 ) },
+		{ VER( SPD( -21 ), 65515 ), SPD( 3 ) },
+		{ VER( SPD( -35 ), 65501 ), SPD( 1 ) },
+		{ VER( SPD( -48 ), 65488 ), SPD( 1 ) }
 	} ;
-	PLAYER_WORK *w = ew->master_add ;
-	register PL_CHAR_HEAD *hd ;
+	OWNER_OF( w, ew )
+	PRO( register ) PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
 	ew->routine_3 ++ ;
 	ew->chr_dir = w->chr_dir ;
 	ew->pos = w->pos ;
-	if( ew->chr_dir ) ew->xyz.x.l += pos_tbl[ew->type0][0] ;
-	else ew->xyz.x.l -= pos_tbl[ew->type0][0] ;
-	ew->xyz.y.l += pos_tbl[ew->type0][1] ;
+	if( ew->chr_dir ) FIX( ew->xyz.x ) += pos_tbl[ew->type0][0] ;
+	else FIX( ew->xyz.x ) -= pos_tbl[ew->type0][0] ;
+	FIX( ew->xyz.y ) += pos_tbl[ew->type0][1] ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->ef_tbl ;
@@ -423,35 +430,42 @@ static void move_0700( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_0008( PLAYER_WORK *ew )
 {
-	static void ( *type_0008_jp[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_0008_jp[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		move_0800,
 		move_0801
 	} ;
 
-	type_0008_jp[ew->routine_3]( ew ) ;
+	type_0008_jp[ew->routine_3]( ew OWNER( ew->master_add ) ) ;
 }
 
 /* the first step: picture 7 at her place, 106 in front and 69 up, drawn as she is, behind her
    by her side */
-static void move_0800( PLAYER_WORK *ew )
+static void move_0800( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
-	register PL_CHAR_HEAD *hd ;
+	OWNER_OF( w, ew )
+	CVS( PLAYER_WORK *wk = ew->master_add ; )
+	PRO( register ) PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
 	ew->routine_3 ++ ;
 	ew->dst_mode = 5 ;
 	ew->chr_dir = w->chr_dir ;
 	ew->pos = w->pos ;
-	if( w->pl_id ) ew->obj_prio = -3 ;
+	if( VER( w, wk )->pl_id ) ew->obj_prio = -3 ;
 	else ew->obj_prio = -1 ;
+#ifdef CVS1
+	if( ew->chr_dir ) ew->xyz.x = wk->xyz.x + 106 ;
+	else ew->xyz.x = wk->xyz.x - 106 ;
+	ew->xyz.y = wk->xyz.y + 69 ;
+#else
 	ew->xyz = w->xyz ;
-	if( ew->chr_dir ) ew->xyz.x.w.h += 106 ;
-	else ew->xyz.x.w.h -= 106 ;
-	ew->xyz.y.w.h += 69 ;
-	ew->tile.attr = w->tile.attr ;
-	ew->tile.offset_color = w->tile.offset_color ;
-	ew->tile.base_color = w->tile.base_color ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) += 106 ;
+	else PIX( ew->xyz.x ) -= 106 ;
+	PIX( ew->xyz.y ) += 69 ;
+#endif
+	ew->tile.attr = VER( w, wk )->tile.attr ;
+	ew->tile.offset_color = VER( w, wk )->tile.offset_color ;
+	ew->tile.base_color = VER( w, wk )->tile.base_color ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->ef_tbl ;
@@ -461,16 +475,16 @@ static void move_0800( PLAYER_WORK *ew )
 
 /* 34 in front of her opponent and 69 over her once her step is 2, until neither has
    catch_flag; drawn as she is */
-static void move_0801( PLAYER_WORK *ew )
+static void move_0801( PLAYER_WORK *ew OWNER_ARG( own ) )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *em = w->vs_player ;
 
 	if( w->catch_flag || em->catch_flag ){
 		if( w->routine_3 >= 2 ){
-			if( ew->chr_dir ) ew->xyz.x.w.h = em->xyz.x.w.h + 34 ;
-			else ew->xyz.x.w.h = em->xyz.x.w.h - 34 ;
-			ew->xyz.y.w.h = w->xyz.y.w.h + 69 ;
+			if( ew->chr_dir ) PIX( ew->xyz.x ) = PIX( em->xyz.x ) + 34 ;
+			else PIX( ew->xyz.x ) = PIX( em->xyz.x ) - 34 ;
+			PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 69 ;
 		}
 	}
 	else ew->routine_0 ++ ;

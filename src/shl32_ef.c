@@ -41,12 +41,17 @@ static void move_7000( PLAYER_WORK *ew ) ;
 static void move_7001( PLAYER_WORK *ew ) ;
 static void pl20_eff_die( PLAYER_WORK *ew ) ;
 static void pl20_eff_erase( PLAYER_WORK *ew ) ;
+#ifdef CVS1
+static void pl20_rate_dir_x( PLAYER_WORK *ew ) ;
+static void pl20_rate_add_y( PLAYER_WORK *ew ) ;
+static void pl20_rate_dir( PLAYER_WORK *ew ) ;
+#endif
 
 /****************************************************************/
 /*			An effect of his, of kind type, in front of the		*/
 /*			stage's; its work returned							*/
 /****************************************************************/
-PLAYER_WORK *pl20_eff_set( PLAYER_WORK *w, Sint8 type, Sint8 no )
+PLAYER_WORK *pl20_eff_set( PLAYER_WORK *w, VER( Sint8, Sint16 ) type, VER( Sint8, Sint16 ) no )
 {
 	PLAYER_WORK *ew ;
 	PL_CHAR_HEAD *hd ;
@@ -154,14 +159,14 @@ static void move_0000( PLAYER_WORK *ew )
 {
 	ew->routine_1 ++ ;
 	ew->chr_dir = ew->master_add->chr_dir ;
-	ew->xyz = ew->master_add->xyz ;
-	if( ew->chr_dir ) ew->xyz.x.w.h += 70 ;
-	else ew->xyz.x.w.h -= 70 ;
-	ew->xyz.y.w.h += 87 ;
-	ew->rate_x = 0x10000 ;
+	XY_COPY( ew->xyz, ew->master_add->xyz ) ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) VER( += 70, -= -70 ) ;
+	else PIX( ew->xyz.x ) VER( -= 70, += -70 ) ;
+	PIX( ew->xyz.y ) += 87 ;
+	ew->rate_x = SPD( 1 ) ;
 	ew->rate_gx = 0 ;
-	ew->rate_y = 0x10000 ;
-	ew->rate_gy = -0x4000 ;
+	ew->rate_y = SPD( 1 ) ;
+	ew->rate_gy = SPD( -0.25 ) ;
 	ef_char_set( ew, EF32_WK( ew )->tbl, 0 ) ;
 }
 
@@ -170,10 +175,10 @@ static void move_0001( PLAYER_WORK *ew )
 {
 	switch( ew->routine_2 ){
 	case 0 :
-		pl_rate_dir( ew ) ;
-		if( ew->xyz.y.w.h <= ew->master_add->land_pos ){
+		VER( pl_rate_dir( ew ), pl20_rate_dir( ew ) ) ;
+		if( PIX( ew->xyz.y ) <= ew->master_add->land_pos ){
 			ew->routine_2 ++ ;
-			ew->xyz.y.w.h = ew->master_add->land_pos ;
+			PIX( ew->xyz.y ) = ew->master_add->land_pos ;
 			ew->timer0 = 16 ;
 		}
 		if( ew->cg_type == 0 ) ef_char_move( ew ) ;
@@ -201,14 +206,14 @@ static void move_1000( PLAYER_WORK *ew )
 {
 	ew->routine_1 ++ ;
 	ew->chr_dir = ew->master_add->chr_dir ;
-	ew->xyz = ew->master_add->xyz ;
-	if( ew->chr_dir ) ew->xyz.x.w.h -= 70 ;
-	else ew->xyz.x.w.h += 70 ;
-	ew->xyz.y.w.h += 87 ;
-	ew->rate_x = -0x10000 ;
+	XY_COPY( ew->xyz, ew->master_add->xyz ) ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) -= 70 ;
+	else PIX( ew->xyz.x ) += 70 ;
+	PIX( ew->xyz.y ) += 87 ;
+	ew->rate_x = SPD( -1 ) ;
 	ew->rate_gx = 0 ;
-	ew->rate_y = 0x10000 ;
-	ew->rate_gy = -0x4000 ;
+	ew->rate_y = SPD( 1 ) ;
+	ew->rate_gy = SPD( -0.25 ) ;
 	ef_char_set( ew, EF32_WK( ew )->tbl, 1 ) ;
 }
 
@@ -232,10 +237,10 @@ static void move_2000( PLAYER_WORK *ew )
 {
 	ew->routine_1 ++ ;
 	ew->chr_dir = ew->master_add->chr_dir ;
-	ew->xyz.x.w.h = scr_work.eye[0].x ;
-	ew->xyz.y.w.h = ew->master_add->xyz.y.w.h ;
-	if( ew->chr_dir ) ew->xyz.x.w.h += 8 ;
-	else ew->xyz.x.w.h -= 8 ;
+	PIX( ew->xyz.x ) = scr_work.eye[0].x ;
+	PIX( ew->xyz.y ) = PIX( ew->master_add->xyz.y ) ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) += 8 ;
+	else PIX( ew->xyz.x ) -= 8 ;
 	ew->range_u = ew->range_d = 64 ;
 	ew->range_l = ew->range_r = 64 ;
 	ef_char_set( ew, EF32_WK( ew )->tbl, 2 ) ;
@@ -245,23 +250,23 @@ static void move_2000( PLAYER_WORK *ew )
    screen */
 static void move_2001( PLAYER_WORK *ew )
 {
-	Sint16 x ;
+	SDOT x ;
 
 	switch( ew->routine_2 ){
 	case 0 :
 		if( ew->master_add->cg_type < 0 ){
-			x = ew->master_add->xyz.x.w.h - ew->xyz.x.w.h - 176 ;
+			x = PIX( ew->master_add->xyz.x ) - PIX( ew->xyz.x ) - 176 ;
 			if( x <= 0x160 ) ew->routine_2 ++ ;
 		}
 		break ;
 	case 1 :
 		ew->routine_2 ++ ;
-		ew->rate_x = 0xc0000 ;
+		ew->rate_x = SPD( 12 ) ;
 		ew->rate_gx = 0 ;
 		ef_char_move( ew ) ;
 		break ;
 	case 2 :
-		pl_rate_dir_x( ew ) ;
+		VER( pl_rate_dir_x( ew ), pl20_rate_dir_x( ew ) ) ;
 		if( screen_in_ck( ew ) == 0 ){
 			ew->routine_0 ++ ;
 			break ;
@@ -291,10 +296,10 @@ static void move_3000( PLAYER_WORK *ew )
 {
 	ew->routine_1 ++ ;
 	ew->chr_dir = ew->master_add->chr_dir ;
-	ew->xyz.x.w.h = scr_work.eye[0].x ;
-	ew->xyz.y.w.h = ew->master_add->xyz.y.w.h ;
-	if( ew->chr_dir ) ew->xyz.x.w.h -= 70 ;
-	else ew->xyz.x.w.h += 70 ;
+	PIX( ew->xyz.x ) = scr_work.eye[0].x ;
+	PIX( ew->xyz.y ) = PIX( ew->master_add->xyz.y ) ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) -= 70 ;
+	else PIX( ew->xyz.x ) += 70 ;
 	ew->range_u = ew->range_d = 64 ;
 	ew->range_l = ew->range_r = 64 ;
 	ef_char_set( ew, EF32_WK( ew )->tbl, 3 ) ;
@@ -302,12 +307,12 @@ static void move_3000( PLAYER_WORK *ew )
 
 static void move_3001( PLAYER_WORK *ew )
 {
-	Sint16 x ;
+	SDOT x ;
 
 	switch( ew->routine_2 ){
 	case 0 :
 		if( ew->master_add->cg_type < 0 ){
-			x = ew->master_add->xyz.x.w.h - ew->xyz.x.w.h - 112 ;
+			x = PIX( ew->master_add->xyz.x ) - PIX( ew->xyz.x ) - 112 ;
 			if( x <= 0xe0 ) ew->routine_2 ++ ;
 		}
 		ef_char_move( ew ) ;
@@ -345,19 +350,19 @@ static void move_4000( PLAYER_WORK *ew )
 {
 	ew->routine_1 ++ ;
 	ew->chr_dir = ew->master_add->chr_dir ;
-	ew->xyz.x.w.h = ew->master_add->xyz.x.w.h ;
-	ew->xyz.y.w.h = ew->master_add->land_pos ;
-	if( ew->chr_dir ) ew->xyz.x.w.h -= 48 ;
-	else ew->xyz.x.w.h += 48 ;
+	PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) ;
+	PIX( ew->xyz.y ) = ew->master_add->land_pos ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) -= 48 ;
+	else PIX( ew->xyz.x ) += 48 ;
 	ew->rate_y = 0 ;
-	ew->rate_gy = 0x3000 ;
+	ew->rate_gy = SPD( 0.1875 ) ;
 	ef_char_set( ew, EF32_WK( ew )->tbl, 4 ) ;
 }
 
 /* till its animation ends */
 static void move_4001( PLAYER_WORK *ew )
 {
-	pl_rate_add_y( ew ) ;
+	VER( pl_rate_add_y( ew ), pl20_rate_add_y( ew ) ) ;
 	if( ew->cg_end_flag < 0 ) ew->routine_0 ++ ;
 	else ef_char_move( ew ) ;
 }
@@ -392,7 +397,7 @@ static void move_5000( PLAYER_WORK *ew )
 
 	ew->routine_1 ++ ;
 	ew->chr_dir = ew->master_add->chr_dir ;
-	ew->xyz = ew->master_add->xyz ;
+	XY_COPY( ew->xyz, ew->master_add->xyz ) ;
 	adr = ( Sint32 )ew->master_add->pl_data.bin_tbl ;
 	tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->ef_tbl + ew->master_add->pl_data.bin_tbl ) ;
 	ef_char_set( ew, tbl, 4 ) ;
@@ -416,7 +421,7 @@ static void move_5001( PLAYER_WORK *ew )
 				ew->timer0 -- ;
 				if( ew->timer0 > 0 ){
 					ef_char_move( ew ) ;
-					ew->xyz = ew->master_add->xyz ;
+					XY_COPY( ew->xyz, ew->master_add->xyz ) ;
 					EF32_WK( ew )->cg_type_keep = ew->cg_type ;
 					break ;
 				}
@@ -447,7 +452,8 @@ static void move_7000( PLAYER_WORK *ew )
 {
 	ew->routine_1 ++ ;
 	ew->chr_dir = ew->master_add->chr_dir ;
-	ew->xyz = ew->master_add->xyz ;
+	XY_COPY( ew->xyz, ew->master_add->xyz ) ;
+	CVS( ew->rate_x = ew->master_add->xyz.x ; )
 	EF32_WK( ew )->cg_type_keep = 0 ;
 	ew->timer0 = 0 ;
 	ef_char_set( ew, EF32_WK( ew )->tbl, 4 ) ;
@@ -460,8 +466,8 @@ static void move_7001( PLAYER_WORK *ew )
 	if( ew->master_add->rate_x < 0 ) end = 1 ;
 	else if( ew->master_add->routine_2 != PL_MV_SUPER ) end = 1 ;
 	else {
-		if( ew->master_add->chr_dir ) ew->xyz.x.w.h = ew->master_add->xyz.x.w.h - 80 ;
-		else ew->xyz.x.w.h = ew->master_add->xyz.x.w.h + 80 ;
+		if( ew->master_add->chr_dir ) PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) - 80 ;
+		else PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) + 80 ;
 		ef_char_move( ew ) ;
 		ew->timer0 ++ ;
 		ew->timer0 &= 1 ;
@@ -480,3 +486,28 @@ static void pl20_eff_erase( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
+
+#ifdef CVS1
+/*==============================================================*/
+/*			Its speeds added: in x the way it faces, in y, and	*/
+/*			both; the original has no common ones				*/
+/*==============================================================*/
+static void pl20_rate_dir_x( PLAYER_WORK *ew )
+{
+	if( ew->chr_dir ) ew->xyz.x += ew->rate_x ;
+	else ew->xyz.x -= ew->rate_x ;
+	ew->rate_x += ew->rate_gx ;
+}
+
+static void pl20_rate_add_y( PLAYER_WORK *ew )
+{
+	ew->xyz.y += ew->rate_y ;
+	ew->rate_y += ew->rate_gy ;
+}
+
+static void pl20_rate_dir( PLAYER_WORK *ew )
+{
+	pl20_rate_dir_x( ew ) ;
+	pl20_rate_add_y( ew ) ;
+}
+#endif

@@ -51,7 +51,7 @@ extern PLAYER_WORK *efct0b_set2( PLAYER_WORK *w ) ;	/* the effect of her third w
 extern PLAYER_WORK *pshl0b_set( PLAYER_WORK *w, Uint8 type ) ;	/* her Hadouken: 0 held, 1 to 3 the Shinkuu's, 4 the plain one */
 extern void pshl0b_part_set( PLAYER_WORK *ew, int type ) ;	/* the parts drawn about it */
 extern void pshl0b_part4_set( PLAYER_WORK *ew, int type ) ;	/* and about the one at her hands */
-extern PLAYER_WORK *pl0c_eff_set( PLAYER_WORK *w, Uint8 type ) ;	/* Cammy's entrance effect */
+extern PLAYER_WORK *pl0c_eff_set( PLAYER_WORK *w, VER( Uint8, Sint16 ) type ) ;	/* Cammy's entrance effect */
 extern PLAYER_WORK *efct0d_set( PLAYER_WORK *w ) ;	/* Akuma's effects set up */
 extern void pls0d_set( PLAYER_WORK *w, Uint8 type ) ;	/* an effect of Akuma's: 0 the mark on his frames, 1 and 2 the pictures that fade out and in beside him, 3 one that follows his frames, 4 the mark at the screen's middle; 5 on the Dreamcast, a solid one beside him */
 extern PLAYER_WORK *pshl0d_set( PLAYER_WORK *w, Uint8 type ) ;	/* his shots: 0 the Gou Hadouken, 1 the Zankuu, 2 to 4 the Shakunetsu, 5 to 7 the Messatsu Gou Hadou, 8 to 10 the Tenma Gou Zankuu */
@@ -88,7 +88,7 @@ extern void shl20_ef_set( PLAYER_WORK *w, Uint8 type ) ;	/* her flames through t
 extern PLAYER_WORK *pshl14_00_set( PLAYER_WORK *w, Uint8 type ) ;	/* her shots: 0 to 3 the Ka Chou Sen, 4 and 5 the Ryuu En Bu's flame, 6 to 9 and 13 to 15 the Kagerou no Mai's, 10 to 12 a flame that stays with her */
 extern PLAYER_WORK *pl0e_bat_set( PLAYER_WORK *w, Uint8 no ) ;	/* Morrigan's bats: 0 to 3 in the fight, 4 to 7 in her entrance and win poses; the work */
 extern PLAYER_WORK *darkness_eff_set( PLAYER_WORK *w, Uint8 type ) ;	/* the bats as she leaves the Darkness Illusion */
-extern PLAYER_WORK *pl0e_eff_set( PLAYER_WORK *w, Uint8 no, Uint8 type ) ;	/* her other effects: 0 to 3 following her dash, 4 the bits off her, 5 a picture stepped by her buttons, 6 the Vector Drain's, 7 one at a place by its type, 8 one held to her opponent; the work */
+extern PLAYER_WORK *pl0e_eff_set( PLAYER_WORK *w, VER( Uint8, Sint16 ) no, VER( Uint8, Sint16 ) type ) ;	/* her other effects: 0 to 3 following her dash, 4 the bits off her, 5 a picture stepped by her buttons, 6 the Vector Drain's, 7 one at a place by its type, 8 one held to her opponent; the work */
 extern PLAYER_WORK *pshl0e_00_set( PLAYER_WORK *w ) ;	/* her Soul Fist */
 extern void pshl0e_part_set( PLAYER_WORK *ew, int type ) ;	/* the parts drawn about her Soul Fist, by its type */
 extern PLAYER_WORK *pshl0e_01_set( PLAYER_WORK *w ) ;	/* the Soul Fist in the air */
@@ -97,20 +97,28 @@ extern void pl16_atemi_set( PLAYER_WORK *w ) ;	/* Geese's counter: an attack cau
 extern void pls16_set( PLAYER_WORK *w, Uint8 type, Uint8 no ) ;	/* an effect of Geese's */
 extern PLAYER_WORK *pshl16_set( PLAYER_WORK *w, Uint8 type, Uint8 no ) ;	/* his shots: 0 the Shippuken, 1 and 2 the Reppuken, 3 the Raging Storm's and the three shots */
 extern void pshl16_part_set( PLAYER_WORK *ew ) ;	/* the two parts drawn about the Reppuken and its gust */
-extern void pshl19_part_set( PLAYER_WORK *ew, Uint8 type ) ;	/* the two parts drawn about a shot of Rugal's (type unused) */
+extern void pshl19_part_set( PLAYER_WORK *ew, EF_KIND type ) ;	/* the two parts drawn about a shot of Rugal's (type unused) */
 extern void efct16_end_set( PLAYER_WORK *w, int type ) ;	/* the dust and sparks as a super ends, for each of its pieces */
 extern void efct16_rush_set( PLAYER_WORK *w, int type ) ;	/* the dust of his rush, for each of its pieces */
 extern void pl17_sado_set( PLAYER_WORK *w ) ;	/* Yamazaki's counter: an attack caught, the blow back starts */
 extern void pl17_kaesi_set( PLAYER_WORK *w ) ;	/* a shot met by his Baigaeshi, and lost */
 extern void efct17_set( PLAYER_WORK *w ) ;	/* Ryuji Yamazaki's effects set up */
+#ifdef CVS1
+extern void pls17_set() ;	/* ( PLAYER_WORK *w, Uint8 no ): its callers pass an int */
+#else
 extern void pls17_set( PLAYER_WORK *w, Uint8 no ) ;	/* an effect of Yamazaki's */
+#endif
 extern PLAYER_WORK *pshl17_00_set( PLAYER_WORK *w, Uint8 no ) ;	/* the shot the Baigaeshi sends back, by its strength */
 extern PLAYER_WORK *efct18_set( PLAYER_WORK *w ) ;	/* Raiden's effects set up */
 extern void shl24_ef_set( PLAYER_WORK *w, Uint8 type ) ;	/* a flash of his, set by nothing */
 extern PLAYER_WORK *pshl18_00_set( PLAYER_WORK *w, Uint8 no ) ;	/* his mist: 0 the Dokugiri's, 2 the super combo's */
 extern PLAYER_WORK *efct19_set( PLAYER_WORK *w ) ;	/* Rugal's effects set up */
 extern void pls19_set( PLAYER_WORK *w, Uint8 no ) ;	/* an effect of Rugal's: 0 to 3 his entrances', 4 to 6 his special move 8's */
+#ifdef CVS1
+extern PLAYER_WORK *pshl19_set() ;	/* ( PLAYER_WORK *w, Uint8 type ): its callers pass an int */
+#else
 extern PLAYER_WORK *pshl19_set( PLAYER_WORK *w, Uint8 type ) ;	/* his shots, by the move */
+#endif
 extern PLAYER_WORK *efct1a_set( PLAYER_WORK *w ) ;	/* Vice's effects set up */
 extern void pls1a_set( PLAYER_WORK *w, Uint8 no ) ;	/* an effect of Vice's: 0 to 3 and 5 to 8 her grabs' and slams', 43 on a picture of her frames' */
 extern void efct1b_set( PLAYER_WORK *w ) ;	/* Benimaru's effects set up */
@@ -119,12 +127,20 @@ extern void pls1b_set( PLAYER_WORK *w, Uint8 no ) ;	/* an effect of Benimaru's *
 extern PLAYER_WORK *pshl1b_set( PLAYER_WORK *w, Uint8 type ) ;	/* his shots, by the move */
 extern void pef1b_set( PLAYER_WORK *w, int type ) ;	/* one of his effects, by the move */
 extern void pef1b_pair_set( PLAYER_WORK *w, int type ) ;	/* the two parts of an effect of his set up */
+#ifdef CVS1
+#define efct1c_set	efct1b_set
+#else
 extern void efct1c_set( PLAYER_WORK *w ) ;	/* Yuri's effects set up */
+#endif
 extern PLAYER_WORK *pshl1c_00_set( PLAYER_WORK *w, Uint8 no ) ;	/* her shots, by type */
 extern void pef1c_set( PLAYER_WORK *w, int type ) ;	/* one of her effects, by type */
 extern void pef1c_sp1_set( PLAYER_WORK *w, int type ) ;	/* special move 1's pair about her shot */
 extern void pef1c_blast_set( PLAYER_WORK *w, int type ) ;	/* special move 2's blast's trail */
+#ifdef CVS1
+#define efct1d_set	efct1b_set
+#else
 extern void efct1d_set( PLAYER_WORK *w ) ;	/* King's effects set up */
+#endif
 extern void pls1d_set( PLAYER_WORK *w, Uint8 no ) ;	/* an effect of hers */
 extern PLAYER_WORK *pshl1d_set( PLAYER_WORK *w, Uint8 type ) ;	/* her kicked shots, by type */
 extern void pef1d_set( PLAYER_WORK *w, int type ) ;	/* one of her effects, by type */
@@ -139,22 +155,22 @@ extern void ef1f_set( PLAYER_WORK *w ) ;	/* a work that sets two of his effects 
 extern void pls1f_set( PLAYER_WORK *w, Uint8 type ) ;	/* an effect of his */
 extern PLAYER_WORK *pshl1f_set( PLAYER_WORK *w, Uint8 type ) ;	/* his shots: 0 the Yami Barai */
 extern void shl31_fire_set( PLAYER_WORK *w, Uint8 type, Sint16 x, Sint16 y ) ;	/* a fire of his at a place by him */
-extern PLAYER_WORK *pl20_eff_set( PLAYER_WORK *w, Sint8 type, Sint8 no ) ;	/* an effect of Balrog's */
+extern PLAYER_WORK *pl20_eff_set( PLAYER_WORK *w, VER( Sint8, Sint16 ) type, VER( Sint8, Sint16 ) no ) ;	/* an effect of Balrog's */
 extern PLAYER_WORK *pshl20_00_set( PLAYER_WORK *w, Uint8 no ) ;	/* his shots: 0 the Gigaton Blow's */
-extern PLAYER_WORK *pshl21_set( PLAYER_WORK *w, Uint8 type ) ;	/* his shots: 0 the Gadouken, 1 the Shinkuu Gadouken */
+extern PLAYER_WORK *pshl21_set( PLAYER_WORK *w, EF_KIND type ) ;	/* his shots: 0 the Gadouken, 1 the Shinkuu Gadouken */
 extern void pshl21_part_set( PLAYER_WORK *ew, int type ) ;	/* the parts drawn about one of them, by its type */
 extern PLAYER_WORK *pshl04_set( PLAYER_WORK *w, Uint8 type, Uint8 type0 ) ;	/* the Banishing Flat's effect */
 extern void cam_shake_set( Uint8 type ) ;	/* the screen shaken */
 extern void cam_shake_set2( Uint8 type ) ;	/* the same, a second copy: his throws use it */
 extern void gouki_mp_on( void ) ;	/* both fighters hidden, the screen dark */
 extern void gouki_mp_off( PLAYER_WORK *em ) ;	/* both shown again */
-extern void ef_gr_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y ) ;	/* a heavy landing's dust, with a shake */
-extern void ef_sp_gr_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y ) ;	/* the dust as someone is slammed down */
-extern void ef_sp_wall_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y ) ;	/* the dust as someone hits the screen's side, with a shake */
+extern void ef_gr_hit_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y ) ;	/* a heavy landing's dust, with a shake */
+extern void ef_sp_gr_hit_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y ) ;	/* the dust as someone is slammed down */
+extern void ef_sp_wall_hit_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y ) ;	/* the dust as someone hits the screen's side, with a shake */
 extern void ef_gr_spark_set( PLAYER_WORK *w, int x, int y ) ;	/* stage 13's sparks in place of the dust */
-extern void ef_bomb_set( PLAYER_WORK *w, Sint16 x, Sint16 y ) ;	/* a blow's spark at x ahead of the fighter and y up (ef_bomb.c) */
-extern void ef_phit_set( PLAYER_WORK *w, Sint16 x, Sint16 y ) ;	/* a small hit's sparks at x and y from the fighter */
-extern void ef_phit_scale_set( PLAYER_WORK *w, Sint16 x, Sint16 y, float scale ) ;	/* the same, the sparks scaled */
+extern void ef_bomb_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y ) ;	/* a blow's spark at x ahead of the fighter and y up (ef_bomb.c) */
+extern void ef_phit_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y ) ;	/* a small hit's sparks at x and y from the fighter */
+extern void ef_phit_scale_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y, float scale ) ;	/* the same, the sparks scaled */
 extern void ef_hit_set( PLAYER_WORK *w ) ;	/* the sparks where the attack hit, by its kind, and the pieces */
 extern void hit_efct_set( PLAYER_WORK *w ) ;	/* the pieces that fly off a hit, by its attacker's level */
 extern void ef_hit_super_set( PLAYER_WORK *w ) ;	/* the two streaks at a slant across a super combo's hit (ef_hit_sup.c) */
@@ -166,6 +182,6 @@ extern void ef_gcrush_set( PLAYER_WORK *w ) ;	/* the other guard's burst at the 
 
 #endif
 extern void ef_burn_set( PLAYER_WORK *w, int no ) ;	/* three dust effects at a move's start (the Burn Knuckle's) */
-extern void ef_hit_spark_set( PLAYER_WORK *w, Sint16 x, Sint16 y ) ;	/* sparks at x and y from the fighter, for the attack in hit_adrs_buff */
+extern void ef_hit_spark_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y ) ;	/* sparks at x and y from the fighter, for the attack in hit_adrs_buff */
 extern void ef_throw_land_set( PLAYER_WORK *w, int time ) ;	/* a thrown fighter's landing: its dust, following it for time steps */
 extern void pef19_pair_set( PLAYER_WORK *w, int type ) ;	/* the two parts of an effect of his set up */

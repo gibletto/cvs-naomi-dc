@@ -236,8 +236,9 @@ static int is(char** w, int n, const char* word, int words) {
 }
 
 /* this side's game: word is HOST to list it, or SET for the lobby to know it and whether challenges are welcome */
+static const char* const editions[GAMES] = { "arcade", "dc", "cvs", "cvsjp", "cvsus", "cvseu" };
+
 static void tell_game(const char* word) {
-    static const char* const editions[GAMES] = { "arcade", "dc" };
     char line[LINK_LINE];
     snprintf(line, sizeof line, "%s %s %s %s%s", word, CVSPRO_VERSION_STR[0] != 0 ? CVSPRO_VERSION_STR : "DEV",
              net_opt_delay_only() ? "delay" : "rollback", editions[game_offer()],
@@ -469,6 +470,16 @@ int lobby_direct_better(const LOBBY_GAME* g) {
 
 int lobby_same(const LOBBY_GAME* g) {
     return g->version[0] == 0 || strcmp(g->version, CVSPRO_VERSION_STR[0] != 0 ? CVSPRO_VERSION_STR : "DEV") == 0;
+}
+
+int lobby_playable(const LOBBY_GAME* g) {
+    int i;
+    for (i = 0; i < GAMES; i++) {
+        if (strcmp(g->edition, editions[i]) == 0) {
+            return game_found(i);
+        }
+    }
+    return 1;       /* an edition of a later release's: the match says */
 }
 
 /* 1.2.3 or 1.2.3-rc4 as four numbers, a release after its candidates; 0 for anything else */

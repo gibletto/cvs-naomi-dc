@@ -99,13 +99,13 @@ static void efct13_dash_int( PLAYER_WORK *w )
 	w->chr_dir = mw->chr_dir ;
 	if( w->chr_dir == 0 ){
 		w->tile.ang = efct13_dash_tbl[w->id].ang ;
-		w->xyz.x.w.h = mw->xyz.x.w.h - 26 ;
+		PIX( w->xyz.x ) = PIX( mw->xyz.x ) - 26 ;
 	}
 	else {
 		w->tile.ang = 0xffff - efct13_dash_tbl[w->id].ang ;
-		w->xyz.x.w.h = mw->xyz.x.w.h + 26 ;
+		PIX( w->xyz.x ) = PIX( mw->xyz.x ) + 26 ;
 	}
-	w->xyz.y.w.h = mw->xyz.y.w.h + 70 ;
+	PIX( w->xyz.y ) = PIX( mw->xyz.y ) + 70 ;
 	lw->scale.x = lw->key[w->routine_1].scale_x ;
 	lw->scale.y = lw->key[w->routine_1].scale_y ;
 	w->tile.trnsl = lw->key[w->routine_1].trnsl ;

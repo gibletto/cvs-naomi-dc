@@ -112,7 +112,7 @@ extern Uint8 tex_no_unused[0x18] ;	/* not used */
 extern Uint8 list_unused[0x22] ;	/* not used */
 extern LOAD_CTRL load_w ;	/* the queue of files */
 extern LOAD_REQ ld_req[32] ;
-extern Uint8 load_unused[0x30] ;	/* not used */
+extern Uint8 load_unused[VER( 0x30, 0x2c )] ;	/* not used */
 
 extern Uint8 demo_unused0 ;	/* 0xff as the attract's fight starts, and never read */
 extern Uint8 score_wait ;	/* the sides whose win pose is over, a bit each (score_wait_set) */
@@ -122,6 +122,9 @@ extern Sint16 scene_cam_no ;	/* the camera scene_cam_play runs, set by each scen
 extern Sint8 demo_unused1 ;	/* not used */
 extern Sint8 sprite_keep_flag ;	/* set while a scene keeps its sprite textures */
 extern Sint8 time_over_flag ;	/* the clock ran out */
+#ifdef CVS1
+extern Sint8 nando_over_flag ;	/* only read (cpu_level.c) */
+#endif
 extern Sint8 game_demo_flag ;	/* set while no fight runs */
 extern Uint8 here_busy_flag ;	/* a side has joined mid-fight: the fight holds while it comes in */
 extern Sint8 sys_grd_break ;	/* the steps until both broken guards mend (pl_guard_break_clear) */

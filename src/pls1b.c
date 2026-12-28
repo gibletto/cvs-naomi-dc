@@ -52,7 +52,7 @@ static void pls1b_pos_set( PLAYER_WORK *ew ) ;
 static void daimon_pos_init( PLAYER_WORK *ew ) ;
 
 /* where each place puts a work from him, x and y */
-static const Sint16 pls1b_pos_tbl[22] = {
+static const SDOT pls1b_pos_tbl[22] = {
 	0, 16, 0, 54, 0, 22, 0, 26, 56, 60, -24, 256, -48, 0, 0, 22, 80, 16, 0, 0, 16, 0,
 } ;
 
@@ -229,7 +229,7 @@ static void pls1b_int( PLAYER_WORK *ew )
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
 	pls1b_pos_set( ew ) ;
-	ew->xyz.z.w.h -= 4 ;
+	VER( PIX( ew->xyz.z ) -= 4, ew->xyz.z = w->xyz.z + -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -381,16 +381,23 @@ static void pls1b_move4( PLAYER_WORK *ew )
 	xyz_pos_set( ew ) ;
 }
 
+/* the speed that covers a distance in so many steps; Pro's comes out as whole dots */
+#define STEP( n, t )	VER( ( ( n ) / ( t ) ) << 16, ( n ) / ( t ) * 65536.0f )
 static void pls1b_int4( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
 	pls1b_int( ew ) ;
 	ew->timer1 = 20 ;
-	ew->rate_x = w->chr_dir ? ( ( w->xyz.x.l - ew->xyz.x.l - 0x130000 ) / ew->timer1 ) << 16
-			: ( ( w->xyz.x.l - ew->xyz.x.l + 0x130000 ) / ew->timer1 ) << 16 ;
+#ifdef CVS1
+	ew->rate_x = w->chr_dir ? STEP( w->xyz.x - ew->xyz.x - 19, ew->timer1 ) / 65536.0f
+			: STEP( w->xyz.x - ew->xyz.x + 19, ew->timer1 ) / 65536.0f ;
+#else
+	ew->rate_x = w->chr_dir ? STEP( FIX( w->xyz.x ) - FIX( ew->xyz.x ) - SPD( 19 ), ew->timer1 )
+			: STEP( FIX( w->xyz.x ) - FIX( ew->xyz.x ) + SPD( 19 ), ew->timer1 ) ;
+#endif
 	ew->rate_gx = 0 ;
-	ew->rate_y = ( ( w->xyz.y.l - ew->xyz.y.l + 0x860000 ) / ew->timer1 ) << 16 ;
+	ew->rate_y = STEP( FIX( w->xyz.y ) - FIX( ew->xyz.y ) + SPD( 134 ), ew->timer1 ) VER( , / 65536.0f ) ;
 	ew->rate_gy = 0 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
@@ -402,7 +409,7 @@ static void pls1b_mov4( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 
 	ef_char_move( ew ) ;
-	pl_rate_add( ew ) ;
+	VER( pl_rate_add( ew ), ADD_X( ew ) ; ADD_Y( ew ) ) ;
 	if( -- ew->timer1 <= 0 ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
@@ -433,15 +440,15 @@ static void pls1b_int5( PLAYER_WORK *ew )
 {
 	Sint8 prio_tbl[3] = { -2, -4, -6 } ;
 	PLAYER_WORK *w ;
-	Sint16 x, y ;
+	VER( Sint16, int ) x, y ;
 
 	pls1b_int( ew ) ;
 	w = ew->master_add ;
 	x = pls1b_pos_tbl[ew->type0 * 2] ;
 	y = pls1b_pos_tbl[ew->type0 * 2 + 1] ;
-	ew->xyz = w->xyz ;
-	ew->xyz.x.w.h += !w->chr_dir ? x : -x ;
-	ew->xyz.y.w.h += y ;
+	XY_COPY( ew->xyz, w->xyz ) ;
+	PIX( ew->xyz.x ) += !w->chr_dir ? x : -x ;
+	PIX( ew->xyz.y ) += y ;
 	ew->obj_prio = prio_tbl[w->pl_id] ;
 }
 
@@ -725,8 +732,12 @@ static void daimon_char_set( PLAYER_WORK *ew )
 
 	adr = ( Sint32 )w->pl_data.bin_tbl ;
 	tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->ef_tbl + w->pl_data.bin_tbl ) ;
+#ifdef CVS1
+	ef_char_set( ew, tbl, ew->routine_3 = daimon_tbl[ew->type][ew->type0] ) ;
+#else
 	ew->routine_3 = daimon_tbl[ew->type][ew->type0] ;
 	ef_char_set( ew, tbl, ew->routine_3 ) ;
+#endif
 }
 
 static void s_daimon_char_set( PLAYER_WORK *ew )
@@ -739,8 +750,12 @@ static void s_daimon_char_set( PLAYER_WORK *ew )
 
 	adr = ( Sint32 )w->pl_data.bin_tbl ;
 	tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->ef_tbl + w->pl_data.bin_tbl ) ;
+#ifdef CVS1
+	ef_char_set( ew, tbl, ew->routine_3 = s_daimon_tbl[ew->type][ew->type0] ) ;
+#else
 	ew->routine_3 = s_daimon_tbl[ew->type][ew->type0] ;
 	ef_char_set( ew, tbl, ew->routine_3 ) ;
+#endif
 }
 
 /* its side of the fighters' middle: 1 right of it, 2 left (0 near, a check that never holds); 1 if
@@ -749,19 +764,20 @@ static int daimon_rl_set( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *em = w->vs_player ;
-	Sint16 x ;
-	Sint16 d ;
+	SDOT x ;
+	SDOT d ;
 
 	ew->id = ew->type0 ;
-	d = ( w->xyz.x.w.h - em->xyz.x.w.h ) / 2 ;
-	x = w->xyz.x.w.h - d ;
+	d = ( PIX( w->xyz.x ) - PIX( em->xyz.x ) ) / 2 ;
+	CVS( if( d < 0 ) d = d ; )
+	x = PIX( w->xyz.x ) - d ;
 	ew->type0 = 1 ;
-	x = x - ew->xyz.x.w.h ;
+	x = x - PIX( ew->xyz.x ) ;
 	if( x < 0 ){
 		x = -x ;
 		ew->type0 = 2 ;
 	}
-	if( x <= 0x400000 ) ew->type0 = 0 ;
+	if( x <= VER( 0x400000, 64 ) ) ew->type0 = 0 ;
 	if( ew->type0 == ew->id ) return 0 ;
 	return 1 ;
 }
@@ -825,30 +841,30 @@ static void pls1b_ers( PLAYER_WORK *ew )
 static void pls1b_pos_set( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
-	Sint16 x, y ;
+	SDOT x, y ;
 
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	x = pls1b_pos_tbl[ew->type0 * 2] ;
 	y = pls1b_pos_tbl[ew->type0 * 2 + 1] ;
-	ew->xyz.y.w.h += y ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h += x ;
-	else ew->xyz.x.w.h -= x ;
+	PIX( ew->xyz.y ) += y ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += x ;
+	else PIX( ew->xyz.x ) -= x ;
 }
 
 /* the watcher's place: by him, at the stage's offset */
 static void daimon_pos_init( PLAYER_WORK *ew )
 {
-	static Sint16 stg_tbl[32] = {
+	static SDOT stg_tbl[32] = {
 		-80, 16, 80, 16, -80, 16, 160, 16, 80, 16, -80, 16, 80, 8, 80, 16,
 		80, 16, -80, 16, 80, 16, 80, 16, 80, 16, 80, 16, 80, 16, 80, 16,
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
-	Sint16 x, y ;
+	SDOT x, y ;
 
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	x = stg_tbl[( stage_type & 15 ) * 2] ;
 	y = stg_tbl[( stage_type & 15 ) * 2 + 1] ;
-	ew->xyz.y.w.h += y ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h += x ;
-	else ew->xyz.x.w.h -= x ;
+	PIX( ew->xyz.y ) += y ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += x ;
+	else PIX( ew->xyz.x ) -= x ;
 }

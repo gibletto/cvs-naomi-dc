@@ -9,7 +9,7 @@
 #include "naomi.h"
 #include "shinobi.h"
 
-Uint8 work_unused[0x14] ;	/* never used */
+PRO( Uint8 work_unused[0x14] ; )	/* never used */
 
 NLA_SYSTEM_FLAG *sys_flag ;
 NLA_CREDIT_CONF *credit_conf ;
@@ -65,4 +65,4 @@ SYSTEM_WORK *Sys ;
 SYSTEM_WORK SystemWork ;
 Uint8 sys_work_rest[0xc] ;	/* SystemWork is 0x16c bytes: its last ones, not in SYSTEM_WORK yet */
 PLAYER_WORK player_work[2] ;
-Uint8 game_work_rest[0x23378] ;	/* the rest of the game's work, which the test program doesn't use */
+Uint8 game_work_rest[VER( 0x23378, 0x22554 )] ;	/* the rest of the game's work, which the test program doesn't use */

@@ -42,20 +42,45 @@
 #define SOUND_LIMIT 0
 #endif
 
-enum { ARCADE, DC, MODES };
+/* the versions: Pro's arcade and Dreamcast, then the original Capcom vs. SNK's */
+enum { ARCADE, DC, CVS_ARCADE, CVS_JAPAN, CVS_USA, CVS_EUROPE, MODES };
 
 static const struct {
-    const char* name;
+    const char* name;           /* cvspro.cfg's word for it, and the command line's with -- before it */
+    const char* what;
+    const char* row;            /* the menus' */
+    const char* box;            /* the chooser's */
+    const char* note;
     const char* env;
     const char* folder;
     const char* needs;
 } modes[MODES] = {
-    { "arcade", "CVSPRO_ROM", "roms/cvs",
+    { "arcade", "Capcom vs. SNK Pro (Arcade)", "PRO ARCADE", "PRO: ARCADE", "NAOMI GD-ROM", "CVSPRO_ROM", "roms/cvs",
       "the arcade's GD-ROM and its PIC (MAME's gdl-0004.chd and cvsgd.zip), or the game's image decrypted (SNKGD_SL.BIN)" },
-    { "dc", "CVSPRO_DC_DISC", "disc",
+    { "dc", "Capcom vs. SNK Pro (Dreamcast)", "PRO DREAMCAST", "PRO: DREAMCAST", "Japanese disc", "CVSPRO_DC_DISC", "disc",
       "the Japanese Dreamcast disc (T-1247M): an image of it (.chd, .gdi, .cue or .iso), or its files (1ST_READ.BIN and "
       "the rest)" },
+    { "cvs-arcade", "Capcom vs. SNK (Arcade)", "CVS ARCADE", "CVS: ARCADE", "NAOMI cartridge", "CVSPRO_CVS_ROM", "roms/cvs",
+      "the original's cartridge, Rev C (MAME's capsnk.zip), or its ROM joined (CAPSNK.BIN)" },
+    { "cvs-japan", "Capcom vs. SNK (Dreamcast, Japan)", "CVS DC JAPAN", "CVS: DREAMCAST", "Japanese disc", "CVSPRO_CVS_JAPAN_DISC", "disc",
+      "the original's Japanese Dreamcast disc (T-1217M): an image of it, or its files in a folder cvs-japan" },
+    { "cvs-usa", "Capcom vs. SNK (Dreamcast, USA)", "CVS DC USA", "CVS: DREAMCAST", "USA disc", "CVSPRO_CVS_USA_DISC", "disc",
+      "the original's USA Dreamcast disc (T-1218N): an image of it, or its files in a folder cvs-usa" },
+    { "cvs-europe", "Capcom vs. SNK (Dreamcast, Europe)", "CVS DC EUROPE", "CVS: DREAMCAST", "European disc", "CVSPRO_CVS_EUROPE_DISC", "disc",
+      "the original's European Dreamcast disc (T-7017D): an image of it, or its files in a folder cvs-europe" },
 };
+
+static int is_arcade(int m) {
+    return m == ARCADE || m == CVS_ARCADE;
+}
+
+static int is_dc(int m) {
+    return m == DC || m >= CVS_JAPAN;
+}
+
+static int is_cvs(int m) {
+    return m >= CVS_ARCADE;
+}
 
 static const int built[MODES] = {
 #ifdef CVSPRO_ARCADE
@@ -68,9 +93,23 @@ static const int built[MODES] = {
 #else
     0,
 #endif
+#ifdef CVSPRO_CVS1
+    1,
+#else
+    0,
+#endif
+#ifdef CVSPRO_CVS1DC
+    1, 1, 1,
+#endif
 };
 
+/* the disc a Dreamcast mode plays (DISC_PRO, DISC_JAPAN, ...) */
+static int disc_of(int m) {
+    return m == DC ? DISC_PRO : DISC_JAPAN + m - CVS_JAPAN;
+}
+
 static int mode = -1;
+static int chosen = -1;     /* the version picked in a menu, played from the next start on; -1: none */
 
 #define CONFIG_KEYS 64
 static struct {
@@ -158,7 +197,7 @@ static void keep(const char* key, const char* value) {
 
 /* cvspro.cfg's settings on this build, each shown in the file commented out, with its default and a note */
 enum { ON_PC = 1, ON_WIN = 2, ON_MISTER = 4, ON_ALL = 7 };
-enum { NEEDS_ANY, NEEDS_ARC, NEEDS_DC, NEEDS_BOTH };      /* the versions built in that it needs */
+enum { NEEDS_ANY, NEEDS_ARC, NEEDS_DC, NEEDS_BOTH, NEEDS_CVS, NEEDS_CVS_DC };      /* the versions built in that it needs */
 #if defined(CVSPRO_MISTER)
 #define ON_HERE ON_MISTER
 #elif defined(_WIN32)
@@ -171,14 +210,25 @@ static const struct {
     const char* key;
     const char* value;
     unsigned char where, needs;
-    const char* note;   /* lines, each written after "# " */
+    const char* note;   /* lines, each written after "# "; NULL: the one's before it */
 } settings[] = {
     { "arcade", "roms/cvs", ON_PC | ON_MISTER, NEEDS_ARC,
       "Where the arcade's data is (gdl-0004.chd and cvsgd.zip), in this folder or a full path" },
     { "dc", "disc", ON_ALL, NEEDS_DC,
       "Where the Dreamcast disc is (an image, or its files), in this folder or a full path" },
+    { "cvs-arcade", "roms/cvs", ON_PC | ON_MISTER, NEEDS_CVS,
+      "Where the original Capcom vs. SNK's arcade data is (capsnk.zip), in this folder or a full path" },
+    { "cvs-japan", "disc", ON_PC | ON_MISTER, NEEDS_CVS_DC,
+      "Where the original's Dreamcast discs are, the Japanese, USA and European ones: each an image of it, or its files\n"
+      "in a folder in there named cvs-japan, cvs-usa or cvs-europe. They may share Capcom vs. SNK Pro's folder" },
+    { "cvs-usa", "disc", ON_PC | ON_MISTER, NEEDS_CVS_DC, NULL },
+    { "cvs-europe", "disc", ON_PC | ON_MISTER, NEEDS_CVS_DC, NULL },
     { "mode", "arcade", ON_PC, NEEDS_BOTH,
-      "Which to start when both are found: arcade or dc (asked the first time)" },
+      "Which to start when several are found: arcade or dc (Capcom vs. SNK Pro's), cvs-arcade, cvs-japan, cvs-usa or\n"
+      "cvs-europe (the original's). Asked the first time, then the one played last (F1's GAME and F9 change it)" },
+    { "mode", "arcade", ON_MISTER, NEEDS_BOTH,
+      "Which to start when several are found: arcade or dc (Capcom vs. SNK Pro's), cvs-arcade, cvs-japan, cvs-usa or\n"
+      "cvs-europe (the original's). The one played last (the OSD's Change game sets it)" },
     { "country", "auto", ON_PC, NEEDS_ARC,
       "The arcade board's country: auto (Japan), usa, japan (Fightcade's),\n"
       "export, korea or australia.\n"
@@ -190,6 +240,14 @@ static const struct {
     { "freeplay", "off", ON_PC, NEEDS_ARC,
       "The arcade's free play: on (START starts a game, no coins) or off (F1's FREE PLAY sets it too)" },
     { "freeplay", "off", ON_MISTER, NEEDS_ARC, "The arcade's free play: on (START starts a game, no coins) or off" },
+    { "unlock", "earned", ON_PC, NEEDS_CVS,
+      "The original Capcom vs. SNK's hidden fighters, EX forms, colours and pair match, and on its discs the hidden\n"
+      "stages and options too: all, or earned (as the cartridge opens them with play, or as bought in the discs' shop).\n"
+      "The memory card and the arcade's settings keep only what you really earned (F1's UNLOCK ALL sets it too)" },
+    { "unlock", "earned", ON_MISTER, NEEDS_CVS,
+      "The original Capcom vs. SNK's hidden fighters, EX forms, colours and pair match, and on its discs the hidden\n"
+      "stages and options too: all, or earned (as the cartridge opens them with play, or as bought in the discs' shop).\n"
+      "The memory card and the arcade's settings keep only what you really earned (the OSD's Game settings set it too)" },
     { "sound_limit", "off", ON_PC, NEEDS_ANY,
       "The sound kept within range where loud voices meet the music: on, or off for the board's own mix, which clips\n"
       "there (F1's SOUND LIMIT sets it too)" },
@@ -314,7 +372,8 @@ static const struct {
 static int setting_here(int i) {
     int n = settings[i].needs;
     return (settings[i].where & ON_HERE) && (n != NEEDS_ARC || built[ARCADE]) && (n != NEEDS_DC || built[DC]) &&
-           (n != NEEDS_BOTH || (built[ARCADE] && built[DC]));
+           (n != NEEDS_BOTH || (built[ARCADE] && built[DC])) && (n != NEEDS_CVS || built[CVS_ARCADE]) &&
+           (n != NEEDS_CVS_DC || built[CVS_JAPAN]);
 }
 
 /* the line names the key, commented out or not */
@@ -368,8 +427,10 @@ static void config_template(void) {
     for (i = 0; i < SETTINGS; i++) {
         if (setting_here(i) && !seen[i]) {
             const char* s = settings[i].note;
-            fputs("#\n", f);
-            while (*s != 0) {
+            if (s != NULL) {
+                fputs("#\n", f);
+            }
+            while (s != NULL && *s != 0) {
                 size_t n = strcspn(s, "\n");
                 fprintf(f, "# %.*s\n", (int)n, s);
                 s += n + (s[n] == '\n');
@@ -464,6 +525,11 @@ int config_country(void) {
     return c < 0 ? HOST_COUNTRY_AUTO : c;
 }
 
+/* unlock as saved, for the menus: the game takes it as it starts */
+int config_unlock(void) {
+    return config_flag("unlock", "all", "earned", 0);
+}
+
 const char* config_get(const char* key) {
     int i;
     for (i = 0; i < config_n; i++) {
@@ -476,12 +542,12 @@ const char* config_get(const char* key) {
 
 /* the PC's Dreamcast version has a rate of its own, dc_rate; without one it plays at rate too */
 const char* config_rate_word(void) {
-    const char* dc = (ON_HERE & ON_PC) && mode == DC ? config_get("dc_rate") : NULL;
+    const char* dc = (ON_HERE & ON_PC) && is_dc(mode) ? config_get("dc_rate") : NULL;
     return dc != NULL ? dc : config_get("rate");
 }
 
 void config_rate_set(const char* value) {
-    config_set((ON_HERE & ON_PC) && mode == DC ? "dc_rate" : "rate", value);
+    config_set((ON_HERE & ON_PC) && is_dc(mode) ? "dc_rate" : "rate", value);
 }
 
 /* rate: arcade (the board at 31 kHz, Kamui's JAMMA 31 kHz mode: 852 by 530 at 27 MHz), arcade15 (at 15 kHz: 852 by
@@ -613,13 +679,22 @@ static const char* check(int mode, const char* dir) {
         return "(not built in)";
     }
 #ifdef CVSPRO_ARCADE
-    if (mode == ARCADE) {
+    if (is_arcade(mode)) {
+        naomi_rom_game = is_cvs(mode) ? HOST_CVS : HOST_PRO;
         return naomi_rom_check(dir);
     }
 #endif
 #ifdef CVSPRO_DC
-    if (mode == DC) {
-        return dc_disc_check(dir);
+    if (is_dc(mode)) {
+        const char* missing;
+        char own[1200];
+        dc_disc = disc_of(mode);
+        missing = dc_disc_check(dir);
+        if (missing != NULL && is_cvs(mode)) {      /* its files, unpacked into a folder of their own */
+            snprintf(own, sizeof own, "%s/%s", dir, modes[mode].name);
+            missing = dc_disc_missing(own) == NULL ? NULL : missing;
+        }
+        return missing;
     }
 #endif
     return "(not built in)";
@@ -641,31 +716,47 @@ const char* pick_message(void) {
     return told;
 }
 
-/* -1 to quit */
-static int ask(const char* const path[MODES]) {
-    char text[3000];
-    snprintf(text, sizeof text,
-             "Both are here: the arcade's GD-ROM in %s and the Dreamcast's disc in %s.\n\n"
-             "Which do you want to play? " CONFIG " keeps the choice (mode=); --arcade or --dc picks one for a run.",
-             path[ARCADE], path[DC]);
+static const char* path[MODES];
+static int found[MODES];
+#ifdef CVSPRO_DC
+static const char* disc_given[MODES];       /* a disc's folder as found, and the folder of the original's own files */
+static char disc_own[MODES][1200];
+#endif
+
+/* the versions found, asked about; -1 to quit */
+static int ask(const char* text) {
     if (getenv("CVSPRO_FRAMES") != NULL) {
         host_log("%s", text);
         return -1;
     }
 #if defined(CVSPRO_MISTER)
-    return DC;      /* no menu yet: mode = arcade in cvspro.cfg for the other */
+    int i;
+    for (i = 0; !found[i]; i++) {       /* nothing played yet: the first there is, and the OSD has the others */
+    }
+    return i;
 #else
-    return sdl_ask(text);  /* 0 ARCADE, 1 DC, -1 */
+    {
+        const char* name[MODES];
+        const char* note[MODES];
+        int m[MODES], n = 0, i;
+        for (i = 0; i < MODES; i++) {
+            if (found[i]) {
+                name[n] = modes[i].box;
+                note[n] = modes[i].note;
+                m[n++] = i;
+            }
+        }
+        i = sdl_ask(text, name, note, n);
+        return i < 0 ? -1 : m[i];
+    }
 #endif
 }
 
-static const char* path[MODES];
 #ifdef CVSPRO_ARCADE
-/* the arcade's folder as found: once a disc's image is found or made, path[ARCADE] is that image */
-static const char* arc_given;
+/* the arcade games' folders as found: once an image is found or made, the mode's path is that image */
+static const char* arc_given[MODES];
 #endif
 
-static int found[MODES];
 #ifdef CVSPRO_NETPLAY
 static int net_game = -1;   /* the game agreed with the other side (a GAME_), or -1; read while a session is on */
 #endif
@@ -673,15 +764,15 @@ static int net_game = -1;   /* the game agreed with the other side (a GAME_), or
 int pick_game(int argc, char** argv) {
     const char* missing[MODES];
     const char* arg = NULL;
-    int flag = -1, i;
+    int flag = -1, i, m, here = 0;
     mode = -1;
     told[0] = 0;
     why = PICK_QUIT;
     for (i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--arcade") == 0) {
-            flag = ARCADE;
-        } else if (strcmp(argv[i], "--dc") == 0) {
-            flag = DC;
+        for (m = 0; m < MODES && (strncmp(argv[i], "--", 2) != 0 || strcmp(argv[i] + 2, modes[m].name) != 0); m++) {
+        }
+        if (m < MODES) {
+            flag = m;
         } else {
             arg = argv[i];
         }
@@ -697,19 +788,26 @@ int pick_game(int argc, char** argv) {
         path[i] = getenv(modes[i].env) != NULL ? getenv(modes[i].env)
                   : beside_exe(config_get(modes[i].name) != NULL ? config_get(modes[i].name) : modes[i].folder, folder[i],
                                                sizeof folder[i]);
-        if (arg != NULL && (flag == i || flag < 0)) {
+        if (arg != NULL && (flag == i || (flag < 0 && !is_cvs(i)))) {
             path[i] = arg;
         }
         missing[i] = check(i, path[i]);
+#ifdef CVSPRO_MISTER
+        if (missing[i] != NULL && check(i, modes[i].folder) == NULL) {      /* the launcher named a drive with others' */
+            path[i] = modes[i].folder;
+            missing[i] = NULL;
+        }
+#endif
         found[i] = missing[i] == NULL;
+        here += found[i];
     }
     if (flag >= 0 && !built[flag]) {
         front_tell("Capcom vs. SNK Pro", "This build has no such mode.");
         return 0;
     }
     /* main RAM too small for the arcade's program: the Dreamcast's */
-    if (host_ram_size < SH4_RAM_SIZE && built[ARCADE] && flag != DC) {
-        if (flag == ARCADE || missing[DC] != NULL) {
+    if (host_ram_size < SH4_RAM_SIZE && built[ARCADE] && !is_dc(flag)) {
+        if (is_arcade(flag) || missing[DC] != NULL) {
             front_tell("Capcom vs. SNK Pro", "Arcade mode needs more memory than this build has: play the Dreamcast "
                                            "version.");
             return 0;
@@ -718,34 +816,36 @@ int pick_game(int argc, char** argv) {
     }
     if (flag >= 0) {
         mode = flag;
-    } else if (missing[ARCADE] == NULL && missing[DC] == NULL && getenv("CVSPRO_FRAMES") != NULL) {
-        mode = ARCADE;
-    } else if (missing[ARCADE] == NULL && missing[DC] == NULL) {
+    } else if (here > 1 && getenv("CVSPRO_FRAMES") != NULL) {
+        for (mode = 0; !found[mode]; mode++) {
+        }
+    } else if (here > 1) {
         for (i = 0; i < MODES; i++) {
-            if (config_get("mode") != NULL && strcmp(config_get("mode"), modes[i].name) == 0) {
+            if (config_get("mode") != NULL && strcmp(config_get("mode"), modes[i].name) == 0 && found[i]) {
                 mode = i;
             }
         }
         if (mode < 0) {
-            mode = ask(path);
+            mode = ask("Which version do you want to play?\nF1's GAME changes it later, and F9 plays the next one.");
             if (mode < 0) {
                 return 0;
             }
             config_set("mode", modes[mode].name);
         }
     } else {
-        mode = missing[ARCADE] == NULL ? ARCADE : missing[DC] == NULL ? DC : -1;
+        for (mode = MODES - 1; mode >= 0 && !found[mode]; mode--) {
+        }
     }
     if (mode < 0 || missing[mode] != NULL) {
         char text[4000];
-        why = mode < 0 ? PICK_NO_DATA : mode == ARCADE ? PICK_NO_ARCADE : PICK_NO_DC;
+        why = mode < 0 ? PICK_NO_DATA : is_arcade(mode) ? PICK_NO_ARCADE : PICK_NO_DC;
         int n = snprintf(text, sizeof text, "%s", mode < 0 ? "No game data was found.\n" : "");
         for (i = 0; i < MODES; i++) {
             if (built[i] && (mode < 0 || mode == i) && n < (int)sizeof text) {
                 n += snprintf(text + n, sizeof text - n,
-                              "\n%s mode needs %s, in %s (or set %s= in " CONFIG ", or %s). %s is missing there, "
+                              "\n%s needs %s, in %s (or set %s= in " CONFIG ", or %s). %s is missing there, "
                               "or the wrong size.\n",
-                              i == ARCADE ? "Arcade" : "Dreamcast", modes[i].needs, path[i], modes[i].name,
+                              modes[i].what, modes[i].needs, path[i], modes[i].name,
                               modes[i].env, missing[i]);
             }
         }
@@ -797,21 +897,21 @@ static void english_progress(uint32_t done, uint32_t total) {
 #endif
 }
 
-/* the disc's files from the image in dir, once; 0 when they could not be had */
-static int unpack_disc(const char* dir) {
+/* the disc's files from the image in dir into the folder to, once; 0 when they could not be had */
+static int unpack_disc(const char* dir, const char* to) {
     const char* image = dc_image_find(dir);
     const char* err;
     const char* missing;
     static char text[1500];
 #if defined(CVSPRO_MISTER)
     unpacking = image != NULL ? image : "";
-    err = dc_image_unpack(dir, unpack_progress);
+    err = dc_image_unpack(dir, to, unpack_progress);
 #else
     snprintf(progress_text, sizeof progress_text,
              "ONE-TIME DISC UNPACK\n\nThe Dreamcast disc's files are unpacked once, from %s into %s, so the game "
              "can read them quickly.\n\nIt takes a moment, and happens only once.",
-             image != NULL ? image : "its image", dir);
-    err = dc_image_unpack(dir, unpack_progress);
+             image != NULL ? image : "its image", to);
+    err = dc_image_unpack(dir, to, unpack_progress);
     if (SDL_GetKeyboardFocus() != NULL) {
         SDL_SetWindowTitle(SDL_GetKeyboardFocus(), "Capcom vs. SNK Pro");
     }
@@ -824,7 +924,7 @@ static int unpack_disc(const char* dir) {
         }
     }
 #endif
-    missing = err == NULL ? dc_disc_missing(dir) : NULL;
+    missing = err == NULL ? dc_disc_missing(to) : NULL;
     if (err == NULL && missing == NULL) {
         return 1;
     }
@@ -832,8 +932,8 @@ static int unpack_disc(const char* dir) {
         snprintf(text, sizeof text, "The disc image in %s could not be unpacked: %s.", dir, err);
     } else {
         snprintf(text, sizeof text,
-                 "The disc image in %s is not the Japanese Dreamcast disc: %s is missing from it, or the wrong size.", dir,
-                 missing);
+                 "The disc image in %s is not %s: %s is missing from it, or the wrong size.", dir,
+                 is_cvs(mode) ? modes[mode].what : "the Japanese Dreamcast disc", missing);
     }
     host_log("%s", text);
     why = PICK_BAD_DISC;
@@ -848,7 +948,8 @@ static int unpack_disc(const char* dir) {
 /* The CHD decrypted once into SNKGD_SL.BIN, beside it or in roms/cvs, so a load never decompresses or decrypts in
    the frame. CVSPRO_ARC_CHD=1 reads the CHD in place. */
 #define SD_IMAGE_DIR "roms/cvs"
-static char arc_image[1100], sd_image[1100 + sizeof arc_image];
+/* each arcade game's own: its path[] points here, and warm's thread reads it */
+static char arc_images[2][1100], sd_images[2][1100 + sizeof arc_images[0]];
 #ifndef CVSPRO_MISTER
 static char own_dir[1100];
 #endif
@@ -926,23 +1027,35 @@ static const char* warm(const char* name) {
 }
 #endif
 
-/* 0 when the image can't be made (the PC reads the CHD in place instead) */
+#ifndef CVSPRO_MISTER
+static const char* image_note(void) {
+    return is_cvs(mode) ? "ONE-TIME UNPACK\n\nThe cartridge's ROM is unpacked once, from its zip into %s, so the game can read "
+                          "it quickly.\n\nIt takes a moment, and happens only once."
+                        : "ONE-TIME DECRYPTION\n\nThe arcade disc's game is decrypted once, from its CHD into %s, so the game "
+                          "can read it quickly.\n\nIt takes a moment, and happens only once.";
+}
+#endif
+
+/* 0 when the image can't be made (the PC reads the CHD, or the zip, in place instead) */
 static int unpack_arcade(void) {
+    enum { IMAGE_SIZE = sizeof arc_images[0], SD_SIZE = sizeof sd_images[0] };
+    char *arc_image = arc_images[is_cvs(mode)], *sd_image = sd_images[is_cvs(mode)];
     const char* name;
-    if (arc_given == NULL) {
-        arc_given = path[ARCADE];
+    if (arc_given[mode] == NULL) {
+        arc_given[mode] = path[mode];
     }
-    path[ARCADE] = arc_given;   /* so a restart for the other disc finds that disc's */
-    if (getenv("CVSPRO_ARC_CHD") != NULL && atoi(getenv("CVSPRO_ARC_CHD")) != 0) {
-        snprintf(arc_image, sizeof arc_image, "%s/%s", path[ARCADE],
+    path[mode] = arc_given[mode];   /* so a restart for the other disc finds that disc's */
+    naomi_rom_game = is_cvs(mode) ? HOST_CVS : HOST_PRO;
+    if (!is_cvs(mode) && getenv("CVSPRO_ARC_CHD") != NULL && atoi(getenv("CVSPRO_ARC_CHD")) != 0) {
+        snprintf(arc_image, IMAGE_SIZE, "%s/%s", path[mode],
                  "gdl-0004.chd");
         if (is_file(arc_image)) {
-            path[ARCADE] = arc_image;
+            path[mode] = arc_image;
         }
         return 1;
     }
     /* no data (naomi_init says so), or the image is what was found */
-    if (!naomi_rom_image_path(path[ARCADE], arc_image, sizeof arc_image)) {
+    if (!naomi_rom_image_path(path[mode], arc_image, IMAGE_SIZE)) {
         return 1;
     }
     if (is_file(arc_image)) {
@@ -952,27 +1065,25 @@ static int unpack_arcade(void) {
     /* else in the game's own folder, by the disc's name */
     name = strrchr(arc_image, '/') != NULL ? strrchr(arc_image, '/') + 1 : arc_image;
 #ifdef CVSPRO_MISTER
-    snprintf(sd_image, sizeof sd_image, "%s/%s", SD_IMAGE_DIR, name);
+    snprintf(sd_image, SD_SIZE, "%s/%s", SD_IMAGE_DIR, name);
 #else
     beside_exe(SD_IMAGE_DIR, own_dir, sizeof own_dir);
-    snprintf(sd_image, sizeof sd_image, "%s/%s", own_dir, name);
+    snprintf(sd_image, SD_SIZE, "%s/%s", own_dir, name);
 #endif
     if (!is_file(sd_image)) {
 #ifndef CVSPRO_MISTER
         snprintf(image_text, sizeof image_text,
-                 "ONE-TIME DECRYPTION\n\nThe arcade disc's game is decrypted once, from its CHD into %s, so the "
-                 "game can read it quickly.\n\nIt takes a moment, and happens only once.", arc_image);
+                 image_note(), arc_image);
 #endif
-        host_log("unpacking the CHD into %s", arc_image);
-        if (naomi_rom_make_image(path[ARCADE], arc_image, image_progress)) {
-            path[ARCADE] = warm(arc_image);
+        host_log("making the image %s", arc_image);
+        if (naomi_rom_make_image(path[mode], arc_image, image_progress)) {
+            path[mode] = warm(arc_image);
             return 1;
         }
-        host_log("unpacking the CHD into %s", sd_image);
+        host_log("making the image %s", sd_image);
 #ifndef CVSPRO_MISTER
         snprintf(image_text, sizeof image_text,
-                 "ONE-TIME DECRYPTION\n\nThe arcade disc's game is decrypted once, from its CHD into %s, so the "
-                 "game can read it quickly.\n\nIt takes a moment, and happens only once.", sd_image);
+                 image_note(), sd_image);
 #endif
 #ifdef CVSPRO_MISTER
         make_dir("roms");
@@ -984,39 +1095,77 @@ static int unpack_arcade(void) {
             make_dir(own_dir);
         }
 #endif
-        if (!naomi_rom_make_image(path[ARCADE], sd_image, image_progress)) {
+        if (!naomi_rom_make_image(path[mode], sd_image, image_progress)) {
 #ifdef CVSPRO_MISTER
             why = PICK_NO_ROOM;
             return 0;
 #else
-            host_log("the CHD read in place: its image could be made nowhere");
+            host_log("the data read in place: its image could be made nowhere");
             return 1;
 #endif
         }
     }
     host_log("the image from %s", sd_image);
-    path[ARCADE] = warm(sd_image);
+    path[mode] = warm(sd_image);
     return 1;
 }
 #endif
 
-#ifdef CVSPRO_NETPLAY
-int game_offer(void) {
-    if (mode == DC) {
-        return GAME_DC;
-    }
-    return GAME_0004;
-}
-
 static int own_mode = -1;   /* this side's, while it plays the other side's */
 
+/* the modes and the GAME_s are in one order */
+int game_offer(void) {
+    return chosen >= 0 ? chosen : own_mode >= 0 ? own_mode : mode < 0 ? 0 : mode;
+}
+
+int game_waiting(void) {
+    return chosen >= 0 && chosen != (own_mode >= 0 ? own_mode : mode);
+}
+
+int game_found(int game) {
+    return game >= 0 && game < MODES && built[game] && found[game];
+}
+
+const char* game_name(int game) {
+    return game >= 0 && game < MODES ? modes[game].row : "";
+}
+
+/* the next one found, or the one before (way -1); game itself when there's no other */
+int game_next(int game, int way) {
+    do {
+        game = (game + way + MODES) % MODES;
+    } while (!game_found(game));
+    return game;
+}
+
+void game_choose(int game) {
+    if (game_found(game)) {
+        chosen = game;
+    }
+}
+
+/* the version picked becomes this side's own, and the one to start with next time */
+void game_settle(void) {
+    if (game_waiting()) {
+        mode = chosen;
+        if (getenv("CVSPRO_FRAMES") == NULL) {
+            config_set("mode", modes[mode].name);
+        }
+        host_log("%s mode, from %s", modes[mode].name, path[mode]);
+    }
+    chosen = -1;
+}
+
+#ifdef CVSPRO_NETPLAY
+
 int game_take(int game) {
-    int m = game >= GAME_DC ? DC : ARCADE;
+    int m = game;
     if (game < 0 || game >= GAMES || !built[m] || !found[m]) {
         return 0;
     }
+    game_settle();
     if (m != mode) {
-        own_mode = own_mode < 0 ? mode : own_mode;
+        own_mode = mode;
         mode = m;
         host_log("%s mode, from %s, as the other side plays", modes[mode].name, path[mode]);
     }
@@ -1050,7 +1199,7 @@ uint64_t game_data_id(void) {
     uint64_t h = 1469598103934665603ull;
     uint32_t i;
 #ifdef CVSPRO_ARCADE
-    if (mode == ARCADE) {
+    if (is_arcade(mode)) {
         uint32_t size = naomi_rom_size();
         for (i = 0; i < 64; i++) {
             if (!naomi_rom_read(size / 64 * i, buf, sizeof buf)) {
@@ -1062,7 +1211,7 @@ uint64_t game_data_id(void) {
     }
 #endif
 #ifdef CVSPRO_DC
-    if (mode == DC) {
+    if (is_dc(mode)) {
         long size = 0, at;
         DC_FILE* f;
         if (host_english) {
@@ -1086,19 +1235,28 @@ uint64_t game_data_id(void) {
 #endif
 
 const char* game_title(void) {
-    return mode == DC ? "Capcom vs. SNK Pro (Dreamcast)" : "Capcom vs. SNK Pro (Arcade)";
+    return modes[mode < 0 ? ARCADE : mode].what;
 }
 
 int start_game(void) {
     int limit = SOUND_LIMIT;
+    game_settle();
+    if (getenv("CVSPRO_UNLOCK") != NULL) {
+        host_unlock = atoi(getenv("CVSPRO_UNLOCK")) != 0;
+    } else {
+        host_unlock = getenv("CVSPRO_FRAMES") == NULL && config_unlock();
+    }
     if (getenv("CVSPRO_FREEPLAY") != NULL) {
         host_freeplay = atoi(getenv("CVSPRO_FREEPLAY")) != 0;
     } else {
         host_freeplay = getenv("CVSPRO_FRAMES") == NULL && config_flag("freeplay", "on", "off", 0);
     }
 #ifdef CVSPRO_NETPLAY
-    net_settings(&host_freeplay, NULL);
+    net_settings(&host_unlock, &host_freeplay, NULL);
 #endif
+    if (is_cvs(mode)) {
+        host_log("unlock: %s", host_unlock ? "all" : "earned");
+    }
     /* the limiter: CVSPRO_SNDLIMIT, or cvspro.cfg's sound_limit = on or off (not in a test run), or the host's default */
     if (getenv("CVSPRO_SNDLIMIT") != NULL) {
         limit = atoi(getenv("CVSPRO_SNDLIMIT")) != 0;
@@ -1109,7 +1267,7 @@ int start_game(void) {
     host_log("sound: %s",
              limit ? "the mix limited, not clipped (sound_limit = on)" : "the board's mix, clipped (sound_limit = off)");
 #ifdef CVSPRO_ARCADE
-    if (mode == ARCADE) {
+    if (is_arcade(mode)) {
         /* the board's country: CVSPRO_COUNTRY, or cvspro.cfg's country (not in a test run): auto (the disc's:
            Japan), usa, japan, export, korea or australia. The game keeps its settings for one
            country, so a change resets them */
@@ -1124,7 +1282,7 @@ int start_game(void) {
             host_arcade.country = HOST_COUNTRY_AUTO;
         }
 #ifdef CVSPRO_NETPLAY
-        net_settings(NULL, &host_arcade.country);     /* the host's */
+        net_settings(NULL, NULL, &host_arcade.country);     /* the host's */
 #endif
         host_log("country: %s", host_arcade.country == HOST_COUNTRY_AUTO ? "auto, the disc's"
                                                                          : host_country_names[host_arcade.country]);
@@ -1134,47 +1292,72 @@ int start_game(void) {
         if (!unpack_arcade()) {
             return 0;
         }
+#ifdef CVSPRO_CVS1
+        if (mode == CVS_ARCADE) {
+            host_keep_program(&cvs1_program);
+            return naomi_init(&cvs1_program, path[mode]);
+        }
+#endif
         host_keep_program(&arc_program);
         return naomi_init(&arc_program, path[mode]);
     }
 #endif
 #ifdef CVSPRO_DC
-    if (mode == DC) {
+    if (is_dc(mode)) {
+        const HOST_PROGRAM* program = &dc_program;
+#ifdef CVSPRO_DC_HOLD
+        static int held_disc = -1;
+#endif
         HOST_CRUMB("checking the disc's files");
         /* CVSPRO_UNPACK_AGAIN=1 (tests): the image unpacked even over its files */
         int again = getenv("CVSPRO_UNPACK_AGAIN") != NULL && atoi(getenv("CVSPRO_UNPACK_AGAIN")) != 0 &&
                     dc_image_find(path[mode]) != NULL;
-        if (!dc_gd_mount(path[mode]) && (again || dc_disc_missing(path[mode]) != NULL) && !unpack_disc(path[mode])) {
-            return 0;
+        dc_disc = disc_of(mode);
+        if (disc_given[mode] == NULL) {
+            disc_given[mode] = path[mode];
         }
-        dc_eng_start(path[mode], getenv("CVSPRO_LANGUAGE") != NULL ? strcmp(getenv("CVSPRO_LANGUAGE"), "ja") != 0
-                                                                  : config_flag("language", "en", "ja", 1),
-                     english_progress);
+        path[mode] = disc_given[mode];
+        if (!dc_gd_mount(path[mode]) && (again || dc_disc_missing(path[mode]) != NULL)) {
+            /* the original's files go into a folder of their own, as several discs may share this one */
+            const char* to = path[mode];
+            if (is_cvs(mode)) {
+                snprintf(disc_own[mode], sizeof disc_own[mode], "%s/%s", path[mode], modes[mode].name);
+                to = disc_own[mode];
+            }
+            if ((again || to == path[mode] || dc_disc_missing(to) != NULL) && !unpack_disc(path[mode], to)) {
+                return 0;
+            }
+            if (!dc_image_mounted()) {
+                path[mode] = to;
+            }
+        }
+        if (is_cvs(mode)) {
+            dc_eng_none();
+#ifdef CVSPRO_CVS1DC
+            program = mode == CVS_JAPAN ? &cvs1dc_program : mode == CVS_USA ? &cvs1us_program : &cvs1eu_program;
+#endif
+        } else {
+            dc_eng_start(path[mode], getenv("CVSPRO_LANGUAGE") != NULL ? strcmp(getenv("CVSPRO_LANGUAGE"), "ja") != 0
+                                                                      : config_flag("language", "en", "ja", 1),
+                         english_progress);
+        }
         HOST_CRUMB("host_keep_program");
-        host_keep_program(&dc_program);
+        host_keep_program(program);
         HOST_CRUMB("dc_init");
-        if (!dc_init(&dc_program, path[mode])) {
+        if (!dc_init(program, path[mode])) {
             return 0;
         }
 #ifdef CVSPRO_DC_HOLD
+        if (held_disc != dc_disc) {
+            disc_hold_drop();       /* several discs may share a folder */
+            held_disc = dc_disc;
+        }
         disc_hold_start(path[mode]);
 #endif
         return 1;
     }
 #endif
     return 0;
-}
-
-int switch_game(void) {
-    int other = mode == ARCADE ? DC : ARCADE;
-    if (!found[other]) {
-        host_log("no %s data in %s to switch to", modes[other].name, path[other]);
-        return 1;
-    }
-    host_restart();
-    mode = other;
-    host_log("%s mode, from %s", modes[mode].name, path[mode]);
-    return start_game();
 }
 
 /* where the running version's data is */

@@ -131,11 +131,11 @@ static void efct16_end_int( PLAYER_WORK *w )
 	} else {
 		w->tile.ang = w->rot[2] ;
 	}
-	if( mw->chr_dir == 0 ) lw->pos.x = mw->xyz.x.w.h - 48 ;
-	else lw->pos.x = mw->xyz.x.w.h + 48 ;
-	lw->pos.y = mw->xyz.y.w.h + 66 ;
-	w->xyz.x.w.h = lw->pos.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	if( mw->chr_dir == 0 ) lw->pos.x = PIX( mw->xyz.x ) - 48 ;
+	else lw->pos.x = PIX( mw->xyz.x ) + 48 ;
+	lw->pos.y = PIX( mw->xyz.y ) + 66 ;
+	PIX( w->xyz.x ) = lw->pos.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	lw->cel = &efct16_end_cel[w->id] ;
 	lw->scale.x = efct16_end_tbl[w->id].key[w->routine_1].scale_x ;
 	lw->scale.y = efct16_end_tbl[w->id].key[w->routine_1].scale_y ;
@@ -182,8 +182,8 @@ static void efct16_end_pos( PLAYER_WORK *w )
 	lw = EFCT16_END_LW( w ) ;
 	tbl = &efct16_end_tbl[w->id] ;
 	mw = w->master_add ;
-	w->xyz.x.w.h = lw->pos.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	PIX( w->xyz.x ) = lw->pos.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	w->chr_dir = mw->chr_dir ;
 	old = &tbl->key[w->routine_1 - 1] ;
 	now = &tbl->key[w->routine_1] ;

@@ -52,7 +52,7 @@ void ef_guard_set( PLAYER_WORK *w )
 /****************************************************************/
 /*			The same sparks, x ahead of the fighter w and y up	*/
 /****************************************************************/
-void ef_hit_spark_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void ef_hit_spark_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y )
 {
 	PLAYER_WORK *ew ;
 	EF_GUARD_LOCAL *lw ;
@@ -66,9 +66,9 @@ void ef_hit_spark_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 		ew->pl_type = w->pl_type ;
 		ew->id = i ;
 		ew->trans_type = 1 ;
-		if( w->chr_dir == 0 ) lw->x = w->xyz.x.w.h + x ;
-		else lw->x = w->xyz.x.w.h - x ;
-		lw->y = w->xyz.y.w.h + y ;
+		if( w->chr_dir == 0 ) lw->x = PIX( w->xyz.x ) + x ;
+		else lw->x = PIX( w->xyz.x ) - x ;
+		lw->y = PIX( w->xyz.y ) + y ;
 		ew->obj_prio = 3 ;
 	}
 	ef_hit_spark2_set( w, x, y ) ;
@@ -107,8 +107,8 @@ static void ef_guard_int( PLAYER_WORK *w )
 		w->chr_dir = mw->chr_dir ^ 1 ;
 		w->tile.ang = 0x8000 ;
 	}
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = lw->scale.y = 1.6666666f ;
 	w->tile.listType = -1 ;
 	w->tile.attr = 0x200e ;
@@ -128,8 +128,8 @@ static void ef_guard_mov( PLAYER_WORK *w )
 	EF_GUARD_LOCAL *lw ;
 
 	lw = EF_GUARD_LW( w ) ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	if( screen_lr_ck( w ) == 0 ){
 		w->routine_0 ++ ;
 		return ;

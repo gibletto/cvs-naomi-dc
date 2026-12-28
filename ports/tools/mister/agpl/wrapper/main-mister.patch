@@ -306,7 +306,7 @@ index a8d8bd8..716cf97 100644
  static uint64_t menumask = 0; // Used to determine which rows are selectable...
 +int menu_core_entry = 0;
 +menu_extra_t menu_extra[MENU_EXTRAS] = {};
-+static int extra_entry[MENU_EXTRAS] = { -1, -1, -1, -1 }, extra_cur;
++static int extra_entry[MENU_EXTRAS] = { -1, -1, -1, -1, -1 }, extra_cur;
 +static int extra_rows[16], extra_raw, extra_arrows;
  static uint32_t menu_timer = 0;
  static uint32_t menu_save_timer = 0;
@@ -507,7 +507,7 @@ index b69bdfb..1b7ae46 100644
 +	int (*poll)(void);
 +	int gap;	// a blank line before it
 +};
-+#define MENU_EXTRAS 4
++#define MENU_EXTRAS 5
 +extern menu_extra_t menu_extra[MENU_EXTRAS];
  void menu_key_set(unsigned int c);
  void menu_process_save();

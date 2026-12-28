@@ -181,7 +181,18 @@ static void ef_fire_mov( PLAYER_WORK *w )
 			w->disp_flag = 0 ;
 			w->routine_0 ++ ;
 		}
+		CVS_DC( return ; )
 	}
+#ifdef CVS1_JPDC
+	else if( mw->elem_disp != w->type0 ){
+		w->disp_flag = 0 ;
+		w->routine_0 ++ ;
+		return ;
+	}
+	ef_fire_pl_flash( w ) ;
+	ef_fire_sub_ini( w ) ;
+	part_anm_move( w, lw->loop, &lw->scale ) ;
+#else
 	else {
 		if( mw->elem_disp != w->type0 ){
 			w->disp_flag = 0 ;
@@ -192,6 +203,7 @@ static void ef_fire_mov( PLAYER_WORK *w )
 		ef_fire_sub_ini( w ) ;
 		part_anm_move( w, lw->loop, &lw->scale ) ;
 	}
+#endif
 }
 
 /* the fighter flashing between the element's two colours */
@@ -231,22 +243,29 @@ static void ef_fire_sub_ini( PLAYER_WORK *w )
 {
 	PLAYER_WORK *mw ;
 	EF_FIRE_LOCAL *lw ;
-	Uint8 no ;
+	CVS( Sint32 adr ; )
 	ATTR_SET *set ;
+	Uint8 no ;
 	Sint8 rl ;
 
 	mw = w->master_add ;
 	lw = EF_FIRE_LW( w ) ;
 	no = mw->code_ptr->ef_pos_no ;
+#ifdef CVS1
+	adr = ( Sint32 )mw->pl_data.bin_hit ;
+	set = ( ATTR_SET * )( ( ( PL_DATA_HEAD * )mw->pl_data.bin_hit )->ef_pos_tbl + adr ) ;
+	set += no ;
+#else
 	set = ( ATTR_SET * )mw->pl_data.bin_hit ;
 	set = ( ATTR_SET * )( ( Sint32 )set + ( ( PL_DATA_HEAD * )mw->pl_data.bin_hit )->ef_pos_tbl ) ;
 	set += no ;
+#endif
 	w->chr_dir = mw->chr_dir ;
 	if( w->chr_dir == 0 ) rl = 1 ;
 	else rl = -1 ;
-	w->xyz = mw->xyz ;
-	w->xyz.x.w.h += set->pos[w->id].x * rl ;
-	w->xyz.y.w.h += set->pos[w->id].y ;
+	XY_COPY( w->xyz, mw->xyz ) ;
+	PIX( w->xyz.x ) += set->pos[w->id].x * rl ;
+	PIX( w->xyz.y ) += set->pos[w->id].y ;
 	lw->x = set->pos[w->id].x ;
 	lw->y = set->pos[w->id].y ;
 }

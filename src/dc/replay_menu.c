@@ -121,7 +121,7 @@ static Sint8 rp_new ;	/* the list ends with a place to save to */
 static Sint8 gr_yn_f ;	/* the yes or no chosen; the message window keeps its own now */
 static Sint8 rp_win_on ;	/* a message window is over the list */
 static Sint8 rp_head_cnt ;	/* the files' heads read */
-static Sint8 rp_err_cnt ;	/* and those the card failed on */
+PRO( static Sint8 rp_err_cnt ; )	/* and those the card failed on */
 static Sint8 rp_ret ;	/* replay_save_move's answer, given as it ends */
 Sint8 rp_from_net ;	/* the menu saves a network match: its letters are the small ones */
 static Sint8 rp_side ;	/* the sides that play, kept as the replay goes over them */
@@ -234,6 +234,7 @@ static NLVERTEX00 rp_quad[4] = {
 } ;
 
 /* the messages under the menus */
+#ifndef CVS1_WEST
 static char *rp_mes[21] = {
 	"　", "　",
 	"ゲームをプレイして、", "そのデータを記録します。",
@@ -246,6 +247,20 @@ static char *rp_mes[21] = {
 	"ロード中です・・・", "電源を切ったりメモリーカードを", "抜いたりしないでください",
 	"ファイルがありません",
 } ;
+#else
+static char *rp_mes[22] = {
+	"　", "　",
+	"Play a game and record the", "game play data!",
+	"Replay the game play data", "you have saved!",
+	"Go back to the Main Menu!", "　",
+	"Try again to create a", "gameplay data to record!",
+	"Save the game play data", "you have just created!",
+	"Go back to the Title", "screen!",
+	"Now saving... Please do not", "turn the power off or remove", "the Memory Card.",
+	"Now loading... Please do not", "turn the power off or remove", "the Memory Card.",
+	"The System File could not be", "found.",
+} ;
+#endif
 static char **msg_tbl[16] = {
 	&rp_mes[0], &rp_mes[2], &rp_mes[4], &rp_mes[6], &rp_mes[8], &rp_mes[10], &rp_mes[12],
 	&card_mes[4], &rp_mes[14], &card_mes[17], &card_mes[21], &card_mes[23], &card_mes[25], &card_mes[27],
@@ -257,18 +272,26 @@ static char *net_str[2] = { "ＯＦＦＬＩＮＥ", "ＯＮＬＩＮＥ" } ;
 static char *net_str2[2] = { "  OFFLINE", "  ONLINE" } ;
 
 /* the questions asked, which the message window has now */
+#ifndef CVS1_WEST
 static char *ask_mes[6] = {
 	"　　　セーブしますか", "　",
 	"すでにファイルが存在します", "上書きしますか？",
 	"　　　ロードしますか", "　",
 } ;
+#else
+static char *ask_mes[6] = {
+	"　　　SAVE?", "　",
+	"　", "A file already exists. OK to overwrite?",
+	"　　　LOAD?", "　",
+} ;
+#endif
 static char **ask_tbl[3] = { &ask_mes[0], &ask_mes[2], &ask_mes[4] } ;
 
 /* the mode started */
 void replay_menu_init( void )
 {
 	rp_wait = 0 ;
-	rp_msg = 0 ;
+	PRO( rp_msg = 0 ; )
 }
 
 /****************************************************************/
@@ -618,10 +641,11 @@ void replay_load_menu( void )
 		rp_end = 0 ;
 		rp_end2 = 0 ;
 		rp_head_cnt = 0 ;
-		rp_err_cnt = 0 ;
+		PRO( rp_err_cnt = 0 ; )
 		Sys->r_no_7 = 0 ;
 	case 4:
 		rp_head_load() ;
+#ifndef CVS1
 		if( rp_err_cnt >= RP_MAX ){
 			rp_exit_no = 0 ;
 			Sys->r_no_3 = 5 ;
@@ -630,7 +654,9 @@ void replay_load_menu( void )
 			rp_win_on = 0 ;
 			rp_msg = 0 ;
 			msg_win_close() ;
-		}else if( rp_head_cnt >= RP_MAX ){
+		}else
+#endif
+		if( rp_head_cnt >= RP_MAX ){
 			Sys->r_no_4 ++ ;
 			rp_ready = 0 ;
 			gr_vm_data_set( 0 ) ;
@@ -702,6 +728,18 @@ void replay_load_menu( void )
 		}
 		break ;
 	case 9:
+#ifdef CVS1
+		if( vm_left_check() ){
+			rp_exit_no = 0 ;
+			Sys->r_no_3 = 5 ;
+			Sys->cnt_0 = 70 ;
+			Sys->r_no_4 = 0 ;
+			rp_win_on = 0 ;
+			rp_msg = 0 ;
+			msg_win_close() ;
+			break ;
+		}
+#endif
 		rp_win_on = 1 ;
 		switch( gr_load_func() ){
 		case 0:
@@ -808,9 +846,13 @@ void cs_replay04( void )
 		rp_end2 = 0 ;
 		rp_ready = 0 ;
 		rp_head_cnt = 0 ;
-		rp_err_cnt = 0 ;
+		PRO( rp_err_cnt = 0 ; )
 	case 3:
 		rp_head_load() ;
+#ifdef CVS1
+		if( rp_head_cnt < 0 ) Sys->r_no_4 = 12 ;
+		else
+#endif
 		if( rp_head_cnt >= RP_MAX ){
 			Sys->r_no_4 ++ ;
 			Sys->r_no_7 = 0 ;
@@ -923,6 +965,18 @@ void cs_replay04( void )
 		}
 		break ;
 	case 9:
+#ifdef CVS1
+		if( vm_left_check() ){
+			rp_exit_no = 0 ;
+			Sys->r_no_3 = 5 ;
+			Sys->cnt_0 = 70 ;
+			Sys->r_no_4 = 0 ;
+			rp_win_on = 0 ;
+			rp_msg = 0 ;
+			msg_win_close() ;
+			break ;
+		}
+#endif
 		rp_win_on = 1 ;
 		switch( gr_save_func() ){
 		case 0:
@@ -2120,13 +2174,17 @@ void rp_slide_move( PLAYER_WORK *w )
 /* the next file's head read */
 void rp_head_load( void )
 {
-	int rc ;
+	PRO( int rc ; )
 	Sint16 unit ;
 
 	unit = card_unit_tbl[mc_w.slot * 4 + mc_w.port] ;
+#ifdef CVS1
+	if( vms_data_load( rp_head_cnt + VMS_FILE_MAX, unit ) == -1 ) return ;
+#else
 	if( ( rc = vms_data_load( rp_head_cnt + VMS_FILE_MAX, unit ) ) == -1 ) return ;
+#endif
 	rp_head_cnt ++ ;
-	if( rc == BU_ERR_NOT_FOUND ) rp_err_cnt ++ ;
+	PRO( if( rc == BU_ERR_NOT_FOUND ) rp_err_cnt ++ ; )
 }
 
 /* 1 if the card chosen is gone */
@@ -2232,6 +2290,7 @@ int gr_save_func( void )
 			ret = 1 ;
 			vms_rd_head[rp_cur] = ReplayWork.info ;
 		}else{
+#ifndef CVS1
 			if( vm_left_check() ){
 				rp_exit_no = 0 ;
 				Sys->r_no_3 = 5 ;
@@ -2242,6 +2301,7 @@ int gr_save_func( void )
 				msg_win_close() ;
 				return -1 ;
 			}
+#endif
 			ret = -1 ;
 			rp_msg = 12 ;
 			if( CS_Option_Work.auto_save_flag ){
@@ -2279,6 +2339,7 @@ int gr_load_func( void )
 			msg_win_close() ;
 			rp_wait = 24 ;
 		}else{
+#ifndef CVS1
 			if( vm_left_check() ){
 				rp_exit_no = 0 ;
 				Sys->r_no_3 = 5 ;
@@ -2289,6 +2350,7 @@ int gr_load_func( void )
 				msg_win_close() ;
 				return -1 ;
 			}
+#endif
 			ret = -1 ;
 			if( rc == BU_ERR_NOT_FOUND ){
 				rp_msg = 15 ;
@@ -2340,15 +2402,17 @@ int gr_data_sel( void )
 {
 	Uint16 sw ;
 	Sint16 i, k ;
-	Sint8 top, cur, pos, n ;
+	Sint8 cur, n ;
+	PRO( Sint8 top ; )
+	PRO( Sint8 pos ; )
 
 	if( !Sys->cnt_1 ){
 		sw = op_swdata() ;
 		if( sw & ( KEY_UP | KEY_DOWN ) ){
 			Sys->cnt_1 = 10 ;
 			cur = rp_cur ;
-			top = rp_top ;
-			pos = gr_data_ix ;
+			PRO( top = rp_top ; )
+			PRO( pos = gr_data_ix ; )
 			if( sw & KEY_UP ){
 				for( i = 0 ; i < rp_num ; i ++ ){
 					gr_data_ix -- ;
@@ -2388,11 +2452,14 @@ int gr_data_sel( void )
 			}
 			if( cur != rp_cur ){
 				cs_snd_cur( 0 ) ;
-			}else{
+			}
+#ifndef CVS1
+			else{
 				rp_cur = cur ;
 				rp_top = top ;
 				gr_data_ix = pos ;
 			}
+#endif
 		}else if( shot_ok_ck() ){
 			return 1 ;
 		}
@@ -2555,9 +2622,13 @@ Sint32 replay_save_move( void )
 			rp_end2 = 0 ;
 			rp_back_set( 1 ) ;
 			rp_head_cnt = 0 ;
-			rp_err_cnt = 0 ;
+			PRO( rp_err_cnt = 0 ; )
 		case 3:
 			rp_head_load() ;
+#ifdef CVS1
+			if( rp_head_cnt < 0 ) Sys->r_no_4 = 12 ;
+			else
+#endif
 			if( rp_head_cnt >= RP_MAX ){
 				Sys->r_no_4 ++ ;
 				gr_vm_data_set( 1 ) ;
@@ -2652,6 +2723,14 @@ Sint32 replay_save_move( void )
 			}
 			break ;
 		case 9:
+#ifdef CVS1
+			if( vm_left_check() ){
+				rp_ret = -1 ;
+				Sys->r_no_4 = 13 ;
+				msg_win_close() ;
+				break ;
+			}
+#endif
 			rp_win_on = 1 ;
 			switch( gr_save_func() ){
 			case 0:
@@ -2738,3 +2817,11 @@ void rp_blink_move( PLAYER_WORK *w )
 	if( w->timer0 >= 40 ) w->timer0 = 0 ;
 	w->col.r = w->col.g = w->col.b = nlSin( DEG_ANG( ( w->timer0 % 40 ) * 180.0f / 40.0f ) ) * 1.0f ;
 }
+
+/* nothing reads these */
+Float rp_unused_tbl[2][3] = { { 0.0f, 1.0f, 2.0f }, { 0.0f, -1.0f, -2.0f } } ;
+#ifdef CVS1
+#ifndef CVS1_WEST
+char *rp_yes_no_str[2] = { "はい", "いいえ" } ;
+#endif
+#endif

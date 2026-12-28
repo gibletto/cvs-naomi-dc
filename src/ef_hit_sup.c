@@ -154,7 +154,7 @@ static void sup_mov( PLAYER_WORK *w )
 {
 	if( screen_lr_ck( w ) == 0 ){
 		w->routine_0 ++ ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	sup_anm_move( w ) ;
 }

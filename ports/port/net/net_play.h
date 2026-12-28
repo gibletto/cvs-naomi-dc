@@ -34,7 +34,7 @@ const char* net_link(void);             /* a cvspro://join/CODE link's code, or 
 int net_on(void);
 int net_play(void);                     /* two players, not the check */
 int net_start(const NET_FRONT* front);  /* before the game starts: the other side found, and its settings agreed */
-void net_settings(int* freeplay, int* country);   /* the host's, for both (NULL: not that one) */
+void net_settings(int* unlock, int* freeplay, int* country);   /* the host's, for both (NULL: not that one) */
 int net_frame(HOST_INPUT* in, int test_run);   /* the session's frames: 1 when a new one was shown */
 void net_ahead(void);   /* at the end of a frame's own work, before the swap's wait: a kept frame's mark made now */
 void net_poll(void);                    /* while waiting between frames, as often as it likes */

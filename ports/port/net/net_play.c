@@ -178,7 +178,7 @@ static FILE* frames_file;  /* CVSPRO_NET_FRAMES */
 
 /* what the host sends: its settings */
 static struct {
-    uint8_t game, freeplay, limited, country;
+    uint8_t game, unlock, freeplay, limited, country;
     int64_t clock;
     uint8_t window, delay;  /* the lower prediction window and the longer delay of the two sides' */
     uint8_t auto_delay;     /* either side's net_delay = auto */
@@ -798,7 +798,7 @@ static void welcome(const char* to, const unsigned char* h, const TERMS* t, uint
     }
     p[n++] = PROTO;
     put64(p + n, build), n += 8;
-    p[n++] = shared.game, p[n++] = 0, p[n++] = shared.freeplay;
+    p[n++] = shared.game, p[n++] = shared.unlock, p[n++] = shared.freeplay;
     put64(p + n, (uint64_t)shared.clock), n += 8;
     p[n++] = t->limited;
     p[n++] = front->catches_up != 0;
@@ -817,8 +817,11 @@ static void welcome(const char* to, const unsigned char* h, const TERMS* t, uint
 }
 
 /* a GAME_, for the player */
-static const char* game_name(int game) {
-    static const char* const names[GAMES] = { "the arcade version", "the Dreamcast version" };
+static const char* game_words(int game) {
+    static const char* const names[GAMES] = {
+        "the arcade version", "the Dreamcast version", "the original's arcade version", "the original's Japanese disc",
+        "the original's USA disc", "the original's European disc",
+    };
     return game >= 0 && game < GAMES ? names[game] : "another game";
 }
 
@@ -853,7 +856,7 @@ static void got_welcome(const unsigned char* p, int n) {
         refuse(peer, R_TERMS, NULL, REFUSE_SIZE);
         return;
     }
-    shared.game = p[14], shared.freeplay = p[16], shared.limited = p[25];
+    shared.game = p[14], shared.unlock = p[15], shared.freeplay = p[16], shared.limited = p[25];
     shared.clock = clock;
     peer_catches_up = p[26];
     shared.window = p[27], shared.delay = p[28], shared.rate = rate;
@@ -862,7 +865,7 @@ static void got_welcome(const unsigned char* p, int n) {
     welcome_time = get32(p + 33);
     ping_ms = (double)((uint32_t)now_ms() + time_base - welcome_time);
     if (!game_take(shared.game)) {
-        snprintf(refused, sizeof refused, "The host plays %s, whose data isn't here.", game_name(shared.game));
+        snprintf(refused, sizeof refused, "The host plays %s, whose data isn't here.", game_words(shared.game));
         refuse(peer, R_DATA, NULL, REFUSE_SIZE);
         return;
     }
@@ -1481,6 +1484,7 @@ int net_start(const NET_FRONT* f) {
     if (role == HOST) {
         e = test ? getenv("CVSPRO_CLOCK") : NULL;
         shared.game = (uint8_t)game_offer();
+        shared.unlock = (uint8_t)setting_on("CVSPRO_UNLOCK", "unlock", "all");
         shared.freeplay = (uint8_t)setting_on("CVSPRO_FREEPLAY", "freeplay", "on");
         shared.country = (uint8_t)own_country();
         shared.clock = e != NULL ? (int64_t)strtoll(e, NULL, 10) : (int64_t)time(NULL);
@@ -1630,7 +1634,7 @@ int net_start(const NET_FRONT* f) {
         front->set_rate(shared.rate / 1000.0);
     }
     host_log("netplay: %s, %s, country %d, free play %s, %s saving, the other side %s, in %.0f ms",
-             role == HOST ? "the other player joined" : "joined", game_name(shared.game), shared.country,
+             role == HOST ? "the other player joined" : "joined", game_words(shared.game), shared.country,
              shared.freeplay ? "on" : "off", shared.limited ? "limited" : "full",
              peer_catches_up ? "catching up" : "holding only", now_ms() - start);
     host_log("netplay: %s, delay %d, prediction %d, %.3f frames a second", lockstep ? "delay-based" : "rollback",
@@ -1646,8 +1650,11 @@ int net_start(const NET_FRONT* f) {
     return 1;
 }
 
-void net_settings(int* freeplay, int* country) {
+void net_settings(int* unlock, int* freeplay, int* country) {
     if (net_play()) {
+        if (unlock != NULL) {
+            *unlock = shared.unlock;
+        }
         if (freeplay != NULL) {
             *freeplay = shared.freeplay;
         }

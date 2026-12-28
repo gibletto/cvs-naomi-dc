@@ -232,6 +232,7 @@ def main():
             # ---- what osc.c sends, in its order ----
             tx.i("/cvspro/frame", frame)
             tx.s("/cvspro/mode", args.mode)
+            tx.s("/cvspro/game", "pro")
             if args.mode == "test":
                 tx.i("/cvspro/active", 0)
             else:

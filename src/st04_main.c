@@ -285,8 +285,8 @@ static int st04_open_ck( void )
 {
 	Uint32 bit[2] ;
 
-	bit[0] = vms_side[0].open_player[2] | vms_side[1].open_player[2] | vms_work.side0.open_player[2] ;
-	bit[1] = vms_side[0].open_player[3] | vms_side[1].open_player[3] | vms_work.side0.open_player[3] ;
+	bit[0] = vms_side[0].ex_player[0] | vms_side[1].ex_player[0] | vms_work.side0.ex_player[0] ;
+	bit[1] = vms_side[0].ex_player[1] | vms_side[1].ex_player[1] | vms_work.side0.ex_player[1] ;
 	if( ( bit[0] & 0x400 ) && ( bit[0] & 0x100 ) && ( bit[0] & 0x200 ) && ( bit[1] & 1 ) ) return 1 ;
 	return 0 ;
 }

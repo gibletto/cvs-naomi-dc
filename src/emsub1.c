@@ -495,7 +495,7 @@ int em_eye_ck( PLAYER_WORK *w )
 		w->em_eye_no = 0 ;
 		return 1 ;
 	}
-	if( w->em_eye_flag & 2 && w->reversal_ok == 1 ){
+	if( w->em_eye_flag & 2 && VER( w->reversal_ok == 1, REVERSAL_OK( w ) ) ){
 		if( w->em_target_dist < 64 ){
 			if( vs->code_ptr->hit_no ){
 				w->tobi_cnt = 0 ;
@@ -849,7 +849,7 @@ static void read04( PLAYER_WORK *w )
 	}
 	height = ( float )w->em_r_buff2 ;	/* the height asked for, over the opponent's ground */
 	height += vs->land_pos ;
-	if( height >= vs->xyz.y.w.h && vs->rate_y < 0 ) next_read( w ) ;
+	if( height >= PIX( vs->xyz.y ) && vs->rate_y < 0 ) next_read( w ) ;
 	else {
 		w->em_r_no_2 = 0 ;
 		w->em_r_no_3 = 4 ;
@@ -870,7 +870,7 @@ static void read05( PLAYER_WORK *w )
 		w->routine_1 = PL_ACT_FREE ;
 		w->routine_2 = PL_MV_ATCK ;
 		w->routine_3 = 0 ;
-		cancel_time_set( w ) ;
+		PRO( cancel_time_set( w ) ; )
 		w->pl_atck_flag = 1 ;
 		w->em_comb_flag = 0 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -895,7 +895,7 @@ static void read06( PLAYER_WORK *w )
 		w->routine_1 = PL_ACT_FREE ;
 		w->routine_2 = PL_MV_ATCK ;
 		w->routine_3 = 0 ;
-		cancel_time_set( w ) ;
+		PRO( cancel_time_set( w ) ; )
 		w->pl_atck_flag = 1 ;
 		w->em_comb_flag = 0 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -1065,7 +1065,7 @@ static void read011( PLAYER_WORK *w )
 	w->routine_1 = PL_ACT_FREE ;
 	w->routine_2 = PL_MV_ATCK ;
 	w->routine_3 = 0 ;
-	cancel_time_set( w ) ;
+	PRO( cancel_time_set( w ) ; )
 	w->pl_atck_flag = 1 ;
 	w->em_comb_flag = 0 ;
 	w->chr_dir = w->pl_chr_dir ;
@@ -1421,8 +1421,12 @@ static void read20( PLAYER_WORK *w )
 	w->routine_0 = PL_FIGHT ;
 	w->routine_1 = PL_ACT_FREE ;
 	w->routine_2 = PL_MV_JUMP ;
+#ifdef CVS1
+	w->routine_3 = 7 ;
+#else
 	if( Rnd() & 3 ) w->routine_3 = 7 ;
 	else w->routine_3 = 10 ;
+#endif
 	w->em_r_buff2 = a0_read( 2 ) ;
 	a0_work_calc( 2 ) ;
 	w->em_r_buff4 = a0_read( 2 ) ;
@@ -1523,7 +1527,7 @@ static void read30( PLAYER_WORK *w )
 	w->routine_1 = PL_ACT_FREE ;
 	w->routine_2 = PL_MV_ATCK ;
 	w->routine_3 = 0 ;
-	cancel_time_set( w ) ;
+	PRO( cancel_time_set( w ) ; )
 	w->pl_atck_flag = 1 ;
 	w->chr_dir = w->pl_chr_dir ;
 	w->hit_flag = 0 ;
@@ -1543,7 +1547,7 @@ static void read31( PLAYER_WORK *w )
 	w->routine_1 = PL_ACT_FREE ;
 	w->routine_2 = PL_MV_ATCK ;
 	w->routine_3 = 0 ;
-	cancel_time_set( w ) ;
+	PRO( cancel_time_set( w ) ; )
 	w->pl_atck_flag = 1 ;
 	w->em_comb_flag = 1 ;
 	w->chr_dir = w->pl_chr_dir ;
@@ -1583,7 +1587,7 @@ static void em_read4( PLAYER_WORK *w )
 		next_read( w ) ;
 		return ;
 	}
-	if( w->reversal_ok == 1 ) w->unk_1f6 = 2 ;
+	if( VER( w->reversal_ok == 1, REVERSAL_OK( w ) ) ) w->unk_1f6 = 2 ;
 	w->em_r_no_2 = 4 ;
 	w->em_r_no_3 = 0 ;
 	w->routine_0 = PL_FIGHT ;
@@ -1591,7 +1595,7 @@ static void em_read4( PLAYER_WORK *w )
 	w->routine_2 = PL_MV_SPECIAL ;
 	w->routine_3 = 0 ;
 	w->pl_atck_flag = 1 ;
-	w->reversal_flag = 1 ;
+	w->VER( reversal_flag, reversal_ok ) = 1 ;
 	w->chr_dir = w->pl_chr_dir ;
 	w->hit_flag = 0 ;
 	w->pl_stand_flag = 0 ;
@@ -1627,7 +1631,7 @@ static void em_read50( PLAYER_WORK *w )
 		next_read( w ) ;
 		return ;
 	}
-	if( w->reversal_ok == 1 ) w->unk_1f6 = 2 ;
+	if( VER( w->reversal_ok == 1, REVERSAL_OK( w ) ) ) w->unk_1f6 = 2 ;
 	w->em_r_no_2 = 5 ;
 	w->em_r_no_3 = 0 ;
 	w->routine_0 = PL_FIGHT ;
@@ -1635,7 +1639,7 @@ static void em_read50( PLAYER_WORK *w )
 	w->routine_2 = PL_MV_SUPER ;
 	w->routine_3 = 0 ;
 	w->pl_atck_flag = 1 ;
-	w->reversal_flag = 1 ;
+	w->VER( reversal_flag, reversal_ok ) = 1 ;
 	w->chr_dir = w->pl_chr_dir ;
 	w->hit_flag = 0 ;
 	w->pl_stand_flag = 0 ;
@@ -1929,7 +1933,7 @@ static void em_read616( PLAYER_WORK *w )
 	height = a0_read( 2 ) ;
 	a0_work_calc( 2 ) ;
 	height += vs->land_pos ;
-	if( vs->xyz.y.w.h <= height ) next_read( w ) ;
+	if( PIX( vs->xyz.y ) <= height ) next_read( w ) ;
 	else em_read61( w ) ;
 }
 
@@ -1942,7 +1946,7 @@ static void em_read617( PLAYER_WORK *w )
 	height = a0_read( 2 ) ;
 	a0_work_calc( 2 ) ;
 	height += vs->land_pos ;
-	if( vs->xyz.y.w.h >= height ) next_read( w ) ;
+	if( PIX( vs->xyz.y ) >= height ) next_read( w ) ;
 	else em_read61( w ) ;
 }
 
@@ -2650,24 +2654,24 @@ static void em_reada15( PLAYER_WORK *w )
 static void em_reada16( PLAYER_WORK *w )
 {
 	PLAYER_WORK *vs = w->vs_player ;
-	Sint16 work2 ;
+	VER( Sint16, int ) work2 ;
 
 	work2 = a0_read( 2 ) ;
 	a0_work_calc( 2 ) ;
 	work2 += w->land_pos ;
-	if( vs->xyz.y.w.h <= work2 ) next_read( w ) ;
+	if( PIX( vs->xyz.y ) <= work2 ) next_read( w ) ;
 	else sw_case_seek( w ) ;
 }
 
 static void em_reada17( PLAYER_WORK *w )
 {
 	PLAYER_WORK *vs = w->vs_player ;
-	Sint16 work2 ;
+	VER( Sint16, int ) work2 ;
 
 	work2 = a0_read( 2 ) ;
 	a0_work_calc( 2 ) ;
 	work2 += w->land_pos ;
-	if( vs->xyz.y.w.h >= work2 ) next_read( w ) ;
+	if( PIX( vs->xyz.y ) >= work2 ) next_read( w ) ;
 	else sw_case_seek( w ) ;
 }
 
@@ -2780,7 +2784,7 @@ static void em_readb( PLAYER_WORK *w )
 		w->routine_1 = PL_ACT_FREE ;
 		w->routine_2 = PL_MV_ATCK ;
 		w->routine_3 = 0 ;
-		cancel_time_set( w ) ;
+		PRO( cancel_time_set( w ) ; )
 		w->pl_atck_flag = 1 ;
 		w->chr_dir = w->pl_chr_dir ;
 		w->hit_flag = 0 ;
@@ -3252,7 +3256,7 @@ static void em_move04( PLAYER_WORK *w )
 		em_yoke_set( w ) ;
 		return ;
 	}
-	if( vs->jump_flag == 1 && ( vs->xyz.y.w.h > w->em_r_buff2 + vs->land_pos || vs->rate_y >= 0 ) ) return ;
+	if( vs->jump_flag == 1 && ( PIX( vs->xyz.y ) > w->em_r_buff2 + vs->land_pos || vs->rate_y >= 0 ) ) return ;
 	em_move_exit( w ) ;
 }
 
@@ -3274,7 +3278,7 @@ static void em_move06( PLAYER_WORK *w )
 				w->routine_1 = PL_ACT_FREE ;
 				w->routine_2 = PL_MV_ATCK ;
 				w->routine_3 = 0 ;
-				cancel_time_set( w ) ;
+				PRO( cancel_time_set( w ) ; )
 				w->pl_atck_flag = 1 ;
 				w->em_comb_flag = 0 ;
 				w->chr_dir = w->pl_chr_dir ;
@@ -3703,8 +3707,8 @@ static Sint16 atck_dist_calc( PLAYER_WORK *w, PLAYER_WORK *sw )
 	hd += sw->code_ptr->atck_no ;
 	if( sw->chr_dir ) x = hd->box.atari_lx - hd->box.atari_dx ;
 	else x = hd->box.atari_dx - hd->box.atari_lx ;
-	x += sw->xyz.x.w.h ;
-	dist = w->xyz.x.w.h - x ;
+	x += PIX( sw->xyz.x ) ;
+	dist = PIX( w->xyz.x ) - x ;
 	return abs( dist ) ;
 }
 
@@ -3748,7 +3752,7 @@ static int em_catch_ck( PLAYER_WORK *w )
 			return 1 ;
 		}
 		/* free on the ground, not invincible, its frame with a body */
-		else if( vs->routine_0 == PL_FIGHT && vs->routine_1 == PL_ACT_FREE && vs->muteki_timer == +0 && vs->code_ptr->hit_no && vs->jump_flag == 0 ) return 1 ;
+		else if( vs->routine_0 == PL_FIGHT && vs->routine_1 == PL_ACT_FREE && VER( , ( Sint8 ) )vs->muteki_timer == +0 && vs->code_ptr->hit_no && vs->jump_flag == 0 ) return 1 ;
 	}
 	return 0 ;
 }

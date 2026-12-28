@@ -22,8 +22,8 @@ struct NET_CHAT *net_chat_p ;	/* the network's chat, in memory set by nfInit */
 #define FONT_TEX_ADRS	( ( Uint8 * )0x0c579800 )	/* a blank letter, the textures' first picture */
 #define FONT_FILE_ADRS	( ( Uint8 * )0x0c49c000 )
 #ifdef TARGET_DC
-#define FONT2_FILE	0x219	/* the second font, packed */
-#define FONT2_FILE2	0x21b
+#define FONT2_FILE	FILE_FONT24SL	/* the second font, packed */
+#define FONT2_FILE2	FILE_ASK
 #define FONT2_ADRS	( ( Uint8 * )0x0c600000 )
 #define FONT2_PACK_ADRS	( ( void * )0x0cbe0000 )
 #define FONT2_FILE2_ADRS	( ( void * )0x0c7e0000 )
@@ -734,7 +734,7 @@ void chat_msg_clean( void )
 /* the chat drawn, from the first line shown, scrolled by hand while CHAT_LOG_VIEW is set */
 void chat_msg_disp( void )
 {
-	static char sys_name[] = "CAPCOM" ;
+	static char sys_name[] = VER_JPDC( "CAPCOM", "‚b‚`‚o‚b‚n‚l" ) ;
 	char buf[128] ;
 	Float kana_w ;
 	Float line_h ;
@@ -815,7 +815,7 @@ void chat_msg_disp( void )
 				x += kana_w * 6.0f ;
 			}
 			if( !sys ){
-				if( !strcmp( net_chat_p->name[no], net_my_id ) ) font_col_set( 30 ) ;
+				if( !strcmp( VER_DC( net_chat_p->name[no], net_chat_p->handle[no] ), VER_DC( net_my_id, net_my_handle ) ) ) font_col_set( 30 ) ;
 				else font_col_set( 24 ) ;
 			}
 			font_puts( x, l * line_h + y0, z, net_chat_p->handle[no] ) ;

@@ -129,8 +129,8 @@ static void ef1f_int( PLAYER_WORK *w )
 	w->dst_mode = 5 ;
 	lw->anm = &ef1f_anm ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = mw->xyz.x.w.h + ( ( mw->chr_dir == 0 ) ? ef1f_pos[w->type][w->id].x : -ef1f_pos[w->type][w->id].x ) ;
-	w->xyz.y.w.h = mw->xyz.y.w.h + ef1f_pos[w->type][w->id].y ;
+	PIX( w->xyz.x ) = PIX( mw->xyz.x ) + ( ( mw->chr_dir == 0 ) ? ef1f_pos[w->type][w->id].x : -ef1f_pos[w->type][w->id].x ) ;
+	PIX( w->xyz.y ) = PIX( mw->xyz.y ) + ef1f_pos[w->type][w->id].y ;
 	w->obj_prio = ef1f_prio[mw->pl_id][w->id] ;
 	lw->scale.x = 0.5f ;
 	lw->scale.y = 1.0f ;
@@ -162,8 +162,8 @@ static void ef1f_mov( PLAYER_WORK *w )
 		return ;
 	}
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = mw->xyz.x.w.h + ( ( mw->chr_dir == 0 ) ? ef1f_pos[w->type][w->id].x : -ef1f_pos[w->type][w->id].x ) ;
-	w->xyz.y.w.h = mw->xyz.y.w.h + ef1f_pos[w->type][w->id].y ;
+	PIX( w->xyz.x ) = PIX( mw->xyz.x ) + ( ( mw->chr_dir == 0 ) ? ef1f_pos[w->type][w->id].x : -ef1f_pos[w->type][w->id].x ) ;
+	PIX( w->xyz.y ) = PIX( mw->xyz.y ) + ef1f_pos[w->type][w->id].y ;
 	w->obj_prio = ef1f_prio[mw->pl_id][w->id] ;
 	lw->scale.x += 0.0f ;	/* only its height grows */
 	lw->scale.y += 0.025f ;

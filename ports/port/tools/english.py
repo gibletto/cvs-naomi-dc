@@ -1,7 +1,7 @@
 """The Dreamcast program's text that its English patch changes, kept outside the program for port/dc/dc_eng.c to
 fill at each start: from the player's patched program, or with the game's own Japanese.
 
-usage: english.py TEXT.tsv OUT.c SRC.c ...
+usage: english.py DECOMP TEXT.tsv OUT.c SRC.c ...
 
 TEXT.tsv (port/data/english_text.tsv) has no text: a row is a module, which of its string literals (counted from 0
 through the file), the CRC-32 of the Japanese there, where the English is in the patched 1ST_READ.BIN, and the room
@@ -12,6 +12,8 @@ import re
 import sys
 import zlib
 from pathlib import Path
+
+import arms
 
 SKIP = re.compile(r"/\*.*?\*/|//[^\n]*|^[ \t]*#(?:[^\n]*\\\n)*[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'",
                   re.S | re.M)
@@ -56,20 +58,35 @@ def listed(text, module, path):
     return out
 
 
+def joined(text):
+    """The text with a name the module gives a string ( "Stage of " DICTATOR ) as part of the literal beside it."""
+    names = dict(re.findall(r'^#define[ \t]+(\w+)[ \t]+"([^"\\\n]*)"[ \t\r]*(?:/\*.*)?$', text, re.M))
+    if not names:
+        return text
+    word = r"\b(?:%s)\b" % "|".join(names)
+    run = re.compile(r'"[^"\\\n]*"(?:[ \t]+(?:"[^"\\\n]*"|%s))+|%s(?:[ \t]+"[^"\\\n]*")+' % (word, word))
+
+    def one(m):
+        return '"' + "".join(names.get(p, p[1:-1]) for p in re.findall(r'"[^"\n]*"|\w+', m[0])) + '"'
+    return "\n".join(l if l.lstrip().startswith("#") else run.sub(one, l) for l in text.split("\n"))
+
+
 def named(text, module, path):
+    """The module's text (joined) with each listed literal as its place in port_eng_text."""
     for m, _, r in reversed(listed(text, module, path)):
         text = text[:m.start()] + f"( port_eng_text + {r[5]} )" + text[m.end():]
     return text
 
 
 def main():
-    path, out = sys.argv[1:3]
-    srcs = {Path(s).stem: Path(s) for s in sys.argv[3:]}
+    decomp, path, out = sys.argv[1:4]
+    srcs = {Path(s).stem: Path(s) for s in sys.argv[4:]}
     every = rows(path)
     c = ["/* made by port/tools/english.py: see it and port/dc/dc_eng.c */", '#include "naomi_host.h"', "",
          f"char port_eng_text[{every[-1][5] + every[-1][4]}];", "const ENG_TEXT port_eng_list[] = {"]
     for module in dict.fromkeys(r[0] for r in every):
-        for _, v, r in listed(srcs[module].read_text(encoding="cp932", errors="surrogateescape"), module, path):
+        for _, v, r in listed(joined(arms.program_text(srcs[module].read_text(**arms.C_TEXT), decomp, ["TARGET_DC"])),
+                              module, path):
             text = "".join(f"\\{b:03o}" for b in v)
             c.append(f'    {{ {r[5]}, {r[4]}, {r[3]:#010x}u, "{text}" }},')
     c += ["    { 0, 0, 0, NULL }", "};", ""]

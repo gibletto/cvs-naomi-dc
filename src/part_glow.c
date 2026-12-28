@@ -52,8 +52,8 @@ void part_glow_set( register PLAYER_WORK *ew )
 	w->master_add = mw ;
 	w->trans_type = 1 ;
 	w->chr_dir = ew->chr_dir ;
-	lw->x = ew->xyz.x.w.h ;
-	lw->y = ew->xyz.y.w.h ;
+	lw->x = PIX( ew->xyz.x ) ;
+	lw->y = PIX( ew->xyz.y ) ;
 	w->src_mode = 4 ;
 	w->dst_mode = 1 ;
 	w->obj_prio = 3 ;
@@ -83,8 +83,8 @@ static void part_glow_int( PLAYER_WORK *w )
 	lw = PART_GLOW_LW( w ) ;
 	w->routine_0 ++ ;
 	lw->anm = &part_glow_anm ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = lw->scale.y = 4.0f ;
 	w->tile.listType = -1 ;
 	if( w->chr_dir == 0 ) w->tile.attr = 9 ;
@@ -101,8 +101,8 @@ static void part_glow_mov( PLAYER_WORK *w )
 	PART_GLOW_LOCAL *lw ;
 
 	lw = PART_GLOW_LW( w ) ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	if( screen_lr_ck( w ) == 0 ){
 		w->routine_0 ++ ;
 		return ;

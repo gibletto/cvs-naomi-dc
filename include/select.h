@@ -4,9 +4,10 @@
 
 #include "nl.h"
 #include "types.h"
+#include "pl_work.h"
 
 /* select.c */
-extern Uint8 rt_face_tbl[2][35] ;	/* each groove's model of each character */
+extern Uint8 rt_face_tbl[2][PL_MAX] ;	/* each groove's model of each character */
 extern Uint8 *sel_list_tbl[2] ;	/* the grooves' lists: the character and its bit */
 extern Sint8 sel_ratio_get( Sint8 chr ) ;	/* a character's ratio less 1 */
 extern Sint8 sel_color_set( int side, int no ) ;	/* a member's colour */

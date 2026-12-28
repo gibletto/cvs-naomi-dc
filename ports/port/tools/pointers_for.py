@@ -1,14 +1,17 @@
 """The decomp's list of the address words of a program (its tools/pointers.py), written where the port's build
-wants it. PROGRAM in the environment picks the program as there (unset or arcade, test, dc, us).
+wants it. PROGRAM in the environment picks the program as there (unset or arcade, test, dc, cvs1...).
 usage: pointers_for.py DECOMP OUT
 Written for this port.
 """
+import os
 import sys
 from pathlib import Path
 
 
 def main():
     decomp, out = Path(sys.argv[1]), Path(sys.argv[2])
+    if os.environ.get("PROGRAM") == "arcade":
+        del os.environ["PROGRAM"]
     sys.path.insert(0, str(decomp / "tools"))
     import match
     import pointers

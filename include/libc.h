@@ -10,6 +10,7 @@ extern int abs( int x ) ;
 extern void *memcpy( void *s1, const void *s2, unsigned long n ) ;
 extern void *memset( void *s, int c, unsigned long n );
 extern int sprintf( char *s, const char *format, ... ) ;
+extern int sscanf( const char *str, const char *fmt, ... ) ;
 extern char *strcat( char *s1, const char *s2 ) ;
 extern char *strchr( const char *s, int c ) ;
 extern int strcmp( const char *s1, const char *s2 ) ;

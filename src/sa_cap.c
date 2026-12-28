@@ -111,10 +111,16 @@ void sa_cap_set( PLAYER_WORK *w, int x, int y )
 		ew->id = i ;
 		ew->src_mode = 4 ;
 		ew->dst_mode = 1 ;
+#ifdef CVS1
+		if( w->chr_dir == 0 ) ew->xyz.x = w->xyz.x + x ;
+		else ew->xyz.x = w->xyz.x - x ;
+		ew->xyz.y = w->xyz.y + y ;
+#else
 		ew->xyz = w->xyz ;
-		if( w->chr_dir == 0 ) ew->xyz.x.w.h += x ;
-		else ew->xyz.x.w.h -= x ;
-		ew->xyz.y.w.h += y ;
+		if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += x ;
+		else PIX( ew->xyz.x ) -= x ;
+		PIX( ew->xyz.y ) += y ;
+#endif
 	}
 }
 

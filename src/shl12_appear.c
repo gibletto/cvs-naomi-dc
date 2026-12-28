@@ -22,7 +22,7 @@ static void pl0c_eff_erase( PLAYER_WORK *ew ) ;
 /*			Her entrance effect of type type set, its work		*/
 /*			returned											*/
 /****************************************************************/
-PLAYER_WORK *pl0c_eff_set( PLAYER_WORK *w, Uint8 type )
+PLAYER_WORK *pl0c_eff_set( PLAYER_WORK *w, VER( Uint8, Sint16 ) type )
 {
 	PLAYER_WORK *ew ;
 
@@ -119,8 +119,8 @@ static void type_0000( PLAYER_WORK *ew )
 		ew->routine_1 ++ ;
 		ef_char_set( ew, APPEAR_WK( ew )->tbl, 1 ) ;
 		ew->chr_dir = w->chr_dir ;
-		ew->xyz.x.w.h = w->xyz.x.w.h ;
-		ew->xyz.y.w.h = w->land_pos ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+		PIX( ew->xyz.y ) = w->land_pos ;
 		ew->disp_flag = 0 ;
 		ew->tile.trnsl = w->tile.trnsl ;
 		break ;
@@ -129,10 +129,10 @@ static void type_0000( PLAYER_WORK *ew )
 			ew->routine_1 ++ ;
 			ew->disp_flag = 1 ;
 			ew->timer0 = 19 ;
-			ew->rate_x = 0x20000 ;
+			ew->rate_x = SPD( 2 ) ;
 			ew->rate_gx = 0 ;
-			ew->rate_y = 0x60000 ;
-			ew->rate_gy = -0x4000 ;
+			ew->rate_y = SPD( 6 ) ;
+			ew->rate_gy = SPD( -0.25 ) ;
 			if( ew->chr_dir ) ew->rate_x = -ew->rate_x ;
 		}
 		ew->tile.trnsl = w->tile.trnsl ;

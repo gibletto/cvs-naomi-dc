@@ -90,6 +90,15 @@ static NET_MSG dialog_str05[] = {	/* message 6 */
 static NET_MSG dialog_str06[] = {	/* message 7 */
 	{ 0, 212.0f, 204.0f, "接続に失敗しました", 1 },
 } ;
+#ifdef CVS1
+static NET_MSG dialog_str07[] = {	/* message 8 */
+	{ 0, 176.0f, 156.0f, "ダイヤルできませんでした", 0 },
+	{ 0, 200.0f, 252.0f, "モジュラーケーブルが", 0 },
+	{ 0, 188.0f, 276.0f, "本体につながっているか", 0 },
+	{ 0, 188.0f, 300.0f, "モデムの設定が正しいか", 0 },
+	{ 0, 236.0f, 324.0f, "確認して下さい", 1 },
+} ;
+#else
 static NET_MSG dialog_str07[] = {	/* message 8 */
 	{ 0, 200.0f, 108.0f, "接続できませんでした", 0 },
 	{ 0, 200.0f, 156.0f, "モジュラーケーブルが", 0 },
@@ -100,6 +109,7 @@ static NET_MSG dialog_str07[] = {	/* message 8 */
 	{ 0, 104.0f, 300.0f, "反応がない場合はＤＣサポートセンター", 0 },
 	{ 0, 200.0f, 324.0f, "にお問い合わせ下さい", 1 },
 } ;
+#endif
 static NET_MSG dialog_str08[] = {	/* message 9 */
 	{ 0, 140.0f, 132.0f, "サーバーに接続できませんでした", 0 },
 	{ 0, 212.0f, 228.0f, "パスワードが違うか", 0 },
@@ -135,7 +145,11 @@ static NET_MSG dialog_str14[] = {	/* message 15 */
 	{ 0, 116.0f, 300.0f, "しばらくしてから再度ためして下さい", 1 },
 } ;
 static NET_MSG dialog_str15[] = {	/* message 16 */
+#ifdef CVS1
+	{ 0, 188.0f, 156.0f, "ＫＤＤ回線で接続中です", 0 },
+#else
 	{ 0, 176.0f, 156.0f, "ＫＤＤＩ回線で接続中です", 0 },
+#endif
 	{ 0, 200.0f, 204.0f, "しばらくお待ち下さい", 0 },
 	{ 0, 104.0f, 276.0f, "対戦中は電源を切ったりしないで下さい", 1 },
 } ;
@@ -690,7 +704,11 @@ Float re_xy_tbl[2][10] = {	/* each side's lines, x and y: the name, this match's
 } ;
 Float re_cursor_pos_x_tbl[2][2] = { { -224.0f, -95.0f }, { 95.0f, 224.0f } } ;	/* each side's cursor on each choice */
 Float win_lose_pos_tbl[2][2] = { { -160.0f, -65.0f }, { 160.0f, -65.0f } } ;	/* the marks of the winner and the loser */
+#ifdef CVS1_JP
+Float net_win_dummy_2[6] = { 0.0f, 0.0f, 40.0f, 10.0f, 40.0f, -10.0f } ;	/* not used */
+#else
 Float net_win_dummy_2[8] = { 0.0f, 1.0f, 0.0f, 0.0f, 40.0f, 10.0f, 40.0f, -10.0f } ;	/* not used */
+#endif
 
 static void tk_mmenu_mv00( PLAYER_WORK *w ) ;
 static void tk_mmenu_mv01( PLAYER_WORK *w ) ;
@@ -1398,7 +1416,7 @@ static void tk_dialog_mv04( PLAYER_WORK *w )
 /* the note that the match can be saved */
 void tk_disp_user03( PLAYER_WORK *w )
 {
-	char str[64] ;	/* not used */
+	NOT_CVS_JP( char str[64] ; )	/* not used */
 
 	font_col_set( 0 ) ;
 	font_puts( 30.0f, 402.0f, 2.0f, "「対戦終了」で今の試合データがセーブ可能！！" ) ;
@@ -2049,7 +2067,7 @@ static void tk_message_mv( PLAYER_WORK *w )
 	char str[40] ;
 	Uint8 len ;
 	Uint8 i ;
-	Sint32 row ;
+	Sint32 row, pos ;
 
 	switch( w->routine_0 ){
 	case 0 :
@@ -2091,19 +2109,31 @@ static void tk_message_mv( PLAYER_WORK *w )
 			w->timer0 = 16 ;
 		}
 		len = strlen( net_riv_handle ) ;
+#ifdef CVS1
+		font_col_set( 17 ) ;
+#else
 		if( strncmp( net_riv_id, "CAPCOM", 6 ) ) font_col_set( 17 ) ;
 		else font_col_set( 16 ) ;
+#endif
 		font_puts( ( Float )( 320 - len * 24 / 2 / 2 ), 140.0f, 856.0f, net_riv_handle ) ;
+#ifdef CVS1
+		font_col_set( 1 ) ;
+#else
 		if( strncmp( net_riv_id, "CAPCOM", 6 ) ) font_col_set( 1 ) ;
 		else font_col_set( 16 ) ;
+#endif
 		len = strlen( net_riv_mes ) ;
 		if( len > 48 ) len = 48 ;
 		row = 0 ;
-		for( i = 0 ; i * 24 < len ; i ++ ){
-			strncpy( str, &net_riv_mes[i * 24], 24 ) ;
+		pos = 0 ;
+		i = 0 ;
+		while( i * 24 < len ){
+			strncpy( str, &net_riv_mes[pos], 24 ) ;
 			str[24] = 0 ;
 			font_puts( 176.0f, ( Float )( row * 24 + 204 ), 856.0f, str ) ;
+			i ++ ;
 			row ++ ;
+			pos += 24 ;
 		}
 		break ;
 	case 3 :
@@ -2114,11 +2144,15 @@ static void tk_message_mv( PLAYER_WORK *w )
 		len = strlen( net_riv_mes ) ;
 		if( len > 48 ) len = 48 ;
 		row = 0 ;
-		for( i = 0 ; i * 24 < len ; i ++ ){
-			strncpy( str, &net_riv_mes[i * 24], 24 ) ;
+		pos = 0 ;
+		i = 0 ;
+		while( i * 24 < len ){
+			strncpy( str, &net_riv_mes[pos], 24 ) ;
 			str[24] = 0 ;
 			font_puts( 176.0f, ( Float )( row * 24 + 204 ), 856.0f, str ) ;
+			i ++ ;
 			row ++ ;
+			pos += 24 ;
 		}
 		if( w->routine_3 ) break ;
 		if( -- w->timer0 ) break ;
@@ -2346,7 +2380,9 @@ void tk_cursor_re( PLAYER_WORK *w )
 		}
 		break ;
 	case 2 :
+#ifndef CVS1
 		w->pos.x = re_cursor_pos_x_tbl[w->pl_no][net_cont_cur[w->type]] ;
+#endif
 		tk_kettei_sub( w ) ;
 		break ;
 	}
@@ -2416,14 +2452,14 @@ void tk_plate_re( PLAYER_WORK *w )
 		case 0 :
 		case 1 :
 			len = strlen( title[w->pl_no] ) / 2 ;
-			font_col_set( 4 ) ;
+			font_col_set( VER( 4, 27 ) ) ;
 			font_puts( re_xy_tbl[w->pl_no][0] + ( Float )( ( 8 - len ) * 24 / 2 ), re_xy_tbl[w->pl_no][1], 857.0f, title[w->pl_no] ) ;
 			if( Play_Junle == 0 && w->type ){
-				font_col_set( 0 ) ;
+				font_col_set( VER( 0, 29 ) ) ;
 				sprintf( str, "%4d戦%4d勝%4d敗", game[w->pl_no + 2], win[w->pl_no + 2], lose[w->pl_no + 2] ) ;
 				font_puts( re_xy_tbl[w->pl_no][2], re_xy_tbl[w->pl_no][3], 857.0f, str ) ;
 			}
-			font_col_set( 0 ) ;
+			font_col_set( VER( 0, 29 ) ) ;
 			font_puts( re_xy_tbl[w->pl_no][4], re_xy_tbl[w->pl_no][5], 857.0f, "累計" ) ;
 			if( Play_Junle != 0 || CS_net_rule->net_no_record ){
 				sprintf( str, "%4d戦%4d勝%4d敗", game[w->pl_no] - game[w->pl_no + 2], win[w->pl_no] - win[w->pl_no + 2], lose[w->pl_no] - lose[w->pl_no + 2] ) ;
@@ -2806,8 +2842,12 @@ void disp_font_1line( PLAYER_WORK *w, char *s, Uint8 mode )
 		while( *s ){
 			c = *s ++ ;
 			if( c < 4 ) continue ;
+#ifdef CVS1
+			font_col_set( page_col_tbl[c - 4] ) ;
+#else
 			if( c > 11 ) c = 11 ;
 			font_col_set( page_col_tbl[c] ) ;
+#endif
 			n = 0 ;
 			buf[n ++] = *s ++ ;
 			if( SJIS_1ST( ( Uint8 )buf[n - 1] ) ) buf[n ++] = *s ++ ;
@@ -2822,8 +2862,12 @@ void disp_font_1line( PLAYER_WORK *w, char *s, Uint8 mode )
 		while( *s != 0 && *s != 1 ){
 			c = *s ++ ;
 			if( c < 4 ) continue ;
+#ifdef CVS1
+			font_col_set( page_col_tbl[c - 4] ) ;
+#else
 			if( c > 11 ) c = 11 ;
 			font_col_set( page_col_tbl[c] ) ;
+#endif
 			n = 0 ;
 			buf[n ++] = *s ++ ;
 			if( SJIS_1ST( ( Uint8 )buf[n - 1] ) ) buf[n ++] = *s ++ ;

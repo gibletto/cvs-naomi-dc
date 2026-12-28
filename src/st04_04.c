@@ -13,13 +13,14 @@ typedef struct {
 
 static void st04_04_move( PLAYER_WORK *w ) ;
 
-void st04_04_set( void )
+void st04_04_set( VER_DC( void, PLAYER_WORK *owner ) )
 {
 	PLAYER_WORK *w ;
 	ST04_04_LOCAL *lw ;
 
 	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
 	w->jmp_addr = st04_04_move ;
+	CVS_JPDC( w->ef_w = owner ; )
 	w->obj = stage_head->obj[18] ;
 	w->trans_type = 2 ;
 	w->draw_type = 113 ;

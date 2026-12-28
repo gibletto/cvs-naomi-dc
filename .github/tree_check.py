@@ -1,4 +1,4 @@
-"""The checks CI can make on the decomp without the game's files or Hitachi's compiler: each object the three link
+"""The checks CI can make on the decomp without the game's files or Hitachi's compiler: each object the link
 lists name has its source (those of Sega's SDK libraries aside), each Python tool compiles, and nothing in the tree
 looks like game data.
 
@@ -11,10 +11,13 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LISTS = ("cvs.sub", "cvstest.sub", "cvsdc.sub")
+LISTS = ("cvs.sub", "cvstest.sub", "cvsdc.sub", "cvs1.sub", "cvs1test.sub", "cvs1dc.sub", "cvs1us.sub", "cvs1eu.sub")
+DISC = ("src/cvs1/dc", "src/dc", "src/cvs1", "src", "src/dc/lib/*", "src/lib/*")  # the original's discs'
 # an object's folder under build\obj, and where its source is looked for
 FOLDERS = {"": ("src", "src/lib/*"), "test": ("src/test",),
-           "dc": ("src/dc", "src/dc/lib/*", "src", "src/lib/*")}
+           "dc": ("src/dc", "src/dc/lib/*", "src", "src/lib/*"),
+           "cvs1": ("src/cvs1", "src", "src/lib/*"), "cvs1test": ("src/test", "src", "src/lib/*"),
+           "cvs1dc": DISC, "cvs1us": DISC, "cvs1eu": DISC}
 SOURCES = (".c", ".src", ".cpp")
 DATA = (".bin", ".chd", ".gdi", ".cdi", ".iso", ".cue", ".zip", ".7z", ".bmp", ".raw", ".adx", ".afs", ".pvr")
 BIG = 5 << 20

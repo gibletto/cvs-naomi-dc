@@ -861,14 +861,33 @@ static void search_move_50( void )
 			Hear_Come_Enable = 1 ;
 		}
 		else if( tk_sw_OK_ck() ){
-			dcon_tk_w.timer[0] = 12 ;
+			PRO( dcon_tk_w.timer[0] = 12 ; )
 			tk_erase_dialog( 60 ) ;
 			Sound_Heart_SYSTEM( 0, SYS_SE_DECIDE ) ;
+#ifdef CVS1
+			if( dialog_no == 0 ){
+				net_reg_send_step = 5 ;
+				dcon_tk_w.timer[0] = 12 ;
+				memcpy( &tmp_friend_data[net_riv_first + net_riv_sel], &tmp_friend_data[net_riv_first + net_riv_sel + 1],
+					( VER_WEST( 50 - net_riv_first + net_riv_sel, 49 - net_riv_first - net_riv_sel ) ) * sizeof( NET_RIVAL ) ) ;
+				tmp_friend_data[49].id[0] = 0 ;
+				tmp_friend_data[49].handle[0] = 0 ;
+				Hear_Come_Enable = 0 ;
+				memcpy( net_rival_rec, tmp_friend_data, sizeof( net_rival_rec ) ) ;
+				net_user_buf_set() ;
+				net_menu_init() ;
+				break ;
+			}
+			net_reg_send_step = 4 ;
+			dcon_tk_w.timer[0] = 12 ;
+			Hear_Come_Enable = 1 ;
+#else
 			if( dialog_no == 0 ) net_reg_send_step = 5 ;
 			else {
 				net_reg_send_step = 4 ;
 				Hear_Come_Enable = 1 ;
 			}
+#endif
 		}
 		else tk_lever_ck3( &dialog_no, 1, SEL_UD ) ;
 		break ;
@@ -879,6 +898,7 @@ static void search_move_50( void )
 	case 5 :
 		if( -- dcon_tk_w.timer[0] > 0 ) break ;
 		net_reg_send_step = 6 ;
+#ifndef CVS1
 		memcpy( &tmp_friend_data[net_riv_first + net_riv_sel], &tmp_friend_data[net_riv_first + net_riv_sel + 1],
 			( 49 - net_riv_first - net_riv_sel ) * sizeof( NET_RIVAL ) ) ;
 		tmp_friend_data[49].id[0] = 0 ;
@@ -887,6 +907,7 @@ static void search_move_50( void )
 		memcpy( net_rival_rec, tmp_friend_data, sizeof( net_rival_rec ) ) ;
 		net_user_buf_set() ;
 		net_menu_init() ;
+#endif
 		break ;
 	case 6 :
 		if( ( ret = net_menu_save() ) ){
@@ -1382,14 +1403,33 @@ static void message_move_50( void )
 			Hear_Come_Enable = 1 ;
 		}
 		else if( tk_sw_OK_ck() ){
-			dcon_tk_w.timer[0] = 12 ;
+			PRO( dcon_tk_w.timer[0] = 12 ; )
 			tk_erase_dialog( 60 ) ;
 			Sound_Heart_SYSTEM( 0, SYS_SE_DECIDE ) ;
+#ifdef CVS1
+			if( dialog_no == 0 ){
+				net_reg_send_step = 5 ;
+				dcon_tk_w.timer[0] = 12 ;
+				memcpy( &tmp_friend_data[net_riv_first + net_riv_sel], &tmp_friend_data[net_riv_first + net_riv_sel + 1],
+					( VER_WEST( 50 - net_riv_first + net_riv_sel, 49 - net_riv_first - net_riv_sel ) ) * sizeof( NET_RIVAL ) ) ;
+				tmp_friend_data[49].id[0] = 0 ;
+				tmp_friend_data[49].handle[0] = 0 ;
+				Hear_Come_Enable = 0 ;
+				memcpy( net_rival_rec, tmp_friend_data, sizeof( net_rival_rec ) ) ;
+				net_user_buf_set() ;
+				net_menu_init() ;
+				break ;
+			}
+			net_reg_send_step = 4 ;
+			dcon_tk_w.timer[0] = 12 ;
+			Hear_Come_Enable = 1 ;
+#else
 			if( dialog_no == 0 ) net_reg_send_step = 5 ;
 			else {
 				net_reg_send_step = 4 ;
 				Hear_Come_Enable = 1 ;
 			}
+#endif
 		}
 		else tk_lever_ck3( &dialog_no, 1, SEL_UD ) ;
 		break ;
@@ -1400,6 +1440,7 @@ static void message_move_50( void )
 	case 5 :
 		if( -- dcon_tk_w.timer[0] > 0 ) break ;
 		net_reg_send_step = 6 ;
+#ifndef CVS1
 		memcpy( &tmp_friend_data[net_riv_first + net_riv_sel], &tmp_friend_data[net_riv_first + net_riv_sel + 1],
 			( 49 - net_riv_first - net_riv_sel ) * sizeof( NET_RIVAL ) ) ;
 		tmp_friend_data[49].id[0] = 0 ;
@@ -1408,6 +1449,7 @@ static void message_move_50( void )
 		memcpy( net_rival_rec, tmp_friend_data, sizeof( net_rival_rec ) ) ;
 		net_user_buf_set() ;
 		net_menu_init() ;
+#endif
 		break ;
 	case 6 :
 		if( ( ret = net_menu_save() ) ){
@@ -1447,6 +1489,7 @@ static void message_move_40( void )
 			found = 0 ;
 			for( i = 0 ; i < 50 ; i ++ ){
 				if( !strcmp( tmp_friend_data[i].id, net_riv_id ) ) found = 1 ;
+				CVS( if( 0 ) found ++ ; )	/* makes no code: one more use of found, for its register */
 			}
 			if( found ) break ;
 			net_reg_send_step = 1 ;
@@ -1514,21 +1557,24 @@ static void message_move_40( void )
 	case 3 :
 		if( -- dcon_tk_w.timer[0] > 0 ) break ;
 		net_reg_send_step = 4 ;
-		found = 0 ;
+		PRO( found = 0 ; )
 		for( i = 0 ; i < 50 ; i ++ ){
 			if( !tmp_friend_data[i].id[0] ){
 				strcpy( tmp_friend_data[i].id, net_riv_id ) ;
 				strcpy( tmp_friend_data[i].handle, net_riv_handle ) ;
-				found = 1 ;
+				PRO( found = 1 ; )
 				Hear_Come_Enable = 0 ;
 				break ;
 			}
+			CVS( if( 0 ) if( net_reg_send_step ) ; )	/* makes no code: it keeps the step's address in its register */
 		}
+#ifndef CVS1
 		if( !found ){
 			net_reg_send_step = 7 ;
 			dcon_tk_w.timer[0] = 332 ;
 			tk_disp_dialog( dialog_no_buff = 22 ) ;
 		}
+#endif
 		break ;
 	case 4 :
 		net_reg_send_step = 5 ;

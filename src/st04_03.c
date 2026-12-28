@@ -6,6 +6,9 @@
 #include "scene.h"
 #include "scr.h"
 #include "obj_uv.h"
+#ifdef CVS1
+#include "vms.h"
+#endif
 
 /* a picture of the texture: its corners, in 512ths, v from the bottom */
 typedef struct ST04_03_UV {
@@ -30,7 +33,7 @@ typedef struct {
 } ST04_03_LOCAL ;
 #define	ST04_03_LW( w )	( ( ST04_03_LOCAL * )( w )->local_work )
 
-const ST04_03_UV st04_03_name_uv0[35] = {
+const ST04_03_UV st04_03_name_uv0[PL_MAX] = {
 	{ 0, 0, 80, 16 }, { 0, 16, 80, 32 }, { 0, 32, 80, 48 }, { 0, 48, 80, 64 },
 	{ 0, 64, 80, 80 }, { 0, 80, 80, 96 }, { 0, 96, 80, 112 }, { 0, 112, 80, 128 },
 	{ 0, 128, 80, 144 }, { 0, 144, 80, 160 }, { 0, 160, 80, 176 }, { 0, 176, 80, 192 },
@@ -39,9 +42,12 @@ const ST04_03_UV st04_03_name_uv0[35] = {
 	{ 160, 64, 240, 80 }, { 160, 80, 240, 96 }, { 160, 96, 240, 112 }, { 160, 112, 240, 128 },
 	{ 160, 128, 240, 144 }, { 160, 144, 240, 160 }, { 160, 160, 240, 176 }, { 160, 176, 240, 192 },
 	{ 160, 192, 240, 208 }, { 160, 208, 240, 224 }, { 160, 224, 240, 240 }, { 160, 240, 240, 256 },
-	{ 160, 256, 240, 272 }, { 0, 256, 80, 272 }, { 288, 304, 368, 320 },
+	{ 160, 256, 240, 272 },
+#ifndef CVS1
+	{ 0, 256, 80, 272 }, { 288, 304, 368, 320 },
+#endif
 } ;
-const ST04_03_UV st04_03_name_uv1[35] = {
+const ST04_03_UV st04_03_name_uv1[PL_MAX] = {
 	{ 0, 0, 80, 16 }, { 0, 16, 80, 32 }, { 0, 32, 80, 48 }, { 0, 48, 80, 64 },
 	{ 0, 64, 80, 80 }, { 0, 80, 80, 96 }, { 0, 96, 80, 112 }, { 0, 112, 80, 128 },
 	{ 0, 160, 80, 176 }, { 0, 144, 80, 160 }, { 160, 256, 240, 272 }, { 0, 176, 80, 192 },
@@ -50,11 +56,17 @@ const ST04_03_UV st04_03_name_uv1[35] = {
 	{ 160, 64, 240, 80 }, { 160, 80, 240, 96 }, { 160, 96, 240, 112 }, { 160, 112, 240, 128 },
 	{ 160, 128, 240, 144 }, { 160, 144, 240, 160 }, { 160, 160, 240, 176 }, { 160, 176, 240, 192 },
 	{ 160, 192, 240, 208 }, { 160, 208, 240, 224 }, { 160, 224, 240, 240 }, { 160, 240, 240, 256 },
-	{ 0, 128, 80, 144 }, { 0, 256, 80, 272 }, { 288, 304, 368, 320 },
+	{ 0, 128, 80, 144 },
+#ifndef CVS1
+	{ 0, 256, 80, 272 }, { 288, 304, 368, 320 },
+#endif
 } ;
-const ST04_03_UV st04_03_label_uv[6] = {
+const ST04_03_UV st04_03_label_uv[VER( 6, 7 )] = {
 	{ 320, 0, 400, 16 }, { 320, 16, 400, 32 }, { 320, 32, 400, 48 }, { 320, 48, 400, 64 },
 	{ 320, 64, 400, 80 }, { 320, 80, 400, 96 },
+#ifdef CVS1
+	{ 0, 256, 80, 272 }	/* a hidden fighter's, not open yet */
+#endif
 } ;
 const ST04_03_UV * const st04_03_name_tbl[2] = { st04_03_name_uv0, st04_03_name_uv1 } ;	/* by the country, 0 Japan */
 /* a row's models: its first piece's, then the others' */
@@ -70,6 +82,9 @@ const ST04_03_ROW st04_03_obj_no[2] = {
 const ST04_03_PIECE st04_03_piece[5] = { { 1, 0 }, { 2, 0 }, { 3, 1 }, { 4, 0 }, { 5, 0 } } ;
 
 static int st04_03_intro_ck( PLAYER_WORK *w ) ;
+#ifdef CVS1
+static int st04_03_open_ck( int no ) ;
+#endif
 static void st04_03_move0( PLAYER_WORK *w ) ;
 static void st04_03_fade_init( PLAYER_WORK *w ) ;
 static void st04_03_fade_wait( PLAYER_WORK *w ) ;
@@ -103,11 +118,11 @@ void st04_03_set( void )
 
 	for( i = 0 ; i < 2 ; i ++ ){
 		w = st04_03_pull( st04_03_obj_no[i].head, i, st04_03_move0 ) ;
-		if( w == NULL ) return ;
+		NOT_CVS_JPDC( if( w == NULL ) return ; )
 		w->pos.z += i * 0.5f ;
 		for( j = 0 ; j < 5 ; j ++ ){
 			w = st04_03_pull( st04_03_obj_no[i].piece[j], j, st04_03_jmp[i] ) ;
-			if( w == NULL ) return ;
+			NOT_CVS_JPDC( if( w == NULL ) return ; )
 			w->pos.z += i * 0.5f ;
 		}
 	}
@@ -250,13 +265,13 @@ static void st04_03_name_init( PLAYER_WORK *w )
 	if( Sys->country_flag == 0 ) lang = 0 ;
 	else lang = 1 ;
 	no = pl->pl_type + w->id - 1 ;
-	if( no < 0 ) no += 35 ;
-	if( no >= 35 ) no -= 35 ;
+	if( no < 0 ) no += PL_MAX ;
+	if( no >= PL_MAX ) no -= PL_MAX ;
 	lw->uv_no = no ;
 	lw->uv_tbl = st04_03_name_tbl[lang] ;
 	lw->uv = &lw->uv_tbl[lw->uv_no] ;
 	lw->flip = st04_03_piece[w->id].flag ;
-	lw->num = lw->cnt = 35 ;
+	lw->num = lw->cnt = PL_MAX ;
 	st04_03_anm_init( w ) ;
 	st04_03_anm( w ) ;
 	w->timer0 = 92 ;
@@ -274,13 +289,68 @@ static void st04_03_name_roll( PLAYER_WORK *w )
 	ST04_03_LOCAL *lw = ST04_03_LW( w ) ;
 
 	if( st04_03_anm( w ) == -1 ) w->routine_0 ++ ;
+#ifdef CVS1
+	switch( w->spr_no ){
+	case 13 :
+		if( st04_03_open_ck( 13 ) == 0 ) lw->uv = &st04_03_label_uv[6] ;
+		else lw->uv = &lw->uv_tbl[w->spr_no] ;
+		break ;
+	case 14 :
+		if( st04_03_open_ck( 14 ) == 0 ) lw->uv = &st04_03_label_uv[6] ;
+		else lw->uv = &lw->uv_tbl[w->spr_no] ;
+		break ;
+	case 15 :
+		if( st04_03_open_ck( 15 ) == 0 ) lw->uv = &st04_03_label_uv[6] ;
+		else lw->uv = &lw->uv_tbl[w->spr_no] ;
+		break ;
+	case 30 :
+		if( st04_03_open_ck( 30 ) == 0 ) lw->uv = &st04_03_label_uv[6] ;
+		else lw->uv = &lw->uv_tbl[w->spr_no] ;
+		break ;
+	case 31 :
+		if( st04_03_open_ck( 31 ) == 0 ) lw->uv = &st04_03_label_uv[6] ;
+		else lw->uv = &lw->uv_tbl[w->spr_no] ;
+		break ;
+	default :
+		lw->uv = &lw->uv_tbl[w->spr_no] ;
+		break ;
+	}
+
+
+#else
 	lw->uv = &lw->uv_tbl[w->spr_no] ;
+#endif
 	st04_03_uv_put( w ) ;
 }
 
 static void st04_03_none2( PLAYER_WORK *w )
 {
 }
+
+#ifdef CVS1
+/* whether fighter no's name may show: open on the side's card (on the disc, on either's), or the fighter it plays to */
+static int st04_03_open_ck( int no )
+{
+	ST04_WORK *sw = &stage_work.ex.st04 ;
+	PLAYER_WORK *pl = sw->pl ;
+	Uint32 open ;
+
+#ifdef CVS1_DC
+	if( no == 0 || no == 17 ) open = vms_side[0].ex_player[0] | vms_side[1].ex_player[0] | vms_work.side0.ex_player[0] ;
+	else open = vms_side[0].use_player[0] | vms_side[1].use_player[0] | vms_work.side0.use_player[0] ;
+#else
+	if( no == 0 || no == 17 ){
+		if( pl->pl_enemy_flag == 0 ) open = vms_side[pl->pl_id].ex_player[0] ;
+		else open = 0 ;
+	}
+	else if( pl->pl_enemy_flag != 0 ) open = 0 ;
+	else open = vms_side[pl->pl_id].use_player[0] ;
+#endif
+	if( pl->pl_type == no ) open |= 1 << no ;
+	if( open & ( 1 << no ) ) return 1 ;
+	return 0 ;
+}
+#endif
 
 /* the roll from its first picture */
 static void st04_03_anm_init( PLAYER_WORK *w )

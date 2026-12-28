@@ -45,7 +45,7 @@ static void st07_06_drop( PLAYER_WORK *w )
 
 	if( sw->step == 17 ){
 		st07_06_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	w->obj_prio = 19 ;
 	if( w->spd.y >= 2.0f ) return ;

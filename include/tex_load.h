@@ -2,11 +2,14 @@
 #ifndef TEX_LOAD_H
 #define TEX_LOAD_H
 
+#include "nl.h"
 #include "pl_work.h"
 #include "types.h"
+#include "ver.h"
 
-#define CHAR_LZ_ADRS	( ( void * )0x0def0000 )	/* the characters' data, packed, kept in memory */
-#define FACE_TEX_ADRS	( ( Uint8 * )0x0cab0000 )	/* the select's faces, unpacked */
+#define CHAR_LZ_ADRS	( ( void * )VER( 0x0def0000, 0x0df00000 ) )	/* the characters' data, packed, kept in memory */
+#define CHAR_LZ_SIZE	VER( 0x90000, 0x80000 )
+#define FACE_TEX_ADRS	( ( Uint8 * )VER( 0x0cab0000, 0x0cac0000 ) )	/* the select's faces, unpacked */
 
 /* a fighter's file: the first side's place, then the second's */
 #define PL_FILE_ADRS	0x0c600000
@@ -16,14 +19,15 @@
 #define STAGE_TEX_ADRS	0x0c9e0000	/* the stage's textures, unpacked */
 
 /* the attract's scenes' four files of models, for scene_head and for cont_head */
-#define DM05_ADRS	( ( struct SCENE_HEAD * )0x0c7d9000 )
-#define DM06_ADRS	( ( struct SCENE_HEAD * )0x0c82c000 )
-#define DM07_ADRS	( ( struct SCENE_HEAD * )0x0c853000 )
-#define DM08_ADRS	( ( struct SCENE_HEAD * )0x0c8c5000 )
+#include "ver.h"
+#define DM05_ADRS	( ( struct SCENE_HEAD * )VER( 0x0c7d9000, 0x0c7d7000 ) )
+#define DM06_ADRS	( ( struct SCENE_HEAD * )VER( 0x0c82c000, 0x0c828000 ) )
+#define DM07_ADRS	( ( struct SCENE_HEAD * )VER( 0x0c853000, 0x0c84f000 ) )
+#define DM08_ADRS	( ( struct SCENE_HEAD * )VER( 0x0c8c5000, 0x0c8c1000 ) )
 #define DM05_CONT_ADRS	( ( struct SCENE_HEAD * )0x0c6d1000 )
-#define DM06_CONT_ADRS	( ( struct SCENE_HEAD * )0x0c724000 )
-#define DM07_CONT_ADRS	( ( struct SCENE_HEAD * )0x0c74b000 )
-#define DM08_CONT_ADRS	( ( struct SCENE_HEAD * )0x0c7bd000 )
+#define DM06_CONT_ADRS	( ( struct SCENE_HEAD * )VER( 0x0c724000, 0x0c722000 ) )
+#define DM07_CONT_ADRS	( ( struct SCENE_HEAD * )VER( 0x0c74b000, 0x0c749000 ) )
+#define DM08_CONT_ADRS	( ( struct SCENE_HEAD * )VER( 0x0c7bd000, 0x0c7bb000 ) )
 
 /* the members' faces, each a file of one model: at the vs screen, by side and member, and at the win message */
 #define FACE_OBJ_SIZE	0x800
@@ -65,6 +69,7 @@
 #define SCENE_CONTINUE	20	/* the continue and the game over */
 #define SCENE_OPENING	23
 #define SCENE_CREDIT	24
+#define SCENE_SOON	21	/* the original's scene that is never shown (coming_soon.c) */
 #define SCENE_BOSS_TALK	25	/* six, by the boss and the groove */
 #define SCENE_FACE	31	/* eight, by side and member: files only */
 #define SCENE_WIN_FACE	39	/* the winners' faces: files only */
@@ -72,7 +77,8 @@
 #define SCENE_HOME	40	/* the mode menu */
 #define SCENE_DC_SELECT	41	/* the Dreamcast's select, by mode: 41, 42, 52 and 53 */
 #define SCENE_DC_TRAINING	42
-#define SCENE_LINK	43
+#define SCENE_LINK	43	/* the link's (the original) */
+#define SCENE_LINK_BST	59
 #define SCENE_COLOR_EDIT	44
 #define SCENE_OPTION	45
 #define SCENE_CARD	46	/* the memory card's */
@@ -87,11 +93,13 @@
 #define SCENE_LOGO_FSH	56	/* the logos, by their files' names */
 #define SCENE_LOGO_ADX	57
 #define SCENE_JOIN	58	/* the join's, kept in memory */
-#define SCENE_DEMO	60	/* the attract's fight */
+#define SCENE_DEMO	VER( 60, 55 )	/* the attract's fight */
+#ifdef CVS1_EU
+#define SCENE_PAL	60	/* the choice of 50 or 60 Hz */
+#endif
 
-#define FILE_DC07TEX	0x22f	/* SCENE_CARD's textures */
 #else
-#define SCENE_DEMO	40	/* the attract's fight */
+#define SCENE_DEMO	VER( 40, 22 )	/* the attract's fight */
 #endif
 
 /* tex_load.c */
@@ -102,6 +110,10 @@ extern void sel_face_req( void ) ;
 extern void sel_face_restore( void ) ;
 extern void scene_file_req( Sint8 no ) ;
 extern void scene_load( Sint8 no ) ;
+#ifdef CVS1
+extern const NLthd atr_thd[30] ;	/* the attract's first models' textures */
+extern NLthd scene21_thd[7] ;
+#endif
 extern void lz_unpack16( void *adrs, void *buff ) ;	/* sprite.c's: 16-bit data unpacked, from any address to any other */
 extern void file_set( Sint8 no ) ;
 extern void spr_tex_load( int no, void *data, void *adrs ) ;

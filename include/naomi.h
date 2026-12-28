@@ -124,6 +124,7 @@ typedef struct NLA_RTC_DATE {
 
 extern void nlaGetBootFlag( void ) ;
 extern void nlaInitSystem( void ) ;
+extern void nlaPutLED( Uint8 bits ) ;	/* the board's lights */
 extern NLA_SYSTEM_FLAG *nlaGetSystemFlag( void ) ;
 extern void nlaJAMMAInit( void ) ;
 extern void nlaJAMMACreditInit( void ) ;

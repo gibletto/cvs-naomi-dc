@@ -159,7 +159,7 @@ static inline int key_held(SDL_Scancode k) {
 
 /* main_sdl.c's own screens, drawn in the window: which version to play (0 the arcade, 1 the Dreamcast, -1 quit),
    and why the game stops, until a key or button */
-int sdl_ask(const char* text);
+int sdl_ask(const char* text, const char* const* name, const char* const* note, int n);
 void sdl_stop(const char* text);
 void sdl_progress(const char* text, uint32_t done, uint32_t total);     /* a one-time job's screen, with a bar */
 

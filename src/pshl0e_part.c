@@ -111,7 +111,7 @@ static void pshl0e_part_int( PLAYER_WORK *w )
 	w->routine_0 ++ ;
 	w->tile.trnsl = 1.0f ;
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->tile.ang = ( w->chr_dir == 0 ) ? pshl0e_part_tbl[w->type].ang : ( Uint16 )-pshl0e_part_tbl[w->type].ang ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 9 : 11 ;
 	lw->scale.x = pshl0e_part_tbl[w->type].scale_x * pshl0e_part_pos[w->id].scale ;
@@ -139,7 +139,7 @@ static void pshl0e_part_mov( PLAYER_WORK *w )
 		return ;
 	}
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->tile.ang = ( w->chr_dir == 0 ) ? pshl0e_part_tbl[w->type].ang : ( Uint16 )-pshl0e_part_tbl[w->type].ang ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 9 : 11 ;
 	part_anm_move( w, &pshl0e_part_anm[w->id], &lw->scale ) ;

@@ -38,12 +38,15 @@ static void pos_set( PLAYER_WORK *w ) ;
 static void ef_piyo_die( PLAYER_WORK *w ) ;
 static void ef_piyo_ers( PLAYER_WORK *w ) ;
 
-const PIYO_POS piyo_pos_tbl[35] = {
+const PIYO_POS piyo_pos_tbl[PL_MAX] = {
 	{ -5, 89 }, { -5, 89 }, { 4, 80 }, { -16, 97 }, { -5, 112 }, { 0, 92 }, { -23, 80 }, { -3, 116 },
 	{ -3, 102 }, { -16, 117 }, { -24, 84 }, { -7, 85 }, { 2, 86 }, { -5, 89 }, { 12, 86 }, { -5, 89 },
 	{ -14, 89 }, { 7, 87 }, { -24, 84 }, { -26, 94 }, { 4, 56 }, { -19, 82 }, { -17, 69 }, { -13, 66 },
 	{ 16, 92 }, { 3, 113 }, { -21, 85 }, { -9, 101 }, { -13, 77 }, { -8, 98 }, { -7, 80 }, { 7, 87 },
-	{ -14, 108 }, { -5, 89 }, { -5, 89 },
+	{ -14, 108 },
+#ifndef CVS1
+	{ -5, 89 }, { -5, 89 },
+#endif
 } ;
 
 const PART_CEL piyo_cel[2] = {
@@ -101,13 +104,13 @@ static void ef_piyo_int( PLAYER_WORK *w )
 
 	lw = PIYO_LW( w ) ;
 	mw = w->master_add ;
-	if( mw->xyz.y.w.h != 0 ) return ;
+	if( PIX( mw->xyz.y ) != 0 ) return ;
 	w->routine_0 ++ ;
 	lw->cel = piyo_data[w->id].cel ;
 	w->rot[2] = piyo_data[w->id].ang ;
-	if( mw->chr_dir == 0 ) lw->x = mw->xyz.x.w.h + piyo_pos_tbl[mw->pl_type].x ;
-	else lw->x = mw->xyz.x.w.h - piyo_pos_tbl[mw->pl_type].x ;
-	lw->y = mw->xyz.y.w.h + piyo_pos_tbl[mw->pl_type].y ;
+	if( mw->chr_dir == 0 ) lw->x = PIX( mw->xyz.x ) + piyo_pos_tbl[mw->pl_type].x ;
+	else lw->x = PIX( mw->xyz.x ) - piyo_pos_tbl[mw->pl_type].x ;
+	lw->y = PIX( mw->xyz.y ) + piyo_pos_tbl[mw->pl_type].y ;
 	lw->scale.x = lw->scale.y = 1.0f ;
 	w->tile.attr = 10 ;
 	w->tile.trnsl = 1.0f ;
@@ -148,11 +151,11 @@ static void pos_set( PLAYER_WORK *w )
 	w->rot[2] &= 0xffff ;
 	c = nlCos( w->rot[2] ) ;
 	s = nlSin( w->rot[2] ) ;
-	if( mw->chr_dir == 0 ) lw->x = mw->xyz.x.w.h + piyo_pos_tbl[mw->pl_type].x ;
-	else lw->x = mw->xyz.x.w.h - piyo_pos_tbl[mw->pl_type].x ;
-	lw->y = mw->xyz.y.w.h + piyo_pos_tbl[mw->pl_type].y ;
-	w->xyz.x.w.h = lw->x + c * 32.0f ;
-	w->xyz.y.w.h = lw->y + s * 6.4f ;
+	if( mw->chr_dir == 0 ) lw->x = PIX( mw->xyz.x ) + piyo_pos_tbl[mw->pl_type].x ;
+	else lw->x = PIX( mw->xyz.x ) - piyo_pos_tbl[mw->pl_type].x ;
+	lw->y = PIX( mw->xyz.y ) + piyo_pos_tbl[mw->pl_type].y ;
+	PIX( w->xyz.x ) = lw->x + c * 32.0f ;
+	PIX( w->xyz.y ) = lw->y + s * 6.4f ;
 	if( s > 0.0f ) w->obj_prio = piyo_prio[mw->pl_id].front ;
 	else w->obj_prio = piyo_prio[mw->pl_id].back ;
 	ang = w->rot[2] + 0xc000 ;

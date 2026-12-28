@@ -20,14 +20,20 @@ cp "$port/NOTICE.md" "$s/games/cvspro/licenses/NOTICE.md"
 cp "$port/port/ext/gekkonet/LICENSE" "$s/games/cvspro/licenses/GekkoNet.txt"         # netplay's libraries
 cp "$port/port/ext/gekkonet/thirdparty/zpp/LICENSE" "$s/games/cvspro/licenses/zpp_bits.txt"
 cp "$port/port/ext/monocypher/LICENCE.md" "$s/games/cvspro/licenses/Monocypher.txt"
+cp "$port/port/ext/mame/LICENSE" "$s/games/cvspro/licenses/MAME-315-5881.txt"               # the cartridge's security chip
 cp "$port/tools/mister/agpl/LICENSE" "$port/tools/mister/agpl/NOTICE.md" "$s/games/cvspro/licenses/MiSTer_CVSPRO/"
 cp "$port/tools/mister/agpl/wrapper/"* "$port/tools/mister/build-hps.sh" "$s/games/cvspro/licenses/MiSTer_CVSPRO/source/"
 cp "$port/tools/mister/cvspro_setup.sh" "$port/tools/mister/cvspro_update.sh" "$s/Scripts/"
-# one setname for all (one MiSTer.ini section, one button map); the wrapper takes the mode from the file's path
-{ echo Arcade:arcade; echo Dreamcast:dc; } | while IFS= read -r m; do
+# one menu entry, which opens the version played last (the OSD's Change game picks another), and a shortcut for each
+# version, to copy into _Other by hand. One setname for all (one MiSTer.ini section, one button map); the wrapper takes
+# a shortcut's version from the file's path
+mkdir -p "$s/games/cvspro/shortcuts"
+{ echo "Capcom vs. SNK:last"; echo "CVSPRO Arcade:arcade"; echo "CVSPRO Dreamcast:dc"; echo "CVS Arcade:cvs-arcade"; echo "CVS Dreamcast Japan:cvs-japan"
+    echo "CVS Dreamcast USA:cvs-usa"; echo "CVS Dreamcast Europe:cvs-europe"; } | while IFS= read -r m; do
+    case $m in *:last) to=_Other ;; *) to=games/cvspro/shortcuts ;; esac
     printf '%s\n' '<mistergamedescription>' '  <rbf>pinedra/config/Pinedra Collection</rbf>' \
         '  <setname same_dir="1">CVSPRO Pinedra</setname>' "  <file delay=\"0\" type=\"f\" index=\"0\" path=\"${m#*:}\"/>" \
-        '</mistergamedescription>' > "$s/_Other/CVSPRO ${m%%:*} (Pinedra).mgl"
+        '</mistergamedescription>' > "$s/$to/${m%%:*} (Pinedra).mgl"
 done
 echo "$v" > "$s/games/cvspro/VERSION"
 (cd "$s" && find . -type f ! -path ./games/cvspro/MANIFEST | sed 's|^\./||' | LC_ALL=C sort |

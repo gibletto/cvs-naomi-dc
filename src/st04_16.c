@@ -66,7 +66,7 @@ static void ( *st04_16_jmp_tbl[] )( PLAYER_WORK *w ) = {
 	st04_16_main
 } ;
 
-void st04_16_set( void )
+void st04_16_set( VER_JPDC( void, PLAYER_WORK *owner ) )
 {
 	PLAYER_WORK *w ;
 	ST04_16_LOCAL *lw ;
@@ -75,6 +75,7 @@ void st04_16_set( void )
 	for( i = 0 ; i < 7 ; i ++ ){
 		if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
 		w->jmp_addr = st04_16_move ;
+		CVS_JPDC( w->ef_w = owner ; )
 		lw = ST04_16_LW( w ) ;
 		w->obj = stage_head->obj[st04_16_obj_no[i]] ;
 		w->trans_type = 2 ;

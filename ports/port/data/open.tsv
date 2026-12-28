@@ -1,0 +1,11 @@
+system	sys_open_init	Sys->open_level = level ;	Sys->open_level = level ; open_all() ;	-,cvs1=1
+game	*	vms_work.side0.	open_side()->	-,cvs1dc=11,cvs1us=11,cvs1eu=11
+sel_main	*	vms_work.side0.	open_side()->	-,cvs1dc=6,cvs1us=6,cvs1eu=6
+select	*	vms_work.side0.	open_side()->	-,cvs1dc=1,cvs1us=1,cvs1eu=1
+st04_03	*	vms_work.side0.	open_side()->	-,cvs1dc=2,cvs1us=2,cvs1eu=2
+st04_main	*	vms_work.side0.	open_side()->	-,cvs1dc=2,cvs1us=2,cvs1eu=2
+plt_edit	*	vms_work.side0.	open_side()->	-,cvs1dc=2,cvs1us=2,cvs1eu=2
+home_menu	*	vms_work.side0.	open_side()->	-,cvs1dc=1,cvs1us=1,cvs1eu=1
+option	*	vms_work.side0.	open_side()->	-,cvs1dc=39,cvs1us=39,cvs1eu=39
+link_mode	*	vms_work.side0.	open_side()->	-,cvs1dc=4,cvs1us=4,cvs1eu=4
+option	song_open_ck	flag = vms_work.side1.secret_stage ;	flag = host_unlock ? 63 : vms_work.side1.secret_stage ;	-,cvs1dc=1,cvs1us=1,cvs1eu=1

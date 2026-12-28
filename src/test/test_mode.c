@@ -23,25 +23,160 @@ typedef struct TEST_MES {
 	char	*str ;
 } TEST_MES;
 
+#define MENU_EXIT	VER( 3, 5 )	/* the menu's last line, EXIT */
+
+#ifdef CVS1
+#define CONFIG_EXIT	13	/* the game configuration's last line, SAVE & EXIT */
+#define PASS_CHR	36	/* the letters a password is made of */
+#define PASS_LEN	8	/* a password's letters */
+#define PASS_MAX	8
+
+#define ROM_MAX		7	/* the ROM board's pairs of chips after the first */
+#define ROM_SIZE	0x1000000	/* a pair's size */
+#define ROM_BUFF	0xd000000	/* where a pair is read to */
+#endif
+
 extern void nlaUpdateEEPROMBootDefault( void ) ;
 
-extern TEST_MES menu_mes[] ;
-extern TEST_MES input_mes[] ;
-extern TEST_MES data_mes[] ;
-extern TEST_MES config_mes[] ;
-extern TEST_MES help_mes[] ;
+static TEST_MES menu_mes[] = {
+	{ 13, 2, COL_WHITE, "GAME TEST MODE" },
+	{ 15, 6, COL_WHITE, "INPUT TEST" },
+	{ 15, 8, COL_WHITE, "GAME DATA" },
+	{ 15, 10, COL_WHITE, "GAME CONFIGURATION" },
+#ifdef CVS1
+	{ 15, 12, COL_WHITE, "PASSWORD" },
+	{ 15, 14, COL_WHITE, "ROM BOARD TEST" },
+#endif
+	{ 15, VER( 12, 16 ), COL_WHITE, "EXIT" },
+	{ -1 },
+} ;
 
-#define MENU_EXIT	3	/* the menu's last line, EXIT */
+static TEST_MES input_mes[] = {
+	{ 10, 2, COL_WHITE, "I N P U T   T E S T" },
+	{ -1 },
+} ;
+
+static TEST_MES data_mes[] = {
+	{ 11, 2, COL_WHITE, "G A M E   D A T A" },
+	{ 11, 4, COL_WHITE, "- ACCUMULATAED DATA -" },
+	{ 11, 6, COL_WHITE, "COIN COUNTER" },
+	{ 11, 7, COL_WHITE, "SERVICE COUNTER" },
+	{ 11, 8, COL_WHITE, "FREEPLAY COUNTER" },
+	{ 11, 11, COL_WHITE, "- RESETABLE DATA -" },
+	{ 11, 13, COL_WHITE, "COIN COUNTER" },
+	{ 11, 14, COL_WHITE, "SERVICE COUNTER" },
+	{ 11, 15, COL_WHITE, "FREEPLAY COUNTER" },
+	{ 10, 17, COL_WHITE, "RESETABLE DATA CLEAR" },
+	{ 19, 19, COL_WHITE, "YES" },
+	{ 19, 20, COL_WHITE, "NO" },
+	{ 8, 23, COL_WHITE, "SELECT WITH 1P UP or DOWN" },
+	{ 8, 24, COL_WHITE, "     AND PRESS SHOT1" },
+	{ 8, 26, COL_WHITE, "EXIT  = 1P START & SHOT1" },
+	{ -1 },
+} ;
+
+static TEST_MES config_mes[] = {
+	{ 11, 2, COL_WHITE, "GAME CONFIGRATION" },
+	{ 4, 5, COL_WHITE, "SOUND MODE" },
+	{ 4, 6, COL_WHITE, "DEMO SOUND HALF" },
+	{ 4, 7, COL_WHITE, "CONTINUE" },
+	{ 4, 8, COL_WHITE, VER( " ", "VOICE TYPE" ) },	/* Pro leaves it out */
+	{ 4, 9, COL_WHITE, "DIFFICULTY" },
+	{ 4, 10, COL_WHITE, "DAMAGE LEVEL" },
+	{ 4, 11, COL_WHITE, "TIMER SPEED" },
+	{ 4, 12, COL_WHITE, "VM-KIT TYPE" },
+	{ 4, 13, COL_WHITE, VER( " ", "VM WRITE" ) },	/* and this */
+	{ 4, 14, COL_WHITE, "GAME SPEED" },
+	{ 4, 15, COL_WHITE, "EVENT" },
+	{ 4, 16, COL_WHITE, "JOIN-IN" },
+	{ 4, 18, COL_WHITE, "DEFAULT" },
+	{ 4, 19, COL_WHITE, "SAVE & EXIT" },
+	{ -1 },
+} ;
+
+/* the keys' lines: of a setting, of SAVE & EXIT, of DEFAULT, of the menu's tests and of its EXIT */
+static TEST_MES help_mes[] = {
+	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
+	{ 4, 26, COL_WHITE, "MODIFY SETTING = 1P LEFT or RIGHT" },
+	{ 4, 27, COL_WHITE, "               = 1P SHOT1 or SHOT2" },
+	{ -1 },
+	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
+	{ 4, 26, COL_WHITE, "RETURN TO GAME TEST MODE" },
+	{ 4, 27, COL_WHITE, "               = 1P SHOT1" },
+	{ -1 },
+	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
+	{ 4, 26, COL_WHITE, "RESET          = 1P SHOT1 & SHOT2" },
+	{ -1 },
+	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
+	{ 4, 26, COL_WHITE, "START          = 1P SHOT1" },
+	{ -1 },
+	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
+	{ 4, 26, COL_WHITE, "RETURN TO SYSTEM MODE" },
+	{ 4, 27, COL_WHITE, "               = SHOT1" },
+	{ -1 },
+} ;
+
+#ifdef CVS1
+static TEST_MES pass_mes[] = {
+	{ 12, 2, COL_WHITE, "P A S S W O R D" },
+	{ 14, 10, COL_WHITE, "[        ]" },
+	{ 4, 22, COL_WHITE, "SELECT OPTION = 1P LEFT or RIGHT" },
+	{ 4, 23, COL_WHITE, "MODIFY SELECT = 1P UP or DOWN" },
+	{ 4, 24, COL_WHITE, "ENTER = 1P SHOT1" },
+	{ 4, 25, COL_WHITE, "EXIT  = 1P START & SHOT1" },
+	{ -1 },
+} ;
+
+/* the letters of a password, and the passwords; the first one opens nothing */
+static char pass_chr[PASS_CHR] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" ;
+static char *pass_tbl[PASS_MAX] = {
+	"VDEGLIAR", "0H2DK0EI", "SNIBD6IO", "KNOIRGON", "MTOMHMNA", "ASTUERUP", "OIASHCBR", "OGSDOROG"
+} ;
+
+static TEST_MES rom_mes[] = {
+	{ 7, 2, COL_WHITE, "R O M  B O A R D  T E S T" },
+	{ 2, 5, COL_WHITE, "NO.           TYPE RESULT BYTE WORD" },
+	{ 2, 6, COL_WHITE, "IC1(IC1 /IC2 )128M" },
+	{ 2, 7, COL_WHITE, "IC2(IC3 /IC4 )128M" },
+	{ 2, 8, COL_WHITE, "IC3(IC5 /IC6 )128M" },
+	{ 2, 9, COL_WHITE, "IC4(IC7 /IC8 )128M" },
+	{ 2, 10, COL_WHITE, "IC5(IC9 /IC10)128M" },
+	{ 2, 11, COL_WHITE, "IC6(IC11/IC12)128M" },
+	{ 2, 12, COL_WHITE, "IC7(IC13/IC14)128M" },
+	{ -1 },
+} ;
+#endif
+
+#ifdef CVS1
+/* the right sums of each pair of the ROM board's chips: by bytes, and by words */
+typedef struct ROM_SUM {
+	Uint16	bytes ;
+	Uint16	words ;
+} ROM_SUM;
+
+static const ROM_SUM rom_sum_tbl[ROM_MAX] = {
+	{ 0xd1f7, 0xe409 },
+	{ 0xdde4, 0x217f },
+	{ 0x69d6, 0x6762 },
+	{ 0x63b7, 0xe6d6 },
+	{ 0xdd63, 0xbe4d },
+	{ 0x3a64, 0xae54 },
+	{ 0xa12e, 0x8de4 },
+} ;
+#endif
 
 static int set_change ;		/* the settings are not the country's own */
 static SYS_SET set_work ;	/* the settings while the menu changes them */
 static SW_WORK test_sw ;	/* the board's switches, with the I/O board's test and service */
-/* nothing uses these: by their size, a key command's counts and a ROM board test's sums */
-static int cmd_end ;
-static int cmd_cnt ;
+/* nothing uses these in Pro: a key command's counts, by their size, and the original's ROM board test */
 static Uint16 rom_sum_byte[16] ;
 static Uint16 rom_sum_word[16] ;
-static Uint8 rom_ck_flag[16] ;
+static Uint8 rom_ck_flag[16] ;	/* a pair has been read */
+static int cmd_end ;
+static int cmd_cnt ;
+#ifdef CVS1
+static char pass_buf[PASS_LEN + 1] ;	/* the password entered */
+#endif
 
 static void test_init( void ) ;
 static void test_menu( void ) ;
@@ -59,6 +194,10 @@ static void game_data( void ) ;
 static void sound_mode_set( void ) ;
 static void demo_sound_set( void ) ;
 static void continue_set( void ) ;
+#ifdef CVS1
+static void voice_type_set( void ) ;
+static void vm_write_set( void ) ;
+#endif
 static void difficulty_set( void ) ;
 static void damage_level_set( void ) ;
 static void timer_speed_set( void ) ;
@@ -73,6 +212,12 @@ static void level_disp( int lv, int now, int max ) ;
 static void test_exit( void ) ;
 static void sys_set_read( SYS_SET *set ) ;
 static void sys_set_write( SYS_SET *set ) ;
+#ifdef CVS1
+static void pass_disp( void ) ;
+static void password( void ) ;
+static void rom_disp( void ) ;
+static void rom_board_test( void ) ;
+#endif
 
 /*==============================================================*/
 /*			Print a list of lines								*/
@@ -203,6 +348,14 @@ static void test_menu( void )
 		case 2 :
 			game_config() ;
 			break ;
+#ifdef CVS1
+		case 3 :
+			password() ;
+			break ;
+		case 4 :
+			rom_board_test() ;
+			break ;
+#endif
 		case MENU_EXIT :
 			test_exit() ;
 			break ;
@@ -242,6 +395,14 @@ static void menu_main( void )
 	case 2 :
 		mes_disp( &help_mes[11] ) ;
 		break ;
+#ifdef CVS1
+	case 3 :
+		mes_disp( &help_mes[11] ) ;
+		break ;
+	case 4 :
+		mes_disp( &help_mes[11] ) ;
+		break ;
+#endif
 	case MENU_EXIT :
 		mes_disp( &help_mes[14] ) ;
 		break ;
@@ -634,6 +795,38 @@ static void continue_set( void )
 	nlPrintColor( COL_WHITE ) ;
 }
 
+#ifdef CVS1
+/*==============================================================*/
+/*			VOICE TYPE: only in Korea							*/
+/*==============================================================*/
+static void voice_type_set( void )
+{
+	SYS_SET *set = &set_work ;
+	SYS_SET *now = &sys_set ;
+
+	if( Sys->cnt_2 == 3 ){
+		mes_disp( &help_mes[0] ) ;
+		if( Psw[0].on & KEY_LEFT ) SET_UP( voice_type, 1 )
+		if( test_sw.on & TEST_SW_TEST ) SET_UP( voice_type, 1 )
+		if( Psw[0].on & KEY_RIGHT ) SET_DOWN( voice_type, 1 )
+		if( Psw[0].on & KEY_LP ) SET_UP( voice_type, 1 )
+		if( Psw[0].on & KEY_HP ) SET_DOWN( voice_type, 1 )
+	}
+	nlLocate( 20, config_mes[4].y ) ;
+	if( set->voice_type != now->voice_type ) nlPrintColor( COL_RED ) ;
+	else nlPrintColor( COL_WHITE ) ;
+	switch( set->voice_type ){
+	case 0 :
+		nlPrintf( "OFF" ) ;
+		break ;
+	case 1 :
+		nlPrintf( "ON" ) ;
+		break ;
+	}
+	nlPrintColor( COL_WHITE ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			DIFFICULTY											*/
 /*==============================================================*/
@@ -735,6 +928,38 @@ static void vm_kit_set( void )
 	}
 	nlPrintColor( COL_WHITE ) ;
 }
+
+#ifdef CVS1
+/*==============================================================*/
+/*			VM WRITE: only in Japan								*/
+/*==============================================================*/
+static void vm_write_set( void )
+{
+	SYS_SET *set = &set_work ;
+	SYS_SET *now = &sys_set ;
+
+	if( Sys->cnt_2 == 8 ){
+		mes_disp( &help_mes[0] ) ;
+		if( Psw[0].on & KEY_LEFT ) SET_DOWN( vm_write, 1 )
+		if( test_sw.on & TEST_SW_TEST ) SET_UP( vm_write, 1 )
+		if( Psw[0].on & KEY_RIGHT ) SET_UP( vm_write, 1 )
+		if( Psw[0].on & KEY_LP ) SET_DOWN( vm_write, 1 )
+		if( Psw[0].on & KEY_HP ) SET_UP( vm_write, 1 )
+	}
+	nlLocate( 20, config_mes[9].y ) ;
+	if( set->vm_write != now->vm_write ) nlPrintColor( COL_RED ) ;
+	else nlPrintColor( COL_WHITE ) ;
+	switch( set->vm_write ){
+	case 0 :
+		nlPrintf( "OFF" ) ;
+		break ;
+	case 1 :
+		nlPrintf( "ON " ) ;
+		break ;
+	}
+	nlPrintColor( COL_WHITE ) ;
+}
+#endif
 
 /*==============================================================*/
 /*			GAME SPEED											*/
@@ -930,16 +1155,43 @@ static void game_config( void )
 		config_mes[13].col = COL_WHITE ;
 		menu_mes[3].col = COL_WHITE ;
 	}
+#ifdef CVS1
+	if( sys_flag->Country != NLA_COUNTRY_JAPAN ){
+		config_mes[8].col = 0 ;
+		config_mes[9].col = 0 ;
+		if( Sys->cnt_2 == 7 ){
+			if( Psw[0].on & KEY_UP ) Sys->cnt_2 = 6 ;
+			if( ( Psw[0].on & KEY_DOWN ) || ( test_sw.on & TEST_SW_SERVICE ) ) Sys->cnt_2 = 9 ;
+		}
+		if( Sys->cnt_2 == 8 ){
+			if( Psw[0].on & KEY_UP ) Sys->cnt_2 = 6 ;
+			if( ( Psw[0].on & KEY_DOWN ) || ( test_sw.on & TEST_SW_SERVICE ) ) Sys->cnt_2 = 9 ;
+		}
+	}
+#else
 	if( Sys->cnt_2 == 8 ){
 		if( Psw[0].on & KEY_UP ) Sys->cnt_2 = 7 ;
 		if( ( Psw[0].on & KEY_DOWN ) || ( test_sw.on & TEST_SW_SERVICE ) ) Sys->cnt_2 = 9 ;
 	}
+#endif
 	if( set_work.event_flag ){
 		if( Sys->cnt_2 == 2 ){
 			if( Psw[0].on & KEY_UP ) Sys->cnt_2 = 1 ;
 			if( ( Psw[0].on & KEY_DOWN ) || ( test_sw.on & TEST_SW_SERVICE ) ) Sys->cnt_2 = 3 ;
 		}
 	}
+#ifdef CVS1
+	if( sys_flag->Country != NLA_COUNTRY_KOREA ){
+		config_mes[4].col = 0 ;
+		if( Sys->cnt_2 == 3 ){
+			if( Psw[0].on & KEY_UP ){
+				if( set_work.event_flag ) Sys->cnt_2 = 1 ;
+				else Sys->cnt_2 = 2 ;
+			}
+			if( ( Psw[0].on & KEY_DOWN ) || ( test_sw.on & TEST_SW_SERVICE ) ) Sys->cnt_2 = 4 ;
+		}
+	}
+#else
 	config_mes[4].col = 0 ;
 	if( Sys->cnt_2 == 3 ){
 		if( Psw[0].on & KEY_UP ){
@@ -948,14 +1200,19 @@ static void game_config( void )
 		}
 		if( ( Psw[0].on & KEY_DOWN ) || ( test_sw.on & TEST_SW_SERVICE ) ) Sys->cnt_2 = 4 ;
 	}
+#endif
 	if( save_exit() ) return ;
 	sound_mode_set() ;
 	demo_sound_set() ;
 	continue_set() ;
+	CVS( if( sys_flag->Country == NLA_COUNTRY_KOREA ) voice_type_set() ; )
 	difficulty_set() ;
 	damage_level_set() ;
 	timer_speed_set() ;
-	if( !sys_flag->Country ) vm_kit_set() ;
+	if( !sys_flag->Country ){
+		vm_kit_set() ;
+		CVS( vm_write_set() ; )
+	}
 	game_speed_set() ;
 	event_set() ;
 	join_in_set() ;
@@ -1016,77 +1273,179 @@ static void sys_set_write( SYS_SET *set )
 	SYS_SET_COPY( &sys_set, set )
 }
 
-TEST_MES menu_mes[] = {
-	{ 13, 2, COL_WHITE, "GAME TEST MODE" },
-	{ 15, 6, COL_WHITE, "INPUT TEST" },
-	{ 15, 8, COL_WHITE, "GAME DATA" },
-	{ 15, 10, COL_WHITE, "GAME CONFIGURATION" },
-	{ 15, 12, COL_WHITE, "EXIT" },
-	{ -1 },
-} ;
+#ifdef CVS1
+/*==============================================================*/
+/*			The password's page and the letters entered			*/
+/*==============================================================*/
+static void pass_disp( void )
+{
+	int i ;
 
-TEST_MES input_mes[] = {
-	{ 10, 2, COL_WHITE, "I N P U T   T E S T" },
-	{ -1 },
-} ;
+	mes_disp( pass_mes ) ;
+	for( i = 0 ; i < Sys->r_no_3 ; i ++ ){
+		nlLocate( i + 15, 10 ) ;
+		nlPrintf( "%c", pass_buf[i] ) ;
+	}
+}
 
-TEST_MES data_mes[] = {
-	{ 11, 2, COL_WHITE, "G A M E   D A T A" },
-	{ 11, 4, COL_WHITE, "- ACCUMULATAED DATA -" },
-	{ 11, 6, COL_WHITE, "COIN COUNTER" },
-	{ 11, 7, COL_WHITE, "SERVICE COUNTER" },
-	{ 11, 8, COL_WHITE, "FREEPLAY COUNTER" },
-	{ 11, 11, COL_WHITE, "- RESETABLE DATA -" },
-	{ 11, 13, COL_WHITE, "COIN COUNTER" },
-	{ 11, 14, COL_WHITE, "SERVICE COUNTER" },
-	{ 11, 15, COL_WHITE, "FREEPLAY COUNTER" },
-	{ 10, 17, COL_WHITE, "RESETABLE DATA CLEAR" },
-	{ 19, 19, COL_WHITE, "YES" },
-	{ 19, 20, COL_WHITE, "NO" },
-	{ 8, 23, COL_WHITE, "SELECT WITH 1P UP or DOWN" },
-	{ 8, 24, COL_WHITE, "     AND PRESS SHOT1" },
-	{ 8, 26, COL_WHITE, "EXIT  = 1P START & SHOT1" },
-	{ -1 },
-} ;
+/*==============================================================*/
+/*			PASSWORD: eight letters, picked with the lever;		*/
+/*			each password opens more of the hidden characters	*/
+/*==============================================================*/
+static void password( void )
+{
+	unsigned int i ;
+	SYS_SET *set = &set_work ;
+	SYS_SET *now = &sys_set ;
 
-TEST_MES config_mes[] = {
-	{ 11, 2, COL_WHITE, "GAME CONFIGRATION" },
-	{ 4, 5, COL_WHITE, "SOUND MODE" },
-	{ 4, 6, COL_WHITE, "DEMO SOUND HALF" },
-	{ 4, 7, COL_WHITE, "CONTINUE" },
-	{ 4, 8, COL_WHITE, " " },	/* VOICE TYPE, left out */
-	{ 4, 9, COL_WHITE, "DIFFICULTY" },
-	{ 4, 10, COL_WHITE, "DAMAGE LEVEL" },
-	{ 4, 11, COL_WHITE, "TIMER SPEED" },
-	{ 4, 12, COL_WHITE, "VM-KIT TYPE" },
-	{ 4, 13, COL_WHITE, " " },	/* VM WRITE, left out */
-	{ 4, 14, COL_WHITE, "GAME SPEED" },
-	{ 4, 15, COL_WHITE, "EVENT" },
-	{ 4, 16, COL_WHITE, "JOIN-IN" },
-	{ 4, 18, COL_WHITE, "DEFAULT" },
-	{ 4, 19, COL_WHITE, "SAVE & EXIT" },
-	{ -1 },
-} ;
+	switch( Sys->r_no_2 ){
+	case 0 :
+		Sys->r_no_2 ++ ;
+		Sys->r_no_3 = 0 ;
+		Sys->cnt_2 = 0 ;
+		Sys->cnt_3 = 0 ;
+		for( i = 0 ; i < sizeof( pass_buf ) ; i ++ ) pass_buf[i] = 0 ;
+	case 1 :
+		pass_disp() ;
+		if( ( ( Psw[0].new & KEY_START ) && ( Psw[0].on & KEY_LP ) )
+		 || ( ( test_sw.new & TEST_SW_SERVICE ) && ( test_sw.on & TEST_SW_TEST ) ) ){
+			Sys->r_no_1 = 0 ;
+			Sys->r_no_2 = 0 ;
+			break ;
+		}
+		if( Psw[0].on & KEY_LEFT ){
+			Sys->cnt_3 -- ;
+			if( Sys->cnt_3 < 0 ) Sys->cnt_3 = PASS_CHR - 1 ;
+		}
+		if( Psw[0].on & KEY_RIGHT ){
+			Sys->cnt_3 ++ ;
+			if( Sys->cnt_3 > PASS_CHR - 1 ) Sys->cnt_3 = 0 ;
+		}
+		if( test_sw.on & TEST_SW_SERVICE ){
+			Sys->cnt_3 ++ ;
+			if( Sys->cnt_3 > PASS_CHR - 1 ) Sys->cnt_3 = 0 ;
+		}
+		if( Sys->cnt_2 ++ & 0x20 ){
+			nlLocate( Sys->r_no_3 + 15, 10 ) ;
+			nlPrintf( "%c", pass_chr[Sys->cnt_3] ) ;
+		}
+		if( ( Psw[0].on & KEY_LP ) || ( test_sw.on & TEST_SW_TEST ) ){
+			pass_buf[Sys->r_no_3] = pass_chr[Sys->cnt_3] ;
+			Sys->r_no_3 ++ ;
+			Sys->cnt_3 = 0 ;
+			if( Sys->r_no_3 >= PASS_LEN ){
+				Sys->r_no_2 ++ ;
+				Sys->cnt_2 = 180 ;
+				for( i = 0 ; i < PASS_MAX ; i ++ ){
+					if( !strcmp( pass_tbl[i], pass_buf ) ) set->open_lv = i ;
+				}
+			}
+		}
+		break ;
+	case 2 :
+		pass_disp() ;
+		nlLocate( 13, 13 ) ;
+		nlPrintf( "PASSWORD" ) ;
+		nlLocate( 23, 13 ) ;
+		if( set->open_lv == now->open_lv ) nlPrintf( "NG" ) ;
+		else nlPrintf( "OK" ) ;
+		if( !-- Sys->cnt_2 ) Sys->r_no_2 ++ ;
+		break ;
+	case 3 :
+		if( set->open_lv == now->open_lv ){
+			Sys->r_no_1 = 0 ;
+			Sys->r_no_2 = 0 ;
+			Sys->r_no_3 = 0 ;
+			Sys->cnt_2 = 0 ;
+			Sys->cnt_3 = 0 ;
+			break ;
+		}
+		/* saved as SAVE & EXIT saves */
+		Sys->r_no_2 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->cnt_2 = CONFIG_EXIT ;
+		Sys->cnt_3 = 0 ;
+		Psw[0].on = KEY_LP ;
+		set_change = 0 ;
+		save_exit() ;
+		if( set->open_lv == 0 ){
+			book.play_time = 0 ;
+			book_save = 1 ;
+		}
+		break ;
+	}
+}
 
-/* the keys' lines: of a setting, of SAVE & EXIT, of DEFAULT, of the menu's tests and of its EXIT */
-TEST_MES help_mes[] = {
-	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
-	{ 4, 26, COL_WHITE, "MODIFY SETTING = 1P LEFT or RIGHT" },
-	{ 4, 27, COL_WHITE, "               = 1P SHOT1 or SHOT2" },
-	{ -1 },
-	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
-	{ 4, 26, COL_WHITE, "RETURN TO GAME TEST MODE" },
-	{ 4, 27, COL_WHITE, "               = 1P SHOT1" },
-	{ -1 },
-	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
-	{ 4, 26, COL_WHITE, "RESET          = 1P SHOT1 & SHOT2" },
-	{ -1 },
-	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
-	{ 4, 26, COL_WHITE, "START          = 1P SHOT1" },
-	{ -1 },
-	{ 4, 25, COL_WHITE, "SELECT OPTION  = 1P UP or DOWN" },
-	{ 4, 26, COL_WHITE, "RETURN TO SYSTEM MODE" },
-	{ 4, 27, COL_WHITE, "               = SHOT1" },
-	{ -1 },
-} ;
+/*==============================================================*/
+/*			The ROM board test's page: each pair's sums, and	*/
+/*			whether they are right								*/
+/*==============================================================*/
+static void rom_disp( void )
+{
+	const ROM_SUM *sum = rom_sum_tbl ;
+	int i ;
 
+	mes_disp( rom_mes ) ;
+	for( i = 0 ; i < ROM_MAX ; i ++ ){
+		if( rom_ck_flag[i] ){
+			nlLocate( 28, i + 6 ) ;
+			nlPrintf( "%04X %04X", rom_sum_byte[i], rom_sum_word[i] ) ;
+			nlLocate( 21, i + 6 ) ;
+			if( rom_sum_byte[i] == sum[i].bytes && rom_sum_word[i] == sum[i].words ) nlPrintf( "GOOD" ) ;
+			else nlPrintf( "BAD" ) ;
+		}
+	}
+}
+
+/*==============================================================*/
+/*			ROM BOARD TEST: read each pair of chips and add		*/
+/*			it up												*/
+/*==============================================================*/
+static void rom_board_test( void )
+{
+	int i, j, n ;
+	Uint32 adrs ;
+	Uint8 *byte ;
+	Uint16 *word ;
+
+	switch( Sys->r_no_2 ){
+	case 0 :
+		Sys->r_no_2 ++ ;
+		for( i = 0 ; i < ROM_MAX ; i ++ ) rom_ck_flag[i] = 0 ;
+		mes_disp( rom_mes ) ;
+		nlWaitVSync() ;
+		i = 2000000 ;
+		while( i -- ) ;
+	case 1 :
+		Sys->r_no_2 ++ ;
+		i = 0 ;
+		adrs = 0x800000 ;
+		for( n = ROM_MAX ; n > 0 ; n -- ){
+			cache_inv( ( void * )ROM_BUFF, ROM_SIZE ) ;
+			nlaReadROMDMA( adrs, ( char * )ROM_BUFF, ROM_SIZE, 0 ) ;
+			cache_purge( ( void * )ROM_BUFF, ROM_SIZE ) ;
+			rom_sum_byte[i] = 0 ;
+			rom_sum_word[i] = 0 ;
+			byte = ( Uint8 * )ROM_BUFF ;
+			word = ( Uint16 * )ROM_BUFF ;
+			for( j = 0 ; j < 0x800000 ; j ++ ){
+				rom_sum_byte[i] += *byte ++ ;
+				rom_sum_byte[i] += *byte ++ ;
+				rom_sum_word[i] += *word ++ ;
+			}
+			rom_ck_flag[i] = 1 ;
+			adrs = adrs + ROM_SIZE ;
+			i ++ ;
+			rom_disp() ;
+			nlWaitVSync() ;
+			j = 2000000 ;
+			while( j -- ) ;
+		}
+		break ;
+	case 2 :
+		rom_disp() ;
+		exit_ck() ;
+		break ;
+	}
+}
+#endif

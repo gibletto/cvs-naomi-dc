@@ -112,7 +112,7 @@ static void pshl0b_part_int( PLAYER_WORK *w )
 	} else {
 		w->tile.attr = 9 ;
 	}
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	no = pshl0b_part_size_tbl[w->type][w->atck_level] ;
 	lw->scale.x = pshl0b_part_scale[no][0] ;
 	lw->scale.y = pshl0b_part_scale[no][1] ;
@@ -137,7 +137,7 @@ static void pshl0b_part_mov( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		return ;
 	}
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->chr_dir = ew->chr_dir ;
 	if( w->chr_dir == 1 ){
 		w->tile.attr = 11 ;

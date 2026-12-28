@@ -72,9 +72,9 @@ PLAYER_WORK *pshl1f_02_set( PLAYER_WORK *sw, Uint8 type )
 		ew->master_add = w ;
 		ew->master_id = sw->master_id ;
 		ew->pl_no = sw->pl_no ;
-		ew->xyz.x.w.h = sw->xyz.x.w.h ;
-		ew->xyz.y.w.h = sw->xyz.y.w.h ;
-		ew->xyz.z.w.h = sw->xyz.z.w.h ;
+		PIX( ew->xyz.x ) = PIX( sw->xyz.x ) ;
+		PIX( ew->xyz.y ) = PIX( sw->xyz.y ) ;
+		PIX( ew->xyz.z ) = PIX( sw->xyz.z ) ;
 		ew->pl_type = sw->pl_type ;
 		ew->be_flag = 1 ;
 		ew->trans_type = 4 ;
@@ -132,7 +132,7 @@ static void pshl1f_02_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pshl1f_00_int( PLAYER_WORK *ew )
 {
-	static const Sint32 pshl1f_00_spd_tbl[2] = { 0x30000, 0x50000 } ;
+	static const SPEED pshl1f_00_spd_tbl[2] = { SPD( 3 ), SPD( 5 ) } ;
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -154,10 +154,10 @@ static void pshl1f_00_int( PLAYER_WORK *ew )
 	ew->rate_y = 0 ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 48 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 48 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 48 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 48 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -182,7 +182,7 @@ static void pshl1f_00_int( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pshl1f_01_int( PLAYER_WORK *ew )
 {
-	static const Sint32 spd_tbl[3] = { 0x30000, 0x30000, 0x30000 } ;
+	static const SPEED spd_tbl[3] = { SPD( 3 ), SPD( 3 ), SPD( 3 ) } ;
 	static const Sint16 time_tbl[3] = { 15, 30, 45 } ;
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -203,10 +203,10 @@ static void pshl1f_01_int( PLAYER_WORK *ew )
 	ew->rate_y = 0 ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 48 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 48 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 48 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 48 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -250,7 +250,7 @@ static void pshl1f_02_int( PLAYER_WORK *ew )
 	else shell_char_set( ew, ( Sint32 * )top, 6 ) ;
 	ew->rate_x = 0 ;
 	ew->rate_y = 0 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -288,7 +288,7 @@ static void pshl1f_00_mov( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/
@@ -311,7 +311,7 @@ static void pshl1f_01_mov( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/
@@ -457,8 +457,8 @@ static void pshl1f_02_die0( PLAYER_WORK *ew )
 			ew->routine_1 ++ ;
 			adr = ( Sint32 )w->pl_data.bin_tbl ;
 			tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->shot_tbl + w->pl_data.bin_tbl ) ;
-			ew->xyz.x.w.h = em->xyz.x.w.h ;
-			ew->xyz.z.w.h = em->xyz.z.w.h + 4 ;
+			PIX( ew->xyz.x ) = PIX( em->xyz.x ) ;
+			PIX( ew->xyz.z ) = PIX( em->xyz.z ) + 4 ;
 			ew->obj_prio = 31 ;
 			shell_char_set( ew, tbl, 5 ) ;
 		}
@@ -488,7 +488,7 @@ static void pshl1f_02_die1( PLAYER_WORK *ew )
 	}
 	else {
 		shell_char_move( ew ) ;
-		ew->xyz.x.w.h = em->xyz.x.w.h ;
+		PIX( ew->xyz.x ) = PIX( em->xyz.x ) ;
 	}
 }
 

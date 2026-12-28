@@ -147,11 +147,11 @@ static void ef1e_int( PLAYER_WORK *w )
 	lw->anm = &lw->tbl->anm[w->id] ;
 	lw->cel = &ef1e_cel_tbl[0][w->id] ;
 	w->chr_dir = mw->chr_dir ;
-	lw->pos.x = ( w->chr_dir == 0 ) ? mw->xyz.x.w.h + lw->tbl->x : mw->xyz.x.w.h - lw->tbl->x ;
+	lw->pos.x = ( w->chr_dir == 0 ) ? PIX( mw->xyz.x ) + lw->tbl->x : PIX( mw->xyz.x ) - lw->tbl->x ;
 	w->tile.ang = ( w->chr_dir == 0 ) ? lw->tbl->ang : ( Uint16 )-lw->tbl->ang ;
-	lw->pos.y = mw->xyz.y.w.h + lw->tbl->y ;
-	w->xyz.x.w.h = lw->pos.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	lw->pos.y = PIX( mw->xyz.y ) + lw->tbl->y ;
+	PIX( w->xyz.x ) = lw->pos.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	lw->scale.x = lw->anm->key[w->routine_1].scale_x ;
 	lw->scale.y = lw->anm->key[w->routine_1].scale_y ;
 	w->tile.attr = lw->anm->attr ;
@@ -224,12 +224,12 @@ static void ef1e_pos( PLAYER_WORK *w )
 	mw = w->master_add ;
 	w->chr_dir = mw->chr_dir ;
 	if( w->id == 0 ){
-		w->xyz.x.w.h = ( w->chr_dir == 0 ) ? mw->xyz.x.w.h + lw->tbl->x : mw->xyz.x.w.h - lw->tbl->x ;
-		w->xyz.y.w.h = mw->xyz.y.w.h + lw->tbl->y ;
+		PIX( w->xyz.x ) = ( w->chr_dir == 0 ) ? PIX( mw->xyz.x ) + lw->tbl->x : PIX( mw->xyz.x ) - lw->tbl->x ;
+		PIX( w->xyz.y ) = PIX( mw->xyz.y ) + lw->tbl->y ;
 	}
 	else {
-		w->xyz.x.w.h = lw->pos.x ;
-		w->xyz.y.w.h = lw->pos.y ;
+		PIX( w->xyz.x ) = lw->pos.x ;
+		PIX( w->xyz.y ) = lw->pos.y ;
 	}
 	old = &lw->anm->key[w->routine_1 - 1] ;
 	now = &lw->anm->key[w->routine_1] ;

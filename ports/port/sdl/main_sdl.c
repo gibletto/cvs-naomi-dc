@@ -1923,9 +1923,10 @@ void sdl_progress(const char* text, uint32_t done, uint32_t total) {
     screen_show();
 }
 
-/* one of two boxes: 0 or 1, or -1 for back */
-static int choose(const char* text, const char* const name[2], const char* const note[2], const char* hint) {
-    enum { BOX_W = 240, BOX_H = 64, GAP = 32, BOX_X = (RD_WIDTH - 2 * BOX_W - GAP) / 2 };
+/* one of up to six boxes, two to a row: its number, or -1 for back */
+static int choose(const char* text, const char* const* name, const char* const* note, int n, const char* hint) {
+    enum { BOX_W = 240, BOX_H = 64, GAP = 32, ROW_H = BOX_H + 20, BOX_X = (RD_WIDTH - 2 * BOX_W - GAP) / 2 };
+    int rows = (n + 1) / 2;
     int chosen = 0;
     if (!screen_window()) {
         host_log("%s\nno window: %s", text, SDL_GetError());
@@ -1934,12 +1935,12 @@ static int choose(const char* text, const char* const name[2], const char* const
     SDL_SetWindowTitle(window, "Capcom vs. SNK Pro");
     for (;;) {
         SDL_Event e;
-        int i, y = screen_back(text, 100), box_y = y + 18;
-        for (i = 0; i < 2; i++) {
-            int x = BOX_X + i * (BOX_W + GAP), on = i == chosen;
-            front_box(screen_plot, NULL, x, box_y, BOX_W, BOX_H, 0, on ? FRONT_YELLOW : 0x484058, 3);
-            screen_text(x + 24, box_y + 10, name[i], on ? FRONT_YELLOW : 0x8088A0);
-            screen_text(x + 24, box_y + 36, note[i], on ? 0xFFFFFF : 0x8088A0);
+        int i, y = screen_back(text, 16 + ROW_H * rows), box_y = y + 18;
+        for (i = 0; i < n; i++) {
+            int x = BOX_X + (i & 1) * (BOX_W + GAP), by = box_y + (i >> 1) * ROW_H, on = i == chosen;
+            front_box(screen_plot, NULL, x, by, BOX_W, BOX_H, 0, on ? FRONT_YELLOW : 0x484058, 3);
+            screen_text(x + 24, by + 10, name[i], on ? FRONT_YELLOW : 0x8088A0);
+            screen_text(x + 24, by + 36, note[i], on ? 0xFFFFFF : 0x8088A0);
         }
         screen_hint(hint);
         screen_show();
@@ -1949,12 +1950,13 @@ static int choose(const char* text, const char* const name[2], const char* const
         }
         while (SDL_PollEvent(&e)) {
             int mx = -1, my = -1, nav = screen_nav(&e, &mx, &my), at = -1;
-            for (i = 0; i < 2; i++) {
-                int x = BOX_X + i * (BOX_W + GAP);
-                at = mx >= x && mx < x + BOX_W && my >= box_y && my < box_y + BOX_H ? i : at;
+            for (i = 0; i < n; i++) {
+                int x = BOX_X + (i & 1) * (BOX_W + GAP), by = box_y + (i >> 1) * ROW_H;
+                at = mx >= x && mx < x + BOX_W && my >= by && my < by + BOX_H ? i : at;
             }
             if (nav == NAV_LEFT || nav == NAV_RIGHT) {
-                chosen = nav == NAV_LEFT ? 0 : 1;
+                int to = chosen + (nav == NAV_LEFT ? -1 : 1);
+                chosen = to >= 0 && to < n ? to : chosen;
             } else if (nav == NAV_POINT && at >= 0) {
                 chosen = at;
             } else if (nav == NAV_OK || (nav == NAV_CLICK && at >= 0)) {
@@ -1966,11 +1968,9 @@ static int choose(const char* text, const char* const name[2], const char* const
     }
 }
 
-/* both versions found: which to play, 0 the arcade, 1 the Dreamcast, -1 to quit (start.c) */
-int sdl_ask(const char* text) {
-    static const char* const name[2] = { "ARCADE", "DREAMCAST" };
-    static const char* const note[2] = { "NAOMI", "Japanese disc" };
-    return choose(text, name, note, "A or ENTER: PLAY      B or ESC: QUIT");
+/* several versions found: which to play, by its place in the list, -1 to quit (start.c) */
+int sdl_ask(const char* text, const char* const* name, const char* const* note, int n) {
+    return choose(text, name, note, n, "A or ENTER: PLAY      B or ESC: QUIT");
 }
 
 /* why the game stops, in the window until a key, a button or a click; with no window, only on stderr. A test run,
@@ -2077,13 +2077,13 @@ static void game_stop(void) {
     host_restart();
 }
 
-/* and started again, or the other version; 0 when it couldn't, the player told */
-static int game_again(int switching) {
+/* and started again, as the version picked when one was; 0 when it couldn't, the player told */
+static int game_again(void) {
     int netplay = 0;
 #ifdef CVSPRO_NETPLAY
     netplay = net_play();
 #endif
-    if (switching ? !switch_game() : !start_game()) {
+    if (!start_game()) {
         not_started();
         return 0;
     }
@@ -2112,7 +2112,7 @@ static int session_end(void) {
     lobby = net_end();
     net_ui = 0, net_debt = 0, pace_slow = 0;
     game_stop();
-    if (!game_again(0)) {
+    if (!game_again()) {
         return 0;
     }
     if (lobby) {
@@ -2130,7 +2130,7 @@ static int session_begin(void) {
     game_stop();
     net_ui = 1;
     if (net_begin(window)) {
-        return game_again(0);
+        return game_again();
     }
     return !net_quit_asked() && session_end();
 }
@@ -2267,7 +2267,7 @@ int main(int argc, char** argv) {
         net_end();
         net_ui = 0;
         game_stop();
-        if (!game_again(0)) {
+        if (!game_again()) {
             return 1;
         }
     } else
@@ -2386,18 +2386,21 @@ int main(int argc, char** argv) {
             read_input();
         }
         input_kept = 0;
+        restart_req |= game_waiting() && !netting();    /* one picked in a menu, now closed */
         if (switch_req || restart_req) {
-            int switching = switch_req;
-            switch_req = restart_req = 0;
-            if (switching) {
-                layers_stop();      /* switch_game stops the rest, when there is another version */
+            if (switch_req) {
+                game_choose(game_next(game_offer(), 1));
+            }
+            if (switch_req && !game_waiting()) {
+                host_log("no other version's data to switch to");
             } else {
                 game_stop();
+                if (!game_again()) {
+                    quit = 1;
+                    continue;
+                }
             }
-            if (!game_again(switching)) {
-                quit = 1;
-                continue;
-            }
+            switch_req = restart_req = 0;
         }
 #ifdef CVSPRO_NETPLAY
         if (net_on()) {

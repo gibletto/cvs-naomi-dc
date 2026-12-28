@@ -76,7 +76,7 @@ static void st07_10_move( PLAYER_WORK *w )
 
 	if( sw->step == 17 ){
 		st07_10_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( w->type0 > sw->step ) return ;
 	if( w->id == 0 ){

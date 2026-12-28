@@ -61,7 +61,7 @@ void ef_hit_set( PLAYER_WORK *w )
 /****************************************************************/
 /*			A small hit's flash, x and y from the fighter		*/
 /****************************************************************/
-void ef_phit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void ef_phit_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y )
 {
 	PLAYER_WORK *ew ;
 	EF_HIT_LOCAL *lw ;
@@ -73,14 +73,14 @@ void ef_phit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 	ew->pl_type = w->pl_type ;
 	ew->trans_type = 1 ;
 	lw->size = 1.0f ;
-	if( w->chr_dir == 0 ) lw->x = w->xyz.x.w.h + x ;
-	else lw->x = w->xyz.x.w.h - x ;
-	lw->y = w->xyz.y.w.h + y ;
+	if( w->chr_dir == 0 ) lw->x = PIX( w->xyz.x ) + x ;
+	else lw->x = PIX( w->xyz.x ) - x ;
+	lw->y = PIX( w->xyz.y ) + y ;
 	ew->obj_prio = 0 ;
 }
 
 /* the same, scaled */
-void ef_phit_scale_set( PLAYER_WORK *w, Sint16 x, Sint16 y, Float scale )
+void ef_phit_scale_set( PLAYER_WORK *w, EF_OFS x, EF_OFS y, Float scale )
 {
 	PLAYER_WORK *ew ;
 	EF_HIT_LOCAL *lw ;
@@ -92,14 +92,14 @@ void ef_phit_scale_set( PLAYER_WORK *w, Sint16 x, Sint16 y, Float scale )
 	ew->pl_type = w->pl_type ;
 	ew->trans_type = 1 ;
 	lw->size = scale ;
-	if( w->chr_dir == 0 ) lw->x = w->xyz.x.w.h + x ;
-	else lw->x = w->xyz.x.w.h - x ;
-	lw->y = w->xyz.y.w.h + y ;
+	if( w->chr_dir == 0 ) lw->x = PIX( w->xyz.x ) + x ;
+	else lw->x = PIX( w->xyz.x ) - x ;
+	lw->y = PIX( w->xyz.y ) + y ;
 	ew->obj_prio = 0 ;
 }
 
 /* the same */
-void ef_phit_set2( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void ef_phit_set2( PLAYER_WORK *w, EF_OFS x, EF_OFS y )
 {
 	ef_phit_set( w, x, y ) ;
 }
@@ -130,8 +130,8 @@ static void ef_hit_int( PLAYER_WORK *w )
 	w->dst_mode = 1 ;
 	lw->anm = &ef_hit_anm ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = lw->scale.y = lw->size * 2.5f ;
 	w->tile.listType = -1 ;
 	w->tile.attr = 10 ;
@@ -152,8 +152,8 @@ static void ef_hit_mov( PLAYER_WORK *w )
 		w->disp_flag = 0 ;
 		return ;
 	}
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	if( w->cg_ctr < 4 ) lw->scale.x = lw->scale.y = lw->size * 2.0833333f ;
 	else lw->scale.x = lw->scale.y = lw->size * 1.6666666f ;
 	if( part_anm_move( w, lw->anm, &lw->scale ) == -1 ){

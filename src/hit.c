@@ -32,7 +32,7 @@ Sint8 auto_guard[2] ;
 Sint16 guard_adj ;
 
 /* the steps the attacker and the fighter hit stop for, by the attack's hs_kind: hit, then guarded */
-Uint8 hs_timer_tbl[34][2][2] = {
+CVS( const ) Uint8 hs_timer_tbl[34][2][2] = {
 	{ { 0, 0 }, { 0, 0 } },
 	{ { 1, 1 }, { 1, 1 } },
 	{ { 2, 2 }, { 2, 2 } },
@@ -122,17 +122,21 @@ static int hit_range_ck( PLAYER_WORK *at_w, PLAYER_WORK *dm_w, HIT_BOX *atck, HI
 static void damage_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
 static void grd_special( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
 static int grd_enable_ck( PLAYER_WORK *dm_w, HIT_DATA *at_tbl ) ;
+#ifndef CVS1
 static Uint8 blocking_ok_ck( PLAYER_WORK *w, HIT_DATA *hd ) ;
+#endif
 static void total_calc( PLAYER_WORK *dm_w, HIT_DATA *atck_ad ) ;
-static void calc_die_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
+static void calc_die_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w HIT_ARG( at_tbl ) ) ;
 static void pshl_vs_sub( PLAYER_WORK *w1, PLAYER_WORK *w2 ) ;
 static void pshl_damage( PLAYER_WORK *w ) ;
 static void pshl_pl_hit( PLAYER_WORK *w, PLAYER_WORK *em ) ;
 static void oshi_check( PLAYER_WORK *w1, PLAYER_WORK *w2 ) ;
-static void kabe_oshi_set( PLAYER_WORK *w1, PLAYER_WORK *w2, Sint16 len ) ;
-static void oshi_set( PLAYER_WORK *w1, PLAYER_WORK *w2, Sint16 len, Uint8 dir ) ;
+static void kabe_oshi_set( PLAYER_WORK *w1, PLAYER_WORK *w2, SDOT len ) ;
+static void oshi_set( PLAYER_WORK *w1, PLAYER_WORK *w2, SDOT len, Uint8 dir ) ;
 static int hit_range_ck2( PLAYER_WORK *at_w, PLAYER_WORK *dm_w, HIT_BOX *range1, HIT_BOX *range2 ) ;
+#ifndef CVS1
 static void blocking_set( PLAYER_WORK *w, PLAYER_WORK *at_w, Uint8 block_kind ) ;
+#endif
 static void hs_timer_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
 static void shl_slow_ck( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
 static void hit_mark_set( PLAYER_WORK *w ) ;
@@ -141,35 +145,35 @@ static void hit_mark_body( PLAYER_WORK *w ) ;
 static void hit_mark_foot( PLAYER_WORK *w ) ;
 static void hit_mark_sub( PLAYER_WORK *w ) ;
 static void hit_flag_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
-static void dm_set_nml( PLAYER_WORK *w ) ;
-static void dm_set_head0( PLAYER_WORK *w ) ;
-static void dm_set_head1( PLAYER_WORK *w ) ;
-static void dm_set_head2( PLAYER_WORK *w ) ;
-static void dm_set_body0( PLAYER_WORK *w ) ;
-static void dm_set_body1( PLAYER_WORK *w ) ;
-static void dm_set_body2( PLAYER_WORK *w ) ;
-static void dm_set_sit0( PLAYER_WORK *w ) ;
-static void dm_set_sit1( PLAYER_WORK *w ) ;
-static void dm_set_sit2( PLAYER_WORK *w ) ;
-static void dm_set_tobi( PLAYER_WORK *w ) ;
-static void dm_set_down( PLAYER_WORK *w ) ;
-static void dm_set_vec( PLAYER_WORK *w ) ;
-static void dm_set_ashi( PLAYER_WORK *w ) ;
-static void dm_set_hbokki( PLAYER_WORK *w ) ;
-static void dm_set_bbokki( PLAYER_WORK *w ) ;
-static void dm_set_kihon( PLAYER_WORK *w ) ;
-static void dm_set_poison( PLAYER_WORK *w ) ;
-static void dm_set_guru( PLAYER_WORK *w ) ;
-static void dm_set_dkihon( PLAYER_WORK *w ) ;
-static void dm_set_fdown( PLAYER_WORK *w ) ;
-static void dm_set_pdown( PLAYER_WORK *w ) ;
-static void dm_set_edown( PLAYER_WORK *w ) ;
-static void dm_set_poidown( PLAYER_WORK *w ) ;
-static void dm_set_die( PLAYER_WORK *w ) ;
-static void dm_set_sleep( PLAYER_WORK *w ) ;
-static void dm_set_ne( PLAYER_WORK *w ) ;
-static void dm_set_kuzure( PLAYER_WORK *w ) ;
-static void dm_set_ranbu( PLAYER_WORK *w ) ;
+static void dm_set_nml( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_head0( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_head1( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_head2( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_body0( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_body1( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_body2( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_sit0( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_sit1( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_sit2( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_tobi( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_down( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_vec( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_ashi( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_hbokki( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_bbokki( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_kihon( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_poison( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_guru( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_dkihon( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_fdown( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_pdown( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_edown( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_poidown( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_die( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_sleep( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_ne( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_kuzure( PLAYER_WORK *w HIT_ARG( hd ) ) ;
+static void dm_set_ranbu( PLAYER_WORK *w HIT_ARG( hd ) ) ;
 static void piyo_calc( PLAYER_WORK *w ) ;
 
 /****************************************************************/
@@ -244,14 +248,14 @@ void pl_ck_sub( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 			at_w->atari_ok_bit += 1 ;
 			dm_w->head_x0 = dm_w->hit_mark_x0 ;
 			dm_w->head_x1 = dm_w->hit_mark_x1 ;
-			d0 = dm_w->hit_mark_x0 - dm_w->hit_mark_x1 ;
+			VER( d0 = dm_w->hit_mark_x0 - dm_w->hit_mark_x1, d0 = dm_w->hit_mark_x0 ; d0 -= dm_w->hit_mark_x1 ) ;
 			if( d0 < 0 ) d0 = -d0 ;
 			dm_w->head_dist = d0 ;
 			dm_w->head_y0 = dm_w->hit_mark_y0 ;
 			dm_w->head_y1 = dm_w->hit_mark_y1 ;
-			d0 = dm_w->hit_mark_y0 - dm_w->hit_mark_y1 ;
+			VER( d0 = dm_w->hit_mark_y0 - dm_w->hit_mark_y1, d0 = dm_w->hit_mark_y0 ; d0 -= dm_w->hit_mark_y1 ) ;
 			if( d0 < 0 ) d0 = -d0 ;
-			dm_w->head_dist = d0 + dm_w->head_dist ;
+			VER( dm_w->head_dist = d0 + dm_w->head_dist, dm_w->head_dist += d0 ) ;
 		}
 	}
 	if( dm_w->pat_tbl_ptr->body ){
@@ -259,14 +263,14 @@ void pl_ck_sub( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 			at_w->atari_ok_bit += 2 ;
 			dm_w->body_x0 = dm_w->hit_mark_x0 ;
 			dm_w->body_x1 = dm_w->hit_mark_x1 ;
-			d0 = dm_w->hit_mark_x0 - dm_w->hit_mark_x1 ;
+			VER( d0 = dm_w->hit_mark_x0 - dm_w->hit_mark_x1, d0 = dm_w->hit_mark_x0 ; d0 -= dm_w->hit_mark_x1 ) ;
 			if( d0 < 0 ) d0 = -d0 ;
 			dm_w->body_dist = d0 ;
 			dm_w->body_y0 = dm_w->hit_mark_y0 ;
 			dm_w->body_y1 = dm_w->hit_mark_y1 ;
-			d0 = dm_w->hit_mark_y0 - dm_w->hit_mark_y1 ;
+			VER( d0 = dm_w->hit_mark_y0 - dm_w->hit_mark_y1, d0 = dm_w->hit_mark_y0 ; d0 -= dm_w->hit_mark_y1 ) ;
 			if( d0 < 0 ) d0 = -d0 ;
-			dm_w->body_dist = d0 + dm_w->body_dist ;
+			VER( dm_w->body_dist = d0 + dm_w->body_dist, dm_w->body_dist += d0 ) ;
 		}
 	}
 	if( dm_w->pat_tbl_ptr->foot ){
@@ -274,14 +278,14 @@ void pl_ck_sub( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 			at_w->atari_ok_bit += 4 ;
 			dm_w->foot_x0 = dm_w->hit_mark_x0 ;
 			dm_w->foot_x1 = dm_w->hit_mark_x1 ;
-			d0 = dm_w->hit_mark_x0 - dm_w->hit_mark_x1 ;
+			VER( d0 = dm_w->hit_mark_x0 - dm_w->hit_mark_x1, d0 = dm_w->hit_mark_x0 ; d0 -= dm_w->hit_mark_x1 ) ;
 			if( d0 < 0 ) d0 = -d0 ;
 			dm_w->foot_dist = d0 ;
 			dm_w->foot_y0 = dm_w->hit_mark_y0 ;
 			dm_w->foot_y1 = dm_w->hit_mark_y1 ;
-			d0 = dm_w->hit_mark_y0 - dm_w->hit_mark_y1 ;
+			VER( d0 = dm_w->hit_mark_y0 - dm_w->hit_mark_y1, d0 = dm_w->hit_mark_y0 ; d0 -= dm_w->hit_mark_y1 ) ;
 			if( d0 < 0 ) d0 = -d0 ;
-			dm_w->foot_dist = d0 + dm_w->foot_dist ;
+			VER( dm_w->foot_dist = d0 + dm_w->foot_dist, dm_w->foot_dist += d0 ) ;
 		}
 	}
 	if( at_w->atari_ok_bit ){
@@ -673,10 +677,11 @@ void dm_data_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 /*==============================================================*/
 void score_set( PLAYER_WORK *w )
 {
-	HIT_DATA *at_tbl = w->hit_adrs_buff ;
-	int pow = at_tbl->atck_pow & 0x7f ;
+	HIT_DATA *at_tbl PRO( = w->hit_adrs_buff ) ;
+	int pow PRO( = at_tbl->atck_pow & 0x7f ) ;
 
 	if( w->dam_type == -1 ) return ;
+	CVS( at_tbl = w->hit_adrs_buff ; pow = at_tbl->atck_pow & 0x7f ; )
 	if( pow > 31 ) pow = 31 ;
 	pl_score_calc( w->vs_player, hit_score_tbl[pow] ) ;
 }
@@ -754,10 +759,11 @@ static void hit_mark_sub( PLAYER_WORK *w )
 /*==============================================================*/
 static void shl_slow_ck( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 {
-	PLAYER_WORK *mw = at_w->master_add ;
+	PLAYER_WORK *mw PRO( = at_w->master_add ) ;
 
 	if( at_shl_ck( at_w ) == 1 ){
 		dm_w->shot_dm_flag = 1 ;
+		CVS( mw = at_w->master_add ; )
 		mw->shl_hit_flag = 1 ;
 		dm_w->shl_hit_flag = -1 ;
 		if( dm_w->dam_type == -1 ) return ;
@@ -768,17 +774,23 @@ static void shl_slow_ck( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 		Sys->slow_timer0 = 15 ;
 		Sys->slow_timer1 = 1 ;
 		Sys->slow_timer2 = 2 ;
+#ifdef CVS1_EU
+		if( Pal_flag ) Sys->slow_timer0 = 12 ;	/* as long at 50 Hz */
+#endif
 	}
 }
 
 /*==============================================================*/
 static void hit_flag_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 {
-	PLAYER_WORK *mw = at_w->master_add ;
+	PLAYER_WORK *mw PRO( = at_w->master_add ) ;
 
 	if( dm_w->dam_type == -1 ){
 		at_w->hit_flag = -1 ;
-		if( at_shl_ck( at_w ) == 1 ) mw->shl_hit_flag = -1 ;
+		if( at_shl_ck( at_w ) == 1 ){
+			CVS( mw = at_w->master_add ; )
+			mw->shl_hit_flag = VER( -1, 0xff ) ;
+		}
 	}
 }
 
@@ -848,7 +860,7 @@ void no_guard_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 		dm_set_vec, dm_set_vec, dm_set_vec
 	} ;
 	PLAYER_WORK *w = at_w ;
-	HIT_DATA *at_tbl = dm_w->hit_adrs_buff ;
+	HIT_DATA *at_tbl PRO( = dm_w->hit_adrs_buff ) ;
 
 	if( at_shl_ck( at_w ) == 1 ) w = at_w->master_add ;
 	if( !Sys->first_attack ) Sys->first_attack = dm_w->pl_no + 1 ;
@@ -856,8 +868,9 @@ void no_guard_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 	dm_w->pl_damage_flag = 1 ;
 	if( dm_w->pl_atck_flag != 0 && dm_w->frame_act->yoke_no >= 0 ) dm_w->counter_flag = 1 ;
 	piyo_calc( dm_w ) ;
+	CVS( at_tbl = dm_w->hit_adrs_buff ; )
 	if( dm_w->damage_new < 0 ){
-		dm_calc_die( dm_w ) ;
+		dm_calc_die( dm_w HIT( at_tbl ) ) ;
 		return ;
 	}
 	if( at_tbl->waz_kind == WAZA_SUPER ) Vib_req( dm_w->pl_id, 5 ) ;
@@ -870,9 +883,9 @@ void no_guard_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 /*==============================================================*/
 /*	The hit has beaten dm_w										*/
 /*==============================================================*/
-void dm_calc_die( PLAYER_WORK *dm_w )
+void dm_calc_die( PLAYER_WORK *dm_w HIT_ARG( hd ) )
 {
-	static void ( *dm_air_jmp[] )( PLAYER_WORK *w ) = {
+	static void ( *dm_air_jmp[] )( PLAYER_WORK *w HIT_ARG( hd ) ) = {
 		dm_set_die, dm_set_die, dm_set_die, dm_set_die, dm_set_die,
 		dm_set_die, dm_set_die, dm_set_die, dm_set_die, dm_set_die,
 		dm_set_die, dm_set_die, dm_set_die, dm_set_die, dm_set_die,
@@ -884,21 +897,21 @@ void dm_calc_die( PLAYER_WORK *dm_w )
 		dm_set_poidown, dm_set_poidown, dm_set_poidown, dm_set_vec, dm_set_vec,
 		dm_set_vec, dm_set_vec, dm_set_vec
 	} ;
-	HIT_DATA *hd = dm_w->hit_adrs_buff ;
+	HIT_OF( hd, dm_w )
 
 	Vib_req( dm_w->pl_id, 5 ) ;
 	if( dm_w->jump_flag == 0 && ( dm_w->guard_buff || hd->dmg_kind == 33 || hd->dmg_kind == 34 ) ){
 		dm_w->pl_stand_flag = 0 ;
 		dm_w->down_flag = 1 ;
 		dm_w->dam_type = 34 ;
-		dm_set_h_back( dm_w ) ;
+		dm_set_h_back( dm_w HIT( hd ) ) ;
 		pl_die2_sd( dm_w ) ;
 	} else {
 		dm_w->down_flag = 1 ;
 		dm_w->pl_damage_flag = 1 ;
 		dm_w->guard_break_flag = 0 ;
 		dm_w->dam_type = hd->dmg_kind ;
-		dm_air_jmp[hd->dmg_kind]( dm_w ) ;
+		dm_air_jmp[hd->dmg_kind]( dm_w HIT( hd ) ) ;
 		pl_die1_sd( dm_w ) ;
 	}
 }
@@ -906,168 +919,168 @@ void dm_calc_die( PLAYER_WORK *dm_w )
 /*==============================================================*/
 /*	The reactions, by the hit's dmg_kind						*/
 /*==============================================================*/
-static void dm_set_nml( PLAYER_WORK *w )
+static void dm_set_nml( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *hd = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 
 	if( w->head_dist < w->body_dist ){
-		if( hd->dmg_kind == 0 ) dm_set_head0( w ) ;
-		else if( hd->dmg_kind == 1 ) dm_set_head1( w ) ;
-		else dm_set_head2( w ) ;
+		if( hd->dmg_kind == 0 ) dm_set_head0( w HIT( hd ) ) ;
+		else if( hd->dmg_kind == 1 ) dm_set_head1( w HIT( hd ) ) ;
+		else dm_set_head2( w HIT( hd ) ) ;
 	} else {
-		if( hd->dmg_kind == 0 ) dm_set_body0( w ) ;
-		else if( hd->dmg_kind == 1 ) dm_set_body1( w ) ;
-		else dm_set_body2( w ) ;
+		if( hd->dmg_kind == 0 ) dm_set_body0( w HIT( hd ) ) ;
+		else if( hd->dmg_kind == 1 ) dm_set_body1( w HIT( hd ) ) ;
+		else dm_set_body2( w HIT( hd ) ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_set_head0( PLAYER_WORK *w )
+static void dm_set_head0( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 3 ;
-		dm_set_h_back( w ) ;
+		dm_set_h_back( w HIT( hd ) ) ;
 	} else {
-		dm_set_sit0( w ) ;
+		dm_set_sit0( w HIT( hd ) ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_set_head1( PLAYER_WORK *w )
+static void dm_set_head1( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 4 ;
-		dm_set_h_back( w ) ;
+		dm_set_h_back( w HIT( hd ) ) ;
 	} else {
-		dm_set_sit1( w ) ;
+		dm_set_sit1( w HIT( hd ) ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_set_head2( PLAYER_WORK *w )
+static void dm_set_head2( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 5 ;
-		dm_set_h_back( w ) ;
+		dm_set_h_back( w HIT( hd ) ) ;
 	} else {
-		dm_set_sit2( w ) ;
+		dm_set_sit2( w HIT( hd ) ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_set_body0( PLAYER_WORK *w )
+static void dm_set_body0( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 6 ;
-		dm_set_h_back( w ) ;
+		dm_set_h_back( w HIT( hd ) ) ;
 	} else {
-		dm_set_sit0( w ) ;
+		dm_set_sit0( w HIT( hd ) ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_set_body1( PLAYER_WORK *w )
+static void dm_set_body1( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 7 ;
-		dm_set_h_back( w ) ;
+		dm_set_h_back( w HIT( hd ) ) ;
 	} else {
-		dm_set_sit1( w ) ;
+		dm_set_sit1( w HIT( hd ) ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_set_body2( PLAYER_WORK *w )
+static void dm_set_body2( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 8 ;
-		dm_set_h_back( w ) ;
+		dm_set_h_back( w HIT( hd ) ) ;
 	} else {
-		dm_set_sit2( w ) ;
+		dm_set_sit2( w HIT( hd ) ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_set_sit0( PLAYER_WORK *w )
+static void dm_set_sit0( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->dam_type = 9 ;
-	dm_set_h_back( w ) ;
+	dm_set_h_back( w HIT( hd ) ) ;
 }
 
 /*==============================================================*/
-static void dm_set_sit1( PLAYER_WORK *w )
+static void dm_set_sit1( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->dam_type = 10 ;
-	dm_set_h_back( w ) ;
+	dm_set_h_back( w HIT( hd ) ) ;
 }
 
 /*==============================================================*/
-static void dm_set_sit2( PLAYER_WORK *w )
+static void dm_set_sit2( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->dam_type = 11 ;
-	dm_set_h_back( w ) ;
+	dm_set_h_back( w HIT( hd ) ) ;
 }
 
 /*==============================================================*/
-static void dm_set_tobi( PLAYER_WORK *w )
+static void dm_set_tobi( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *hd = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 
-	if( w->down_flag != 0 || w->pl_piyo_flag != 0 || hd->waz_kind != WAZA_NORMAL ) dm_set_down( w ) ;
+	if( w->down_flag != 0 || w->pl_piyo_flag != 0 || hd->waz_kind != WAZA_NORMAL ) dm_set_down( w HIT( hd ) ) ;
 	else w->dam_type = 12 ;
 }
 
 /*==============================================================*/
-static void dm_set_down( PLAYER_WORK *w )
+static void dm_set_down( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->down_flag = 1 ;
 	w->dam_type = 13 ;
 }
 
 /*==============================================================*/
-static void dm_set_vec( PLAYER_WORK *w )
+static void dm_set_vec( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *hd = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 
 	w->down_flag = 1 ;
 	w->dam_type = hd->dmg_kind ;
 }
 
 /*==============================================================*/
-static void dm_set_ashi( PLAYER_WORK *w )
+static void dm_set_ashi( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *hd = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 
 	w->down_flag = 1 ;
 	w->dam_type = hd->dmg_kind ;
 }
 
 /*==============================================================*/
-static void dm_set_hbokki( PLAYER_WORK *w )
+static void dm_set_hbokki( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->pl_stand_flag = 0 ;
 	w->dam_type = 5 ;
 }
 
 /*==============================================================*/
-static void dm_set_bbokki( PLAYER_WORK *w )
+static void dm_set_bbokki( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->pl_stand_flag = 0 ;
 	w->dam_type = 8 ;
 }
 
 /*==============================================================*/
-static void dm_set_kihon( PLAYER_WORK *w )
+static void dm_set_kihon( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *hd = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 
 	w->dam_type = hd->dmg_kind ;
 }
 
 /*==============================================================*/
-static void dm_set_poison( PLAYER_WORK *w )
+static void dm_set_poison( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *hd = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 
 	w->pl_stand_flag = 0 ;
 	w->poison_dm_flag = 1 ;
@@ -1076,85 +1089,87 @@ static void dm_set_poison( PLAYER_WORK *w )
 }
 
 /*==============================================================*/
-static void dm_set_guru( PLAYER_WORK *w )
+static void dm_set_guru( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	pl_spin_sd( w ) ;
-	dm_set_dkihon( w ) ;
+	dm_set_dkihon( w HIT( hd ) ) ;
 }
 
 /*==============================================================*/
-static void dm_set_dkihon( PLAYER_WORK *w )
+static void dm_set_dkihon( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *at_tbl = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 
 	w->down_flag = 1 ;
-	w->dam_type = at_tbl->dmg_kind ;
+	w->dam_type = hd->dmg_kind ;
 }
 
 /*==============================================================*/
-static void dm_set_fdown( PLAYER_WORK *w )
+static void dm_set_fdown( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->down_flag = 1 ;
 	w->dam_type = 21 ;
 }
 
 /*==============================================================*/
-static void dm_set_pdown( PLAYER_WORK *w )
+static void dm_set_pdown( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->down_flag = 1 ;
 	w->dam_type = 24 ;
 }
 
 /*==============================================================*/
-static void dm_set_edown( PLAYER_WORK *w )
+static void dm_set_edown( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->down_flag = 1 ;
 	w->dam_type = 27 ;
 }
 
 /*==============================================================*/
-static void dm_set_poidown( PLAYER_WORK *w )
+static void dm_set_poidown( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->down_flag = 1 ;
 	w->dam_type = 42 ;
 }
 
 /*==============================================================*/
-static void dm_set_die( PLAYER_WORK *w )
+static void dm_set_die( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->down_flag = 1 ;
 	w->dam_type = 13 ;
 }
 
 /*==============================================================*/
-static void dm_set_sleep( PLAYER_WORK *w )
+static void dm_set_sleep( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->dam_type = 30 ;
 	w->jump_flag = 0 ;
-	w->down_flag = 1 ;
+	PRO( w->down_flag = 1 ; )
 	land_pos_set( w ) ;
+	CVS( w->down_flag = 1 ; )
 }
 
 /*==============================================================*/
-static void dm_set_ne( PLAYER_WORK *w )
+static void dm_set_ne( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->dam_type = 32 ;
 	w->jump_flag = 0 ;
-	w->down_flag = 1 ;
+	PRO( w->down_flag = 1 ; )
 	land_pos_set( w ) ;
+	CVS( w->down_flag = 1 ; )
 }
 
 /*==============================================================*/
-static void dm_set_kuzure( PLAYER_WORK *w )
+static void dm_set_kuzure( PLAYER_WORK *w HIT_ARG( hd ) )
 {
 	w->dam_type = 33 ;
 	w->damage_back = 0 ;
 }
 
 /*==============================================================*/
-static void dm_set_ranbu( PLAYER_WORK *w )
+static void dm_set_ranbu( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *hd = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 
 	w->dam_type = hd->dmg_kind ;
 }
@@ -1162,14 +1177,14 @@ static void dm_set_ranbu( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The knock back of a hit from the air						*/
 /*==============================================================*/
-void dm_set_h_back( PLAYER_WORK *w )
+void dm_set_h_back( PLAYER_WORK *w HIT_ARG( hd ) )
 {
-	HIT_DATA *hd = w->hit_adrs_buff ;
+	HIT_OF( hd, w )
 	PLAYER_WORK *em = w->vs_player ;
 
 	if( em->jump_flag != 0 ){
 		if( w->damage_back < 3 ){
-			if( hd->waz_kind == WAZA_NORMAL ) w->damage_back = ( em->atck_level == 0 ) ? 32 : 0 ;
+			if( hd->waz_kind == WAZA_NORMAL ) w->damage_back = VER( ( em->atck_level == 0 ) ? 32 : 0, 0 ) ;
 		}
 	}
 }
@@ -1179,14 +1194,16 @@ void dm_set_h_back( PLAYER_WORK *w )
 /*==============================================================*/
 void slow_time_set( PLAYER_WORK *w )
 {
+	CVS( Sint8 t = 5 ; )
+
 	if( w->guard_buff == 0 ){
 		Sys->slow_timer0 = 30 ;
 		Sys->slow_timer1 = 60 ;
-		Sys->slow_timer2 = 5 ;
+		Sys->slow_timer2 = VER( 5, t ) ;
 	} else {
 		Sys->slow_timer0 = 30 ;
-		Sys->slow_timer1 = 5 ;
-		Sys->slow_timer2 = 5 ;
+		Sys->slow_timer1 = VER( 5, t ) ;
+		Sys->slow_timer2 = VER( 5, t ) ;
 	}
 }
 
@@ -1198,14 +1215,14 @@ static void piyo_calc( PLAYER_WORK *w )
 	HIT_DATA *at_tbl = w->hit_adrs_buff ;
 
 	if( w->damage_new < 0 ) return ;
-	w->stun_point = at_tbl->piyo_pnt * 0.5f + w->stun_point ;
+	VER( w->stun_point = at_tbl->piyo_pnt * 0.5f + w->stun_point, w->stun_point += at_tbl->piyo_pnt * 0.5f ) ;
 	if( w->stun_point >= w->stun_max ){
 		w->pl_piyo_flag = 1 ;
 		w->unk_214 = 1 ;
 		w->stun_max += 5 ;
 		w->pl_piyo_ctr = 0 ;
 		w->stun_point = 0 ;
-		w->ukemi_disable = 1 ;
+		PRO( w->ukemi_disable = 1 ; )
 	}
 }
 
@@ -1224,22 +1241,25 @@ void dm_cnt_calc( PLAYER_WORK *w, PLAYER_WORK *dm_w )
 /*==============================================================*/
 static void damage_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 {
-	PLAYER_WORK *pw = at_w ;
-	HIT_DATA *atck_ad = dm_w->hit_adrs_buff ;
-	Uint8 blocking_buff ;
-	Sint16 dmg ;
+	PLAYER_WORK *pw PRO( = at_w ) ;
+	HIT_DATA *atck_ad PRO( = dm_w->hit_adrs_buff ) ;
+	PRO( Uint8 blocking_buff ; )
+	VER( Sint16, int ) dmg ;
 	int kind ;
 
 	dm_w->guard_buff = 0 ;
-	dm_w->reversal_ok = 0 ;
-	guard_adj = 0 ;
-	guard_org = 0 ;
+	PRO( dm_w->reversal_ok = 0 ; )
+	NOT_CVS_JPDC( guard_adj = 0 ; )
+	NOT_CVS_JP( guard_org = 0 ; )
+	CVS( atck_ad = dm_w->hit_adrs_buff ; )
 	if( at_shl_ck( at_w ) == 0 ) dm_w->hit_type = atck_ad->atck_type & 0x7f ;
+#ifndef CVS1
 	blocking_buff = blocking_ok_ck( dm_w, atck_ad ) ;
 	if( blocking_buff != 0 ){
 		blocking_set( dm_w, at_w, blocking_buff ) ;
 		return ;
 	}
+#endif
 	if( dm_w->code_ptr->guard > 3 ){
 		if( dm_w->code_ptr->guard == 4 ){
 			grd_special( at_w, dm_w ) ;
@@ -1260,7 +1280,9 @@ static void damage_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 				return ;
 			}
 		} else if( dm_w->code_ptr->guard == 7 ){
-			if( dm_w->chr_dir == dm_w->pl_chr_dir && at_w->atari_ok_bit && at_w == dm_w->vs_player && ( at_w->jump_flag || atck_ad->waz_kind == WAZA_SUPER || atck_ad->waz_kind == WAZA_SPECIAL ) ){
+			if( dm_w->chr_dir == dm_w->pl_chr_dir && at_w->atari_ok_bit && at_w == dm_w->vs_player
+			 VER( && ( at_w->jump_flag || atck_ad->waz_kind == WAZA_SUPER || atck_ad->waz_kind == WAZA_SPECIAL ),
+			 && atck_ad->waz_kind != WAZA_SUPER && ( at_w->jump_flag || atck_ad->waz_kind == WAZA_SPECIAL ) ) ){
 				atemi_ok_flag ++ ;
 				pl16_atemi_set( dm_w ) ;
 				return ;
@@ -1302,11 +1324,16 @@ static void damage_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 		dm_w->pl_piyo_flag = 0 ;
 		dm_w->unk_214 = 0 ;
 	}
+	CVS_AC( pw = at_w ; )
 	dm_w->damage_vec = atck_ad->atck_vec ;
 	dm_w->down_timer = atck_ad->down_timer ;
 	dm_w->damage_back = atck_ad->hit_back ;
 	dm_w->aerial_timer = atck_ad->aerial_time ;
-	if( at_shl_ck( at_w ) == 1 ) pw = at_w->master_add ;
+	CVS( pw = at_w ; )
+	if( at_shl_ck( at_w ) == 1 ){
+		CVS( if( at_w->shell_no_death == 0 && dm_w->damage_back != 4 ) dm_w->damage_back = 1 ; )
+		pw = at_w->master_add ;
+	}
 	dm_w->dm_vec_type = 0 ;
 	dm_w->keep_r_no1 = dm_w->routine_1 ;
 	dm_w->keep_r_no2 = dm_w->routine_2 ;
@@ -1323,7 +1350,7 @@ static void damage_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 			if( atck_ad->grd_pnt == 0 ) dmg = atck_ad->atck_pow & 0x7f ;
 			else dmg = atck_ad->grd_pnt ;
 			dmg &= 0x7f ;
-			guard_org = dmg ;
+			NOT_CVS_JP( guard_org = dmg ; )
 			if( pw->pl_ism_flag == 0 ){
 				if( pw->sp_gauge >= 48 ){
 					if( pw->sp_gauge >= 96 ){
@@ -1340,7 +1367,7 @@ static void damage_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 			}
 			dmg = dmg / 2 ;
 			if( dmg == 0 ) dmg = 1 ;
-			guard_adj = dmg ;
+			NOT_CVS_JPDC( guard_adj = dmg ; )
 			dm_w->guard_point -= dmg ;
 			if( dm_w->guard_point < 0 ){
 				dm_w->guard_break_flag = 1 ;
@@ -1362,9 +1389,13 @@ static void damage_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 static void grd_special( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 {
 	atemi_ok_flag ++ ;
+#ifdef CVS1
+	hs_timer_set( at_w, dm_w ) ;
+#else
 	ef_guard_set( dm_w ) ;
 	dm_w->hs_timer = 0 ;
 	at_w->hs_timer = 16 ;
+#endif
 }
 
 /*==============================================================*/
@@ -1421,6 +1452,17 @@ static int grd_enable_ck( PLAYER_WORK *dm_w, HIT_DATA *at_tbl )
 	return 1 ;
 }
 
+#ifdef CVS1
+/* the original can't block a hit yet: both are empty, and nothing calls them */
+Uint8 blocking_ok_ck( PLAYER_WORK *w, HIT_DATA *hd )
+{
+	return 0 ;
+}
+
+void blocking_set( PLAYER_WORK *w, PLAYER_WORK *at_w, Uint8 block_kind )
+{
+}
+#else
 /*==============================================================*/
 /*	The block w makes of a hit: 1 standing, 2 crouching, 3 in	*/
 /*	the air, 0 none												*/
@@ -1461,6 +1503,7 @@ static void blocking_set( PLAYER_WORK *w, PLAYER_WORK *at_w, Uint8 block_kind )
 	at_w->hs_timer = 16 ;
 	pl_char_set( w, 0, ( block_kind - 1 ) * 3 + 21 ) ;
 }
+#endif
 
 /*==============================================================*/
 /*	The way dm_w is knocked: by the attack's atck_dir, or away	*/
@@ -1471,15 +1514,15 @@ void shock_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 	dm_w->shock = at_w->chr_dir ;
 	if( dm_w->hit_adrs_buff->atck_dir == 4 ){
 		if( at_w->em_target_dist > 24 ) dm_w->damage_vec = 5 ;
-		if( at_w->xyz.x.w.h > dm_w->xyz.x.w.h ) dm_w->shock = 0 ;
+		if( PIX( at_w->xyz.x ) > PIX( dm_w->xyz.x ) ) dm_w->shock = 0 ;
 		else dm_w->shock = 1 ;
 	} else if( dm_w->hit_adrs_buff->atck_dir == 3 ){
-		if( at_w->xyz.x.w.h < dm_w->xyz.x.w.h ) dm_w->shock = 0 ;
+		if( PIX( at_w->xyz.x ) < PIX( dm_w->xyz.x ) ) dm_w->shock = 0 ;
 		else dm_w->shock = 1 ;
 	} else if( dm_w->hit_adrs_buff->atck_dir >= 0 ){
 		dm_w->shock ^= dm_w->hit_adrs_buff->atck_dir ;
 	} else {
-		if( at_w->xyz.x.w.h > dm_w->xyz.x.w.h ) dm_w->shock = 0 ;
+		if( PIX( at_w->xyz.x ) > PIX( dm_w->xyz.x ) ) dm_w->shock = 0 ;
 		else dm_w->shock = 1 ;
 	}
 }
@@ -1490,21 +1533,23 @@ void shock_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 /*==============================================================*/
 void calc_main( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 {
-	PLAYER_WORK *w = at_w ;
-	HIT_DATA *at_tbl = dm_w->hit_adrs_buff ;
+	PLAYER_WORK *w PRO( = at_w ) ;
+	HIT_DATA *at_tbl PRO( = dm_w->hit_adrs_buff ) ;
 
-	if( time_over_flag || game_demo_flag || here_busy_flag ) return ;
+	if( time_over_flag != 0 || game_demo_flag != 0 || here_busy_flag != 0 ) return ;
 	vit_rcv_time_set( dm_w ) ;
 	if( dm_w->damage_new < 0 ) return ;
 	vital_buff0 = 0 ;
 	dm_calc_flag = 1 ;
 	dm_buff = 0 ;
 	dm_buff2 = 0 ;
+	CVS( at_tbl = dm_w->hit_adrs_buff ; )
 	dm_buff = ( at_tbl->atck_pow & 127 ) * 100 ;
 	if( dm_w->dm_dm_cnt > 5 ){
 		dm_buff = dm_buff * ( 29 - dm_w->dm_dm_cnt ) / 24 ;
 		if( dm_buff <= 0 && ( at_tbl->atck_pow & 127 ) ) dm_buff = 1 ;
 	}
+	CVS( w = at_w ; )
 	if( dm_w->counter_flag ) dm_buff = dm_buff * 1.1f ;
 	if( at_shl_ck( at_w ) == 1 ) w = at_w->master_add ;
 	if( w->pl_ism_flag == 0 ){
@@ -1521,12 +1566,16 @@ void calc_main( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 	}
 	if( dm_buff ){
 		atck_calc( w ) ;
+#ifdef CVS1
+		def_calc( w, dm_w, at_tbl ) ;
+#else
 		def_calc( dm_w ) ;
+#endif
 		if( dm_w->dam_type == -1 ) kezuri_calc( at_w, at_tbl ) ;
 	}
 	vital_buff0 = dm_buff ;
 	total_calc( dm_w, at_tbl ) ;
-	if( dm_w->damage_new < 0 && dm_w->catch_flag == 0 ) calc_die_set( at_w, dm_w ) ;
+	if( dm_w->damage_new < 0 && dm_w->catch_flag == 0 ) calc_die_set( at_w, dm_w HIT( at_tbl ) ) ;
 }
 
 /*==============================================================*/
@@ -1547,12 +1596,21 @@ void kezuri_calc( PLAYER_WORK *at_w, HIT_DATA *atck_ad )
 /*==============================================================*/
 /*	The damage by the vitality dm_w has left					*/
 /*==============================================================*/
+#ifdef CVS1
+void def_calc( PLAYER_WORK *at_w, PLAYER_WORK *dm_w, HIT_DATA *at_tbl )
+{
+	if( dm_w->damage_new <= dm_w->damage_max * 0.15f ) dm_buff -= dm_buff * 0.1f ;
+	else if( dm_w->damage_new <= dm_w->damage_max * 0.3f ) dm_buff -= dm_buff * 0.25f ;
+	if( !dm_buff ) dm_buff = 1 ;
+}
+#else
 void def_calc( PLAYER_WORK *dm_w )
 {
 	if( dm_w->damage_new <= dm_w->damage_max * 0.15f ) dm_buff = dm_buff * 0.75f ;
 	else if( dm_w->damage_new <= dm_w->damage_max * 0.3f ) dm_buff = dm_buff * 0.9f ;
 	if( !dm_buff ) dm_buff = 1 ;
 }
+#endif
 
 /*==============================================================*/
 /*	The damage by the attacker w: its ratio, its character, its	*/
@@ -1561,40 +1619,42 @@ void def_calc( PLAYER_WORK *dm_w )
 void atck_calc( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em = w->vs_player ;
-	PL08_LOCAL *lw = PL08_LW( em ) ;
+	PRO( PL08_LOCAL *lw = PL08_LW( em ) ; )
 
 	switch( w->dm_rate ){
 	case 0 :
 		if( w->team_cnt == 4 && em->team_cnt == 4 ) dm_buff = dm_buff * 1.25f ;
-		else dm_buff = dm_buff * 0.8f ;
+		else dm_buff = dm_buff * VER( 0.8f, 0.9f ) ;
 		break ;
 	case 1 :
 		dm_buff = dm_buff * 1.0f ;
 		break ;
 	case 2 :
-		dm_buff = dm_buff * 1.2f ;
+		dm_buff = dm_buff * VER( 1.2f, 1.12f ) ;
 		break ;
 	case 3 :
-		dm_buff = dm_buff * 1.4f ;
+		dm_buff = dm_buff * VER( 1.4f, 1.2f ) ;
 		break ;
 	}
+#ifndef CVS1
 	if( em->pl_type == PL_VEGA && lw->mask_flag == 0 ) dm_buff = dm_buff * 1.25f ;
 	if( w->pl_type == PL_VEGA && lw->mask_flag == 0 ) dm_buff = dm_buff * 1.05f ;
 	if( w->pl_type == PL_AKUMA && w->pl_enemy_flag ) dm_buff = dm_buff * 1.5f ;
-	if( w->damage_new <= w->damage_max * 0.15f ) dm_buff = dm_buff + dm_buff * 0.1f ;
-	else if( w->damage_new <= w->damage_max * 0.3f ) dm_buff = dm_buff * 1.05f ;
+#endif
+	if( w->damage_new <= w->damage_max * 0.15f ) VER( dm_buff = dm_buff + dm_buff * 0.1f, dm_buff += dm_buff * 0.1f ) ;
+	else if( w->damage_new <= w->damage_max * 0.3f ) VER( dm_buff = dm_buff * 1.05f, dm_buff += dm_buff * 0.05f ) ;
 	switch( Sys->damage_level ){
 	case 0 :
-		dm_buff = dm_buff * 0.8f ;
+		dm_buff = dm_buff * VER( 0.8f, 0.75f ) ;
 		break ;
 	case 1 :
 		dm_buff = dm_buff * 1.0f ;
 		break ;
 	case 2 :
-		dm_buff = dm_buff * 1.2f ;
+		dm_buff = dm_buff * VER( 1.2f, 1.25f ) ;
 		break ;
 	case 3 :
-		dm_buff = dm_buff * 1.4f ;
+		dm_buff = dm_buff * VER( 1.4f, 1.5f ) ;
 		break ;
 	}
 	if( dm_buff == 0 ) dm_buff = 1 ;
@@ -1609,9 +1669,9 @@ void atck_calc( PLAYER_WORK *w )
 static void total_calc( PLAYER_WORK *dm_w, HIT_DATA *atck_ad )
 {
 	vital_buff0 = dm_buff ;
-	if( Sys->game_status != PLAY_DEMO ) dm_w->damage_new = dm_w->damage_new - vital_buff0 ;
+	if( Sys->game_status != PLAY_DEMO ) VER( dm_w->damage_new = dm_w->damage_new - vital_buff0, dm_w->damage_new -= vital_buff0 ) ;
 	if( dm_w->dm_dm_cnt == 1 || dm_w->dam_type == -1 ) vital_total[dm_w->pl_id] = 0 ;
-	vital_total[dm_w->pl_id] = vital_total[dm_w->pl_id] + vital_buff0 ;
+	VER( vital_total[dm_w->pl_id] = vital_total[dm_w->pl_id] + vital_buff0, vital_total[dm_w->pl_id] += vital_buff0 ) ;
 #ifdef TARGET_DC
 	if( atck_ad->atck_pow < 0 || Sys->training ){	/* NoDeath, or no one dies */
 #else
@@ -1624,7 +1684,7 @@ static void total_calc( PLAYER_WORK *dm_w, HIT_DATA *atck_ad )
 /*==============================================================*/
 /*	dm_w is beaten												*/
 /*==============================================================*/
-static void calc_die_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
+static void calc_die_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w HIT_ARG( at_tbl ) )
 {
 	dm_w->damage_new = -1 ;
 	dm_w->damage_old = -1 ;
@@ -1633,7 +1693,7 @@ static void calc_die_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 	dm_w->routine_1 = PL_ACT_DAMAGE ;
 	dm_w->routine_2 = 0 ;
 	dm_w->routine_3 = 0 ;
-	if( dm_w->guard_buff == 0 ) dm_calc_die( dm_w ) ;
+	if( dm_w->guard_buff == 0 ) dm_calc_die( dm_w HIT( at_tbl ) ) ;
 	else no_guard_set( at_w, dm_w ) ;
 }
 
@@ -1641,6 +1701,28 @@ static void calc_die_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 /*	The gauge a normal attack's hit gives its attacker, and the	*/
 /*	gauge dm_w takes from it									*/
 /*==============================================================*/
+#ifdef CVS1
+void sp_point_set( PLAYER_WORK *dm_w )
+{
+	HIT_DATA *at_tbl = dm_w->hit_adrs_buff ;
+	PLAYER_WORK *em = dm_w->vs_player ;
+	Sint16 super_buff ;
+
+	if( at_tbl->waz_kind == WAZA_NORMAL ){
+		if( dm_w->dam_type == -1 ){
+			if( em->atck_level == 0 ) super_buff = 2 ;
+			else super_buff = 8 ;
+		} else {
+			if( em->atck_level == 0 ) super_buff = 1 ;
+			else super_buff = 2 ;
+		}
+		if( em->pl_ism_flag == 0 ) super_add( em, super_buff ) ;
+	}
+	if( dm_w->power_up_flag == 0 ) super_add( dm_w, 1 ) ;
+	sp_gauge_up_sub( em ) ;
+	sp_gauge_up_sub( dm_w ) ;
+}
+#else
 void sp_point_set( PLAYER_WORK *dm_w )
 {
 	PLAYER_WORK *em = dm_w->vs_player ;
@@ -1656,10 +1738,12 @@ void sp_point_set( PLAYER_WORK *dm_w )
 	if( dm_w->power_up_flag == 0 ) super_add( dm_w, 1 ) ;
 	sp_gauge_up_sub( dm_w ) ;
 }
+#endif
 
 /*==============================================================*/
 /*	The taunt: the opponent's gauge, by its groove				*/
 /*==============================================================*/
+#ifndef CVS1
 void provoke_gauge_up( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em = w->vs_player ;
@@ -1667,6 +1751,7 @@ void provoke_gauge_up( PLAYER_WORK *w )
 	if( em->pl_ism_flag == 0 ) super_add( em, 18 ) ;
 	else super_add( em, 13 ) ;
 }
+#endif
 
 /*==============================================================*/
 /*	The power gauge added to, to its top by the groove			*/
@@ -1678,16 +1763,16 @@ void super_add( PLAYER_WORK *w, Sint16 super_buff )
 		if( w->pl_ism_flag == 0 ){
 			if( w->sp_gauge >= 0x90 ) return ;
 			if( super_buff == 0 ) super_buff = 1 ;
-			w->sp_gauge = super_buff + w->sp_gauge ;
+			VER( w->sp_gauge = super_buff + w->sp_gauge, w->sp_gauge += super_buff ) ;
 			if( w->sp_gauge >= 0x90 ) w->sp_gauge = 0x90 ;
 		} else {
 			if( w->sp_gauge >= 100 ) return ;
 			if( super_buff == 0 ) super_buff = 1 ;
-			w->sp_gauge = super_buff + w->sp_gauge ;
+			VER( w->sp_gauge = super_buff + w->sp_gauge, w->sp_gauge += super_buff ) ;
 			if( w->sp_gauge >= 100 ) w->sp_gauge = 100 ;
 		}
 	} else {
-		w->sp_gauge = super_buff + w->sp_gauge ;
+		VER( w->sp_gauge = super_buff + w->sp_gauge, w->sp_gauge += super_buff ) ;
 		if( w->sp_gauge < 0 ) w->sp_gauge = 0 ;
 #ifdef TARGET_DC
 		if( Sys->gauge_recover ) w->super_rcv_time = 120 ;
@@ -1868,7 +1953,7 @@ void pshl_pl_check( void )
 /*==============================================================*/
 static void pshl_pl_hit( PLAYER_WORK *w, PLAYER_WORK *em )
 {
-	PLAYER_WORK *pw = em->vs_player ;
+	PLAYER_WORK *pw PRO( = em->vs_player ) ;
 	HIT_ST st ;
 
 	st.routine_1 = em->routine_1 ;
@@ -1878,7 +1963,8 @@ static void pshl_pl_hit( PLAYER_WORK *w, PLAYER_WORK *em )
 	st.atck_hit = em->code_ptr->atck_no ;
 	st.guard_buff = em->guard_buff ;
 	dm_data_set( w, em ) ;
-	gp_at_checker( pw, em, &st ) ;
+	CVS( pw = em->vs_player ; )	/* never used */
+	gp_at_checker( VER( pw, em->vs_player ), em, &st ) ;
 	w->be_flag ++ ;
 	if( w->shell_no_death == 0 ){
 		w->routine_0 = 1 ;
@@ -1900,31 +1986,37 @@ static void pshl_pl_hit( PLAYER_WORK *w, PLAYER_WORK *em )
 static void oshi_check( PLAYER_WORK *w1, PLAYER_WORK *w2 )
 {
 	Uint8 hit1, hit2 ;
-	Sint16 p1, len, size ;	/* size: the two boxes' half sizes together */
+	SDOT p1, len, size ;	/* size: the two boxes' half sizes together */
 	Uint8 neg_flag ;
 	HIT_BOX range1, range2 ;
 
 	hit1 = w1->pat_tbl_ptr->oshi ;
 	hit2 = w2->pat_tbl_ptr->oshi ;
+#ifndef CVS1
 	range1 = w1->oshi_tbl_ptr[hit1] ;
 	range2 = w2->oshi_tbl_ptr[hit2] ;
+#endif
 	if( hit1 == 0 || hit2 == 0 ) return ;
 	if( w1->catch_flag != 0 || w2->catch_flag != 0 ) return ;
 	if( w1->damage_new < 0 || w2->damage_new < 0 ) return ;
 	if( w1->routine_0 == PL_FIGHT && w1->routine_1 == PL_ACT_THROW && w1->routine_2 == 3 ) return ;
 	if( w2->routine_0 == PL_FIGHT && w2->routine_1 == PL_ACT_THROW && w2->routine_2 == 3 ) return ;
-	p1 = w1->xyz.y.w.h + range1.atari_dy ;
-	len = w2->xyz.y.w.h + range2.atari_dy ;
+#ifdef CVS1
+	range1 = w1->oshi_tbl_ptr[hit1] ;
+	range2 = w2->oshi_tbl_ptr[hit2] ;
+#endif
+	p1 = PIX( w1->xyz.y ) + range1.atari_dy ;
+	len = PIX( w2->xyz.y ) + range2.atari_dy ;
 	len -= p1 ;
 	if( len < 0 ) len = -len ;
 	size = range1.atari_ly + range2.atari_ly ;
 	if( ( len = len - size ) >= 0 ) return ;
 	p1 = range1.atari_dx ;
 	if( w1->chr_dir != 0 ) p1 = -p1 ;
-	p1 += w1->xyz.x.w.h ;
+	p1 += PIX( w1->xyz.x ) ;
 	len = range2.atari_dx ;
 	if( w2->chr_dir ) len = -len ;
-	len += w2->xyz.x.w.h ;
+	len += PIX( w2->xyz.x ) ;
 	len -= p1 ;
 	if( len < 0 ){
 		len = -len ;
@@ -1948,13 +2040,13 @@ static void oshi_check( PLAYER_WORK *w1, PLAYER_WORK *w2 )
 	} else if( w1->jump_flag != 0 || w1->old_jump_flag != 0 ){
 		if( w2->jump_flag == 0 && w2->old_jump_flag == 0 ){
 			if( neg_flag != 1 ) len = -len ;
-			w1->xyz.x.w.h += len ;
+			PIX( w1->xyz.x ) += len ;
 		}
 		else oshi_set( w1, w2, len, neg_flag ) ;
 	} else {
-		if( w2->jump_flag || w2->old_jump_flag != 0 ){
+		if( w2->jump_flag != 0 || w2->old_jump_flag != 0 ){
 			if( neg_flag == 1 ) len = -len ;
-			w2->xyz.x.w.h += len ;
+			PIX( w2->xyz.x ) += len ;
 		}
 		else oshi_set( w1, w2, len, neg_flag ) ;
 	}
@@ -1963,30 +2055,30 @@ static void oshi_check( PLAYER_WORK *w1, PLAYER_WORK *w2 )
 /*==============================================================*/
 /*	w2 pushed by len, the way w1's kabe_flag says					*/
 /*==============================================================*/
-static void kabe_oshi_set( PLAYER_WORK *w1, PLAYER_WORK *w2, Sint16 len )
+static void kabe_oshi_set( PLAYER_WORK *w1, PLAYER_WORK *w2, SDOT len )
 {
-	if( w1->kabe_flag == 1 ) w2->xyz.x.w.h += len ;
-	else w2->xyz.x.w.h -= len ;
+	if( w1->kabe_flag == 1 ) PIX( w2->xyz.x ) += len ;
+	else PIX( w2->xyz.x ) -= len ;
 }
 
 /*==============================================================*/
 /*	Both pushed half of len apart; dir is 1 when w2 is on w1's	*/
 /*	left															*/
 /*==============================================================*/
-static void oshi_set( PLAYER_WORK *w1, PLAYER_WORK *w2, Sint16 len, Uint8 dir )
+static void oshi_set( PLAYER_WORK *w1, PLAYER_WORK *w2, SDOT len, Uint8 dir )
 {
 	float m1 ;
-	Sint16 m2 ;
+	SDOT m2 ;
 
 	len = len / 2 ;
 	m2 = len ;
 	m1 = -m2 ;
-	if( dir == 1 && w1->xyz.x.w.h >= w2->xyz.x.w.h ){
+	if( dir == 1 && PIX( w1->xyz.x ) >= PIX( w2->xyz.x ) ){
 		m2 = -m2 ;
 		m1 = -m1 ;
 	}
-	w1->xyz.x.w.h += m1 ;
-	w2->xyz.x.w.h += m2 ;
+	PIX( w1->xyz.x ) += m1 ;
+	PIX( w2->xyz.x ) += m2 ;
 }
 
 /*==============================================================*/
@@ -2002,15 +2094,15 @@ static int hit_range_ck( PLAYER_WORK *at_w, PLAYER_WORK *dm_w, HIT_BOX *atck, HI
 	if( at_w->chr_dir ) d0 = -d0 ;
 	d1 = range->atari_dx ;
 	if( dm_w->chr_dir ) d1 = -d1 ;
-	d0 += at_w->xyz.x.w.h ;
-	d1 += dm_w->xyz.x.w.h ;
+	d0 += PIX16( at_w->xyz.x ) ;
+	d1 += PIX16( dm_w->xyz.x ) ;
 	dm_w->hit_mark_x0 = d0 ;
 	dm_w->hit_mark_x1 = d1 ;
 	len = d1 - d0 ;
 	if( ( Sint16 )len < 0 ) len = -len ;
 	if( ( Uint16 )( atck->atari_lx + range->atari_lx ) >= len ){
-		d0 = atck->atari_dy + at_w->xyz.y.w.h ;
-		d1 = range->atari_dy + dm_w->xyz.y.w.h ;
+		d0 = atck->atari_dy + PIX16( at_w->xyz.y ) ;
+		d1 = range->atari_dy + PIX16( dm_w->xyz.y ) ;
 		dm_w->hit_mark_y0 = d0 ;
 		dm_w->hit_mark_y1 = d1 ;
 		d1 -= d0 ;
@@ -2029,18 +2121,20 @@ static int hit_range_ck2( register PLAYER_WORK *at_w, PLAYER_WORK *dm_w, HIT_BOX
 	Sint16 d0, d1 ;
 	Uint16 len ;
 
+	CVS( if( 0 ) dm_w ++ ; )	/* this and the next make no code: they turn the compiler's choice of registers */
 	d0 = range1->atari_dx ;
+	CVS( if( 0 ) d0 = 0 ; )
 	if( at_w->chr_dir ) d0 = -d0 ;
 	len = range2->atari_dx ;
 	if( dm_w->chr_dir ) len = -len ;
-	d0 += at_w->xyz.x.w.h ;
-	len += dm_w->xyz.x.w.h ;
-	len = len - d0 ;
+	d0 += PIX16( at_w->xyz.x ) ;
+	len += PIX16( dm_w->xyz.x ) ;
+	VER( len = len - d0, len -= d0 ) ;
 	if( ( Sint16 )len < 0 ) len = -len ;
 	if( ( Uint16 )( range1->atari_lx + range2->atari_lx ) >= len ){
-		d1 = range1->atari_dy + at_w->xyz.y.w.h ;
-		len = range2->atari_dy + dm_w->xyz.y.w.h ;
-		len = len - d1 ;
+		VER( d0, d1 ) = range1->atari_dy + PIX16( at_w->xyz.y ) ;
+		len = range2->atari_dy + PIX16( dm_w->xyz.y ) ;
+		VER( len = len - d0, len -= d1 ) ;
 		if( ( Sint16 )len < 0 ) len = -len ;
 		if( ( Uint16 )( range1->atari_ly + range2->atari_ly ) >= len ) return 1 ;
 	}

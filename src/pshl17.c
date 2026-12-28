@@ -56,13 +56,13 @@ static void pshl17_00_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl17_00_int( PLAYER_WORK *ew )
 {
-	static const Sint32 spd_tbl[2][2] = {
-		{ 0x70000, 0 },
-		{ 0x90000, 0 }
+	static const SPEED spd_tbl[2][2] = {
+		{ SPD( VER( 7, 6 ) ), 0 },
+		{ SPD( VER( 9, 8 ) ), 0 }
 	} ;
 	static const Sint16 pos_tbl[2][2] = {
-		{ 68, 60 },
-		{ 68, 60 }
+		{ TBL8( 68 ), TBL8( 60 ) },
+		{ TBL8( 68 ), TBL8( 60 ) }
 	} ;
 	Sint32 adr, *tbl ;
 
@@ -82,11 +82,11 @@ static void pshl17_00_int( PLAYER_WORK *ew )
 	ew->rate_y = spd_tbl[ew->type][1] ;
 	if( ew->master_add->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = ew->master_add->xyz.x.w.h - pos_tbl[ew->type][0] ;
+		PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) - FROM8( pos_tbl[ew->type][0] ) ;
 	}
-	else ew->xyz.x.w.h = ew->master_add->xyz.x.w.h + pos_tbl[ew->type][0] ;
-	ew->xyz.y.w.h = ew->master_add->xyz.y.w.h + pos_tbl[ew->type][1] ;
-	ew->xyz.z.w.h = ew->master_add->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) + FROM8( pos_tbl[ew->type][0] ) ;
+	PIX( ew->xyz.y ) = PIX( ew->master_add->xyz.y ) + FROM8( pos_tbl[ew->type][1] ) ;
+	PIX( ew->xyz.z ) = PIX( ew->master_add->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -112,10 +112,10 @@ static void pshl17_00_int( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl17_00_mov( PLAYER_WORK *ew )
 {
-	ew->xyz.x.l += ew->rate_x ;
-	ew->xyz.y.l += ew->rate_y ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
+	FIX( ew->xyz.y ) += ew->rate_y ;
 	if( !screen_lr_ck( ew ) || ew->timer0 -- <= 0 ) ew->routine_0 ++ ;
-	else if( ew->xyz.y.w.h < ew->master_add->land_pos ){
+	else if( PIX( ew->xyz.y ) < ew->master_add->land_pos ){
 		ew->disp_flag = 0 ;
 		ew->routine_0 ++ ;
 	}

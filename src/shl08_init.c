@@ -12,6 +12,16 @@ static void efct08_move( PLAYER_WORK *ew ) ;
 static void efct08_int( PLAYER_WORK *ew ) ;
 static void efct08_mov( PLAYER_WORK *ew ) ;
 static void efct08_die( PLAYER_WORK *ew ) ;
+#ifdef CVS1
+static void efct08_mask_die( PLAYER_WORK *ew ) ;
+static void efct08_mask_ers( PLAYER_WORK *ew ) ;
+static void mask_die( PLAYER_WORK *ew ) ;
+static void mask_ers( PLAYER_WORK *ew ) ;
+static void efct08_nail_die( PLAYER_WORK *ew ) ;
+static void efct08_nail_ers( PLAYER_WORK *ew ) ;
+static void nail_die( PLAYER_WORK *ew ) ;
+static void nail_ers( PLAYER_WORK *ew ) ;
+#endif
 static void efct08_ers( PLAYER_WORK *ew ) ;
 static void efct08_char_set( PLAYER_WORK *ew ) ;
 static PLAYER_WORK *mask_set( PLAYER_WORK *w ) ;
@@ -102,8 +112,7 @@ static void efct08_int( PLAYER_WORK *ew )
 	efct08_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = w->tile.trnsl ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -116,7 +125,7 @@ static void efct08_int( PLAYER_WORK *ew )
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
-	ew->dst_mode = 1 ;
+	ew->dst_mode = VER( 1, 5 ) ;
 }
 
 /*==============================================================*/
@@ -134,7 +143,7 @@ static void efct08_mov( PLAYER_WORK *ew )
 	else efct08_char_set( ew ) ;
 	ew->tile.trnsl = w->tile.trnsl ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 }
 
 /*==============================================================*/
@@ -226,8 +235,8 @@ static void efct08_mask_move( PLAYER_WORK *ew )
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		efct08_mask_int,
 		efct08_mask_mov,
-		efct08_die,
-		efct08_ers
+		VER( efct08_die, efct08_mask_die ),
+		VER( efct08_ers, efct08_mask_ers )
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
@@ -250,8 +259,7 @@ static void efct08_mask_int( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 1 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -1 ) ;
 	ew->tile.trnsl = w->tile.trnsl ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = w->tile.attr ;
@@ -287,7 +295,7 @@ static void efct08_mask_mov( PLAYER_WORK *ew )
 	ew->disp_flag = 0 ;
 	if( w->pl_type != ew->pl_type ){
 		ew->routine_0 ++ ;
-		efct08_die( ew ) ;
+		VER( efct08_die( ew ), efct08_mask_die( ew ) ) ;
 	}
 	else {
 		if( PL08_LW( w )->mask_flag != 0 ){
@@ -304,8 +312,13 @@ static void efct08_mask_mov( PLAYER_WORK *ew )
 		}
 		mask_char_set( ew, w ) ;
 		ew->chr_dir = w->chr_dir ;
+#ifdef CVS1
+		ew->xyz.x = w->xyz.x + ( w->pl_yure_x ) ;
+		ew->xyz.y = w->xyz.y ;
+#else
 		ew->xyz = w->xyz ;
-		ew->xyz.x.w.h += w->pl_yure_x ;
+		PIX( ew->xyz.x ) += w->pl_yure_x ;
+#endif
 		ew->tile.trnsl = w->tile.trnsl ;
 		ew->tile.ang = w->tile.ang ;
 	}
@@ -337,6 +350,19 @@ static void mask_char_set( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ef_char_set( ew, tbl, pic ) ;
 }
 
+#ifdef CVS1
+static void efct08_mask_die( PLAYER_WORK *ew )
+{
+	ew->routine_0 ++ ;
+	efct08_mask_ers( ew ) ;
+}
+
+static void efct08_mask_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			A hit on the mask: one time in four it is knocked	*/
 /*			off													*/
@@ -361,8 +387,8 @@ static void mask_move( PLAYER_WORK *ew )
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		mask_int,
 		mask_mov,
-		efct08_die,
-		efct08_ers
+		VER( efct08_die, mask_die ),
+		VER( efct08_ers, mask_ers )
 	} ;
 
 	if( special_req_ck() == 0 ) tbl[ew->routine_0]( ew ) ;
@@ -385,16 +411,15 @@ static void mask_int( PLAYER_WORK *ew )
 	ew->pl_data.cell_adrs = w->pl_data.cell_adrs ;
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	mask_char_set2( ew, 0 ) ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 1 ;
-	if( ew->chr_dir ) ew->xyz.x.w.h += mask_pos_tbl[w->cg_type * 2] ;
-	else ew->xyz.x.w.h -= mask_pos_tbl[w->cg_type * 2] ;
-	ew->xyz.y.w.h += mask_pos_tbl[w->cg_type * 2 + 1] ;
-	ew->rate_x = 0x10000 ;
-	ew->rate_gx = 0 ;
-	ew->rate_y = 0x40000 ;
-	ew->rate_gy = -0x2000 ;
-	if( w->xyz.x.w.h > 0 ){
+	XYZ_COPY_Z( ew->xyz, w->xyz, -1 ) ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) += mask_pos_tbl[w->cg_type * 2] ;
+	else PIX( ew->xyz.x ) -= mask_pos_tbl[w->cg_type * 2] ;
+	PIX( ew->xyz.y ) += mask_pos_tbl[w->cg_type * 2 + 1] ;
+	ew->rate_x = SPD16( 1 ) ;
+	ew->rate_gx = SPD16( 0 ) ;
+	ew->rate_y = SPD16( 4 ) ;
+	ew->rate_gy = SPD( -0.125 ) ;
+	if( PIX( w->xyz.x ) > 0 ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 	}
@@ -434,7 +459,7 @@ static void mask_mov( PLAYER_WORK *ew )
 
 	if( w->pl_type != ew->pl_type ){
 		ew->routine_0 ++ ;
-		efct08_die( ew ) ;
+		VER( efct08_die( ew ), mask_die( ew ) ) ;
 		return ;
 	}
 	tbl[ew->routine_1]( ew ) ;
@@ -450,11 +475,16 @@ static void mask_mv0( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
+#ifdef CVS1
+	ADD_X( ew ) ;
+	pl_rate_add_y( ew ) ;
+#else
 	pl_rate_add( ew ) ;
-	if( w->land_pos > ew->xyz.y.w.h ){
+#endif
+	if( w->land_pos > PIX( ew->xyz.y ) ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->land_pos ;
-		ew->xyz.y.w.l = 0 ;
+		PIX( ew->xyz.y ) = w->land_pos ;
+		FIX_CLR( ew->xyz.y ) ;
 		mask_char_set2( ew, 1 ) ;
 	}
 	ef_char_move( ew ) ;
@@ -467,23 +497,41 @@ static void mask_mv0( PLAYER_WORK *ew )
 static void mask_mv1( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
-	int d ;
+	VER( int d, Float d ) ;
 
 	if( w->pl_stand_flag == 0 && w->jump_flag == 0 && w->routine_0 == PL_FIGHT && w->routine_1 == PL_ACT_FREE ){
 		if( w->routine_2 == PL_MV_NORMAL || w->routine_2 == PL_MV_WALK ){
-			d = w->xyz.x.w.h - ew->xyz.x.w.h < 0.0f ? ew->xyz.x.w.h - w->xyz.x.w.h : w->xyz.x.w.h - ew->xyz.x.w.h ;
+#ifdef CVS1
+			d = w->xyz.x - ew->xyz.x < 0 ? -w->xyz.x + ew->xyz.x : w->xyz.x - ew->xyz.x ;
+			if( d + 24 < 48 ){
+#else
+			d = PIX( w->xyz.x ) - PIX( ew->xyz.x ) < 0.0f ? PIX( ew->xyz.x ) - PIX( w->xyz.x ) : PIX( w->xyz.x ) - PIX( ew->xyz.x ) ;
 			if( ( Sint16 )d + 24 < 48 ){
+#endif
 				ew->routine_0 ++ ;
 				ew->routine_1 = 0 ;
 				PL08_LW( w )->mask_flag = 1 ;
 				CpSnd_cm_vo_Req( w, 55 ) ;
-				efct08_die( ew ) ;
+				VER( efct08_die( ew ), mask_die( ew ) ) ;
 				return ;
 			}
 		}
 	}
 	ef_char_move( ew ) ;
 }
+
+#ifdef CVS1
+static void mask_die( PLAYER_WORK *ew )
+{
+	ew->routine_0 ++ ;
+	mask_ers( ew ) ;
+}
+
+static void mask_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
 
 /*==============================================================*/
 /*			The knocked off mask's picture no					*/
@@ -550,8 +598,8 @@ static void efct08_nail_move( PLAYER_WORK *ew )
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		efct08_nail_int,
 		efct08_nail_mov,
-		efct08_die,
-		efct08_ers
+		VER( efct08_die, efct08_nail_die ),
+		VER( efct08_ers, efct08_nail_ers )
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
@@ -574,8 +622,7 @@ void efct08_nail_int( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 2 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -2 ) ;
 	ew->tile.trnsl = w->tile.trnsl ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = w->tile.attr ;
@@ -611,7 +658,7 @@ static void efct08_nail_mov( PLAYER_WORK *ew )
 	ew->disp_flag = 0 ;
 	if( w->pl_type != ew->pl_type ){
 		ew->routine_0 ++ ;
-		efct08_die( ew ) ;
+		VER( efct08_die( ew ), efct08_nail_die( ew ) ) ;
 	}
 	else {
 		if( PL08_LW( w )->claw_flag != 0 ){
@@ -628,8 +675,8 @@ static void efct08_nail_mov( PLAYER_WORK *ew )
 		}
 		nail_char_set( ew, w ) ;
 		ew->chr_dir = w->chr_dir ;
-		ew->xyz.x.w.h = w->xyz.x.w.h + w->pl_yure_x ;
-		ew->xyz.y.w.h = w->xyz.y.w.h ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) + w->pl_yure_x ;
+		PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
 		ew->tile.trnsl = w->tile.trnsl ;
 		ew->tile.ang = w->tile.ang ;
 	}
@@ -658,6 +705,19 @@ void nail_char_set( PLAYER_WORK *ew, PLAYER_WORK *w )
 	pic = pic_tbl[no * 2] ;
 	ef_char_set( ew, tbl, pic ) ;
 }
+
+#ifdef CVS1
+static void efct08_nail_die( PLAYER_WORK *ew )
+{
+	ew->routine_0 ++ ;
+	efct08_nail_ers( ew ) ;
+}
+
+static void efct08_nail_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
 
 /*==============================================================*/
 /*			A hit on the claw: one time in four it is knocked	*/
@@ -697,8 +757,8 @@ static void nail_move( PLAYER_WORK *ew )
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		nail_int,
 		nail_mov,
-		efct08_die,
-		efct08_ers
+		VER( efct08_die, nail_die ),
+		VER( efct08_ers, nail_ers )
 	} ;
 
 	if( special_req_ck() == 0 ) tbl[ew->routine_0]( ew ) ;
@@ -722,16 +782,15 @@ static void nail_int( PLAYER_WORK *ew )
 	ew->pl_data.cell_adrs = w->pl_data.cell_adrs ;
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	nail_char_set2( ew, 2 ) ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 1 ;
-	if( ew->chr_dir ) ew->xyz.x.w.h += nail_pos_tbl[w->cg_type * 2] ;
-	else ew->xyz.x.w.h -= nail_pos_tbl[w->cg_type * 2] ;
-	ew->xyz.y.w.h += nail_pos_tbl[w->cg_type * 2 + 1] ;
-	ew->rate_x = 0x10000 ;
-	ew->rate_gx = 0 ;
-	ew->rate_y = 0x40000 ;
-	ew->rate_gy = -0x2000 ;
-	if( w->xyz.x.w.h > 0 ){
+	XYZ_COPY_Z( ew->xyz, w->xyz, -1 ) ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) += nail_pos_tbl[w->cg_type * 2] ;
+	else PIX( ew->xyz.x ) -= nail_pos_tbl[w->cg_type * 2] ;
+	PIX( ew->xyz.y ) += nail_pos_tbl[w->cg_type * 2 + 1] ;
+	ew->rate_x = SPD16( 1 ) ;
+	ew->rate_gx = SPD16( 0 ) ;
+	ew->rate_y = SPD16( 4 ) ;
+	ew->rate_gy = SPD( -0.125 ) ;
+	if( PIX( w->xyz.x ) > 0 ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 	}
@@ -771,7 +830,7 @@ static void nail_mov( PLAYER_WORK *ew )
 
 	if( w->pl_type != ew->pl_type ){
 		ew->routine_0 ++ ;
-		efct08_die( ew ) ;
+		VER( efct08_die( ew ), nail_die( ew ) ) ;
 		return ;
 	}
 	tbl[ew->routine_1]( ew ) ;
@@ -787,11 +846,16 @@ static void nail_mv0( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
+#ifdef CVS1
+	ADD_X( ew ) ;
+	pl_rate_add_y( ew ) ;
+#else
 	pl_rate_add( ew ) ;
-	if( w->land_pos > ew->xyz.y.w.h ){
+#endif
+	if( w->land_pos > PIX( ew->xyz.y ) ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->land_pos ;
-		ew->xyz.y.w.l = 0 ;
+		PIX( ew->xyz.y ) = w->land_pos ;
+		FIX_CLR( ew->xyz.y ) ;
 		nail_char_set2( ew, 3 ) ;
 	}
 	ef_char_move( ew ) ;
@@ -806,19 +870,24 @@ static void nail_mv1( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 	Sint32 *box ;
 	Uint8 *top ;
-	int d ;
+	VER( int d, Float d ) ;
 
 	if( w->pl_stand_flag == 0 && w->jump_flag == 0 && w->routine_0 == PL_FIGHT && w->routine_1 == PL_ACT_FREE ){
 		if( w->routine_2 == PL_MV_NORMAL || w->routine_2 == PL_MV_WALK ){
-			d = w->xyz.x.w.h - ew->xyz.x.w.h >= 0.0f ? w->xyz.x.w.h - ew->xyz.x.w.h : ew->xyz.x.w.h - w->xyz.x.w.h ;
+#ifdef CVS1
+			d = w->xyz.x - ew->xyz.x >= 0 ? w->xyz.x - ew->xyz.x : -w->xyz.x + ew->xyz.x ;
+			if( d + 24 < 48 ){
+#else
+			d = PIX( w->xyz.x ) - PIX( ew->xyz.x ) >= 0.0f ? PIX( w->xyz.x ) - PIX( ew->xyz.x ) : PIX( ew->xyz.x ) - PIX( w->xyz.x ) ;
 			if( ( Sint16 )d + 24 < 48 ){
+#endif
 				ew->routine_0 ++ ;
 				ew->routine_1 = 0 ;
 				PL08_LW( w )->claw_flag = 1 ;
 				w->blade_use = 1 ;
 				CpSnd_pl_vo_Req( w, 15 ) ;
 				CpSnd_pl_vo_Req( w, 45 ) ;
-				efct08_die( ew ) ;
+				VER( efct08_die( ew ), nail_die( ew ) ) ;
 				top = w->pl_data.bin_hit ;
 				box = ( Sint32 * )top ;
 				box = ( Sint32 * )( box[2] + top ) ;
@@ -834,6 +903,19 @@ static void nail_mv1( PLAYER_WORK *ew )
 	}
 	ef_char_move( ew ) ;
 }
+
+#ifdef CVS1
+static void nail_die( PLAYER_WORK *ew )
+{
+	ew->routine_0 ++ ;
+	nail_ers( ew ) ;
+}
+
+static void nail_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
 
 /*==============================================================*/
 /*			The knocked off claw's picture no					*/

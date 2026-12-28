@@ -103,6 +103,7 @@ typedef struct NLsprarg {
 extern Sint32 nlArcTan( Float n ) ;
 extern Sint32 nlArcTan2( Float y, Float x ) ;
 extern Sint32 nlCommonTextureReloadA( Sint32 num, Uint32 *data ) ;
+extern Sint32 nlCommonTextureReloadI( Sint32 num, NLthd *thd, Sint32 no ) ;	/* one of a list of headers */
 extern Float nlCos( int ang ) ;
 extern Float nlSin( int ang ) ;
 extern int nlAtan256( Float y, Float x ) ;	/* the angle, 256 to a turn */

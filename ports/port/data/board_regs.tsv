@@ -1,5 +1,5 @@
 wipe	*	obj_uv_begin( common_head->obj[8], common_head[7] ) ;	obj_uv_begin( common_head->obj[8], common_head->obj[8] ) ;	1
-sound	pl_speech	if( Sys->voice_type ) return ;	if( Sys->voice_type ) return 56 ;	1
+sound	pl_speech	if( VOICE_OFF ) return ;	if( VOICE_OFF ) return 56 ;	1
 vib	vib_move	int no ;	int no = BY_PROGRAM( 2, 0 ) ;	1
 win_mes	win_mes_set	int n, key, chr, i ;	int n, key = 1, chr, i ;	1
 train_menu	TrainingMenuDisp	nlSetScaleFactor( obj_scale_max( &scale ) ) ;	nlSetScaleFactor( 8.0f ) ;	1
@@ -11,3 +11,15 @@ st03_05	st03_05_set	int i ;	int i = 0 ;	1
 opt_card	mc_card_move_0003	VEC3 pos ;	VEC3 pos = { 0.0f, 0.0f, 0.0f } ;	1
 replay_menu	gr_move0007	VEC3 pos ;	VEC3 pos = { 0.0f, 0.0f, 0.0f } ;	1
 bg	*	stage_set_tbl[stage_work.stage][stage_script_tbl[stage_work.stage][stage_work.script_idx]]() ;	( ( void ( * )( void * ) )stage_set_tbl[stage_work.stage][stage_script_tbl[stage_work.stage][stage_work.script_idx]] )( 0 ) ;	1
+attract	demo_boot00	screen_fade_set( 0xff000000, 60, SCREEN_FADE_IN ) ;	/* a VGA screen isn't asked about 50 Hz */ Sys->r_no_2 = 5 ; Pal_flag = 0 ; Pal_timer = 6 ; Pal_turbo = 0 ;	-,cvs1eu=1
+attract	demo_boot05	CS_Option_Work.cable = 1 ;	CS_Option_Work.cable = 0 ;	-,cvs1eu=1
+sys_task	*	disc_word_ck0( name, 0x7000000, 0xfa00000, 0x3c145ffc )	0	-,cvs1dc=1,cvs1us=1,cvs1eu=1
+sys_task	*	disc_word_ck1( name, 0x7000000, 0xfa00000, 0x6c105dff )	0	-,cvs1dc=1,cvs1us=1,cvs1eu=1
+sys_task	*	disc_word_ck2( name, 0x3000000, 0x6400000, 0x120d0a02 )	0	-,cvs1dc=1,cvs1us=1,cvs1eu=1
+link_mode	lk_model_005	VEC3 pos ;	/* on EXIT, hidden, the board moves it to what the stack held */ VEC3 pos = w->pos ;	-,cvs1dc=1,cvs1us=1,cvs1eu=1
+link_mode	*	static Uint8 lk_cmd_kind[LK_CMD_LINE] ;	/* three are cleared on every disc */ static Uint8 lk_cmd_kind[3] ;	-,cvs1us=1,cvs1eu=1
+pl17	pl17_sp02	int no ;	/* as Pro has it for any other level */ int no = 4 ;	-,cvs1*=1
+pls1a	pls1a_int	int ofs  ;	int ofs = 0 ;	-,cvs1*=1
+net_work	*	char net_login_id[28] ;	char net_login_id[30] ;	-,cvs1dc=1,cvs1us=1,cvs1eu=1
+pl_main	pl_nage_ck	if( w->jump_flag ){	/* no way for a throw: it ends with an offset in r0, and its callers take only 1 */ if( w->jump_flag ? ( !( w->atck_sw.new & KEY_LEVER ) || ( w->atck_sw.new & KEY_LEVER ) == KEY_UP ) : ( ( w->atck_sw.new & KEY_LEVER ) != KEY_BACK && ( w->atck_sw.new & KEY_LEVER ) != KEY_FORWARD ) ) return 0x4f0 ; if( w->jump_flag ){	-,cvs1*=1
+st04_07	st04_07_pull	if( ( p = Pull_work( NULL, 6, 0 ) ) ){	if( ( p = Pull_work( NULL, 6, 0 ) ) == NULL ) return NULL ; {	-,cvs1dc=1

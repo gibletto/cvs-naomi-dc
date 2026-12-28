@@ -1,6 +1,7 @@
 /* The game's fight scene: each match's set-up, its rounds' set-up, fight and finish, and the next
    round or match. */
 #include "libc.h"
+#include "disc_check.h"
 #include "system.h"
 #include "work.h"
 #include "scr.h"
@@ -21,8 +22,12 @@
 #include "hit.h"
 #include "pl_main.h"
 #include "sign.h"
+#ifdef CVS1_DC
+#include "shop.h"
+#endif
 #include "vib.h"
 #include "obj_uv.h"
+#include "o_sub1.h"
 #ifdef TARGET_DC
 #include "net.h"
 #include "net_menu.h"
@@ -61,7 +66,7 @@ typedef struct TALK_DATA {
 #define LEV_THD		( ( void * )0x0c57c000 )	/* the training's sprites, unpacked */
 #define talk_data	( ( TALK_DATA * )TALK_MES_ADRS )
 #else
-#define talk_data	( ( TALK_DATA * )0x0dd71000 )
+#define talk_data	( ( TALK_DATA * )VER( 0x0dd71000, 0x0dd3c000 ) )
 #endif
 
 extern void HereDemoMain( void ) ;	/* a side joining the fight */
@@ -74,6 +79,7 @@ extern void fog_init( Sint8 no ) ;	/* fog.h has it with no prototype: the code s
 extern void fog_remake( void ) ;
 extern void net_msg_init( void ) ;
 extern void SerifuMove( void ) ;
+CVS_DC( extern void net_points_add( void ) ; )
 extern void vital_obj_set( PLAYER_WORK *pw ) ;
 extern void vital_red_set( PLAYER_WORK *pw ) ;
 extern void power_obj_set( PLAYER_WORK *pw ) ;
@@ -148,6 +154,7 @@ static Sint8 talk_pages( int boss, int no ) ;
 static int boss_talk( void ) ;
 static int talk_skip_ck( void ) ;
 void next_scene_load( void ) ;
+CVS_DC( void score_points_set( void ) ; )
 static void pl_hp_recover( void ) ;
 Sint16 recover_hp_calc( void ) ;
 void round_win_cnt_up( PLAYER_WORK *w ) ;
@@ -226,7 +233,7 @@ static void stage_init( void )
 	Sys->entry_buff = Sys->entry_flag ;
 	if( Sys->speed_fix ){
 		Sys->turbo_speed = 3 ;
-#ifdef TARGET_DC
+#if defined( TARGET_DC ) && !defined( CVS1 )
 		if( Sys->speed_fix != 1 ){
 			if( Sys->cs_mode_flag == HOME_NETWORK ) Sys->turbo_speed = Sys->speed_fix + 3 ;
 			else if( Sys->cs_mode_flag == HOME_REPLAY && ReplayWork.info.net_flag ) Sys->turbo_speed = Sys->speed_fix + 3 ;
@@ -313,6 +320,9 @@ static void slow_timer_check( void )
 			Sys->slow_timer0 -- ;
 			Sys->slow_timer1 = Sys->slow_timer2 ;
 		} else Sys->slow_busy_flag = 1 ;
+#ifdef CVS1_EU
+		Pal_turbo = 0 ;	/* no second step for 50 Hz while slowed */
+#endif
 	}
 }
 #endif
@@ -353,7 +363,7 @@ static void body_load( void )
 		pl = &player_work[i] ;
 		pl_data_keep = pl->pl_data ;
 		obj_color_keep = pl->obj_color ;
-		memset( pl, 0, 0x49c ) ;	/* up to pl_r_no_0 */
+		memset( pl, 0, VER( 0x49c, 0x494 ) ) ;	/* up to pl_r_no_0 */
 		pl->pl_id = i ;
 		pl->pl_data = pl_data_keep ;
 		pl->obj_color = obj_color_keep ;
@@ -433,6 +443,8 @@ static void body_init( void )
 	Sys->slow_timer2 = 0 ;
 	net_msg_init() ;
 	appear_pair_clear() ;
+	DISC_CHECK ;
+	DISC_STOP ;
 #ifdef TARGET_DC
 	CS_PauseInit() ;
 	slow_timer_check() ;
@@ -593,7 +605,7 @@ static void body_round( void )
 			Sys->cnt_3 = 90 ;
 			if( Sys->round ) break ;
 #ifdef TARGET_DC
-			if( Sys->cs_mode_flag != HOME_NETWORK ) Work_chain_init( 8 ) ;
+			PRO( if( Sys->cs_mode_flag != HOME_NETWORK ) ) NOT_CVS_JP( Work_chain_init( 8 ) ; )
 			if( Sys->bgm_type && ( ( player_work[0].boss_flag && player_work[0].pl_type == PL_AKUMA ) || ( player_work[1].boss_flag && player_work[1].pl_type == PL_AKUMA ) ) ) break ;
 			if( Sys->final_round_flag && Sys->cs_mode_flag != HOME_TRAINING ) song_req( SONG_FINAL_ROUND ) ;
 			else {
@@ -604,7 +616,8 @@ static void body_round( void )
 				else song_req( no ) ;
 			}
 #else
-			Work_chain_init( 8 ) ;
+			PRO( Work_chain_init( 8 ) ; )
+			CVS( if( 0 ) break ; else )	/* no code: turns the choice of registers */
 			if( Sys->final_round_flag ) song_req( SONG_FINAL_ROUND ) ;
 			else song_req( stage_type ) ;
 #endif
@@ -694,6 +707,13 @@ static void body_main( void )
 #endif
 	Sys->game_timer ++ ;
 	turbo_check() ;
+#ifdef CVS1_DC
+	/* training earns points too, ten for each 3600 steps */
+	if( Sys->cs_mode_flag == HOME_TRAINING && Sys->stage_timer % 3600 == 0 ){
+		vms_work.add_points[0] += SHOP_PAY( 10 ) ;
+		if( vms_work.add_points[0] > SHOP_PAY_MAX ) vms_work.add_points[0] = SHOP_PAY_MAX ;
+	}
+#endif
 	if( Sys->stage_timer != -1 ) Sys->stage_timer ++ ;
 again :	/* once more while turbo_flag asks for another step; written as a loop, the compiler keeps other values in registers */
 #ifdef TARGET_DC
@@ -720,6 +740,7 @@ again :	/* once more while turbo_flag asks for another step; written as a loop, 
 		dm_p1 = ( Float )player_work[0].damage_new / player_work[0].damage_max ;
 		dm_p2 = ( Float )player_work[1].damage_new / player_work[1].damage_max ;
 		if( player_work[0].damage_new < 0 && player_work[1].damage_new < 0 ){
+			CVS_DC( if( 0 ) side = 0 ; else )	/* no code: turns the choice of registers */
 			player_work[0].win_flag = -1 ;
 			player_work[1].win_flag = -1 ;
 			Sys->win_player = -1 ;
@@ -787,6 +808,13 @@ again :	/* once more while turbo_flag asks for another step; written as a loop, 
 			break ;
 		case 2 :
 			round_win_cnt_up( &player_work[1] ) ;
+#ifdef CVS1_DC
+			if( player_work[0].team_order[player_work[0].team_no + 1] != -1 ){
+				if( ++ player_work[0].team_no <= 3 ) break ;
+			}
+			Sys->entry_flag &= ~player_work[0].pl_flag ;
+			end = 1 ;
+#else
 			if( player_work[0].team_order[player_work[0].team_no + 1] == -1 ){
 				Sys->entry_flag &= ~player_work[0].pl_flag ;
 				end = 1 ;
@@ -794,6 +822,7 @@ again :	/* once more while turbo_flag asks for another step; written as a loop, 
 				Sys->entry_flag &= ~player_work[0].pl_flag ;
 				end = 1 ;
 			}
+#endif
 			break ;
 		default :
 			round_win_cnt_up( &player_work[0] ) ;
@@ -805,6 +834,13 @@ again :	/* once more while turbo_flag asks for another step; written as a loop, 
 				end = 1 ;
 			}
 			round_win_cnt_up( &player_work[1] ) ;
+#ifdef CVS1_DC
+			if( player_work[0].team_order[player_work[0].team_no + 1] != -1 ){
+				if( ++ player_work[0].team_no <= 3 ) break ;
+			}
+			Sys->entry_flag &= ~player_work[0].pl_flag ;
+			end = 1 ;
+#else
 			if( player_work[0].team_order[player_work[0].team_no + 1] == -1 ){
 				Sys->entry_flag &= ~player_work[0].pl_flag ;
 				end = 1 ;
@@ -812,6 +848,7 @@ again :	/* once more while turbo_flag asks for another step; written as a loop, 
 				Sys->entry_flag &= ~player_work[0].pl_flag ;
 				end = 1 ;
 			}
+#endif
 			break ;
 		}
 		if( end ){
@@ -861,6 +898,7 @@ again :	/* once more while turbo_flag asks for another step; written as a loop, 
 			else pl = &player_work[0] ;
 			Sys->last_enemy = pl->team_pl_type[pl->team_order[pl->team_cnt - 1]] ;
 			next_scene_load() ;
+			CVS_DC( score_points_set() ; )
 		} else {
 			if( Sys->win_player != -1 ) round_end_nando() ;
 			if( Sys->win_player == 0 ) side = 1 ;
@@ -895,6 +933,9 @@ again :	/* once more while turbo_flag asks for another step; written as a loop, 
 	if( Sys->turbo_flag && !Sys->round_clr_flag ){
 		Sys->turbo_flag = 0 ;
 		Sys->first_flag = 1 ;
+#ifdef CVS1_EU
+		Pal_turbo = 0 ;
+#endif
 		goto again ;
 	}
 	if( Sys->slow_busy_flag == 0 ){
@@ -1044,10 +1085,14 @@ static void body_exit( void )
 
 #ifdef TARGET_DC
 	slow_timer_check() ;
-#else
+#endif
+#if !defined( TARGET_DC ) || defined( CVS1_JPDC )
 	if( 0 ) boss = player_work[0].my_stage_num ;	/* makes no code: it turns the order the compiler works in */
+	CVS_JPDC( else )
 #endif
 	Sys->r_no_5 = 0 ;
+	CVS_AC( if( 0 ) side = 0 ; )	/* no code: these turn the choice of registers */
+	CVS_WEST( if( 0 ) side = 4 ; )
 	Sys->r_no_6 = 0 ;
 	Sys->r_no_7 = 0 ;
 	Sys->slow_busy_flag = 0 ;
@@ -1181,6 +1226,7 @@ static void body_exit( void )
 				if( Sys->open_flag[0] != 0 ){
 					if( player_work[side ^ 1].gp_point >= 85000 ) boss = 2 ;
 				}
+				CVS_AC( if( 0 ) stage_type = 4 ; )	/* no code: turns the choice of registers */
 				switch( boss ){
 				case 0 :
 					stage_type = 4 ;
@@ -1203,10 +1249,11 @@ static void body_exit( void )
 					}
 					break ;
 				case 2 :
+					CVS_DC( if( 0 ) stage_type = 13 ; )	/* makes no code: this and the next turn the choice of registers */
 					if( player_work[side ^ 1].groove == 0 ){
 						stage_type = 4 ;
 #ifdef TARGET_DC
-						if( 0 ) stage_type = 9 ;	/* makes no code: without it the compiler keeps other values in registers */
+						if( 0 ) stage_type = VER_DC( 9, 13 ) ;
 #endif
 						for( i = 0 ; i < 4 ; i ++ ){
 							if( player_work[side ^ 1].team_pl_type[i] == PL_BISON ){
@@ -1227,7 +1274,9 @@ static void body_exit( void )
 						player_work[side].team_order[i] = i ;
 						player_work[side].team_pl_type[i] = boss_com_team_tbl[boss][i] ;
 						player_work[side].team_ratio[i] = sel_ratio_get( player_work[side].team_pl_type[i] ) ;
+#ifndef CVS1
 						if( player_work[side].team_pl_type[i] == PL_AKUMA ) player_work[side].team_ratio[i] = 3 ;
+#endif
 						player_work[side].team_color[i] = sel_color_set( side, i ) ;
 					} else {
 						player_work[side].team_order[i] = -1 ;
@@ -1263,6 +1312,7 @@ static void body_exit( void )
 			}
 			break ;
 		case HOME_NETWORK :
+			CVS_DC( net_points_add() ; )
 			replay_net_end() ;
 			break ;
 		case HOME_LINK :
@@ -1291,10 +1341,11 @@ static void body_exit( void )
 			obj_color_keep = pl->obj_color ;
 			pl->keep_sp_gauge = pl->sp_gauge ;
 			if( Sys->win_player == i ){
+				CVS_DC( if( 0 ) last ++ ; )	/* no code: turns the choice of registers */
 				pl->keep_damage_new = pl->damage_new ;
 				Sys->recover_damage[i] = recover_hp_calc() ;
 			}
-			memset( pl, 0, 0x49c ) ;	/* up to pl_r_no_0 */
+			memset( pl, 0, VER( 0x49c, 0x494 ) ) ;	/* up to pl_r_no_0 */
 			pl->pl_id = i ;
 			pl->pl_data = pl_data_keep ;
 			pl->obj_color = obj_color_keep ;
@@ -1304,7 +1355,7 @@ static void body_exit( void )
 			pl->ex_flag = pl->team_ex[no] ;
 			pl->dm_rate = pl->team_ratio[no] ;
 			if( pl->team_cnt - 1 == pl->team_no ) last ++ ;
-			if( Sys->round_mode && pl->team_no ) net_col_copy( i, pl->team_no ) ;
+			NOT_CVS_JPDC( if( Sys->round_mode && pl->team_no ) net_col_copy( i, pl->team_no ) ; )
 		}
 		Sys->final_round_flag = ( last == 2 ) ? 1 : 0 ;
 		appear_skip_check() ;
@@ -1319,7 +1370,7 @@ static void body_exit( void )
 				memcpy( ( void * )( PL_FILE_ADRS + pl->pl_id * PL_FILE_SIZE ), NEXT_PL_ADRS, PL_FILE_SIZE ) ;
 				pl_data_set( pl, pl->pl_id ) ;
 			} else {
-#ifdef TARGET_DC
+#if defined( TARGET_DC ) && !defined( CVS1_JPDC )
 				if( 0 ) boss = pl->keep_sp_gauge ;	/* makes no code: it turns the compiler's choice of registers */
 #endif
 				pl = &player_work[0] ;
@@ -1346,9 +1397,9 @@ static void body_exit( void )
 			pl->routine_0 = PL_APPEAR ;
 			pl->routine_1 = 0 ;
 			pl->routine_3 = pl->routine_2 = 0 ;
-			pl->xyz.x.l = pl_init_pos_tbl[pl->pl_id].x.l ;
-			pl->xyz.y.l = pl_init_pos_tbl[pl->pl_id].y.l ;
-			pl->xyz.z.l = pl_init_pos_tbl[pl->pl_id].z.l ;
+			FIX( pl->xyz.x ) = FIX( pl_init_pos_tbl[pl->pl_id].x ) ;
+			FIX( pl->xyz.y ) = FIX( pl_init_pos_tbl[pl->pl_id].y ) ;
+			FIX( pl->xyz.z ) = FIX( pl_init_pos_tbl[pl->pl_id].z ) ;
 			pl->quick_msg_no = 0 ;
 			pl->quick_msg_timer = 0 ;
 		}
@@ -1501,7 +1552,12 @@ void obj_uv_scroll( int *obj, Float du, Float dv )
 	OBJ_VTX_FLAG2 *vtx ;
 	Sint32 n, i, low, type ;
 
-	if( obj[0] < 0 || !obj[6] ) return ;
+#ifdef CVS1
+	if( obj[0] < 0 ) return ;
+	if( obj[6] == 0 ) return ;
+#else
+	if( obj[0] < 0 || obj[6] == 0 ) return ;
+#endif
 	obj += 6 ;
 	do {
 		mat = ( OBJ_MAT * )obj ;
@@ -1515,7 +1571,7 @@ void obj_uv_scroll( int *obj, Float du, Float dv )
 				st = ( OBJ_STRIP * )s ;
 				n = s[1] ;
 				p = s + 2 ;
-				if( st->tri ) n *= 3 ;
+				if( st->tri != 0 ) n *= 3 ;
 				for( i = 0 ; i < n ; i ++ ){
 					if( p[0] & 1 ){
 						ub.f = ( ( OBJ_VTX * )p )->u ;
@@ -1781,9 +1837,12 @@ static int talk_skip_ck( void )
 /*==============================================================*/
 void next_scene_load( void )
 {
+	int type ;
+#ifndef CVS1
 	PLAYER_WORK *w ;
-	int type, i ;
+	int i ;
 	int no ;
+#endif
 
 #ifdef TARGET_DC
 	switch( Sys->cs_mode_flag ){
@@ -1823,15 +1882,20 @@ void next_scene_load( void )
 		if( Sys->stage >= 5 ){
 			Sys->next_ending = 1 ;
 			Sys->ending_type = 0 ;
+#ifdef CVS1_DC
+			if( Sys->cs_mode_flag == HOME_ARCADE || Sys->cs_mode_flag == HOME_TEAM ) rt_card_clear( &player_work[Sys->win_player] ) ;
+#endif
 			type = player_work[1 - Sys->win_player].pl_type ;	/* the boss beaten */
 			if( type == 10 ) Sys->ending_type = 1 ;
 			if( type == 13 ) Sys->ending_type = 2 ;
+#ifndef CVS1
 			w = &player_work[Sys->win_player] ;
 			for( i = 0 ; i < 4 ; i ++ ){
 				no = -1 ;
 				if( w->team_order[i] != -1 ) no = ( Uint8 )w->groove * 35 + w->team_pl_type[w->team_order[i]] ;
 				Sys->end_pl_type[i] = no ;
 			}
+#endif
 			scene_file_req( SCENE_ENDING ) ;
 			end_sound_file_req() ;
 		}
@@ -1845,6 +1909,61 @@ void next_scene_load( void )
 		cont_sound_file_req() ;
 	}
 }
+
+#ifdef CVS1_DC
+/*==============================================================*/
+/*			The points for the shop that the arcade game's		*/
+/*			match earns: by the grades and how far the game		*/
+/*			is, and more now and then							*/
+/*==============================================================*/
+void score_points_set( void )
+{
+	PLAYER_WORK *pl ;
+	int rnd ;
+
+	if( Sys->cs_mode_flag != HOME_ARCADE && Sys->cs_mode_flag != HOME_TEAM ) return ;
+	if( Sys->vs_flag ) return ;
+	rnd = Rnd() ;
+	pl = &player_work[0] ;
+	if( pl->pl_enemy_flag ) pl = &player_work[1] ;
+	if( Sys->next_ending ){
+		vms_work.add_points[0] = pl->gp_point / 1000 + SHOP_PAY( 300 ) ;
+		if( !( rnd & 3 ) ) vms_work.add_points[0] += 100 ;
+		return ;
+	}
+	if( Sys->cpu_here_flag ){
+		vms_work.add_points[0] = pl->gp_point / 1000 + SHOP_PAY( 60 ) ;
+		if( !( rnd & 63 ) ) vms_work.add_points[0] += 400 ;
+		return ;
+	}
+		switch( Sys->stage ){
+		case 0 :
+			vms_work.add_points[0] = pl->gp_point / 1000 ;
+			if( !( rnd & 511 ) ) vms_work.add_points[0] += 800 ;
+			break ;
+		case 1 :
+			vms_work.add_points[0] = pl->gp_point / 1000 + SHOP_PAY( 20 ) ;
+			if( !( rnd & 255 ) ) vms_work.add_points[0] += 600 ;
+			break ;
+		case 2 :
+			vms_work.add_points[0] = pl->gp_point / 1000 + SHOP_PAY( 40 ) ;
+			if( !( rnd & 127 ) ) vms_work.add_points[0] += 500 ;
+			break ;
+		case 3 :
+			vms_work.add_points[0] = pl->gp_point / 1000 + SHOP_PAY( 80 ) ;
+			if( !( rnd & 31 ) ) vms_work.add_points[0] += 250 ;
+			break ;
+		case 4 :
+			vms_work.add_points[0] = pl->gp_point / 1000 + SHOP_PAY( 100 ) ;
+			if( !( rnd & 15 ) ) vms_work.add_points[0] += 200 ;
+			break ;
+		case 5 :
+			vms_work.add_points[0] = pl->gp_point / 1000 + SHOP_PAY( 150 ) ;
+			if( !( rnd & 7 ) ) vms_work.add_points[0] += 150 ;
+			break ;
+		}
+}
+#endif
 
 /* the winner's vitality back, 100 a frame */
 static void pl_hp_recover( void )
@@ -1876,7 +1995,7 @@ Sint16 recover_hp_calc( void )
 
 	if( Sys->round_time_no == 3 ) ret_hp = 0 ;	/* no clock: none */
 	else {
-		if( Sys->round_timer0 >= 0 ) ret_hp = Sys->round_timer0 * 2.0f / round_time_tbl[Sys->round_time_no] * 10.0f ;
+		if( Sys->round_timer0 >= 0 ) ret_hp = Sys->round_timer0 * VER( 2.0f, 3.0f ) / round_time_tbl[Sys->round_time_no] * 10.0f ;
 		else ret_hp = 0 ;
 		ret_hp *= 100 ;
 	}

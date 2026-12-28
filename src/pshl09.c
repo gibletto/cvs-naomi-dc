@@ -60,9 +60,9 @@ static void pshl09_00_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pshl09_00_int( PLAYER_WORK *ew )
 {
-	static const Sint32 spd_tbl[2] = { 0x30000, 0x70000 } ;
-	static const Sint32 spd_tbl2[3] = { 0x70000, 0x70000, 0x70000 } ;
-	static const Sint32 spd_tbl3[3] = { 0x58000, 0x58000, 0x58000 } ;
+	static const SPEED spd_tbl[2] = { SPD( 3 ), SPD( 7 ) } ;
+	static const SPEED spd_tbl2[3] = { SPD( 7 ), SPD( 7 ), SPD( 7 ) } ;
+	static const SPEED spd_tbl3[3] = { SPD( 5.5 ), SPD( 5.5 ), SPD( 5.5 ) } ;
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -76,7 +76,7 @@ static void pshl09_00_int( PLAYER_WORK *ew )
 	if( ew->type < 2 ) ew->damage_new = 0 ;
 	else ew->damage_new = ew->atck_level + 3 ;
 	ew->damage_old = ew->damage_new ;
-	pshl_tbl_set( ew, ew->type ) ;
+	pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
@@ -98,20 +98,20 @@ static void pshl09_00_int( PLAYER_WORK *ew )
 	if( ew->type == 1 || ew->type >= 5 ){
 		if( w->chr_dir == 0 ){
 			ew->rate_x = -ew->rate_x ;
-			ew->xyz.x.w.h = w->xyz.x.w.h - 106 ;
+			PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 106 ;
 		}
-		else ew->xyz.x.w.h = w->xyz.x.w.h + 106 ;
-		ew->xyz.y.w.h = w->xyz.y.w.h + 51 ;
+		else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 106 ;
+		PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 51 ;
 	}
 	else {
 		if( w->chr_dir == 0 ){
 			ew->rate_x = -ew->rate_x ;
-			ew->xyz.x.w.h = w->xyz.x.w.h - 120 ;
+			PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 120 ;
 		}
-		else ew->xyz.x.w.h = w->xyz.x.w.h + 120 ;
-		ew->xyz.y.w.h = w->xyz.y.w.h + 86 ;
+		else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 120 ;
+		PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 86 ;
 	}
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -148,14 +148,14 @@ static void pshl09_00_mov( PLAYER_WORK *ew )
 			ew->routine_1 = 0 ;
 			ew->routine_2 = 0 ;
 			ew->routine_3 = 0 ;
-			pshl_tbl_set( ew, ew->type ) ;
+			pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 		}
 		return ;
 	}
 	if( screen_lr_ck( ew ) ){
 		if( ew->timer0 -- > 0 ){
 			shell_char_move( ew ) ;
-			ew->xyz.x.l += ew->rate_x ;
+			FIX( ew->xyz.x ) += ew->rate_x ;
 			return ;
 		}
 		ew->disp_flag = 0 ;
@@ -165,7 +165,7 @@ static void pshl09_00_mov( PLAYER_WORK *ew )
 	ew->routine_2 = 0 ;
 	ew->routine_3 = 0 ;
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/

@@ -67,7 +67,7 @@ static void st00_logo_move( PLAYER_WORK *w )
 		Sys->wait_appear_flag = 0 ;
 		w->disp_flag = 0 ;
 		st00_logo_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( scr_work.eye[0].x >= -120.0f ){
 		lw->scale.x += 0.2f ;
@@ -78,7 +78,7 @@ static void st00_logo_move( PLAYER_WORK *w )
 				w->disp_flag = 0 ;
 				st_demo_step = ST_DEMO_END ;
 				st00_logo_die( w ) ;
-				return ;
+				NOT_CVS_JPDC( return ; )
 			}
 		}
 	}

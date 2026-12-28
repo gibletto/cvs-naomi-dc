@@ -167,6 +167,11 @@ if(CVSPRO_MTRACE)
     endforeach()
 endif()
 option(CVSPRO_DC "the Dreamcast version beside the arcade's" ON)
+# the original Capcom vs. SNK (Millennium Fight 2000), where the decompilation has it (its cvs1.sub)
+option(CVSPRO_CVS1 "the original Capcom vs. SNK beside Pro" ON)
+if(NOT EXISTS ${GAME}/cvs1.sub)
+    set(CVSPRO_CVS1 OFF)
+endif()
 option(CVSPRO_FMAC "the sums SHC fused into one FMAC rounded once, as on the board (OFF: a multiply and an add, as Flycast Dojo plays Fightcade's replays)" ON)
 if(NOT CVSPRO_FMAC)
     add_compile_definitions(CVSPRO_FMAC_OFF)     # the port's own FMACs too (port_prefix.h)
@@ -193,6 +198,7 @@ set(NAOMI_SOURCES
     ${PORT}/sys/fmac_int.c
     ${PORT}/naomi/naomi_gd.c
     ${PORT}/naomi/naomi_zip.c
+    ${PORT}/naomi/naomi_crypt.c
     ${PORT}/naomi/nl_am.c
     ${PORT}/naomi/test_settings.c
     ${PORT}/nl/nl_xmtr.c
@@ -360,7 +366,7 @@ else()
 endif()
 # the coroutines and the division by zero, which keep their state when the rest starts again; and the game's state
 # for rollback, which outlasts a restart too
-add_library(cvspro_sys OBJECT ${SYS_SOURCES} ${PORT}/naomi/naomi_state.c ${PORT}/naomi/state_min.c ${PORT}/naomi/state_undo.c ${PORT}/sys/state_watch.c)
+add_library(cvspro_sys OBJECT ${SYS_SOURCES} ${PORT}/naomi/naomi_state.c ${PORT}/naomi/state_min.c ${PORT}/naomi/state_min_cvs.c ${PORT}/naomi/state_undo.c ${PORT}/sys/state_watch.c)
 target_include_directories(cvspro_sys PRIVATE ${PORT}/include ${PORT}/sys)
 target_compile_options(cvspro_sys PRIVATE -O2 -std=gnu17 -Wall ${HOST_FLOAT})
 if(CVSPRO_MTRACE)
@@ -393,6 +399,15 @@ cvspro_pointers(test _test build/orig/test_0C020000.bin symbols_test.txt functio
 if(CVSPRO_DC)
     cvspro_pointers(dc _dc build/dc/1ST_READ.BIN symbols_dc.txt functions_dc.tsv)
 endif()
+if(CVSPRO_CVS1)
+    cvspro_pointers(cvs1 _cvs1 build/orig_cvs1/main_0C021000.bin symbols_cvs1.txt functions_cvs1.tsv)
+    cvspro_pointers(cvs1test _cvs1test build/orig_cvs1/test_0C020000.bin symbols_cvs1test.txt functions_cvs1test.tsv)
+    if(CVSPRO_DC)
+        cvspro_pointers(cvs1dc _cvs1dc build/dc_cvs1/1ST_READ.BIN symbols_cvs1dc.txt functions_cvs1dc.tsv)
+        cvspro_pointers(cvs1us _cvs1us build/dc_cvs1us/1ST_READ.BIN symbols_cvs1us.txt functions_cvs1us.tsv)
+        cvspro_pointers(cvs1eu _cvs1eu build/dc_cvs1eu/1ST_READ.BIN symbols_cvs1eu.txt functions_cvs1eu.tsv)
+    endif()
+endif()
 
 # A program: the game's objects, what gen_host finds they use and nothing defines (the program's data,
 # filled from the user's image at start-up, aliases into it, fixed buffers, and stubs for the library
@@ -418,11 +433,32 @@ function(listed_modules OUT)
     list(REMOVE_DUPLICATES ALL)
     set(${OUT} "${ALL}" PARENT_SCOPE)
 endfunction()
+# Capcom's modules that a program's link list has, each from the first of the folders that has it; not the discs'
+# start-up (strt2) nor the SH-4's serial port (sio: port/dc/dc_sio.c), nor Sega's library modules
+function(cvspro_sources OUT SUB OBJ)
+    file(STRINGS ${GAME}/${SUB} LINES REGEX "^input build.obj.${OBJ}.")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${GAME}/${SUB})
+    set(FOUND)
+    foreach(l ${LINES})
+        string(REGEX REPLACE "^input build.obj.${OBJ}.(.*)\\.obj.*$" "\\1" n "${l}")
+        if(n STREQUAL "strt2" OR n STREQUAL "sio")
+            continue()
+        endif()
+        foreach(d ${ARGN})
+            if(EXISTS ${GAME}/${d}/${n}.c)
+                list(APPEND FOUND ${GAME}/${d}/${n}.c)
+                break()
+            endif()
+        endforeach()
+    endforeach()
+    set(${OUT} "${FOUND}" PARENT_SCOPE)
+endfunction()
 function(cvspro_program NAME)
     cmake_parse_arguments(P "TEST" "PROGRAM;SUB;SYMBOLS;POINTERS;TABLE;OTHER;TEAM;FIGHT"
                           "SOURCES;DEFINITIONS;OPTIONS;INCLUDES;HOST;LOCAL;BSS"
                           ${ARGN})
     set(OUT ${GEN}/${NAME})
+    string(REPLACE ";" "," MACROS "${P_DEFINITIONS}")
     # host copies of some modules (port/tools/fmac.py): the sums SHC fused into FMACs as FMAC( a, b, c ), and on
     # ARM each float made unsigned as SHC's code makes it (ARM's own conversion stops a negative at 0)
     set(SITES ${PORT}/data/fmac_${P_PROGRAM}.tsv)
@@ -437,9 +473,11 @@ function(cvspro_program NAME)
     # does not (port/data/gcc.tsv), and the locals the C leaves unset on a way through, given what the board's
     # register or stack holds there, or 0 where that is an address (port/data/board_regs.tsv), so that every host
     # and both sides of a netplay session read the same; and the drawing queue's loop, which moves the works that
-    # drawing moves, and what else it changes, in a frame replayed undrawn too (port/data/undrawn.tsv)
+    # drawing moves, and what else it changes, in a frame replayed undrawn too (port/data/undrawn.tsv),
+    # and the original's reads of what is open, for unlock = all (port/data/open.tsv)
     set(EDITS ${PORT}/data/arg_order.tsv ${PORT}/data/board_reads.tsv ${PORT}/data/board_ptrs.tsv
-        ${PORT}/data/sh_int.tsv ${PORT}/data/gcc.tsv ${PORT}/data/board_regs.tsv ${PORT}/data/undrawn.tsv)
+        ${PORT}/data/sh_int.tsv ${PORT}/data/gcc.tsv ${PORT}/data/board_regs.tsv ${PORT}/data/undrawn.tsv
+        ${PORT}/data/open.tsv)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "^arm")
         list(APPEND EDITS ${PORT}/data/arm_u32.tsv)
     endif()
@@ -459,8 +497,9 @@ function(cvspro_program NAME)
             endif()
         endforeach()
         add_custom_command(OUTPUT ${GEN}/eng_text.c
-            COMMAND Python3::Interpreter ${PORT}/tools/english.py ${ENGLISH_ROWS} ${GEN}/eng_text.c ${ENGLISH_SOURCES}
-            DEPENDS ${ENGLISH_ROWS} ${ENGLISH_SOURCES} ${PORT}/tools/english.py)
+            COMMAND Python3::Interpreter ${PORT}/tools/english.py ${GAME} ${ENGLISH_ROWS} ${GEN}/eng_text.c
+                    ${ENGLISH_SOURCES}
+            DEPENDS ${ENGLISH_ROWS} ${ENGLISH_SOURCES} ${PORT}/tools/english.py ${PORT}/tools/arms.py)
     endif()
     # which modules have a copy is read here, so a changed list configures again
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${SITES} ${EDITS} ${ENGLISH_ROWS})
@@ -477,8 +516,9 @@ function(cvspro_program NAME)
             if(module IN_LIST ROWS)
                 add_custom_command(OUTPUT ${OUT}/fmac/${module}.c
                     COMMAND Python3::Interpreter ${PORT}/tools/fmac.py rewrite ${SITES} ${s} ${OUT}/fmac/${module}.c
-                            ${EDITS} ${ENGLISH}
-                    DEPENDS ${s} ${SITES} ${EDITS} ${ENGLISH_ROWS} ${PORT}/tools/fmac.py ${PORT}/tools/english.py)
+                            ${EDITS} ${ENGLISH} --decomp=${GAME} --program=${P_PROGRAM} --macros=${MACROS}
+                    DEPENDS ${s} ${SITES} ${EDITS} ${ENGLISH_ROWS} ${PORT}/tools/fmac.py ${PORT}/tools/english.py
+                            ${PORT}/tools/arms.py)
                 set_source_files_properties(${OUT}/fmac/${module}.c PROPERTIES INCLUDE_DIRECTORIES "${dir}")
                 # and the module's own definitions (main.c's main=naomi_main)
                 get_source_file_property(defs ${s} COMPILE_DEFINITIONS)
@@ -557,10 +597,15 @@ function(cvspro_program NAME)
     if(P_TEAM)
         list(APPEND OTHER PROGRAM_TEAM=${P_TEAM})
     endif()
+    if("CVS1" IN_LIST P_DEFINITIONS)
+        list(APPEND OTHER PROGRAM_GAME=HOST_CVS)
+    else()
+        list(APPEND OTHER PROGRAM_GAME=HOST_PRO)
+    endif()
     if(P_FIGHT)
         list(APPEND OTHER PROGRAM_FIGHT=${P_FIGHT})
     endif()
-    if(P_PROGRAM STREQUAL "dc")
+    if("TARGET_DC" IN_LIST P_DEFINITIONS)
         list(APPEND OTHER PROGRAM_DC)
     endif()
     if(P_TEST)
@@ -638,22 +683,23 @@ endif()
                  BSS 0x0C05A46C 0x0C12FED4 TEST SOURCES ${TEST_SOURCES} INCLUDES ${GAME}/src/test HOST cvspro_port cvspro_lib
                  LOCAL ${PORT}/naomi/maple.c ${PORT}/naomi/sjis.c)
 
+# the original Capcom vs. SNK's, from its cartridge: the modules cvs1.sub links, its own (src/cvs1) or Pro's with CVS1
+if(CVSPRO_CVS1)
+    cvspro_sources(CVS1_SOURCES cvs1.sub cvs1 src/cvs1 src)
+    cvspro_sources(CVS1TEST_SOURCES cvs1test.sub cvs1test src/cvs1/test src/test)
+    cvspro_program(cvs1 PROGRAM cvs1 SUB cvs1.sub SYMBOLS symbols_cvs1.txt POINTERS pointers_cvs1.tsv TABLE 0x360
+                   BSS 0x0C1C8C34 0x0C3181D4 OTHER cvs1test SOURCES ${CVS1_SOURCES} DEFINITIONS CVS1 CVS1_AC
+                   HOST cvspro_port cvspro_lib LOCAL ${PORT}/naomi/maple.c ${PORT}/naomi/sjis.c ${PORT}/game/open.c ${FIGHT_LOCAL} ${FIGHT})
+    cvspro_program(cvs1test PROGRAM cvs1test SUB cvs1test.sub SYMBOLS symbols_cvs1test.txt POINTERS pointers_cvs1test.tsv
+                   TABLE 0x3C0 BSS 0x0C05B100 0x0C12FD34 TEST SOURCES ${CVS1TEST_SOURCES} DEFINITIONS CVS1 CVS1_AC
+                   INCLUDES ${GAME}/src/test HOST cvspro_port cvspro_lib
+                   LOCAL ${PORT}/naomi/maple.c ${PORT}/naomi/sjis.c)
+endif()
+
 if(CVSPRO_DC)
     # the Dreamcast's (the Japanese disc): the modules cvsdc.sub links, each from src/dc or else src (Capcom's, with
     # TARGET_DC), but not its start-up (strt1.src, strt2.c) or Sega's library modules (src/lib, src/dc/lib)
-    file(STRINGS ${GAME}/cvsdc.sub DC_LINES REGEX "^input build.obj.dc.")
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${GAME}/cvsdc.sub)
-    set(DC_SOURCES)
-    foreach(l ${DC_LINES})
-        string(REGEX REPLACE "^input build.obj.dc.(.*)\\.obj.*$" "\\1" n "${l}")
-        if(n STREQUAL "strt2" OR n STREQUAL "sio")     # sio: the SH-4's serial port, port/dc/dc_sio.c
-            continue()
-        elseif(EXISTS ${GAME}/src/dc/${n}.c)
-            list(APPEND DC_SOURCES ${GAME}/src/dc/${n}.c)
-        elseif(EXISTS ${GAME}/src/${n}.c)
-            list(APPEND DC_SOURCES ${GAME}/src/${n}.c)
-        endif()
-    endforeach()
+    cvspro_sources(DC_SOURCES cvsdc.sub dc src/dc src)
     # src/dc's own headers first for its modules, the decomp's include first for the others
     file(GLOB DC_OWN ${GAME}/src/dc/*.c)
     set_source_files_properties(${DC_OWN} PROPERTIES INCLUDE_DIRECTORIES ${GAME}/src/dc)
@@ -673,6 +719,25 @@ if(CVSPRO_DC)
                  # src/dc's Japanese text, in Shift JIS (a second byte may be a backslash)
                  OPTIONS -finput-charset=CP932 -fexec-charset=CP932)
     target_sources(cvspro_dc PRIVATE ${PORT}/dc/dc_image.c)
+endif()
+
+# the original's three discs: Japan's, the USA's and Europe's
+if(CVSPRO_CVS1 AND CVSPRO_DC)
+    function(cvspro_cvs1_disc NAME)
+        cvspro_sources(DISC_SOURCES ${NAME}.sub ${NAME} src/cvs1/dc src/dc src/cvs1 src)
+        file(GLOB DISC_OWN ${GAME}/src/cvs1/dc/*.c)
+        set_source_files_properties(${DISC_OWN} PROPERTIES INCLUDE_DIRECTORIES ${GAME}/src/dc)
+        cvspro_program(${NAME} PROGRAM ${NAME} SUB ${NAME}.sub SYMBOLS symbols_${NAME}.txt POINTERS pointers_${NAME}.tsv
+                       SOURCES ${DISC_SOURCES} DEFINITIONS TARGET_DC CVS1 CVS1_DC ${ARGN}
+                       INCLUDES ${GAME}/include ${GAME}/src/dc HOST cvspro_port cvspro_lib cvspro_dc
+                       LOCAL ${PORT}/naomi/sjis.c ${PORT}/dc/dc_net.c ${PORT}/dc/dc_sio.c ${PORT}/dc/dc_team.c
+                       ${PORT}/game/open.c ${FIGHT_LOCAL}
+                       TEAM dc_team_member ${FIGHT} OPTIONS -finput-charset=CP932 -fexec-charset=CP932)
+    endfunction()
+    cvspro_cvs1_disc(cvs1dc)
+    cvspro_cvs1_disc(cvs1us CVS1_WEST CVS1_US)
+    cvspro_cvs1_disc(cvs1eu CVS1_WEST CVS1_EU)
+    set(CVS1_DISCS cvs1dc cvs1us cvs1eu)
 endif()
 # libchdr (port/ext/libchdr), for the arcade's GD-ROM and a disc image in a CHD: its codecs, with dr_flac, and its own
 # LZMA, miniz and zstd; only the sectors' data is read, so no ECC, subcode or CRC
@@ -763,7 +828,7 @@ function(cvspro_executable TARGET)
     set(DEFS)
     foreach(p ${ARGN})
         list(APPEND OBJECTS ${CMAKE_BINARY_DIR}/${p}.o)
-        if(CVSPRO_NETPLAY AND NOT p STREQUAL "test")
+        if(CVSPRO_NETPLAY AND NOT p MATCHES "test$")
             list(APPEND OBJECTS ${GEN}/${p}/state_syms.c)     # netplay's checksum alone needs the names
         endif()
         if(p STREQUAL "dc")
@@ -771,6 +836,10 @@ function(cvspro_executable TARGET)
             list(APPEND DEFS CVSPRO_DC)
         elseif(p STREQUAL "arc")
             list(APPEND DEFS CVSPRO_ARCADE)
+        elseif(p STREQUAL "cvs1")
+            list(APPEND DEFS CVSPRO_CVS1)
+        elseif(p STREQUAL "cvs1dc")
+            list(APPEND DEFS CVSPRO_CVS1DC)     # with the USA's and Europe's
         elseif(p STREQUAL "us")
             list(APPEND DEFS CVSPRO_US)
         endif()
@@ -912,8 +981,11 @@ endfunction()
 
 # both versions, the arcade's unless the command line says --dc
 set(ARCADE_PROGRAMS arc test)
+if(CVSPRO_CVS1)
+    list(APPEND ARCADE_PROGRAMS cvs1 cvs1test)
+endif()
 if(CVSPRO_DC)
-    cvspro_executable(cvspro ${ARCADE_PROGRAMS} dc)
+    cvspro_executable(cvspro ${ARCADE_PROGRAMS} dc ${CVS1_DISCS})
 else()
     cvspro_executable(cvspro ${ARCADE_PROGRAMS})
 endif()
@@ -953,6 +1025,7 @@ else()
     endif()
 endif()
     install(FILES ${PORT}/dist/PLAYING.md DESTINATION .)
+install(FILES ${PORT}/ext/mame/LICENSE DESTINATION licenses RENAME MAME-315-5881.txt)
 if(CVSPRO_NETPLAY)
     install(FILES ${PORT}/ext/gekkonet/LICENSE DESTINATION licenses RENAME GekkoNet.txt)
     install(FILES ${PORT}/ext/gekkonet/thirdparty/zpp/LICENSE DESTINATION licenses RENAME zpp_bits.txt)

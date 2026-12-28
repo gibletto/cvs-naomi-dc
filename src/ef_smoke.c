@@ -141,8 +141,8 @@ void ef_smoke_col_set( PLAYER_WORK *w, int x, int y, Float sx, Float sy, Uint32 
 	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
 	ew->trans_type = 1 ;
-	lw->x = w->xyz.x.w.h + ( ( w->chr_dir == 0 ) ? x : -x ) ;
-	lw->y = w->xyz.y.w.h + y ;
+	lw->x = PIX( w->xyz.x ) + ( ( w->chr_dir == 0 ) ? x : -x ) ;
+	lw->y = PIX( w->xyz.y ) + y ;
 	lw->scale.x = sx ;
 	lw->scale.y = sy ;
 	lw->col = col ;
@@ -173,8 +173,8 @@ static void ef_smoke_col_int( PLAYER_WORK *w )
 	w->dst_mode = 5 ;
 	lw->anm = &ef_smoke_anm1 ;
 	w->chr_dir = 0 ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->obj_prio = 3 ;
 	w->tile.attr = 0x200a ;
 	w->col.r = ( ( lw->col >> 16 ) & 0xff ) / 255.0f ;
@@ -261,10 +261,10 @@ static void ef_smoke_rnd_int( PLAYER_WORK *w )
 	lw->pos = &ef_smoke_pos1[( int )Rnd( ) % 6] ;
 	lw->anm = &ef_smoke_anm0 ;
 	w->chr_dir = 0 ;
-	lw->x = mw->xyz.x.w.h + lw->pos->x ;
-	lw->y = mw->xyz.y.w.h + lw->pos->y ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	lw->x = PIX( mw->xyz.x ) + lw->pos->x ;
+	lw->y = PIX( mw->xyz.y ) + lw->pos->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->obj_prio = 3 ;
 	lw->scale.x = lw->scale.y = lw->pos->scale ;
 	w->tile.attr = 0x200a ;
@@ -356,10 +356,10 @@ static void ef_smoke_seq_int( PLAYER_WORK *w )
 	}
 	lw->pos = &ef_smoke_pos1[w->id] ;
 	lw->anm = &ef_smoke_anm0 ;
-	lw->x = mw->xyz.x.w.h + lw->pos->x ;
-	lw->y = mw->xyz.y.w.h + lw->pos->y ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	lw->x = PIX( mw->xyz.x ) + lw->pos->x ;
+	lw->y = PIX( mw->xyz.y ) + lw->pos->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->obj_prio = 3 ;
 	lw->scale.x = lw->scale.y = lw->pos->scale ;
 	w->tile.attr = 0x200a ;
@@ -442,10 +442,10 @@ static void ef_catch_smoke_int( PLAYER_WORK *w )
 		return ;
 	}
 	lw->anm = &ef_smoke_anm0 ;
-	lw->x = mw->xyz.x.w.h + ( ( mw->chr_dir == 0 ) ? ef_catch_smoke_tbl[w->type][w->id].x : -ef_catch_smoke_tbl[w->type][w->id].x ) ;
-	lw->y = mw->xyz.y.w.h + ef_catch_smoke_tbl[w->type][w->id].y ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	lw->x = PIX( mw->xyz.x ) + ( ( mw->chr_dir == 0 ) ? ef_catch_smoke_tbl[w->type][w->id].x : -ef_catch_smoke_tbl[w->type][w->id].x ) ;
+	lw->y = PIX( mw->xyz.y ) + ef_catch_smoke_tbl[w->type][w->id].y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->obj_prio = 3 ;
 	lw->scale.x = 1.0f ;
 	lw->scale.y = 1.2f ;

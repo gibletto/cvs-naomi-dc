@@ -1,6 +1,7 @@
 # Notice
 
-*Capcom vs. SNK Pro*, *Capcom vs. SNK: Millennium Fight 2000 Pro*, Capcom, SNK, Sega,
+*Capcom vs. SNK*, *Capcom vs. SNK: Millennium Fight 2000*, *Capcom vs. SNK Pro*,
+*Capcom vs. SNK: Millennium Fight 2000 Pro*, Capcom, SNK, Sega,
 NAOMI, Dreamcast, and all associated game code, audiovisual assets, characters, names,
 and trademarks belong to their respective owners. This preservation and
 reverse-engineering project is not affiliated with or endorsed by Capcom, SNK or Sega.

@@ -1,5 +1,5 @@
 /*
- * naomi_gd.c  The game's image, SNKGD_SL.BIN: the DIMM board loads it from the GD-ROM into its memory, decrypting
+ * naomi_gd.c  The arcade game's image, read by offset. Pro's is SNKGD_SL.BIN: the DIMM board loads it from the GD-ROM into its memory, decrypting
  * it with the key in the PIC (the board's security chip), and serves it to the game as a cartridge's ROM, by offset.
  *
  * It comes from MAME's set, the GD-ROM's CHD (gdl-0004.chd) and a zip with the PIC (cvsgd.zip, 317-5076-jpn.pic),
@@ -7,6 +7,10 @@
  * The CHD's sectors are read and decrypted as the game asks for them, 64 KB at a time, and kept. A front end with
  * a reader of its own (the 3DS, the MiSTer) has the CHD decrypted once into SNKGD_SL.BIN beside it, and reads the
  * blocks the cache lacks from that.
+ *
+ * The original Capcom vs. SNK's (naomi_rom_game) is its cartridge's ROM, from MAME's set (capsnk.zip): the program's
+ * chip at 0 and again at 4 MB, and the seven data chips from 8 MB on. The zip can't be read by offset, so the chips are
+ * joined once into CAPSNK.BIN beside it; where no file can be made, they are kept in memory.
  * Written for this port.
  */
 
@@ -22,6 +26,8 @@
 #include "naomi_host.h"
 
 #define IMAGE "SNKGD_SL.BIN"
+#define CVS_IMAGE "CAPSNK.BIN"
+#define CVS_ZIP "capsnk.zip"
 #define PIC_NAME "317-5076-jpn.pic"
 #define PIC_SIZE 16384
 #define HD_FIRST 45000          /* track 3's first sector: the high-density area, with the ISO 9660 file system */
@@ -34,6 +40,22 @@ uint32_t naomi_rom_cache_bytes = 192u << 20;  /* the most the kept blocks hold: 
 
 /* each disc's CHD, and the decrypted image made from it beside it */
 #define CHD_NAME "gdl-0004.chd"
+
+int naomi_rom_game = HOST_PRO;
+
+/* the original's chips (Rev C, the program the port is made from) */
+static const struct {
+    const char* name;
+    uint32_t size, at;
+} chips[] = {
+    { "epr-23511c.ic22", 0x400000, 0 },         { "mpr-23504.ic1", 0x1000000, 0x800000 },
+    { "mpr-23505.ic2", 0x1000000, 0x1800000 },  { "mpr-23506.ic3", 0x1000000, 0x2800000 },
+    { "mpr-23507.ic4", 0x1000000, 0x3800000 },  { "mpr-23508.ic5", 0x1000000, 0x4800000 },
+    { "mpr-23509.ic6", 0x1000000, 0x5800000 },  { "mpr-23510.ic7", 0x1000000, 0x6800000 },
+};
+#define CHIPS ((int)(sizeof chips / sizeof chips[0]))
+#define CVS_SIZE 0x7800000u
+#define CHIP_MAX 0x1000000u
 
 static FILE* image;             /* SNKGD_SL.BIN, decrypted */
 static uint32_t image_size;
@@ -54,6 +76,7 @@ static uint32_t* block_used;
 static uint32_t nblocks, held, uses;
 static const NAOMI_ROM_READER* reader;
 static int use_reader;          /* the blocks the cache lacks read by the reader */
+static int in_memory;           /* every block is kept, and none let go */
 
 /* ---- DES, as the DIMM board decrypts with it ---- */
 
@@ -353,6 +376,7 @@ typedef struct {
     char image[1100];           /* the decrypted image, or "" */
     char chd[1100];             /* else the CHD */
     char pic[1100];             /* and the zip with the PIC, or the PIC */
+    char set[1100];             /* the original's: its zip */
     char dir[1024];             /* the folder looked in */
 } FOUND;
 
@@ -371,7 +395,7 @@ static int first_file(const char* dir, const char* const* names, size_t n, char*
 
 /* path: a decrypted image, a CHD, or a folder with either (the CHD beside the zip, or in cvs/ or cvsgd/
    under the zip's folder, as MAME keeps them) */
-static const char* find(const char* path, FOUND* f) {
+static const char* find_pro(const char* path, FOUND* f) {
     static const char* const folders[] = { "", "cvs/", "cvsgd/" };
     static const char* const pics[] = { "cvsgd.zip", "cvs.zip", "../cvsgd.zip", "../cvs.zip", PIC_NAME };
     static const char* const image = IMAGE;
@@ -409,6 +433,42 @@ static const char* find(const char* path, FOUND* f) {
     return NULL;
 }
 
+/* the original's: CAPSNK.BIN, capsnk.zip, or a folder with either */
+static const char* find_cvs(const char* path, FOUND* f) {
+    static const char* const image = CVS_IMAGE;
+    static const char* const zips[] = { CVS_ZIP, "cvs/" CVS_ZIP, "../" CVS_ZIP };
+    memset(f, 0, sizeof *f);
+    if (is_file(path)) {
+        const char* slash = strrchr(path, '/');
+        const char* back = strrchr(path, '\\');
+        slash = back > slash ? back : slash;
+        snprintf(f->dir, sizeof f->dir, "%.*s", slash != NULL ? (int)(slash - path) : 0, path);
+        snprintf(ends_with(path, ".zip") ? f->set : f->image, sizeof f->image, "%s", path);
+        return NULL;
+    }
+    snprintf(f->dir, sizeof f->dir, "%s", path);
+    if (first_file(path, &image, 1, f->image, sizeof f->image) ||
+        first_file(path, zips, sizeof zips / sizeof zips[0], f->set, sizeof f->set)) {
+        return NULL;
+    }
+    return CVS_ZIP;
+}
+
+static const char* find(const char* path, FOUND* f) {
+    return naomi_rom_game == HOST_CVS ? find_cvs(path, f) : find_pro(path, f);
+}
+
+/* the first chip the original's zip lacks, or NULL */
+static const char* chip_missing(NAOMI_ZIP* z) {
+    int i;
+    for (i = 0; i < CHIPS; i++) {
+        if (z == NULL || !naomi_zip_has(z, chips[i].name, chips[i].size)) {
+            return chips[i].name;
+        }
+    }
+    return NULL;
+}
+
 /* the PIC's DES key: seven bytes from every other one at 0x780, and the one at 0x7A0, in reverse */
 static int pic_key(const char* path, uint8_t key[8]) {
     static uint8_t pic[PIC_SIZE];
@@ -437,6 +497,12 @@ static int pic_key(const char* path, uint8_t key[8]) {
 const char* naomi_rom_check(const char* path) {
     FOUND f;
     const char* missing = find(path, &f);
+    if (missing == NULL && f.set[0] != 0) {
+        NAOMI_ZIP* z = naomi_zip_open(f.set);
+        missing = chip_missing(z);
+        naomi_zip_close(z);
+        return missing;
+    }
     if (missing == NULL && f.image[0] == 0) {
         NAOMI_ZIP* z = ends_with(f.pic, ".zip") ? naomi_zip_open(f.pic) : NULL;
         int has = z == NULL ? !ends_with(f.pic, ".zip") : naomi_zip_has(z, PIC_NAME, PIC_SIZE);
@@ -476,6 +542,7 @@ void naomi_rom_close(void) {
     blocks = NULL, block_used = NULL;
     nblocks = held = uses = 0;
     image_size = 0;
+    in_memory = 0;
 }
 
 /* the CHD's track 3 and the image's place on it, and the PIC's key */
@@ -533,12 +600,63 @@ int naomi_rom_image_path(const char* path, char* out, size_t size) {
     if (f.image[0] != 0) {
         snprintf(out, size, "%s", f.image);
     } else {
-        snprintf(out, size, "%s%s%s", f.dir, f.dir[0] != 0 ? "/" : "", IMAGE);
+        snprintf(out, size, "%s%s%s", f.dir, f.dir[0] != 0 ? "/" : "", naomi_rom_game == HOST_CVS ? CVS_IMAGE : IMAGE);
     }
     return 1;
 }
 
-/* the CHD's image decrypted into the file image, through image.part; 1 when done. Each step that fails says so */
+static void (*chip_progress)(uint32_t done, uint32_t total);
+static uint32_t chips_done;
+
+static void chip_step(uint32_t done) {
+    if (chip_progress != NULL) {
+        chip_progress((chips_done + done) >> BLOCK_SHIFT, CVS_SIZE >> BLOCK_SHIFT);
+    }
+}
+
+/* the original's chips from its zip, each given to put with its place; 0 when one can't be read or put */
+static int read_chips(const char* zip, int (*put)(uint32_t at, const uint8_t* p, uint32_t n, void* to), void* to,
+                      void (*progress)(uint32_t done, uint32_t total)) {
+    NAOMI_ZIP* z = naomi_zip_open(zip);
+    uint8_t* buf = malloc(CHIP_MAX);
+    const char* missing = chip_missing(z);
+    int i, ok = buf != NULL && missing == NULL;
+    if (missing != NULL) {
+        host_log("image: %s has no %s of the right size (is it Capcom vs. SNK's set, Rev C?)", zip, missing);
+    }
+    chip_progress = progress;
+    chips_done = 0;
+    for (i = 0; ok && i < CHIPS; i++) {
+        if (!naomi_zip_read(z, chips[i].name, buf, chips[i].size, chip_step)) {
+            host_log("image: %s could not be read from %s", chips[i].name, zip);
+            ok = 0;
+            break;
+        }
+        ok = put(chips[i].at, buf, chips[i].size, to);
+        chips_done += chips[i].size;
+        if (ok && i == 0) {
+            ok = put(chips[i].size, buf, chips[i].size, to);    /* the 4 MB chip answers at 4 MB too */
+            chips_done += chips[i].size;
+        }
+        chip_step(0);
+    }
+    free(buf);
+    naomi_zip_close(z);
+    return ok;
+}
+
+static int put_file(uint32_t at, const uint8_t* p, uint32_t n, void* to) {
+    (void)at;       /* the chips come in order */
+    errno = 0;
+    if (fwrite(p, 1, n, to) != n) {
+        host_log("image: %lu bytes not written (%s)", (unsigned long)n, strerror(errno));
+        return 0;
+    }
+    return 1;
+}
+
+/* the CHD's image decrypted, or the original's chips joined, into the file image, through image.part; 1 when done.
+   Each step that fails says so */
 int naomi_rom_make_image(const char* path, const char* image, void (*progress)(uint32_t done, uint32_t total)) {
     char part[1100];
     const char* why;
@@ -552,6 +670,12 @@ int naomi_rom_make_image(const char* path, const char* image, void (*progress)(u
         host_log("image: no memory for a block of %u KB", BLOCK >> 10);
     } else if ((why = find(path, &f)) != NULL) {
         host_log("image: %s: %s", path, why);
+    } else if (f.set[0] != 0) {
+        if ((out = fopen(part, "wb")) == NULL) {
+            host_log("image: can't write %s (%s)", part, strerror(errno));
+        } else {
+            ok = read_chips(f.set, put_file, out, progress);
+        }
     } else if (f.chd[0] == 0) {
         host_log("image: no CHD in %s to make it from", path);
     } else if (gd_open(&f)) {
@@ -603,7 +727,7 @@ int naomi_rom_make_image(const char* path, const char* image, void (*progress)(u
         host_log("image: %s not made", image);
         return 0;
     }
-    host_log("image: %s made from %s", image, f.chd);
+    host_log("image: %s made from %s", image, f.set[0] != 0 ? f.set : f.chd);
     return 1;
 }
 
@@ -614,16 +738,19 @@ void naomi_rom_set_reader(const NAOMI_ROM_READER* r) {
 static int rom_open(const char* path);
 
 const char* naomi_version_name(int version) {
-    return version == NAOMI_0004 ? "GDL-0004" : "another disc";
+    return version == NAOMI_0004 ? "GDL-0004" : version == NAOMI_CAPSNK ? "Capcom vs. SNK, 2000-08-04" : "another disc";
 }
 
-/* the header's date: 2001 (0x07D1), then the month and the day */
+/* the header's date: the year (0x07D1: 2001), then the month and the day */
 int naomi_rom_version(void) {
     uint8_t d[4];
-    if (!naomi_rom_read(0x130, d, 4) || d[0] != 0xD1 || d[1] != 0x07) {
+    if (!naomi_rom_read(0x130, d, 4)) {
         return NAOMI_AUTO;
     }
-    return d[2] == 5 && d[3] == 2 ? NAOMI_0004 : NAOMI_AUTO;
+    if (naomi_rom_game == HOST_CVS) {
+        return d[0] == 0xD0 && d[1] == 0x07 && d[2] == 8 && d[3] == 4 ? NAOMI_CAPSNK : NAOMI_AUTO;
+    }
+    return d[0] == 0xD1 && d[1] == 0x07 && d[2] == 5 && d[3] == 2 ? NAOMI_0004 : NAOMI_AUTO;
 }
 
 int naomi_rom_open(const char* path) {
@@ -633,13 +760,40 @@ int naomi_rom_open(const char* path) {
     }
     v = naomi_rom_version();
     if (v == NAOMI_AUTO) {
-        host_log("image: its header's date is not GDL-0004's (2001-05-02)");
+        host_log("image: its header's date is not %s", naomi_rom_game == HOST_CVS ? "Capcom vs. SNK's (2000-08-04)"
+                                                                                 : "GDL-0004's (2001-05-02)");
     } else {
         host_log("image: %s", naomi_version_name(v));
         return 1;
     }
     naomi_rom_close();
     return 0;
+}
+
+static int put_blocks(uint32_t at, const uint8_t* p, uint32_t n, void* to) {
+    uint32_t i;
+    (void)to;
+    for (i = 0; i < n; i += BLOCK) {
+        uint8_t* b = host_try_malloc(BLOCK);
+        if (b == NULL) {
+            return 0;
+        }
+        memcpy(b, p + i, BLOCK);
+        blocks[(at + i) >> BLOCK_SHIFT] = b;
+        held++;
+    }
+    return 1;
+}
+
+/* the original's chips, all in memory */
+static int open_set(const FOUND* f) {
+    image_size = CVS_SIZE;
+    if (!make_blocks() || !read_chips(f->set, put_blocks, NULL, NULL)) {
+        return 0;
+    }
+    in_memory = 1;
+    host_log("image: %s, in memory", f->set);
+    return 1;
 }
 
 static int rom_open(const char* path) {
@@ -663,7 +817,7 @@ static int rom_open(const char* path) {
         return 1;
     }
     if (f.image[0] == 0) {
-        if (!open_chd(&f)) {
+        if (!(f.set[0] != 0 ? open_set(&f) : open_chd(&f))) {
             naomi_rom_close();
             return 0;
         }
@@ -736,6 +890,9 @@ static void held_to(uint32_t was, size_t bytes) {
 void* naomi_rom_room(size_t bytes) {
     uint32_t was = held;
     void* p;
+    if (in_memory) {
+        return host_try_malloc(bytes);
+    }
     while ((p = host_try_malloc(bytes)) == NULL && held > 0) {
         let_go();
     }
@@ -749,7 +906,7 @@ void* naomi_rom_room(size_t bytes) {
 /* the kept blocks let go while the heap is short, after the rest of the program has taken some */
 void naomi_rom_trim(void) {
     uint32_t was = held;
-    while (held > 0 && naomi_rom_short != NULL && naomi_rom_short()) {
+    while (!in_memory && held > 0 && naomi_rom_short != NULL && naomi_rom_short()) {
         let_go();
     }
     held_to(was, 0);
@@ -802,7 +959,7 @@ void naomi_rom_put(uint32_t b, const void* data) {
 
 int naomi_rom_read(uint32_t offset, void* dst, uint32_t size) {
     uint32_t n = size;
-    if ((image == NULL && gd.chd == NULL && !use_reader) || offset >= image_size) {
+    if ((image == NULL && gd.chd == NULL && !use_reader && !in_memory) || offset >= image_size) {
         memset(dst, 0xFF, size);
         return 0;
     }

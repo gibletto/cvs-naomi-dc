@@ -5,53 +5,78 @@
 #include "chrdef.h"
 #include "pl_act.h"
 
+#define PL_CPU_MAX	VER( PL_MAX, PL_MAX + 1 )	/* the length of the last tables, read for the computer */
+
 /* by character, its weight: 0 light, 1, 2 heavy */
 const Uint8 pl_weight_tbl[PL_MAX] = {
 	1, 1, 0, 1, 2, 0, 2, 2, 1, 2, 1, 0, 0, 1, 0, 1,
 	1, 1, 1, 1, 0, 1, 1, 2, 2, 2, 0, 1, 0, 0, 0, 1,
-	1, 1, 1,
+	1,
+#ifndef CVS1
+	1, 1,
+#endif
 } ;
 
 /* by character, 1 for one drawn at its pictures' own width (square_flag) */
 const Uint8 pl_spr_x1_tbl[PL_MAX] = {
 	0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	1, 1, 0,
+	1,
+#ifndef CVS1
+	1, 0,
+#endif
 } ;
 
 /* by character, 1 for one that jumps off the walls */
 const Uint8 pl_delta_tbl[PL_MAX] = {
 	0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0,
+	0,
+#ifndef CVS1
+	0, 0,
+#endif
 } ;
 
 /* by character, 1 for a woman */
 const Uint8 pl_sex_tbl[PL_MAX] = {
 	0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0,
 	0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0,
-	0, 0, 0,
+	0,
+#ifndef CVS1
+	0, 0,
+#endif
 } ;
 
 /* by character, its vitality before the handicaps */
 const Sint16 pl_vital_tbl[PL_MAX] = {
-	14400, 14400, 13600, 14400, 16000, 13600, 15200, 14400, 12800, 15200, 15200, 12800,
-	12800, 12800, 13600, 12800, 14400, 14400, 14400, 14400, 12800, 14400, 15200, 15200,
-	16000, 15200, 13600, 13600, 12800, 13600, 12800, 12800, 15200, 14400, 14400,
+	14400, 14400, 13600, 14400, 16000, 13600, 15200, VER( 14400, 15200 ), VER( 12800, 13600 ), 15200, 15200, 12800,
+	12800, 12800, VER( 13600, 14400 ), 12800, 14400, 14400, 14400, 14400, 12800, 14400, 15200, 15200,
+	16000, 15200, 13600, 13600, 12800, 13600, 12800, 12800, 15200,
+#ifndef CVS1
+	14400, 14400,
+#endif
 } ;
 
 /* by character, its stun_max */
+#ifndef CVS1
 const Uint8 pl_stun_tbl[PL_MAX] = {
 	20, 20, 18, 18, 22, 18, 20, 20, 18, 20, 20, 18, 20, 16, 18, 16,
 	20, 18, 20, 20, 18, 18, 20, 20, 22, 20, 18, 18, 18, 18, 18, 16,
-	20, 20, 20,
+	20,
+#ifndef CVS1
+	20, 20,
+#endif
 } ;
+#endif
 
 /* by character, its guard at its most */
 const Sint8 pl_guard_max_tbl[PL_MAX] = {
 	60, 60, 56, 56, 68, 60, 64, 64, 56, 64, 64, 60, 56, 60, 56, 48,
 	60, 60, 64, 60, 56, 60, 64, 64, 68, 64, 56, 56, 56, 60, 56, 48,
-	64, 60, 60,
+	64,
+#ifndef CVS1
+	60, 60,
+#endif
 } ;
 
 /* the steps to the guard's next point at each point, three ways (pl_guard_rec_tbl) */
@@ -70,7 +95,11 @@ static const Sint8 pl_guard_rec2[32] = {
 
 /* the charge's steps for each level */
 const Sint8 sp_gauge_tbl[16] = {
+#ifdef CVS1
+	3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1,
+#else
 	4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1,
+#endif
 } ;
 
 /* by character, its throws by a punch and by a kick, and the same in the air */
@@ -78,12 +107,15 @@ const Uint8 catch_no_tbl[PL_MAX * 4] = {
 	62, 63, 0, 0, 48, 49, 0, 33, 145, 162, 146, 0, 80, 81, 83, 84,
 	70, 71, 0, 0, 1, 4, 0, 0, 76, 77, 0, 0, 39, 93, 0, 0,
 	45, 139, 47, 64, 135, 131, 0, 0, 22, 23, 0, 0, 1, 5, 0, 0,
-	85, 86, 113, 114, 62, 63, 0, 0, 21, 22, 74, 0, 62, 63, 0, 0,
+	85, 86, 113, 114, 62, 63, 0, 0, 21, 22, VER( 74, 23 ), 0, 62, 63, 0, 0,
 	44, 45, 0, 0, 43, 44, 0, 0, 35, 36, 0, 0, 39, 40, 0, 0,
 	21, 22, 47, 0, 44, 45, 0, 0, 21, 22, 0, 0, 24, 25, 0, 0,
 	43, 33, 0, 0, 28, 29, 0, 0, 22, 23, 0, 0, 27, 28, 29, 0,
 	25, 26, 68, 0, 27, 73, 0, 0, 41, 45, 0, 0, 43, 44, 0, 0,
-	92, 98, 0, 0, 87, 88, 0, 0, 21, 22, 0, 0,
+	92, 98, 0, 0,
+#ifndef CVS1
+	87, 88, 0, 0, 21, 22, 0, 0,
+#endif
 } ;
 
 /* each character's routines the tables below hold */
@@ -95,7 +127,7 @@ void pl01_appear( PLAYER_WORK *w ), pl01_atck( PLAYER_WORK *w ), pl01_catch( PLA
 	pl01_special( PLAYER_WORK *w ), pl01_special_ck( PLAYER_WORK *w ), pl01_win( PLAYER_WORK *w ) ;
 void pl02_appear( PLAYER_WORK *w ), pl02_atck( PLAYER_WORK *w ), pl02_catch( PLAYER_WORK *w ),
 	pl02_init( PLAYER_WORK *w ), pl02_jatck_set( PLAYER_WORK *w ), pl02_nage( PLAYER_WORK *w ),
-	pl02_special( PLAYER_WORK *w ), pl02_special_ck( PLAYER_WORK *w ), pl02_win( PLAYER_WORK *w ) ;
+	pl02_special( PLAYER_WORK *w ), em02_special( PLAYER_WORK *w ), pl02_special_ck( PLAYER_WORK *w ), pl02_win( PLAYER_WORK *w ) ;
 void pl03_appear( PLAYER_WORK *w ), pl03_atck( PLAYER_WORK *w ), pl03_catch( PLAYER_WORK *w ),
 	pl03_init( PLAYER_WORK *w ), pl03_jatck_set( PLAYER_WORK *w ), pl03_nage( PLAYER_WORK *w ),
 	pl03_special( PLAYER_WORK *w ), pl03_special_ck( PLAYER_WORK *w ), pl03_win( PLAYER_WORK *w ) ;
@@ -155,7 +187,8 @@ void em13_special( PLAYER_WORK *w ), pl13_appear( PLAYER_WORK *w ), pl13_atck( P
 	pl13_win( PLAYER_WORK *w ) ;
 void pl14_appear( PLAYER_WORK *w ), pl14_atck( PLAYER_WORK *w ), pl14_catch( PLAYER_WORK *w ),
 	pl14_init( PLAYER_WORK *w ), pl14_jatck_set( PLAYER_WORK *w ), pl14_nage( PLAYER_WORK *w ),
-	pl14_special( PLAYER_WORK *w ), pl14_special_ck( PLAYER_WORK *w ), pl14_win( PLAYER_WORK *w ) ;
+	pl14_special( PLAYER_WORK *w ), em14_special( PLAYER_WORK *w ), pl14_special_ck( PLAYER_WORK *w ), pl14_win( PLAYER_WORK *w ) ;
+CVS_JP( void pl14_cpu_catch( PLAYER_WORK *w ) ; )
 void em15_special( PLAYER_WORK *w ), pl15_appear( PLAYER_WORK *w ), pl15_atck( PLAYER_WORK *w ),
 	pl15_catch( PLAYER_WORK *w ), pl15_init( PLAYER_WORK *w ), pl15_jatck_set( PLAYER_WORK *w ),
 	pl15_lost( PLAYER_WORK *w ), pl15_nage( PLAYER_WORK *w ), pl15_special( PLAYER_WORK *w ),
@@ -196,7 +229,7 @@ void pl1f_appear( PLAYER_WORK *w ), pl1f_atck( PLAYER_WORK *w ), pl1f_catch( PLA
 	pl1f_special( PLAYER_WORK *w ), pl1f_special_ck( PLAYER_WORK *w ), pl1f_win( PLAYER_WORK *w ) ;
 void em20_special( PLAYER_WORK *w ), pl20_appear( PLAYER_WORK *w ), pl20_atck( PLAYER_WORK *w ),
 	pl20_catch( PLAYER_WORK *w ), pl20_init( PLAYER_WORK *w ), pl20_jatck_set( PLAYER_WORK *w ),
-	pl20_nage( PLAYER_WORK *w ), pl20_special( PLAYER_WORK *w ), pl20_special_ck( PLAYER_WORK *w ),
+	pl20_nage( PLAYER_WORK *w ), pl20_cpu_catch( PLAYER_WORK *w ), pl20_special( PLAYER_WORK *w ), pl20_special_ck( PLAYER_WORK *w ),
 	pl20_win( PLAYER_WORK *w ) ;
 void pl21_appear( PLAYER_WORK *w ), pl21_atck( PLAYER_WORK *w ), pl21_catch( PLAYER_WORK *w ),
 	pl21_init( PLAYER_WORK *w ), pl21_jatck_set( PLAYER_WORK *w ), pl21_nage( PLAYER_WORK *w ),
@@ -220,12 +253,15 @@ int em00_special_ck( PLAYER_WORK *w ), em01_special_ck( PLAYER_WORK *w ), em02_s
 /* by character, its guard's recovery */
 const Sint8 *pl_guard_rec_tbl[PL_MAX] = {
 	pl_guard_rec0, pl_guard_rec0, pl_guard_rec1, pl_guard_rec0, pl_guard_rec2,
-	pl_guard_rec0, pl_guard_rec0, pl_guard_rec0, pl_guard_rec2, pl_guard_rec0,
+	pl_guard_rec0, pl_guard_rec0, pl_guard_rec0, VER( pl_guard_rec2, pl_guard_rec1 ), pl_guard_rec0,
 	pl_guard_rec1, pl_guard_rec1, pl_guard_rec1, pl_guard_rec0, pl_guard_rec0,
 	pl_guard_rec0, pl_guard_rec0, pl_guard_rec0, pl_guard_rec1, pl_guard_rec1,
 	pl_guard_rec1, pl_guard_rec1, pl_guard_rec1, pl_guard_rec1, pl_guard_rec2,
 	pl_guard_rec1, pl_guard_rec1, pl_guard_rec0, pl_guard_rec0, pl_guard_rec0,
-	pl_guard_rec0, pl_guard_rec0, pl_guard_rec0, pl_guard_rec0, pl_guard_rec0,
+	pl_guard_rec0, pl_guard_rec0, pl_guard_rec0,
+#ifndef CVS1
+	pl_guard_rec0, pl_guard_rec0,
+#endif
 } ;
 
 /* by character: its attacks, special moves, throws by a command, roll, throws, win poses, entrance, own
@@ -237,7 +273,10 @@ void ( *pl_mv05_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_atck, pl10_atck, pl11_atck, pl12_atck, pl13_atck,
 	pl14_atck, pl15_atck, pl16_atck, pl17_atck, pl18_atck,
 	pl19_atck, pl1a_atck, pl1b_atck, pl1c_atck, pl1d_atck,
-	pl1e_atck, pl1f_atck, pl20_atck, pl21_atck, pl22_atck,
+	pl1e_atck, pl1f_atck, pl20_atck,
+#ifndef CVS1
+	pl21_atck, pl22_atck,
+#endif
 } ;
 void ( *pl_sp_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_special, pl01_special, pl02_special, pl03_special, pl04_special,
@@ -246,7 +285,10 @@ void ( *pl_sp_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_special, pl10_special, pl11_special, pl12_special, pl13_special,
 	pl14_special, pl15_special, pl16_special, pl17_special, pl18_special,
 	pl19_special, pl1a_special, pl1b_special, pl1c_special, pl1d_special,
-	pl1e_special, pl1f_special, pl20_special, pl21_special, pl22_special,
+	pl1e_special, pl1f_special, pl20_special,
+#ifndef CVS1
+	pl21_special, pl22_special,
+#endif
 } ;
 void ( *pl_mv09_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_catch, pl01_catch, pl02_catch, pl03_catch, pl04_catch,
@@ -255,7 +297,10 @@ void ( *pl_mv09_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_catch, pl10_catch, pl11_sp8, pl12_spb, pl13_throw,
 	pl14_catch, pl15_catch, pl16_catch, pl17_spb, pl18_spd,
 	pl19_spb, pl1a_throw, pl1b_throw, pl1c_throw, pl1d_throw,
-	pl1e_catch, pl1f_catch, pl20_catch, pl21_catch, pl22_catch,
+	pl1e_catch, pl1f_catch, pl20_catch,
+#ifndef CVS1
+	pl21_catch, pl22_catch,
+#endif
 } ;
 void ( *pl_mv0A_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	rate_escape, rate_escape, rate_escape, rate_escape, rate_escape,
@@ -264,7 +309,10 @@ void ( *pl_mv0A_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	rate_escape, rate_escape, rate_escape, rate_escape, rate_escape,
 	rate_escape, pl15_lost, rate_escape, pl17_roll, rate_escape,
 	rate_escape, pl1a_roll, rate_escape, rate_escape, pl1d_roll,
-	rate_escape, rate_escape, rate_escape, rate_escape, rate_escape,
+	rate_escape, rate_escape, rate_escape,
+#ifndef CVS1
+	rate_escape, rate_escape,
+#endif
 } ;
 void ( *pl_move2_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_nage, pl01_nage, pl02_nage, pl03_nage, pl04_nage,
@@ -273,7 +321,10 @@ void ( *pl_move2_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_nage, pl10_nage, pl11_nage, pl12_nage, pl13_nage,
 	pl14_nage, pl15_nage, pl16_nage, pl17_nage, pl18_nage,
 	pl19_nage, pl1a_nage, pl1b_nage, pl1c_nage, pl1d_nage,
-	pl1e_nage, pl1f_nage, pl20_nage, pl21_nage, pl22_nage,
+	pl1e_nage, pl1f_nage, pl20_nage,
+#ifndef CVS1
+	pl21_nage, pl22_nage,
+#endif
 } ;
 void ( *pl_move4_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_win, pl01_win, pl02_win, pl03_win, pl04_win,
@@ -282,7 +333,10 @@ void ( *pl_move4_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_win, pl10_win, pl11_win, pl12_win, pl13_win,
 	pl14_win, pl15_win, pl16_win, pl17_win, pl18_win,
 	pl19_win, pl1a_win, pl1b_win, pl1c_win, pl1d_win,
-	pl1e_win, pl1f_win, pl20_win, pl21_win, pl22_win,
+	pl1e_win, pl1f_win, pl20_win,
+#ifndef CVS1
+	pl21_win, pl22_win,
+#endif
 } ;
 void ( *pl_appear_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_appear, pl01_appear, pl02_appear, pl03_appear, pl04_appear,
@@ -291,7 +345,10 @@ void ( *pl_appear_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_appear, pl10_appear, pl11_appear, pl12_appear, pl13_appear,
 	pl14_appear, pl15_appear, pl16_appear, pl17_appear, pl18_appear,
 	pl19_appear, pl1a_appear, pl1b_appear, pl1c_appear, pl1d_appear,
-	pl1e_appear, pl1f_appear, pl20_appear, pl21_appear, pl22_appear,
+	pl1e_appear, pl1f_appear, pl20_appear,
+#ifndef CVS1
+	pl21_appear, pl22_appear,
+#endif
 } ;
 void ( *pl_ef_set_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_init, pl01_init, pl02_init, pl03_init, pl04_init,
@@ -300,7 +357,10 @@ void ( *pl_ef_set_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_init, pl10_init, pl11_init, pl12_init, pl13_init,
 	pl14_init, pl15_init, pl16_init, pl17_init, pl18_init,
 	pl19_init, pl1a_init, pl1b_init, pl1c_init, pl1d_init,
-	pl1e_init, pl1f_init, pl20_init, pl21_init, pl22_init,
+	pl1e_init, pl1f_init, pl20_init,
+#ifndef CVS1
+	pl21_init, pl22_init,
+#endif
 } ;
 void ( *pl_jatck_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_jatck_set, pl01_jatck_set, pl02_jatck_set, pl03_jatck_set, pl04_jatck_set,
@@ -309,7 +369,10 @@ void ( *pl_jatck_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_jatck_set, pl10_jatck_set, pl11_jatck_set, pl12_jatck_set, pl13_jatck_set,
 	pl14_jatck_set, pl15_jatck_set, pl16_jatck_set, pl17_jatck_set, pl18_jatck_set,
 	pl19_jatck_set, pl1a_jatck_set, pl1b_jatck_set, pl1c_jatck_set, pl1d_jatck_set,
-	pl1e_jatck_set, pl1f_jatck_set, pl20_jatck_set, pl21_jatck_set, pl22_jatck_set,
+	pl1e_jatck_set, pl1f_jatck_set, pl20_jatck_set,
+#ifndef CVS1
+	pl21_jatck_set, pl22_jatck_set,
+#endif
 } ;
 void ( *pl_sp_ck_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_special_ck, pl01_special_ck, pl02_special_ck, pl03_special_ck, pl04_special_ck,
@@ -318,32 +381,50 @@ void ( *pl_sp_ck_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0f_special_ck, pl10_special_ck, pl11_special_ck, pl12_special_ck, pl13_special_ck,
 	pl14_special_ck, pl15_special_ck, pl16_special_ck, pl17_special_ck, pl18_special_ck,
 	pl19_special_ck, pl1a_special_ck, pl1b_special_ck, pl1c_special_ck, pl1d_special_ck,
-	pl1e_special_ck, pl1f_special_ck, pl20_special_ck, pl21_special_ck, pl22_special_ck,
+	pl1e_special_ck, pl1f_special_ck, pl20_special_ck,
+#ifndef CVS1
+	pl21_special_ck, pl22_special_ck,
+#endif
 } ;
-int ( *em_sp_ck_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
+int ( *em_sp_ck_jmp[PL_CPU_MAX] )( PLAYER_WORK *w ) = {
 	em00_special_ck, em01_special_ck, em02_special_ck, em03_special_ck, em04_special_ck,
 	em05_special_ck, em06_special_ck, em07_special_ck, em08_special_ck, em09_special_ck,
 	em0a_special_ck, em0b_special_ck, em0c_special_ck, em0d_special_ck, em0e_special_ck,
 	em0f_special_ck, em10_special_ck, em11_special_ck, em12_special_ck, em13_special_ck,
 	em14_special_ck, em15_special_ck, em16_special_ck, em17_special_ck, em18_special_ck,
 	em19_special_ck, em1a_special_ck, em1b_special_ck, em1c_special_ck, em1d_special_ck,
-	em1e_special_ck, em1f_special_ck, em20_special_ck, em21_special_ck, em22_special_ck,
+	em1e_special_ck, em1f_special_ck, em20_special_ck,
+#ifndef CVS1
+	em21_special_ck, em22_special_ck,
+#else
+	em00_special_ck	/* one more than the characters */
+#endif
 } ;
-void ( *pl_cpu_sp_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
-	pl00_special, pl01_special, pl02_special, pl03_special, pl04_special,
+void ( *pl_cpu_sp_atck_tbl[PL_CPU_MAX] )( PLAYER_WORK *w ) = {
+	pl00_special, pl01_special, VER_DC( pl02_special, em02_special ), pl03_special, pl04_special,
 	pl05_special, pl06_special, em07_special, pl08_special, em09_special,
 	pl0a_special, em0b_special, em0c_special, pl0d_special, em0e_special,
 	pl0f_special, pl10_special, pl11_special, pl12_special, em13_special,
-	pl14_special, em15_special, pl16_special, em17_special, em18_special,
+	VER_DC( pl14_special, em14_special ), em15_special, pl16_special, em17_special, em18_special,
 	pl19_special, pl1a_special, pl1b_special, pl1c_special, pl1d_special,
-	pl1e_special, pl1f_special, em20_special, pl21_special, pl22_special,
+	pl1e_special, pl1f_special, em20_special,
+#ifndef CVS1
+	pl21_special, pl22_special,
+#else
+	pl00_special	/* one more than the characters */
+#endif
 } ;
-void ( *pl_cpu_catch_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
+void ( *pl_cpu_catch_tbl[PL_CPU_MAX] )( PLAYER_WORK *w ) = {
 	pl00_nage, pl01_nage, pl02_nage, pl03_nage, pl04_nage,
 	pl05_nage, pl06_nage, pl07_cpu_catch, pl08_nage, pl09_cpu_catch,
 	pl0a_nage, pl0b_nage, pl0c_cpu_catch, pl0d_nage, pl0e_nage,
 	pl0f_nage, pl10_nage, pl11_nage, pl12_nage, pl13_nage,
-	pl14_nage, pl15_nage, pl16_nage, pl17_nage, pl18_nage,
+	VER_JP( pl14_nage, pl14_cpu_catch ), pl15_nage, pl16_nage, pl17_nage, pl18_nage,
 	pl19_nage, pl1a_nage, pl1b_nage, pl1c_nage, pl1d_nage,
-	pl1e_nage, pl1f_nage, pl20_nage, pl21_nage, pl22_nage,
+	pl1e_nage, pl1f_nage, VER_DC( pl20_nage, pl20_cpu_catch ),
+#ifndef CVS1
+	pl21_nage, pl22_nage,
+#else
+	pl00_nage	/* one more than the characters */
+#endif
 } ;

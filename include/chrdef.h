@@ -28,8 +28,8 @@ extern void ( *pl_appear_tbl[PL_MAX] )( PLAYER_WORK *w ) ;	/* its entrance */
 extern void ( *pl_ef_set_tbl[PL_MAX] )( PLAYER_WORK *w ) ;	/* its effects made */
 extern void ( *pl_jatck_jmp[PL_MAX] )( PLAYER_WORK *w ) ;	/* its attacks in the air */
 extern void ( *pl_sp_ck_jmp[PL_MAX] )( PLAYER_WORK *w ) ;	/* its commands read */
-extern int ( *em_sp_ck_jmp[PL_MAX] )( PLAYER_WORK *w ) ;	/* the same for the computer */
-extern void ( *pl_cpu_sp_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) ;	/* its special moves by the computer */
-extern void ( *pl_cpu_catch_tbl[PL_MAX] )( PLAYER_WORK *w ) ;	/* its throws by the computer; not read */
+extern int ( *em_sp_ck_jmp[] )( PLAYER_WORK *w ) ;	/* the same for the computer */
+extern void ( *pl_cpu_sp_atck_tbl[] )( PLAYER_WORK *w ) ;	/* its special moves by the computer */
+extern void ( *pl_cpu_catch_tbl[] )( PLAYER_WORK *w ) ;	/* its throws by the computer; not read */
 
 #endif

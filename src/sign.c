@@ -48,27 +48,42 @@ static const Uint8 sign_chr[SIGN_PARTS] = {
 } ;
 
 /* each message's two pictures: the words, and what shines over them */
-static const Uint8 sign_mess_chr[24 * 2] = {
+static const Uint8 sign_mess_chr[VER( 24, 23 ) * 2] = {
 	85, 0, 86, 0, 84, 73, 78, 74,
+#ifdef CVS1
+	79, 74, 83, 75, 82, 75, 80, 75,
+	81, 75, 87, 76, 88, 76, 89, 76,
+	90, 76, 91, 76, 92, 76, 93, 77,
+	94, 77, 95, 77, 96, 77, 97, 77,
+	98, 77, 99, 77, 100, 77
+#else
 	79, 74, 161, 76, 83, 75, 82, 75,
 	80, 75, 81, 75, 87, 76, 88, 76,
 	89, 76, 90, 76, 91, 76, 92, 76,
 	93, 77, 94, 77, 95, 77, 96, 77,
 	97, 77, 98, 77, 99, 77, 100, 77
+#endif
 } ;
 
 /* how far each message's shine scrolls each frame */
-static const Float sign_scroll_spd[24] = {
+static const Float sign_scroll_spd[VER( 24, 23 )] = {
 	0.0f, 0.0f, 0.0f, 0.05f, 0.05f, 0.05f,
 	0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f,
-	0.05f, 0.1f, 0.1f, 0.1f, 0.01f, 0.01f,
+#ifndef CVS1
+	0.05f,
+#endif
+	0.1f, 0.1f, 0.1f, 0.01f, 0.01f,
 	0.01f, 0.05f, 0.05f, 0.05f, 0.1f, 0.1f
 } ;
 
 /* the frames each message's shine runs */
-static const Uint16 sign_mess_time[24] = {
+static const Uint16 sign_mess_time[VER( 24, 23 )] = {
 	100, 100, 100, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+#ifdef CVS1
+	10, 10, 10, 100, 100, 100, 20, 20, 20, 10, 10
+#else
 	20, 10, 10, 10, 100, 100, 100, 20, 20, 20, 10, 10
+#endif
 } ;
 
 /* a message's places, by its row (the side, then the finishing hit's): where it starts, where it
@@ -216,8 +231,8 @@ static int sign_finish_set( PLAYER_WORK *ew )
 	w = &player_work[1 - ew->pl_no] ;
 	if( w->finish_kind != -1 ){
 		SIGN_WK( ew )->line += 2 ;
-		SIGN_WK( ew )->kind = w->finish_kind + 6 ;
-		if( w->finish_kind == 2 && w->pl_ism_flag == 1 ) SIGN_WK( ew )->kind = 9 ;
+		SIGN_WK( ew )->kind = w->finish_kind + VER( 6, 5 ) ;
+		if( w->finish_kind == 2 && w->pl_ism_flag == 1 ) SIGN_WK( ew )->kind = VER( 9, 8 ) ;
 		sign_mess_set( ew ) ;
 		ew->disp_flag = 1 ;
 		ew->timer1 = ew->timer0 = 0 ;
@@ -249,11 +264,13 @@ static void sign_type00_chk( PLAYER_WORK *ew, PLAYER_WORK *w )
 		sign_mess_set( ew ) ;
 		return ;
 	}
+#ifndef CVS1
 	if( !w->vs_player->pl_enemy_flag && w->vs_player->reversal_flag ){
 		SIGN_WK( ew )->kind = 5 ;
 		sign_mess_set( ew ) ;
 		return ;
 	}
+#endif
 	n = w->dm_dm_cnt ;
 	if( n < 2 ) return ;
 	ew->routine_0 ++ ;
@@ -352,7 +369,7 @@ static void sign_type01_set( PLAYER_WORK *ew, PLAYER_WORK *w )
 		ew->scale.y = 0.0f ;
 		n = SIGN_WK( ew )->hits ;
 		if( n > 15 ) n = 15 ;
-		n += 8 ;
+		n += VER( 8, 7 ) ;
 		SIGN_WK( ew )->kind = n ;
 		switch( SIGN_WK( ew )->part ){
 		case 6 :

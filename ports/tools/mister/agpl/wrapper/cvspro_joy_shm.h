@@ -56,9 +56,11 @@ enum { CVSPRO_SET_DIFFICULTY, CVSPRO_SET_DAMAGE, CVSPRO_SET_TIMER, CVSPRO_SET_SP
 	CVSPRO_SET_EVENT, CVSPRO_SET_SOUND, CVSPRO_SET_DEMO, CVSPRO_SET_FREEPLAY, CVSPRO_SET_BATTLE };
 enum { CVSPRO_SET_VOLUME = 12, CVSPRO_SET_CROP = 13, CVSPRO_SET_DEFAULTS = 14, CVSPRO_SET_RESTART = 15,
 	CVSPRO_SET_TEST = 16, CVSPRO_SET_REGION = 17, CVSPRO_SET_LOBBY = 18, CVSPRO_SET_NETSTATS = 19,
-	CVSPRO_SET_PALETTES = 20 };
+	CVSPRO_SET_PALETTES = 20, CVSPRO_SET_GAME = 21, CVSPRO_SET_UNLOCK = 22, CVSPRO_SET_FOUND = 23 };
 // LOBBY: 1 opens the online lobby, 0 leaves its match (its value: 1 in one); NETSTATS: 0 none, 1 names, 2 ping, 3 all;
-// PALETTES (custom_colors=): 0 all, 1 mine, 2 off
+// PALETTES (custom_colors=): 0 all, 1 mine, 2 off; UNLOCK (unlock=): 1 all, 0 earned; GAME: the version played (0 Pro's
+// arcade, 1 its Dreamcast, 2 the original's arcade, 3 to 5 its discs: Japan, the USA, Europe); FOUND: a bit for each
+// version whose data is there
 #define CVSPRO_SETS_SHOWN   1          // set_value holds the arcade's settings
 #define CVSPRO_SETS_NET     2          // not now: netplay (both sides play the host's)
 #define CVSPRO_SETS_SCRIPT  4          // not now: a replay or a test runs
@@ -66,6 +68,7 @@ enum { CVSPRO_SET_VOLUME = 12, CVSPRO_SET_CROP = 13, CVSPRO_SET_DEFAULTS = 14, C
 #define CVSPRO_SETS_WAITING 16         // saved, taken at the game's next start (crop too)
 #define CVSPRO_SETS_DC      32         // the Dreamcast version: its settings are its own
 #define CVSPRO_SETS_VOLUME  64         // set_value has the volume
+#define CVSPRO_SETS_UNLOCK  128        // the original Capcom vs. SNK: set_value has its unlock
 #define CVSPRO_SETS_TESTMENU 256       // the game opens its test menu when asked
 #define CVSPRO_SETS_REGION  512        // set_value has the region (the arcade's)
 #define CVSPRO_SETS_LOBBY   1024       // the game has the online lobby

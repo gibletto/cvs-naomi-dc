@@ -2,6 +2,7 @@
 #ifndef PL_WORK_H
 #define PL_WORK_H
 
+#include "ver.h"
 #include "types.h"
 #include "nl.h"
 #include "fighter.h"
@@ -20,20 +21,68 @@ typedef struct COM_WORK {
 	Sint16	pl_check_cnt ;		/* 006: the buttons that finished it; a turn's quarters left, a hold's steps */
 } COM_WORK ;
 
-/* a 16.16 number, a fighter's place or speed, also read by its whole part */
+/* command n of w's, read by a check of a move's command: Pro keeps it in a local, cw, for the move's strength; the original
+   has no such need. COMMAND goes with the check's locals. */
+#ifdef CVS1
+#define COMMAND( n )
+#define CW( n )	&w->com_w[n]
+#else
+#define COMMAND( n )	COM_WORK *cw = &w->com_w[n] ;
+#define CW( n )	cw
+#endif
+
+/* A fighter's place and speeds. Pro keeps them as 16.16 numbers, the place in xyz, of its own; the original
+   Capcom vs. SNK as Floats, the place in pos, as any other work's. The code is the same:
+   SPD       a number of dots, as a speed or a place (DOTS a number worked out)
+   SPD16     the same, which the original writes in 16.16 and divides: `+0x50000 / 65536.0f`. SHC doesn't fold the
+             unary plus, so the division is done as the game runs
+   FROM16    a speed from a table of 16.16 numbers
+   FIX, PIX  a place, to be moved by a speed, and its whole dots (in the original, the place itself)
+   FIX_CLR   clears what is under a dot, after PIX is set
+   SDOT      holds a number of dots: whole ones in Pro */
+#ifdef CVS1
+typedef Float	SPEED ;
+typedef Float	SDOT ;
+typedef Float	FIXED ;
+typedef VEC3	XYZ ;
+#define xyz	pos
+#define SPD( n )	( ( Float )( n ) )
+#define SPD16( n )	( +( Sint32 )( ( n ) * 65536.0 ) / 65536.0f )
+#define FROM16( n )	( ( n ) / 65536.0f )
+#define FIX( v )	( v )
+#define PIX( v )	( v )
+#define PIX16( v )	( ( Sint16 )( v ) )	/* its whole dots */
+#define FIX_CLR( v )
+#define DOTS( n )	( n )
+#else
+typedef Sint32	SPEED ;
+typedef Sint16	SDOT ;
 typedef union {
 	Sint32	l ;
 	struct { Uint16 l ; Sint16 h ; } w ;
 } FIXED ;
-
-/* a place or a speed in 16.16: x, y (up) and z */
 typedef struct {
-	FIXED	x, y, z ;
+	FIXED	x, y, z ;	/* across, up, and away */
 } XYZ ;
+#define SPD( n )	( ( Sint32 )( ( n ) * 65536.0 ) )
+#define SPD16( n )	SPD( n )
+#define FROM16( n )	( n )
+#define FIX( v )	( v ).l
+#define PIX( v )	( v ).w.h
+#define PIX16( v )	( v ).w.h
+#define FIX_CLR( v )	( v ).w.l = 0
+#define DOTS( n )	( ( n ) << 16 )
+#endif
+
+/* a table's 16.16 number, which FROM16 reads */
+#define TBL16( n )	( ( Sint32 )( ( n ) * 65536.0 ) )
+/* a table's dots in 8.8 in the original */
+#define TBL8( n )	VER( ( n ), ( n ) * 256 )
+#define FROM8( n )	VER( ( n ), ( n ) / 256.0f )
 
 /* a jump's speeds and their changes each step, the work's rate_x to rate_gy for one way */
 typedef struct JUMP_SPD {
-	Sint32	rate_x, rate_y, rate_gx, rate_gy ;
+	SPEED	rate_x, rate_y, rate_gx, rate_gy ;
 } JUMP_SPD ;
 
 /* a fighter's jumps: straight up, forward and back */
@@ -189,6 +238,8 @@ typedef struct PL_DATA_WORK {
 #define PL_MV_GAUGE_UP	11	/* the gauge charged */
 #define PL_MV_ATCK_END	13	/* an attack's end, or one blocked */
 
+/* The offsets are Pro's (0x614 bytes). The original's work, 0x60c, has no xyz, and so its fields after that are
+   0x0c earlier (from land_pos 0x0a, from chrno 0x08; 0x0d to 0x0f between pl_piyo_ctr and pl_yure_x). */
 typedef struct PLAYER_WORK {
 	Uint8	be_flag;	/* 000 */
 	Uint8	pl_type;	/* 001: a fighter's character */
@@ -231,18 +282,25 @@ typedef struct PLAYER_WORK {
 	Uint8	dst_mode;	/* 085: and destination */
 	Uint8	vtx_num;	/* 086: a strip model's vertices */
 	Sint8	master_id;	/* 087: the side it belongs to */
-	Sint32	rate_x;	/* 088 */
-	Sint32	rate_y;	/* 08c */
-	Sint32	rate_gx;	/* 090 */
-	Sint32	rate_gy;	/* 094 */
+	SPEED	rate_x;	/* 088 */
+	SPEED	rate_y;	/* 08c */
+	SPEED	rate_gx;	/* 090 */
+	SPEED	rate_gy;	/* 094 */
+#ifndef CVS1
 	XYZ	xyz;	/* 098: a fighter's place: x, y (up) and z */
+#endif
 	Uint8	local_work[0x40];	/* 0a4: the character's own work */
 	NLsprarg	tile;	/* 0e4: the picture drawn by nlSprPut: its place (pl_move_2 sets x, y, z from xyz, and the angle from catch_ang) and size, alpha (trnsl), flips */
 	Sint16	disp_flag;	/* 134: whether it is drawn: cleared as a game starts */
 	Sint16	color_flag;	/* 136: set with obj_color */
 	Sint16	obj_color;	/* 138: its palette, kept as each fight's set-up clears the work */
+#ifdef CVS1
+	Sint16	chr_dir;
+	Uint8	unk_13b[4];
+#else
 	Uint8	chr_dir;	/* 13a: the way it faces: set when it faces left; turns pl_sw_buff */
 	Uint8	unk_13b[0x140 - 0x13b];
+#endif
 	Uint8	range_u;	/* 140: its reach up from xyz, for the screen checks */
 	Uint8	range_d;	/* 141: down */
 	Uint8	range_l;	/* 142: to the sides */
@@ -258,7 +316,7 @@ typedef struct PLAYER_WORK {
 	Sint32	table_no;	/* 150: the animation table shown on the debug screen */
 	PL_DATA_WORK	pl_data;	/* 154: its data in memory, kept as each fight's set-up clears the work */
 	Uint8	muteki_flag;	/* 194: set by a move while it can't be hit */
-	Sint8	muteki_timer;	/* 195: the steps it can't be hit for */
+	VER( Sint8, Uint8 )	muteki_timer;	/* 195: the steps it can't be hit for */
 	Uint8	atck_level;	/* 196 */
 	Uint8	atari_ok_bit;	/* 197: the body boxes its attack hit, one bit each: head 1, body 2, foot 4 */
 	Sint16	damage_new;	/* 198: its vitality */
@@ -317,7 +375,7 @@ typedef struct PLAYER_WORK {
 	Sint8	pl_damage_flag;	/* 206 */
 	Uint8	no_hit_back;	/* 207: set by some moves: the opponent it drives against the screen's edge doesn't push it back */
 	Uint8	unk_208;	/* 208: only cleared, with a move's flags */
-	Sint8	shl_hit_flag;	/* 209: its shot met: 1 hit, -1 guarded; -1 also on the one a shot hits */
+	VER( Sint8, Uint8 )	shl_hit_flag;	/* 209: its shot met: 1 hit, -1 guarded; -1 also on the one a shot hits */
 	Uint8	hit_back_req;	/* 20a: set as it bounces back off the one it hit (Blanka's rolls, Cammy's Cannon Spike): at the screen's edge it then pushes the other off even in the air */
 	Uint8	dm_elem;	/* 20b: the element of the hit it took, while it lasts */
 	Uint8	blade_use;	/* 20c: set for a fighter with a blade or claws: its hits' sparks are a cut's */
@@ -331,8 +389,12 @@ typedef struct PLAYER_WORK {
 	Sint8	unk_214;	/* 214: set as it is dizzied, cleared by the hit that ends it; never read */
 	Uint8	stun_point;	/* 215: its stun, from the hits' piyo_pnt; dizzy at stun_max */
 	Uint8	stun_max;	/* 216: raised 5 each time */
+#ifdef CVS1
+	Sint8	pl_piyo_ctr;
+#else
 	Uint8	unk_217;
 	Sint16	pl_piyo_ctr;	/* 218: cleared as it is dizzied */
+#endif
 	Uint8	guard_rec_wait;	/* 21a: steps after a hit before the guard comes back (120) */
 	Sint8	guard_max;	/* 21b: its guard at its most */
 	Sint8	guard_point;	/* 21c: its guard, broken below 0 */
@@ -340,7 +402,9 @@ typedef struct PLAYER_WORK {
 	Sint8	guard_break_flag;	/* 21e: set as its guard breaks */
 	Sint8	grd_disable;	/* 21f: while set it can't guard */
 	Uint8	pl_special_req;	/* 220: set while its super's start stops the fight */
+#ifndef CVS1
 	Uint8	reversal_flag;	/* 221: set the step a reversal starts; cleared each step */
+#endif
 	Uint8	reversal_ok;	/* 222: cleared as a hit takes it */
 	Uint8	cancel_cnt;	/* 223: the steps in which its attack may be cancelled into another, counted down (CANCEL on the debug display) */
 	Uint8	fdash_flag;	/* 224: set while the forward dash's command is read */
@@ -357,7 +421,7 @@ typedef struct PLAYER_WORK {
 	Uint8	pl_dead_vc_time;	/* 22f: cleared as a fighter is set up */
 	Sint8	pl_yure_timer;	/* 230: the steps it shakes for */
 	Uint8	unk_231;
-	Sint16	pl_yure_x;	/* 232: its shake, 1 and -1 by turns */
+	SDOT	pl_yure_x;	/* 232: its shake, 1 and -1 by turns */
 	Uint8	pl_appear_end;	/* 234 */
 	Uint8	pl_rensya_flag;	/* 235: set while its attack is one the computer need not dodge */
 	Uint8	pl_chr_dir;	/* 236: set while the opponent is on its left; turns pl_sp_buff */
@@ -411,10 +475,10 @@ typedef struct PLAYER_WORK {
 	Uint8	unk_322[0x324 - 0x322];
 	Sint32	catch_ang;	/* 324: the angle it is held at in a throw, 16 bits; the tile's angle follows it */
 	const JUMP_SPD_TBL	*jp_rate_ptr;	/* 328: the jump's speeds and their changes, for each way */
-	const Sint32	*walk_spd_tbl;	/* 32c: the walk's speeds, forward and back */
-	const Sint32	*dash_rate_ptr;	/* 330: a step dash's speeds, x, y, gx and gy, forward then back */
-	const Sint32	*roll_rate_ptr;	/* 334: the roll's speeds, forward then back */
-	const Sint32	*escape_rate_ptr;	/* 338: the run's speed */
+	const SPEED	*walk_spd_tbl;	/* 32c: the walk's speeds, forward and back */
+	const SPEED	*dash_rate_ptr;	/* 330: a step dash's speeds, x, y, gx and gy, forward then back */
+	const SPEED	*roll_rate_ptr;	/* 334: the roll's speeds, forward then back */
+	const SPEED	*escape_rate_ptr;	/* 338: the run's speed */
 	struct HIT_DATA	*hit_adrs_buff;	/* 33c: the attack that hit it */
 	struct PLAYER_WORK *hit_pl_buff;	/* 340: the work whose attack it was */
 	Sint32	*char_tbl;	/* 344: its animations' table */
@@ -427,9 +491,15 @@ typedef struct PLAYER_WORK {
 	Uint8	nage_no_K;	/* 362 */
 	Uint8	nage_no_AP;	/* 363: and in the air */
 	Uint8	nage_no_AK;	/* 364 */
+#ifdef CVS1
+	Uint8	unk_365[2];
+	Sint8	aerial_timer;
+	Uint8	unk_368[4];
+#else
 	Sint8	block_timer[3];	/* 365: for a parry, the steps one is ready for: standing, crouching, jumping (blocking_ok_ck). Nothing sets them, so none ever is */
 	Sint8	block_disable[3];	/* 368: the same order: cleared as it parries and counted down; never set, never read */
 	Uint8	unk_36b;
+#endif
 	Uint16	pl_chr_prio;	/* 36c: the weight pl_yusen_set gives its act; the higher is drawn in front */
 	Uint8	catch_prio_keep;	/* 36e: while set pl_chr_prio is left as it is */
 	Uint8	esc_cancel_cnt;	/* 36f: the steps (2) after an attack starts in which a roll is still taken */
@@ -471,13 +541,13 @@ typedef struct PLAYER_WORK {
 	Uint16	*em_read;	/* 478: the script read */
 	Uint16	*em_r_top;	/* 47c: the standing-by script's start */
 	Uint8	unk_480[0x488 - 0x480];
-	Sint16	land_pos;	/* 488: the floor's height */
+	SDOT	land_pos;	/* 488: the floor's height */
 	Uint8	atck_status;	/* 48a: its attack's stance: 0 standing, 1 crouching, 2 in the air */
 	Uint8	atck_kind;	/* 48b: an attack's button: 0 a punch, 1 a kick */
 	Uint8	pl_dead_vc;	/* 48c: 1 as its vitality runs out, 2 once its KO is scored */
 	Uint8	unk_48d;
 	Uint16	atck_lever;	/* 48e: the stick and buttons its move started with, or the computer's attack's */
-	Uint8	unk_490[8];
+	Sint32	unk_490[2];
 	Uint16	chrno;	/* 498: the animation group shown on the debug screen */
 	Uint8	unk_49a[0x49c - 0x49a];
 	Sint8	pl_r_no_0;	/* 49c: the side's entry (ENTRY_WAIT ...) */
@@ -550,7 +620,11 @@ typedef struct PLAYER_WORK {
 	Sint8	keep_r_no1;	/* 56f: its routine_1 and routine_2 when it was hit */
 	Sint8	keep_r_no2;	/* 570 */
 	Sint8	round_win_cnt;	/* 571: the rounds won in a single match */
+#ifdef CVS1
+	Uint8	unk_572;
+#else
 	Sint8	aerial_timer;	/* 572: steps from a hit in which it can be juggled past an attack's limit (tobi_cnt) */
+#endif
 	Uint8	unk_573[0x5a4 - 0x573];
 	Sint8	pl_id;		/* 5a4: the side, 0 or 1 */
 	Sint8	pl_enemy_flag;	/* 5a5: set while the computer plays it */
@@ -646,7 +720,7 @@ typedef struct ATTR_SET {
 /* where a fighter holds the one it throws, at one of its frames (the frame's catch_no) */
 typedef struct CATCH_POS {
 	Sint16	x, y ;		/* 000: from the thrower's place */
-	Uint8	rl_flag ;	/* 004: turned from the thrower's facing */
+	VER( Uint8, Sint8 )	rl_flag ;	/* 004: turned from the thrower's facing */
 	Sint8	front_flag ;	/* 005: 1 the thrown is drawn in front of the thrower, 0 behind (its pl_catch_prio) */
 	Uint8	no ;		/* 006: the thrown's picture (catch_char_set) */
 	Sint8	angle ;		/* 007: its turn, a 256th of a circle */

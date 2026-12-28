@@ -165,8 +165,8 @@ static void pshl22_part_mov0( PLAYER_WORK *w )
 
 	mw = w->ef_w->master_add ;	/* not used */
 	if( w->ef_w->routine_0 >= 2 ){
-		PSHL22_PART_LW( w )->x = w->ef_w->xyz.x.w.h ;
-		PSHL22_PART_LW( w )->y = w->ef_w->xyz.y.w.h ;
+		PSHL22_PART_LW( w )->x = PIX( w->ef_w->xyz.x ) ;
+		PSHL22_PART_LW( w )->y = PIX( w->ef_w->xyz.y ) ;
 		w->routine_0 ++ ;
 	}
 	w->xyz = w->ef_w->xyz ;
@@ -222,8 +222,8 @@ static void pshl22_part_mov1( PLAYER_WORK *w )
 	mw = w->ef_w->master_add ;	/* not used */
 	w->xyz = w->ef_w->xyz ;
 	if( w->ef_w->routine_0 >= 2 ){
-		PSHL22_PART_LW( w )->x = w->ef_w->xyz.x.w.h ;
-		PSHL22_PART_LW( w )->y = w->ef_w->xyz.y.w.h ;
+		PSHL22_PART_LW( w )->x = PIX( w->ef_w->xyz.x ) ;
+		PSHL22_PART_LW( w )->y = PIX( w->ef_w->xyz.y ) ;
 		w->routine_0 ++ ;
 	}
 	part_anm_move( w, PSHL22_PART_LW( w )->anm, &PSHL22_PART_LW( w )->scale ) ;
@@ -239,8 +239,8 @@ static void pshl22_part_die( PLAYER_WORK *w )
 		pshl22_part_die1
 	} ;
 
-	w->xyz.x.w.h = PSHL22_PART_LW( w )->x ;
-	w->xyz.y.w.h = PSHL22_PART_LW( w )->y ;
+	PIX( w->xyz.x ) = PSHL22_PART_LW( w )->x ;
+	PIX( w->xyz.y ) = PSHL22_PART_LW( w )->y ;
 	part_anm_move( w, PSHL22_PART_LW( w )->anm, &PSHL22_PART_LW( w )->scale ) ;
 	pshl22_part_die_jmp[w->routine_1]( w ) ;
 }

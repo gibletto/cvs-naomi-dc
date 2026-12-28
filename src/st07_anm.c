@@ -32,7 +32,7 @@ typedef struct ST07_ANM_LOCAL {
 
 static void st07_anm_init( PLAYER_WORK *w ) ;
 static void st07_anm_move( PLAYER_WORK *w ) ;
-static int st07_anm_key( PLAYER_WORK *w ) ;
+static VER_JPDC( int, void ) st07_anm_key( PLAYER_WORK *w ) ;
 static void st07_anm_speed( PLAYER_WORK *w ) ;
 static void st07_anm_shake( PLAYER_WORK *w ) ;
 static void st07_anm_die( PLAYER_WORK *w ) ;
@@ -126,11 +126,12 @@ static void st07_anm_move( PLAYER_WORK *w )
 		st07_anm_die( w ) ;
 		return ;
 	}
-	if( st07_anm_key( w ) && w->disp_flag ) st07_anm_shake( w ) ;
+	CVS_JPDC( st07_anm_key( w ) ; )
+	if( NOT_CVS_JPDC( st07_anm_key( w ) && ) w->disp_flag ) st07_anm_shake( w ) ;
 }
 
 /* its next key at its frame, and its step: 0 when the keys have ended and it has gone */
-static int st07_anm_key( PLAYER_WORK *w )
+static VER_JPDC( int, void ) st07_anm_key( PLAYER_WORK *w )
 {
 	ST07_ANM_LOCAL *lw = ST07_ANM_LW( w ) ;
 
@@ -139,7 +140,7 @@ static int st07_anm_key( PLAYER_WORK *w )
 		w->timer0 = lw->key[w->routine_0].time ;
 		if( w->timer0 == -1 ){
 			st07_anm_die( w ) ;
-			return 0 ;
+			return VER_JPDC( 0, ) ;
 		}
 		st07_anm_speed( w ) ;
 	}
@@ -148,7 +149,7 @@ static int st07_anm_key( PLAYER_WORK *w )
 	w->pos.y += w->spd.y ;
 	w->rot[2] += lw->dang ;
 	w->tile.ang += w->rot[2] ;
-	return 1 ;
+	return VER_JPDC( 1, ) ;
 }
 
 /* its speeds to reach its key's place and turn by its end: across steadily, down and turning

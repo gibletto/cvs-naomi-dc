@@ -4,7 +4,7 @@
 
 #include "types.h"
 
-#define BOOK_ID	0x42445130	/* "0QDB": the book-keeping's, and the settings' in the EEPROM */
+#define BOOK_ID	VER( 0x42445130, 0x42425430 )	/* "0QDB" ("0TBB" in the original): the book-keeping's, and the settings' in the EEPROM */
 typedef struct BOOK_WORK {
 	Sint32	id;		/* 000: BOOK_ID */
 	Sint32	coin_all;	/* 004: the coins put in */

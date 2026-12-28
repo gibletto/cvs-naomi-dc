@@ -17,7 +17,7 @@ static void pshl21_00_ers( PLAYER_WORK *ew ) ;
 /****************************************************************/
 /*			A shot of Dan's set, by the move					*/
 /****************************************************************/
-PLAYER_WORK *pshl21_set( PLAYER_WORK *w, Uint8 type )
+PLAYER_WORK *pshl21_set( PLAYER_WORK *w, EF_KIND type )
 {
 	PLAYER_WORK *ew ;
 
@@ -60,8 +60,8 @@ static void pshl21_00_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl21_00_int( PLAYER_WORK *ew )
 {
-	static const Sint32 spd0_tbl[2] = { 0x30000, 0x50000 } ;
-	static const Sint32 spd1_tbl[3] = { 0x50000, 0x50000, 0x50000 } ;
+	static const SPEED spd0_tbl[2] = { SPD( 3 ), SPD( 5 ) } ;
+	static const SPEED spd1_tbl[3] = { SPD( 5 ), SPD( 5 ), SPD( 5 ) } ;
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -93,11 +93,11 @@ static void pshl21_00_int( PLAYER_WORK *ew )
 	ew->rate_y = 0 ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 90 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 90 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 90 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 68 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 90 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 68 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -157,7 +157,7 @@ static void pshl21_00_mov( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*--------------------------------------------------------------*/

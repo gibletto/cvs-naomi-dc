@@ -22,7 +22,32 @@
 #include "ranking.h"
 #include "libc.h"
 
-#define OPT_GAME_MAX	13	/* the game page's rows: the last two are the defaults and leave */
+/* the game page's rows */
+enum {
+	ROW_NANDO,
+	ROW_TIMER,
+	ROW_DAMAGE,
+	ROW_TURBO,
+#ifndef CVS1
+	ROW_TURBO_LEVEL,
+#endif
+	ROW_GAUGE,
+	ROW_SOUND,
+	ROW_SONG,
+	ROW_BGM,
+	ROW_RUN,
+	ROW_DASH,
+	ROW_DEFAULT,
+	ROW_EXIT,
+	OPT_GAME_MAX
+} ;
+
+/* the original's page has no row for the turbo's level */
+#ifdef CVS1
+#define TURBO_LEVEL_ROW( n )
+#else
+#define TURBO_LEVEL_ROW( n )	n,
+#endif
 #define BLINK_COL	( nlSin( DEG_ANG( ( Sys->cnt_3 % 40 ) * 180.0f / 40.0f ) ) )	/* 0 to 1 and back in 40 frames */
 
 /* a work's start */
@@ -151,7 +176,7 @@ static const OP_OBJ_DATA op_obj_tbl0[21] = {
 	{ -92, 23, 0, 2, 0 },
 } ;
 /* the game page */
-static const OP_OBJ_DATA op_obj_tbl1[83] = {
+static const OP_OBJ_DATA op_obj_tbl1[] = {
 	{ 3, 7, 0, 1, 0 }, { 4, 7, 0, 1, 0 }, { 5, 7, 0, 1, 0 }, { 8, 7, 0, 1, 0 }, { 14, 7, 2, 1, 0 },
 	{ 15, 21, 2, 0, 1 }, { 16, 21, 2, 0, 2 }, { 17, 6, 0, 0, 0 }, { 18, 25, 0, 0, 0 }, { 19, 25, 0, 0, 1 },
 	{ 20, 25, 0, 0, 2 }, { 21, 25, 0, 0, 3 }, { 22, 25, 0, 0, 4 }, { 23, 25, 0, 0, 5 }, { 24, 25, 0, 0, 6 },
@@ -164,12 +189,14 @@ static const OP_OBJ_DATA op_obj_tbl1[83] = {
 	{ 53, 6, 0, 0, 0 }, { 54, 6, 0, 0, 0 }, { 55, 6, 0, 0, 0 }, { 56, 6, 0, 0, 0 }, { 61, 6, 0, 0, 0 },
 	{ 62, 6, 0, 0, 0 }, { 63, 6, 0, 0, 0 }, { 67, 6, 0, 0, 0 }, { 68, 6, 0, 0, 0 }, { 69, 6, 0, 0, 0 },
 	{ 73, 6, 0, 0, 0 }, { 74, 6, 0, 0, 0 }, { 77, 24, 0, 0, 0 }, { 78, 24, 0, 0, 0 }, { -60, 24, 0, 0, 1 },
-	{ -56, 24, 0, 0, 1 }, { -58, 24, 0, 0, 2 }, { -53, 24, 0, 0, 2 }, { 57, 20, 0, 0, 1 },
-	{ 64, 20, 0, 0, 3 }, { 70, 20, 0, 0, 5 }, { 75, 20, 0, 0, 6 }, { -72, 20, 0, 0, 7 }, { -70, 20, 0, 0, 7 },
-	{ 79, 20, 0, 0, 8 }, { -59, 20, 0, 0, 9 }, { -61, 20, 0, 0, 10 }, { -74, 27, 0, 0, 3 },
+	{ -56, 24, 0, 0, 1 }, { -58, 24, 0, 0, 2 }, { -53, 24, 0, 0, 2 }, { 57, 20, 0, 0, ROW_TIMER },
+	{ 64, 20, 0, 0, ROW_TURBO }, { 70, 20, 0, 0, ROW_GAUGE }, { 75, 20, 0, 0, ROW_SOUND }, { -72, 20, 0, 0, ROW_SONG }, { -70, 20, 0, 0, ROW_SONG },
+	{ 79, 20, 0, 0, ROW_BGM }, { -59, 20, 0, 0, ROW_RUN }, { -61, 20, 0, 0, ROW_DASH }, { -74, 27, 0, 0, 3 },
 	{ -73, 27, 0, 0, 3 }, { -71, 27, 0, 0, 3 }, { -68, 27, 0, 0, 1 }, { -67, 27, 0, 0, 2 },
+#ifndef CVS1
 	{ -47, 16, 0, 0, 0 }, { -45, 16, 0, 0, 0 }, { -44, 31, 0, 0, 0 }, { -43, 31, 0, 0, 1 },
 	{ -42, 31, 0, 0, 2 }, { -41, 31, 0, 0, 3 }, { -40, 16, 0, 0, 0 },
+#endif
 } ;
 /* the button page */
 static const OP_OBJ_DATA op_obj_tbl2[45] = {
@@ -230,15 +257,12 @@ static const VEC3 op_obj_scale[3] = {
 /* the way each corner of the cursor points, across and up */
 static const Sint8 op_corner_dir[8] = { -1, 1, -1, -1, 1, 1, 1, -1 } ;
 
-/* nothing reads these */
-Float op_unused_tbl[2][3] = { { 0.0f, 1.0f, 2.0f }, { 0.0f, -1.0f, -2.0f } } ;
-
 /* each set's works, and how many */
 static const OP_OBJ_DATA *op_obj_tbl[9] = {
 	op_obj_tbl0, op_obj_tbl1, op_obj_tbl2, op_obj_tbl3, op_obj_tbl4, op_obj_tbl5, op_obj_tbl6, op_obj_tbl7,
 	op_obj_tbl8,
 } ;
-static Sint16 op_obj_max[9] = { 21, 83, 45, 35, 1, 1, 1, 1, 1 } ;
+static Sint16 op_obj_max[9] = { 21, sizeof op_obj_tbl1 / sizeof op_obj_tbl1[0], 45, 35, 1, 1, 1, 1, 1 } ;
 
 /* the menu's cursor: each corner's place by each page's name */
 static VEC3 op_corner_pos[4][4] = {
@@ -251,11 +275,31 @@ static VEC3 op_corner_pos[4][4] = {
 static VEC3 op_name_pos[3] = { { 0.0f, 3.6f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, -3.6f, 0.0f } } ;
 
 /* the game page's rows: how far each goes, and its name lit */
-static Uint8 op_game_max[OPT_GAME_MAX] = { 7, 3, 3, 2, 3, 1, 1, 43, 1, 1, 1, 0, 0 } ;
-static Uint8 op_row_model[OPT_GAME_MAX] = { 32, 33, 34, 35, 210, 36, 37, 181, 38, 193, 195, 137, 0 } ;
+static Uint8 op_game_max[OPT_GAME_MAX] = { 7, 3, 3, 2, TURBO_LEVEL_ROW( 3 ) 1, 1, 43, 1, 1, 1, 0, 0 } ;
+static Uint8 op_row_model[OPT_GAME_MAX] = { 32, 33, 34, 35, TURBO_LEVEL_ROW( 210 ) 36, 37, 181, 38, 193, 195, 137, 0 } ;
 
 /* a song that isn't open yet, and the songs' names */
 static OP_MES song_no_data[] = { { 0, 12, "NO DATA" }, { 0, 0, NULL } } ;
+/* the fighters and games with other names abroad */
+#ifndef CVS1_WEST
+#define DICTATOR	"Vega"
+#define GOUKI		"Gouki"
+#define FATAL_FURY_SP	"garoudensetsu sp."
+#define FATAL_FURY	"garoudensetsu"
+#define ART_OF_FIGHTING	"ryukonoken"
+#define DARKSTALKERS	"vampire"
+#define SAMURAI_SHODOWN	"samurai spirits"
+#define SSF2_TURBO	"s.s.f.2X"
+#else
+#define DICTATOR	"M.Bison"
+#define GOUKI		"Akuma"
+#define FATAL_FURY_SP	"fatal fury special"
+#define FATAL_FURY	"fatal fury"
+#define ART_OF_FIGHTING	"art of fighting"
+#define DARKSTALKERS	"darkstalkers"
+#define SAMURAI_SHODOWN	"samurai showdown"
+#define SSF2_TURBO	"s.s.f.2 turbo"
+#endif
 static OP_MES song_name00[] = { { 0, 0, "Stage of Ryu" }, { 0, 24, "fist explosion" }, { 0, 0, NULL } } ;
 static OP_MES song_name01[] = { { 0, 0, "Stage of Sagat" }, { 0, 24, "naked blow" }, { 0, 0, NULL } } ;
 static OP_MES song_name02[] = { { 0, 0, "Stage of Finalfight" }, { 0, 24, "needle" }, { 0, 0, NULL } } ;
@@ -265,11 +309,11 @@ static OP_MES song_name05[] = { { 0, 0, "Stage of Terry" }, { 0, 24, "higher and
 static OP_MES song_name06[] = { { 0, 0, "Stage of Paopao Cafe" }, { 0, 24, "sonic party" }, { 0, 0, NULL } } ;
 static OP_MES song_name07[] = { { 0, 0, "Stage of Sakazaki" }, { 0, 24, "scrap beats" }, { 0, 0, NULL } } ;
 static OP_MES song_name08[] = { { 0, 0, "Stage of SNK" }, { 0, 24, "B.B" }, { 0, 0, NULL } } ;
-static OP_MES song_name09[] = { { 0, 0, "Stage of Vega" }, { 0, 24, "sign" }, { 0, 0, NULL } } ;
+static OP_MES song_name09[] = { { 0, 0, "Stage of " DICTATOR }, { 0, 24, "sign" }, { 0, 0, NULL } } ;
 static OP_MES song_name10[] = { { 0, 0, "Stage of Geese" }, { 0, 24, "vigor force" }, { 0, 0, NULL } } ;
 static OP_MES song_name11[] = { { 0, 0, "Stage of Morrigan" }, { 0, 24, "deserted chateau remix" }, { 0, 0, NULL } } ;
 static OP_MES song_name12[] = { { 0, 0, "Stage of Nakoruru" }, { 0, 24, "silent hill" }, { 0, 0, NULL } } ;
-static OP_MES song_name13[] = { { 0, 0, "Stage of Gouki" }, { 0, 24, "worth of my fist" }, { 0, 0, NULL } } ;
+static OP_MES song_name13[] = { { 0, 0, "Stage of " GOUKI }, { 0, 24, "worth of my fist" }, { 0, 0, NULL } } ;
 static OP_MES song_name14[] = { { 0, 0, "Stage of Ayutaya iseki" }, { 0, 24, "stage of s.f.2 Ryu remix" }, { 0, 0, NULL } } ;
 static OP_MES song_name15[] = { { 0, 0, "Final Round" }, { 0, 24, "to the limit" }, { 0, 0, NULL } } ;
 static OP_MES song_name16[] = { { 0, 12, "Hurry up !" }, { 0, 0, NULL } } ;
@@ -291,15 +335,15 @@ static OP_MES song_name31[] = { { 0, 0, "Stage of Ryu" }, { 0, 24, "from s.f.2" 
 static OP_MES song_name32[] = { { 0, 0, "Stage of Sagat" }, { 0, 24, "from s.f.2" }, { 0, 0, NULL } } ;
 static OP_MES song_name33[] = { { 0, 0, "Stage of Finalfight" }, { 0, 24, "from finalfight" }, { 0, 0, NULL } } ;
 static OP_MES song_name34[] = { { 0, 0, "Stage of CAPCOM" }, { 0, 24, "opening from s.f.2" }, { 0, 0, NULL } } ;
-static OP_MES song_name35[] = { { 0, 0, "Stage of Terry" }, { 0, 24, "from garoudensetsu sp." }, { 0, 0, NULL } } ;
-static OP_MES song_name36[] = { { 0, 0, "Stage of Paopao Cafe" }, { 0, 24, "from garoudensetsu" }, { 0, 0, NULL } } ;
-static OP_MES song_name37[] = { { 0, 0, "Stage of Sakazaki" }, { 0, 24, "from ryukonoken" }, { 0, 0, NULL } } ;
+static OP_MES song_name35[] = { { 0, 0, "Stage of Terry" }, { 0, 24, "from " FATAL_FURY_SP }, { 0, 0, NULL } } ;
+static OP_MES song_name36[] = { { 0, 0, "Stage of Paopao Cafe" }, { 0, 24, "from " FATAL_FURY }, { 0, 0, NULL } } ;
+static OP_MES song_name37[] = { { 0, 0, "Stage of Sakazaki" }, { 0, 24, "from " ART_OF_FIGHTING }, { 0, 0, NULL } } ;
 static OP_MES song_name38[] = { { 0, 0, "Stage of SNK" }, { 0, 24, "from k.o.f.94" }, { 0, 0, NULL } } ;
-static OP_MES song_name39[] = { { 0, 0, "Stage of Vega" }, { 0, 24, "from s.f.2" }, { 0, 0, NULL } } ;
-static OP_MES song_name40[] = { { 0, 0, "Stage of Geese" }, { 0, 24, "from garoudensetsu" }, { 0, 0, NULL } } ;
-static OP_MES song_name41[] = { { 0, 0, "Stage of Morrigan" }, { 0, 24, "from vampire" }, { 0, 0, NULL } } ;
-static OP_MES song_name42[] = { { 0, 0, "Stage of Nakoruru" }, { 0, 24, "from samurai spirits" }, { 0, 0, NULL } } ;
-static OP_MES song_name43[] = { { 0, 0, "Stage of Gouki" }, { 0, 24, "from s.s.f.2X" }, { 0, 0, NULL } } ;
+static OP_MES song_name39[] = { { 0, 0, "Stage of " DICTATOR }, { 0, 24, "from s.f.2" }, { 0, 0, NULL } } ;
+static OP_MES song_name40[] = { { 0, 0, "Stage of Geese" }, { 0, 24, "from " FATAL_FURY }, { 0, 0, NULL } } ;
+static OP_MES song_name41[] = { { 0, 0, "Stage of Morrigan" }, { 0, 24, "from " DARKSTALKERS }, { 0, 0, NULL } } ;
+static OP_MES song_name42[] = { { 0, 0, "Stage of Nakoruru" }, { 0, 24, "from " SAMURAI_SHODOWN }, { 0, 0, NULL } } ;
+static OP_MES song_name43[] = { { 0, 0, "Stage of " GOUKI }, { 0, 24, "from " SSF2_TURBO }, { 0, 0, NULL } } ;
 static OP_MES *song_name[44] = {
 	song_name00, song_name01, song_name02, song_name03, song_name04, song_name05, song_name06, song_name07,
 	song_name08, song_name09, song_name10, song_name11, song_name12, song_name13, song_name14, song_name15,
@@ -513,16 +557,16 @@ void cs_option_05( void )
 /* the rows put into the options */
 void op_game_set( void )
 {
-	CS_Option_Work.nando = op_game[0] ;
-	CS_Option_Work.timer_level = op_game[1] ;
-	CS_Option_Work.damage_level = op_game[2] ;
-	CS_Option_Work.turbo_mode = op_game[3] ;
-	CS_Option_Work.turbo_level = op_game[4] ;
-	CS_Option_Work.gauge_recover = op_game[5] ;
-	CS_Option_Work.sound_type = op_game[6] ;
-	CS_Option_Work.bgm_type = op_game[8] ;
-	CS_Option_Work.run_dash_ok[0] = op_game[9] ^ 1 ;
-	CS_Option_Work.run_dash_ok[1] = op_game[10] ^ 1 ;
+	CS_Option_Work.nando = op_game[ROW_NANDO] ;
+	CS_Option_Work.timer_level = op_game[ROW_TIMER] ;
+	CS_Option_Work.damage_level = op_game[ROW_DAMAGE] ;
+	CS_Option_Work.turbo_mode = op_game[ROW_TURBO] ;
+	PRO( CS_Option_Work.turbo_level = op_game[ROW_TURBO_LEVEL] ; )
+	CS_Option_Work.gauge_recover = op_game[ROW_GAUGE] ;
+	CS_Option_Work.sound_type = op_game[ROW_SOUND] ;
+	CS_Option_Work.bgm_type = op_game[ROW_BGM] ;
+	CS_Option_Work.run_dash_ok[0] = op_game[ROW_RUN] ^ 1 ;
+	CS_Option_Work.run_dash_ok[1] = op_game[ROW_DASH] ^ 1 ;
 	option_conf_set( 1 ) ;
 }
 
@@ -537,17 +581,17 @@ int op_game_move( int side )
 	switch( Sys->cnt_2 ){
 	case 0:
 		Sys->cnt_2 ++ ;
-		op_game[0] = CS_Option_Work.nando ;
-		op_game[1] = CS_Option_Work.timer_level ;
-		op_game[2] = CS_Option_Work.damage_level ;
-		op_game[3] = CS_Option_Work.turbo_mode ;
-		op_game[4] = CS_Option_Work.turbo_level ;
-		op_game[5] = CS_Option_Work.gauge_recover ;
-		op_game[6] = CS_Option_Work.sound_type ;
-		op_game[7] = 0 ;
-		op_game[8] = CS_Option_Work.bgm_type ;
-		op_game[9] = CS_Option_Work.run_dash_ok[0] ^ 1 ;
-		op_game[10] = CS_Option_Work.run_dash_ok[1] ^ 1 ;
+		op_game[ROW_NANDO] = CS_Option_Work.nando ;
+		op_game[ROW_TIMER] = CS_Option_Work.timer_level ;
+		op_game[ROW_DAMAGE] = CS_Option_Work.damage_level ;
+		op_game[ROW_TURBO] = CS_Option_Work.turbo_mode ;
+		PRO( op_game[ROW_TURBO_LEVEL] = CS_Option_Work.turbo_level ; )
+		op_game[ROW_GAUGE] = CS_Option_Work.gauge_recover ;
+		op_game[ROW_SOUND] = CS_Option_Work.sound_type ;
+		op_game[ROW_SONG] = 0 ;
+		op_game[ROW_BGM] = CS_Option_Work.bgm_type ;
+		op_game[ROW_RUN] = CS_Option_Work.run_dash_ok[0] ^ 1 ;
+		op_game[ROW_DASH] = CS_Option_Work.run_dash_ok[1] ^ 1 ;
 		Sys->cnt_0 = 60 ;
 		Sys->cnt_1 = 0 ;
 		Sys->cnt_3 = 0 ;
@@ -561,38 +605,38 @@ int op_game_move( int side )
 		break ;
 	case 2:
 		if( op_ok_ck() ){
-			if( Sys->cnt_1 == 12 ){
+			if( Sys->cnt_1 == ROW_EXIT ){
 				cs_snd_ok( 0 ) ;
 				op_game_set() ;
 				option_obj_set( 4 ) ;
 				option_obj_set( 8 ) ;
 				Sys->cnt_2 = 0xf0 ;
-			}else if( Sys->cnt_1 == 11 ){
+			}else if( Sys->cnt_1 == ROW_DEFAULT ){
 				cs_snd_ok( 0 ) ;
-				op_game[0] = 1 ;
-				op_game[1] = 1 ;
-				op_game[2] = 1 ;
-				op_game[3] = 0 ;
-				op_game[4] = 1 ;
-				op_game[5] = 0 ;
-				op_game[8] = 0 ;
-				op_game[9] = 1 ;
-				op_game[10] = 0 ;
+				op_game[ROW_NANDO] = 1 ;
+				op_game[ROW_TIMER] = 1 ;
+				op_game[ROW_DAMAGE] = 1 ;
+				op_game[ROW_TURBO] = 0 ;
+				PRO( op_game[ROW_TURBO_LEVEL] = 1 ; )
+				op_game[ROW_GAUGE] = 0 ;
+				op_game[ROW_BGM] = 0 ;
+				op_game[ROW_RUN] = 1 ;
+				op_game[ROW_DASH] = 0 ;
 				op_game_set() ;
-			}else if( Sys->cnt_1 == 7 ){
-				if( song_open_ck( op_game[7] ) ) song_req( song_tbl[op_game[7]] ) ;
+			}else if( Sys->cnt_1 == ROW_SONG ){
+				if( song_open_ck( op_game[ROW_SONG] ) ) song_req( song_tbl[op_game[ROW_SONG]] ) ;
 				else menu_se_ng( 0 ) ;
 			}
 		}else if( op_cancel_ck() ){
-			if( Sys->cnt_1 == 7 ) bgm_stop() ;
+			if( Sys->cnt_1 == ROW_SONG ) bgm_stop() ;
 			else{
 				cs_snd_can( 0 ) ;
-				if( Sys->cnt_1 == 12 ){
+				if( Sys->cnt_1 == ROW_EXIT ){
 					op_game_set() ;
 					option_obj_set( 4 ) ;
 					option_obj_set( 8 ) ;
 					Sys->cnt_2 = 0xf0 ;
-				}else Sys->cnt_1 = 12 ;
+				}else Sys->cnt_1 = ROW_EXIT ;
 			}
 		}else{
 			sw = op_sw_get() ;
@@ -600,33 +644,42 @@ int op_game_move( int side )
 				cs_snd_cur( 0 ) ;
 				if( sw & KEY_UP ){
 					Sys->cnt_1 -- ;
-					if( Sys->cnt_1 == 9 && !vms_work.side0.option_open ) Sys->cnt_1 = 3 ;
-					if( Sys->cnt_1 == 8 && !vms_work.side0.option_open ) Sys->cnt_1 = 5 ;
-					if( Sys->cnt_1 == 7 && !vms_work.side0.song_test_open ) Sys->cnt_1 = 6 ;
-					if( Sys->cnt_1 == 4 && op_game[3] != 2 ) Sys->cnt_1 = 3 ;
-					if( Sys->cnt_1 < 0 ) Sys->cnt_1 = 12 ;
+#ifdef CVS1
+					/* each a row too far down: the closed rows can be stood on */
+					if( Sys->cnt_1 == ROW_DASH && !vms_work.side0.option_open ) Sys->cnt_1 = ROW_RUN ;
+					if( Sys->cnt_1 == ROW_RUN && !vms_work.side0.option_open ) Sys->cnt_1 = ROW_BGM ;
+					if( Sys->cnt_1 == ROW_BGM && !vms_work.side0.song_test_open ) Sys->cnt_1 = ROW_SONG ;
+#else
+					if( Sys->cnt_1 == ROW_RUN && !vms_work.side0.option_open ) Sys->cnt_1 = ROW_TURBO ;
+					if( Sys->cnt_1 == ROW_BGM && !vms_work.side0.option_open ) Sys->cnt_1 = ROW_GAUGE ;
+					if( Sys->cnt_1 == ROW_SONG && !vms_work.side0.song_test_open ) Sys->cnt_1 = ROW_SOUND ;
+					if( Sys->cnt_1 == ROW_TURBO_LEVEL && op_game[ROW_TURBO] != 2 ) Sys->cnt_1 = ROW_TURBO ;
+#endif
+					if( Sys->cnt_1 < 0 ) Sys->cnt_1 = ROW_EXIT ;
 				}
 				if( sw & KEY_DOWN ){
 					Sys->cnt_1 ++ ;
-					if( Sys->cnt_1 == 4 && op_game[3] != 2 ) Sys->cnt_1 = 5 ;
-					if( Sys->cnt_1 == 8 && !vms_work.side0.song_test_open ) Sys->cnt_1 = 9 ;
-					if( Sys->cnt_1 == 9 && !vms_work.side0.option_open ) Sys->cnt_1 = 10 ;
-					if( Sys->cnt_1 == 10 && !vms_work.side0.option_open ) Sys->cnt_1 = 11 ;
-					if( Sys->cnt_1 > 12 ) Sys->cnt_1 = 0 ;
+#ifndef CVS1
+					if( Sys->cnt_1 == ROW_TURBO_LEVEL && op_game[ROW_TURBO] != 2 ) Sys->cnt_1 = ROW_GAUGE ;
+#endif
+					if( Sys->cnt_1 == ROW_BGM && !vms_work.side0.song_test_open ) Sys->cnt_1 = ROW_RUN ;
+					if( Sys->cnt_1 == ROW_RUN && !vms_work.side0.option_open ) Sys->cnt_1 = ROW_DASH ;
+					if( Sys->cnt_1 == ROW_DASH && !vms_work.side0.option_open ) Sys->cnt_1 = ROW_DEFAULT ;
+					if( Sys->cnt_1 > ROW_EXIT ) Sys->cnt_1 = 0 ;
 				}
-				if( Sys->cnt_1 == 7 ){
+				if( Sys->cnt_1 == ROW_SONG ){
 					snd_fade_set( 15, 2 ) ;
-					Sys->r_no_7 = 0 ;
-				}else if( ( ( sw & KEY_UP ) && Sys->cnt_1 == 6 )
-				 || ( ( sw & KEY_DOWN ) && !vms_work.side0.song_test_open && !vms_work.side0.option_open && Sys->cnt_1 == 11 )
-				 || ( ( sw & KEY_DOWN ) && vms_work.side0.song_test_open && Sys->cnt_1 == 8 )
-				 || ( ( sw & KEY_DOWN ) && !vms_work.side0.song_test_open && vms_work.side0.option_open && Sys->cnt_1 == 9 ) ){
+					PRO( Sys->r_no_7 = 0 ; )
+				}else if( ( ( sw & KEY_UP ) && Sys->cnt_1 == ROW_SOUND )
+				 || ( ( sw & KEY_DOWN ) && !vms_work.side0.song_test_open && !vms_work.side0.option_open && Sys->cnt_1 == ROW_DEFAULT )
+				 || ( ( sw & KEY_DOWN ) && vms_work.side0.song_test_open && Sys->cnt_1 == ROW_BGM )
+				 || ( ( sw & KEY_DOWN ) && !vms_work.side0.song_test_open && vms_work.side0.option_open && Sys->cnt_1 == ROW_RUN ) ){
 					snd_fade_set( 15, 2 ) ;
 					Sys->r_no_7 = 15 ;
 				}
 			}
 			if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
-				if( Sys->cnt_1 < 11 ) cs_snd_sel( 0 ) ;
+				if( Sys->cnt_1 < ROW_DEFAULT ) cs_snd_sel( 0 ) ;
 				if( sw & KEY_RIGHT ){
 					op_game[Sys->cnt_1] ++ ;
 					if( op_game[Sys->cnt_1] > op_game_max[Sys->cnt_1] ) op_game[Sys->cnt_1] = 0 ;
@@ -635,10 +688,10 @@ int op_game_move( int side )
 					op_game[Sys->cnt_1] -- ;
 					if( ( Sint8 )op_game[Sys->cnt_1] < 0 ) op_game[Sys->cnt_1] = op_game_max[Sys->cnt_1] ;
 				}
-				if( Sys->cnt_1 == 9 ){
-					if( !op_game[9] && !op_game[10] ) op_game[10] = 1 ;
-				}else if( Sys->cnt_1 == 10 ){
-					if( !op_game[9] && !op_game[10] ) op_game[9] = 1 ;
+				if( Sys->cnt_1 == ROW_RUN ){
+					if( !op_game[ROW_RUN] && !op_game[ROW_DASH] ) op_game[ROW_DASH] = 1 ;
+				}else if( Sys->cnt_1 == ROW_DASH ){
+					if( !op_game[ROW_RUN] && !op_game[ROW_DASH] ) op_game[ROW_RUN] = 1 ;
 				}
 				op_game_set() ;
 			}
@@ -1763,14 +1816,14 @@ void op_model_011( PLAYER_WORK *w )
 		if( op_slide_move( w ) ) w->routine_0 ++ ;
 		break ;
 	case 2:
-		if( Sys->cnt_1 == 12 ) w->disp_flag = 0 ;
-		else if( Sys->cnt_1 == 11 ){
+		if( Sys->cnt_1 == ROW_EXIT ) w->disp_flag = 0 ;
+		else if( Sys->cnt_1 == ROW_DEFAULT ){
 			w->disp_flag = 1 ;
 			if( !vms_work.side0.song_test_open && !vms_work.side0.option_open ) w->pos.y = -2.9f ;
 			else if( vms_work.side0.song_test_open && !vms_work.side0.option_open ) w->pos.y = -4.0f ;
 			else if( !vms_work.side0.song_test_open && vms_work.side0.option_open ) w->pos.y = -4.7f ;
 			else if( vms_work.side0.song_test_open && vms_work.side0.option_open ) w->pos.y = -5.3f ;
-		}else if( Sys->cnt_1 == 9 || Sys->cnt_1 == 10 ){
+		}else if( VER( Sys->cnt_1 == ROW_RUN || Sys->cnt_1 == ROW_DASH, Sys->cnt_1 == ROW_DASH || Sys->cnt_1 == ROW_RUN ) ){
 			w->disp_flag = 1 ;
 			w->pos.y = !vms_work.side0.song_test_open ? 1.2f : 0.0f ;
 		}else{
@@ -1803,7 +1856,7 @@ void op_model_012( PLAYER_WORK *w )
 		Push_work( w ) ;
 		return ;
 	}
-	w->disp_flag = ( op_game[0] >= w->type0 ) ? 1 : 0 ;
+	w->disp_flag = ( op_game[ROW_NANDO] >= w->type0 ) ? 1 : 0 ;
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
@@ -1835,7 +1888,7 @@ void op_model_013( PLAYER_WORK *w )
 		Push_work( w ) ;
 		return ;
 	}
-	w->disp_flag = ( op_game[2] >= w->type0 ) ? 1 : 0 ;
+	w->disp_flag = ( op_game[ROW_DAMAGE] >= w->type0 ) ? 1 : 0 ;
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
@@ -1874,39 +1927,39 @@ void op_model_014( PLAYER_WORK *w )
 		break ;
 	case 1:
 		switch( w->type0 ){
-		case 1:
+		case ROW_TIMER:
 			w->disp_flag = 1 ;
-			w->obj = scene_head->obj[op_game[1] + 57] ;
+			w->obj = scene_head->obj[op_game[ROW_TIMER] + 57] ;
 			break ;
-		case 3:
+		case ROW_TURBO:
 			w->disp_flag = 1 ;
-			w->obj = scene_head->obj[op_game[3] + 64] ;
+			w->obj = scene_head->obj[op_game[ROW_TURBO] + 64] ;
 			break ;
-		case 5:
+		case ROW_GAUGE:
 			w->disp_flag = 1 ;
-			w->obj = scene_head->obj[op_game[5] + 70] ;
+			w->obj = scene_head->obj[op_game[ROW_GAUGE] + 70] ;
 			break ;
-		case 6:
+		case ROW_SOUND:
 			w->disp_flag = 1 ;
-			w->obj = scene_head->obj[op_game[6] + 75] ;
+			w->obj = scene_head->obj[op_game[ROW_SOUND] + 75] ;
 			break ;
-		case 7:
+		case ROW_SONG:
 			w->disp_flag = 1 ;
-			w->disp_flag = ( Sys->cnt_1 == 7 ) ? 1 : 0 ;
+			w->disp_flag = ( Sys->cnt_1 == ROW_SONG ) ? 1 : 0 ;
 			break ;
-		case 8:
+		case ROW_BGM:
 			w->disp_flag = vms_work.side0.song_test_open ? 1 : 0 ;
-			w->obj = scene_head->obj[op_game[8] + 79] ;
+			w->obj = scene_head->obj[op_game[ROW_BGM] + 79] ;
 			break ;
-		case 9:
+		case ROW_RUN:
 			w->disp_flag = vms_work.side0.option_open ? 1 : 0 ;
 			w->pos.y = !vms_work.side0.song_test_open ? 1.2f : 0.0f ;
-			w->obj = scene_head->obj[op_game[9] ? 201 : 197] ;
+			w->obj = scene_head->obj[op_game[ROW_RUN] ? 201 : 197] ;
 			break ;
-		case 10:
+		case ROW_DASH:
 			w->disp_flag = vms_work.side0.option_open ? 1 : 0 ;
 			w->pos.y = !vms_work.side0.song_test_open ? 1.2f : 0.0f ;
-			w->obj = scene_head->obj[op_game[10] ? 202 : 199] ;
+			w->obj = scene_head->obj[op_game[ROW_DASH] ? 202 : 199] ;
 			break ;
 		}
 		if( Sys->cnt_1 == w->type0 ){
@@ -1960,7 +2013,7 @@ void op_model_015( PLAYER_WORK *w )
 		switch( w->type0 ){
 		case 0:
 		case 1:
-			if( Sys->cnt_1 == 12 ){
+			if( Sys->cnt_1 == ROW_EXIT ){
 				w->col.r = 1.0f ;
 				w->col.g = 1.0f ;
 				w->col.b = 1.0f ;
@@ -1971,7 +2024,7 @@ void op_model_015( PLAYER_WORK *w )
 			}
 			break ;
 		case 2:
-			if( Sys->cnt_1 == 12 ){
+			if( Sys->cnt_1 == ROW_EXIT ){
 				w->disp_flag = 1 ;
 				w->col.r = w->col.g = w->col.b = 1.0f * BLINK_COL ;
 			}else w->disp_flag = 0 ;
@@ -2212,16 +2265,16 @@ void op_model_01b( PLAYER_WORK *w )
 		Push_work( w ) ;
 		return ;
 	}
-	if( Sys->cnt_1 == 7 ) w->disp_flag = 1 ;
+	if( Sys->cnt_1 == ROW_SONG ) w->disp_flag = 1 ;
 	else w->disp_flag = 0 ;
 	switch( w->type0 ){
 	case 1:
-		sprintf( str, "%3d", op_game[7] + 1 ) ;
+		sprintf( str, "%3d", op_game[ROW_SONG] + 1 ) ;
 		if( str[1] == ' ' ) w->disp_flag = 0 ;
 		else obj_uv_shift( w, w->obj_no, ( str[1] - '0' ) * 0.0625f, 0.0f ) ;
 		break ;
 	case 2:
-		sprintf( str, "%3d", op_game[7] + 1 ) ;
+		sprintf( str, "%3d", op_game[ROW_SONG] + 1 ) ;
 		obj_uv_shift( w, w->obj_no, ( str[2] - '0' ) * 0.0625f, 0.0f ) ;
 		break ;
 	}
@@ -2347,6 +2400,7 @@ void op_model_01e( PLAYER_WORK *w )
 }
 
 /* a star of the speed, dim unless the speed is set by hand */
+#ifndef CVS1
 void op_model_01f( PLAYER_WORK *w )
 {
 	if( op_end ){
@@ -2354,8 +2408,8 @@ void op_model_01f( PLAYER_WORK *w )
 		Push_work( w ) ;
 		return ;
 	}
-	w->disp_flag = ( op_game[4] >= w->type0 ) ? 1 : 0 ;
-	if( op_game[3] != 2 ) w->col.a = 0.5f ;
+	w->disp_flag = ( op_game[ROW_TURBO_LEVEL] >= w->type0 ) ? 1 : 0 ;
+	if( op_game[ROW_TURBO] != 2 ) w->col.a = 0.5f ;
 	else w->col.a = 1.0f ;
 	switch( w->routine_0 ){
 	case 0:
@@ -2380,8 +2434,10 @@ void op_model_01f( PLAYER_WORK *w )
 		break ;
 	}
 }
+#endif
 
 /* the speed's name, dim the same way */
+#ifndef CVS1
 void op_model_010( PLAYER_WORK *w )
 {
 	if( op_end ){
@@ -2389,7 +2445,7 @@ void op_model_010( PLAYER_WORK *w )
 		Push_work( w ) ;
 		return ;
 	}
-	if( op_game[3] != 2 ) w->col.a = 0.5f ;
+	if( op_game[ROW_TURBO] != 2 ) w->col.a = 0.5f ;
 	else w->col.a = 1.0f ;
 	switch( w->routine_0 ){
 	case 0:
@@ -2414,6 +2470,7 @@ void op_model_010( PLAYER_WORK *w )
 		break ;
 	}
 }
+#endif
 
 /****************************************************************/
 /*			Every page's										*/
@@ -2423,9 +2480,12 @@ void op_mode_move( PLAYER_WORK *w )
 	static void ( *op_model_jmp[] )( PLAYER_WORK *w ) = {
 		op_model_000, op_model_001, op_model_002, op_model_003, op_model_004, op_model_005, op_model_006,
 		op_model_007, op_model_008, op_model_009, op_model_00a, op_model_00b, op_model_00c, op_model_00d,
-		op_model_00e, op_model_00f, op_model_010, op_model_011, op_model_012, op_model_013, op_model_014,
+		op_model_00e, op_model_00f, VER( op_model_010, op_model_000 ), op_model_011, op_model_012, op_model_013, op_model_014,
 		op_model_015, op_model_016, op_model_017, op_model_018, op_model_019, op_model_01a, op_model_01b,
-		op_model_01c, op_model_01d, op_model_01e, op_model_01f,
+		op_model_01c, op_model_01d, op_model_01e,
+#ifndef CVS1
+		op_model_01f,
+#endif
 	} ;
 
 	op_model_jmp[w->type]( w ) ;
@@ -2590,12 +2650,17 @@ int obj_fade_move( PLAYER_WORK *w, Sint8 out )
 /* the song's name, while its row is chosen */
 void song_name_disp( void )
 {
-	OP_MES *p ;
+	PRO( OP_MES *p ; )
 
-	if( Sys->cnt_1 == 7 ){
-		if( song_open_ck( op_game[7] ) ) p = song_name[op_game[7]] ;
+	if( Sys->cnt_1 == ROW_SONG ){
+#ifdef CVS1
+		if( song_open_ck( op_game[ROW_SONG] ) ) op_mes_disp( 270, 248, 0, song_name[op_game[ROW_SONG]] ) ;
+		else op_mes_disp( 270, 248, 0, song_no_data ) ;
+#else
+		if( song_open_ck( op_game[ROW_SONG] ) ) p = song_name[op_game[ROW_SONG]] ;
 		else p = song_no_data ;
 		op_mes_disp( 270, 250, 0, p ) ;
+#endif
 	}
 }
 
@@ -2692,10 +2757,14 @@ void auto_save_mes_disp( void )
 int auto_save00( void )
 {
 	vms_work.vm_busy_flag = 1 ;
+#ifdef CVS1
+	if( vms_work.add_points[0] ){
+#else
 	if( vms_work.add_points[0] = 0, vms_work.add_points[0] ){	/* cleared, then asked: this version tells nothing */
+#endif
 		vms_work.save_step = 1 ;
 		vms_work.save_wait = 120 ;
-		if( vms_work.add_points[0] > 999 ) vms_work.add_points[0] = 999 ;
+		if( vms_work.add_points[0] > SHOP_PAY_MAX ) vms_work.add_points[0] = SHOP_PAY_MAX ;
 		msg_win_set( 14, 3 ) ;
 	}else{
 		if( !CS_Option_Work.auto_save_flag ){
@@ -2929,6 +2998,7 @@ int ex_col_save( int unit, int chr )
 /* what the card has kept, and the question which place */
 int ex_col_save00( int unit, int chr )
 {
+#ifndef CVS1
 	vms_work.open_keep[0][0] = vms_work.card_open[0][0] ;
 	vms_work.open_keep[0][1] = vms_work.card_open[0][1] ;
 	vms_work.ex_keep[0][0] = vms_work.card_ex[0][0] ;
@@ -2937,6 +3007,7 @@ int ex_col_save00( int unit, int chr )
 	vms_work.open_keep[1][1] = vms_work.card_open[1][1] ;
 	vms_work.ex_keep[1][0] = vms_work.card_ex[1][0] ;
 	vms_work.ex_keep[1][1] = vms_work.card_ex[1][1] ;
+#endif
 	vms_work.save_step = 3 ;
 	msg_win_set_chr( 18, 3, chr ) ;
 	vms_work.save_wait = 2 ;
@@ -2948,7 +3019,11 @@ int ex_col_save01( int unit, int chr )
 {
 	switch( msg_win_main() ){
 	case 1:
+#ifdef CVS1
+		if( ( chr < 32 && ( vms_work.card_open[0][0] & ( 1 << chr ) ) ) || ( chr == 32 && ( vms_work.card_open[0][1] & 1 ) ) ){
+#else
 		if( ( chr < 32 && ( vms_work.card_open[0][0] & ( 1 << chr ) ) ) || ( chr >= 32 && ( vms_work.card_open[0][1] & ( 1 << ( chr - 32 ) ) ) ) ){
+#endif
 			vms_work.save_step = 2 ;
 			msg_win_set( 27, 3 ) ;
 			msg_win_unit_set( unit ) ;
@@ -2960,7 +3035,11 @@ int ex_col_save01( int unit, int chr )
 		vms_work.ex_col_no = 0 ;
 		break ;
 	case 2:
+#ifdef CVS1
+		if( ( chr < 32 && ( vms_work.card_ex[0][0] & ( 1 << chr ) ) ) || ( chr == 32 && ( vms_work.card_ex[0][1] & 1 ) ) ){
+#else
 		if( ( chr < 32 && ( vms_work.card_ex[0][0] & ( 1 << chr ) ) ) || ( chr >= 32 && ( vms_work.card_ex[0][1] & ( 1 << ( chr - 32 ) ) ) ) ){
+#endif
 			vms_work.save_step = 2 ;
 			msg_win_set( 27, 3 ) ;
 			msg_win_unit_set( unit ) ;
@@ -2972,6 +3051,7 @@ int ex_col_save01( int unit, int chr )
 		vms_work.ex_col_no = 1 ;
 		break ;
 	case -1:
+#ifndef CVS1
 		vms_work.card_open[0][0] = vms_work.open_keep[0][0] ;
 		vms_work.card_open[0][1] = vms_work.open_keep[0][1] ;
 		vms_work.card_ex[0][0] = vms_work.ex_keep[0][0] ;
@@ -2980,6 +3060,7 @@ int ex_col_save01( int unit, int chr )
 		vms_work.card_open[1][1] = vms_work.open_keep[1][1] ;
 		vms_work.card_ex[1][0] = vms_work.ex_keep[1][0] ;
 		vms_work.card_ex[1][1] = vms_work.ex_keep[1][1] ;
+#endif
 		vms_work.save_step = 0 ;
 		return 1 ;
 	}
@@ -3160,6 +3241,7 @@ void cs_snd_sel( int side )
 }
 
 /* lines of text drawn from x and y */
+#ifndef CVS1	/* there it is the card shop's */
 void op_mes_disp( int x, int y, int col, OP_MES *p )
 {
 	while( p->str ){
@@ -3167,3 +3249,4 @@ void op_mes_disp( int x, int y, int col, OP_MES *p )
 		p ++ ;
 	}
 }
+#endif

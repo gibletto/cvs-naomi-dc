@@ -31,10 +31,10 @@ int cpu_req_ck( PLAYER_WORK *w )
 int em_jatck_ck( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em ;
-	Sint16 high ;
-	Sint16 dy ;
+	VER( Sint16, Uint16 ) high ;
+	VER( Sint16, Uint16 ) dy ;
 
-	if( w->em_atck_kind && w->xyz.y.w.h + w->land_pos < 32 ) return 0 ;
+	if( w->em_atck_kind && PIX( w->xyz.y ) + w->land_pos < 32 ) return 0 ;
 	if( w->em_r_buff2 & 0x1800 ){
 		switch( w->em_r_buff4 & 3 ){
 		case 0 :
@@ -50,7 +50,7 @@ int em_jatck_ck( PLAYER_WORK *w )
 			if( w->em_target_dist > w->em_r_buff6 >> 8 ) return 0 ;
 			em = w->vs_player ;
 			high = w->em_r_buff6 & 0xff ;
-			dy = w->xyz.y.w.h - em->xyz.y.w.h ;
+			dy = PIX( w->xyz.y ) - PIX( em->xyz.y ) ;
 			dy += high ;
 			high += high ;
 			if( abs( high ) < abs( dy ) ) return 0 ;
@@ -83,7 +83,7 @@ int em_jatck_ck( PLAYER_WORK *w )
 			if( w->em_target_dist <= w->em_r_buff6 >> 8 ){
 				em = w->vs_player ;
 				high = w->em_r_buff6 & 0xff ;
-				dy = w->xyz.y.w.h - em->xyz.y.w.h ;
+				dy = PIX( w->xyz.y ) - PIX( em->xyz.y ) ;
 				dy += high ;
 				high += high ;
 				if( abs( high ) >= abs( dy ) ){
@@ -138,12 +138,12 @@ static int em_guard_sub( PLAYER_WORK *w )
 			hd = &w->atck_tbl_ptr[fd->atck_no] ;
 			dx = hd->box.atari_dx ;
 			if( em->chr_dir ) dx = -dx ;
-			dx += em->xyz.x.w.h ;
-			dx -= w->xyz.x.w.h ;
+			dx += PIX( em->xyz.x ) ;
+			dx -= PIX( w->xyz.x ) ;
 			if( dx < 0 ) dx = -dx ;
 			dx += 96 ;
 			if( dx > 192 ){
-				dx = em->xyz.x.w.h - w->xyz.x.w.h ;
+				dx = PIX( em->xyz.x ) - PIX( w->xyz.x ) ;
 				if( dx < 0 ) dx = -dx ;
 				dx += 128 ;
 				if( dx > 256 ) return 0 ;
@@ -190,8 +190,8 @@ void em_guard_set( PLAYER_WORK *w )
 /*==============================================================*/
 int em_delta_ck( PLAYER_WORK *w )
 {
-	if( w->em_r_buff4 & 0x80 && pl_delta_tbl[w->pl_type] == 1 && w->xyz.y.w.h > w->land_pos + 32
-	 && w->dir && w->kabe_flag ){
+	if( w->em_r_buff4 & 0x80 ) if( pl_delta_tbl[w->pl_type] == 1 )
+	if( PIX( w->xyz.y ) > w->land_pos + 32 ) if( w->dir ) if( w->kabe_flag ){
 		if( w->rate_x > 0 ){
 			if( w->kabe_flag == 2 ) return 1 ;
 		} else if( w->rate_x < 0 && w->kabe_flag == 1 ) return 1 ;

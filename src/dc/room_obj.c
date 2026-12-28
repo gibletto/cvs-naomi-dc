@@ -40,10 +40,17 @@ VEC3 room_obj_dummy_0[4] = {	/* not used */
 	{ 15.43f, 9.1622f, -18.712f },
 } ;
 Float room_cursor_tbl[ROOM_LINES][3] = {	/* the cursor on each room */
+#ifdef CVS1
+	{ 0.0f, 130.5f, 638.0f }, { 0.0f, 99.0f, 638.0f }, { 0.0f, 67.5f, 638.0f },
+	{ 0.0f, 36.0f, 638.0f }, { 0.0f, 4.5f, 638.0f }, { 0.0f, -27.0f, 638.0f },
+	{ 0.0f, -58.5f, 638.0f }, { 0.0f, -90.0f, 638.0f }, { 0.0f, -121.5f, 638.0f },
+	{ 0.0f, -153.0f, 638.0f },
+#else
 	{ -3.0f, 132.5f, 638.0f }, { -3.0f, 101.0f, 638.0f }, { -3.0f, 69.5f, 638.0f },
 	{ -3.0f, 37.0f, 638.0f }, { -3.0f, 6.0f, 638.0f }, { -3.0f, -25.0f, 638.0f },
 	{ -3.0f, -56.5f, 638.0f }, { -3.0f, -88.0f, 638.0f }, { -3.0f, -120.0f, 638.0f },
 	{ -3.0f, -152.5f, 638.0f },
+#endif
 } ;
 Sint16 room_obj_dummy_1[16] = {	/* not used */
 	56, 99, 30, 8, 99, 32, 18, 24, 31, 12, 10, 611, 712, 813, 914, 915,
@@ -290,7 +297,7 @@ static void room_list_mv( PLAYER_WORK *w )
 	if( RoomDispCount >= ROOM_LINES ) n = ROOM_LINES ;
 	else n = RoomDispCount ;
 	for( i = 0 ; i < n ; i ++ ){
-		font_col_set( 0 ) ;
+		font_col_set( VER_DC( 0, 26 ) ) ;
 		font_puts( 40.0f, 96.0f + ( Float )i * 31.5f, 858.0f, RoomInfo[room_top + i].name ) ;
 		sprintf( str, "%3d", RoomInfo[room_top + i].people ) ;
 		font_col_set( 23 ) ;

@@ -92,7 +92,7 @@ static void pshl02_part_int( PLAYER_WORK *w )
 	} else {
 		w->tile.attr = 9 ;
 	}
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	lw->scale.x = pshl02_part_scale[w->type][0] ;
 	lw->scale.y = pshl02_part_scale[w->type][1] ;
 	part_anm_init( w, &pshl02_part_anm ) ;
@@ -122,7 +122,7 @@ static void pshl02_part_mov( PLAYER_WORK *w )
 	} else {
 		w->tile.attr = 9 ;
 	}
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	part_anm_move( w, &pshl02_part_anm, &lw->scale ) ;
 }
 

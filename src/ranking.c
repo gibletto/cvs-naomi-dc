@@ -14,6 +14,7 @@
 #include "disp.h"
 #include "ranking.h"
 #include "tex_load.h"
+#include "disc_check.h"
 #ifdef TARGET_DC
 #include "vms.h"
 #endif
@@ -113,12 +114,18 @@ static const Sint8 rank_letter_tbl[44] = {
 } ;
 
 /* each character's face, as its cell on the faces' texture; then overseas */
-const Sint8 rank_face_tbl[35 * 2] = {
+const Sint8 rank_face_tbl[PL_MAX * 2] = {
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-	25, 26, 27, 28, 29, 16, 30, 31, 32,
+	25, 26, 27, 28, 29, 16, 30,
+#ifndef CVS1
+	31, 32,
+#endif
 
 	0, 1, 2, 3, 4, 5, 6, 7, 10, 9, 30, 11, 12, 31, 14, 0, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
-	25, 26, 27, 28, 29, 16, 8, 31, 32,
+	25, 26, 27, 28, 29, 16, 8,
+#ifndef CVS1
+	31, 32,
+#endif
 } ;
 
 /* how many models each line of rank_obj_tbl sets */
@@ -257,8 +264,9 @@ static void rank_demo00( void )
 	rank_kind = Sys->demo_loop_cnt & 1 ;
 	rank_dx = 0 ;
 	rank_dy = 0 ;
+	DISC_CHECK ;
 #ifdef TARGET_DC
-	Sys->cnt_3 = ( vms_work.side1.open_player[0] & 0x8000a000 ) ? 0 : 1 ;
+	Sys->cnt_3 = ( vms_work.side1.use_player[0] & 0x8000a000 ) ? 0 : 1 ;
 #else
 	Sys->cnt_3 = Sys->open_level < 6 ? 1 : 0 ;
 #endif
@@ -470,7 +478,7 @@ static void dm08_obj_set( PLAYER_WORK *w )
 	Float du, dv ;
 	Float u, v ;
 	Float fu, fv ;
-	Sint32 src ;
+	PRO( Sint32 src ; )
 	int no ;
 
 	if( w->type0 ) w->col = rank_col_tbl[( Sint32 )( w->type0 + rank_kind * 11 )] ;
@@ -502,21 +510,29 @@ static void dm08_obj_set( PLAYER_WORK *w )
 		}
 		break ;
 	case 6 :
+#ifdef CVS1
+		w->disp_flag = w->routine_3 > rank_team ? 0 : 1 ;
+#else
 		w->disp_flag = 0 ;
 		if( w->routine_3 > rank_team ) return ;
 		w->disp_flag = 1 ;
+#endif
 		rd = rank_data_get( 0 ) ;
-		no = rd->groove ? 35 : 0 ;
+		no = rd->groove ? PL_MAX : 0 ;
 		no += rd->pl_type[w->routine_3] ;
 		nlSetCommonTextureOffset( 0x400 ) ;
+#ifdef CVS1
+		nlCommonTextureReloadA( w->routine_3, ( void * )( ( Uint32 )RANK_FACE_TEX_ADRS + no * 0x2000 ) ) ;	/* unpacked already */
+#else
 		src = ( Uint32 )RANK_FACE_PACK_ADRS + RANK_FACE_PACK_ADRS[no] ;
 		lz_unpack16( ( void * )src, RANK_FACE_TEX_ADRS ) ;
 		nlCommonTextureReloadA( w->routine_3, RANK_FACE_TEX_ADRS ) ;
+#endif
 		break ;
 	case 7 :
 		w->disp_flag = ( w->routine_3 & 3 ) > rank_team ? 0 : 1 ;
 		rd = rank_data_get( w->routine_3 / 4 ) ;
-		no = Sys->country_flag ? 35 : 0 ;
+		no = Sys->country_flag ? PL_MAX : 0 ;
 		cell = rank_face_tbl[rd->pl_type[w->routine_3 & 3] + no] ;
 		obj_uv_begin( cont_head->obj[w->obj_no], w->obj ) ;
 		du = cell / 23 * 80.0f / 256.0f ;

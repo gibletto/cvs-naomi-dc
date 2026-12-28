@@ -25,7 +25,7 @@ PLAYER_WORK *pshl03_00_set( PLAYER_WORK *w, Uint8 type )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( NULL, LIST_HITCK, LIST_TOP ) ) ){
-		w->pl_shl_cnt ++ ;
+		PRO( w->pl_shl_cnt ++ ; )
 		ew->jmp_addr = pshl03_00_move ;
 		ew->type = type ;
 		ew->master_add = w ;
@@ -65,7 +65,7 @@ static void pshl03_00_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pshl03_00_int( PLAYER_WORK *ew )
 {
-	static const Sint32 pshl03_00_spd_tbl[4] = { 0x30000, 0x40000, 0x50000, 0x50000 } ;
+	static const SPEED pshl03_00_spd_tbl[4] = { SPD( 3 ), SPD( 4 ), SPD( 5 ), SPD( 5 ) } ;
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -85,14 +85,15 @@ static void pshl03_00_int( PLAYER_WORK *ew )
 	if( ew->type == 15 ) shell_char_set( ew, ( Sint32 * )top, 0 ) ;
 	else shell_char_set( ew, ( Sint32 * )top, ew->atck_level * 2 ) ;
 	ew->rate_y = 0 ;
+	CVS( if( ew->type == 15 ) ew->rate_x = pshl03_00_spd_tbl[0] ; else )
 	ew->rate_x = pshl03_00_spd_tbl[ew->atck_level * 2] ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 36 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 36 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 36 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 60 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 36 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 60 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -124,7 +125,7 @@ static void pshl03_00_mov( PLAYER_WORK *ew )
 		ew->disp_flag = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/

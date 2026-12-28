@@ -11,7 +11,7 @@
 
 static void ef20_set( PLAYER_WORK *w, Uint8 no ) ;
 static void ef20_main( PLAYER_WORK *ew ) ;
-static void ef20_init( PLAYER_WORK *ew ) ;
+static void ef20_init( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void ef20_move( PLAYER_WORK *ew ) ;
 static void ef20_on( PLAYER_WORK *ew ) ;
 static void ef20_end( PLAYER_WORK *ew ) ;
@@ -71,7 +71,7 @@ static void ef20_main( PLAYER_WORK *ew )
 }
 
 /* picture 20 or 21 by its kind, at her place as she faces; the one in front on layer 7 */
-static void ef20_init( PLAYER_WORK *ew )
+static void ef20_init( PLAYER_WORK *ew OWNER_ARG( own ) )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	register PL_CHAR_HEAD *hd ;
@@ -86,7 +86,7 @@ static void ef20_init( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	if( ew->type ) ew->obj_prio = 7 ;
 	else ew->obj_prio = 0 ;
 	ew->tile.trnsl = 1.0f ;
@@ -109,6 +109,7 @@ static void ef20_init( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
+	CVS( XY_COPY( ew->xyz, w->xyz ) ; )
 	ew->rate_y = 1 ;
 }
 
@@ -131,7 +132,7 @@ static void ef20_on( register PLAYER_WORK *ew )
 	register Sint32 adr ;
 	Sint32 *tbl ;
 
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	if( screen_lr_ck( ew ) == 0 ) ew->routine_1 ++ ;
 	else if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || wk->move_timer == 0 ){
 		ew->routine_1 ++ ;
@@ -162,7 +163,7 @@ static void ef20_end( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	if( screen_lr_ck( ew ) == 0 ) ew->routine_0 ++ ;
 	else if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || ew->cg_end_flag < 0
 	  || w->routine_2 != PL_MV_SPECIAL || w->pl_sp_kind != 7 ){

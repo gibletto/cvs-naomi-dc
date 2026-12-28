@@ -72,8 +72,7 @@ static void efct0b_int( PLAYER_WORK *ew )
 	efct0b_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->scale.x = 1.0f ;
@@ -104,7 +103,7 @@ static void efct0b_mov( PLAYER_WORK *ew )
 	}
 	else efct0b_char_set( ew ) ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 }
 
 /*==============================================================*/
@@ -215,14 +214,20 @@ static void efct0b_int2( PLAYER_WORK *ew )
 	tbl = ( Sint32 * )top ;
 	ef_char_set( ew, tbl, 17 ) ;
 	ew->chr_dir = w->chr_dir ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + ( ew->chr_dir ? 59.0f : -59.0f ) ;
+	ew->xyz.y = w->xyz.y + 99.0f ;
+	ew->xyz.z = w->xyz.z + -4 ;
+#else
 	ew->xyz = w->xyz ;
-	if( ew->chr_dir ) ew->xyz.x.w.h += 59 ;
-	else ew->xyz.x.w.h -= 59 ;
-	ew->xyz.y.w.h += 99 ;
-	ew->xyz.z.w.h -= 4 ;
-	ew->rate_y = 0x20000 ;
-	ew->rate_gy = -0x1000 ;
-	ew->rate_x = ( w->xyz.x.l - ew->xyz.x.l ) / 64 ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) += 59 ;
+	else PIX( ew->xyz.x ) -= 59 ;
+	PIX( ew->xyz.y ) += 99 ;
+	PIX( ew->xyz.z ) -= 4 ;
+#endif
+	ew->rate_y = SPD16( 2 ) ;
+	ew->rate_gy = SPD( -0.0625 ) ;
+	ew->rate_x = ( FIX( w->xyz.x ) - FIX( ew->xyz.x ) ) / 64 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->scale.x = 1.0f ;
@@ -254,10 +259,10 @@ static void efct0b_mov2( PLAYER_WORK *ew )
 
 	switch( ew->routine_1 ){
 	case 0 :
-		ew->xyz.x.l += ew->rate_x ;
-		ew->xyz.y.l += ew->rate_y ;
+		FIX( ew->xyz.x ) += ew->rate_x ;
+		FIX( ew->xyz.y ) += ew->rate_y ;
 		ew->rate_y += ew->rate_gy ;
-		if( ew->xyz.y.w.h <= w->land_pos + 85 ){
+		if( PIX( ew->xyz.y ) <= w->land_pos + 85 ){
 			ew->routine_1 ++ ;
 			ew->timer0 = 4 ;
 		}
@@ -267,17 +272,17 @@ static void efct0b_mov2( PLAYER_WORK *ew )
 		ew->timer0 -- ;
 		if( ew->timer0 > 0 ) break ;
 		ew->routine_1 ++ ;
-		ew->rate_y = 0x10000 ;
-		ew->rate_gy = -0x2000 ;
+		ew->rate_y = SPD( 1 ) ;
+		ew->rate_gy = SPD( -0.125 ) ;
 		break ;
 	case 2 :
-		ew->xyz.x.l += ew->rate_x ;
-		ew->xyz.y.l += ew->rate_y ;
+		FIX( ew->xyz.x ) += ew->rate_x ;
+		FIX( ew->xyz.y ) += ew->rate_y ;
 		ew->rate_y += ew->rate_gy ;
-		if( ew->xyz.y.w.h <= w->land_pos ){
+		if( PIX( ew->xyz.y ) <= w->land_pos ){
 			ew->routine_1 ++ ;
-			ew->xyz.y.w.h = w->land_pos ;
-			ew->xyz.y.w.l = 0 ;
+			PIX( ew->xyz.y ) = w->land_pos ;
+			FIX_CLR( ew->xyz.y ) ;
 			top = w->pl_data.bin_tbl ;
 			hd = ( PL_CHAR_HEAD * )top ;
 			top += hd->ef_tbl ;

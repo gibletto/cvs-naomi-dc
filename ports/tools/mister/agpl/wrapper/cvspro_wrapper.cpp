@@ -59,7 +59,11 @@ constexpr int kBitRestart = 20;
 constexpr int kBitExit    = 22;
 
 FILE *g_log;
-const char *g_mode;     // --arcade or --dc, from the .mgl's <file path="arcade"> or "dc"; else cvspro.cfg's mode
+// the game's versions, in CVSPRO_SET_GAME's order, each named by a shortcut
+// .mgl's <file path="arcade"> and so on; a replay's is the arcade
+const char *const kModes[] = { "--arcade", "--dc", "--cvs-arcade", "--cvs-japan", "--cvs-usa", "--cvs-europe" };
+const char *g_mode;     // one of kModes, as the game says it plays; none at first: cvspro.cfg's mode, the one played last
+bool is_cvs() { return g_mode && !strncmp(g_mode, "--cvs-", 6); }     // the original Capcom vs. SNK
 char g_replay[128];     // replays/NAME.txt, a Fightcade replay's script, from path="replay/NAME"
 volatile uint32_t *g_ctrl;
 MisterJoyShm *g_joy;
@@ -741,7 +745,8 @@ int pause_act(int, int)
 // play changes at once. Off in netplay (both sides play the host's), a replay or the test menu.
 // Volume (cvspro.cfg's volume=, at once) and crop (crop=, lines cut at the
 // top and the bottom for HDMI) can change any time, and so can palettes (custom_colors=: whose colours are
-// shown). Region is the arcade board's country (country=), from its next start.
+// shown). Region is the arcade board's country (country=), from its next start. Unlock all (unlock=), from the next
+// start too, is the original Capcom vs. SNK's: Pro has everything open.
 struct SetLine { const char *name; int max; const char *const *words; int plus; bool restart; };
 const char *const kOffOn[] = { "Off", "On" };
 const char *const kOnOff[] = { "On", "Off" };
@@ -767,10 +772,10 @@ const SetLine kSetLines[CVSPRO_SET_BATTLE] = {
 // each page's lines: CVSPRO_SET_*s, gaps, and the line to the other page
 enum { SET_GAP = -1, SET_OTHER = -3 };      // apart from MENU_ROW_BACK
 const int kSetPage1[] = { CVSPRO_SET_DIFFICULTY, CVSPRO_SET_DAMAGE, CVSPRO_SET_TIMER, CVSPRO_SET_SPEED, SET_GAP,
-	CVSPRO_SET_FREEPLAY, CVSPRO_SET_CONTINUE, CVSPRO_SET_JOIN, CVSPRO_SET_EVENT, SET_GAP, SET_OTHER };
+	CVSPRO_SET_FREEPLAY, CVSPRO_SET_CONTINUE, CVSPRO_SET_JOIN, CVSPRO_SET_EVENT, CVSPRO_SET_UNLOCK, SET_GAP, SET_OTHER };
 const int kSetPage2[] = { CVSPRO_SET_SOUND, CVSPRO_SET_DEMO, CVSPRO_SET_VOLUME, SET_GAP, CVSPRO_SET_PALETTES,
 	CVSPRO_SET_CROP, CVSPRO_SET_REGION, CVSPRO_SET_TEST, CVSPRO_SET_DEFAULTS, SET_GAP, SET_OTHER };
-const int kSetPageDC[] = { CVSPRO_SET_VOLUME, CVSPRO_SET_PALETTES, CVSPRO_SET_CROP };
+const int kSetPageDC[] = { CVSPRO_SET_UNLOCK, CVSPRO_SET_VOLUME, CVSPRO_SET_PALETTES, CVSPRO_SET_CROP };
 
 uint32_t g_set_serial;
 int g_set_pending = -1, g_set_pending_value;
@@ -804,17 +809,19 @@ bool set_line(char *line, int which, uint32_t st)
 {
 	char name[24], w[24];
 	int v = set_value(which);
-	bool restart = which == CVSPRO_SET_CROP || which == CVSPRO_SET_REGION ||
+	bool restart = which == CVSPRO_SET_CROP || which == CVSPRO_SET_REGION || which == CVSPRO_SET_UNLOCK ||
 		(which < CVSPRO_SET_BATTLE && kSetLines[which].restart);
 	if (which == CVSPRO_SET_VOLUME) snprintf(name, sizeof(name), "Volume");
 	else if (which == CVSPRO_SET_CROP) snprintf(name, sizeof(name), "Crop*");
 	else if (which == CVSPRO_SET_REGION) snprintf(name, sizeof(name), "Region*");
 	else if (which == CVSPRO_SET_PALETTES) snprintf(name, sizeof(name), "Palettes");
+	else if (which == CVSPRO_SET_UNLOCK) snprintf(name, sizeof(name), "Unlock all*");
 	else snprintf(name, sizeof(name), "%s%s", kSetLines[which].name, restart ? "*" : "");
 	if (which == CVSPRO_SET_VOLUME) snprintf(w, sizeof(w), v ? "%d" : "Off", v);
 	else if (which == CVSPRO_SET_CROP) snprintf(w, sizeof(w), v ? "%d lines" : "Off", v);
 	else if (which == CVSPRO_SET_REGION) snprintf(w, sizeof(w), "%s", v >= 0 && v < REGIONS ? kRegions[v] : "?");
 	else if (which == CVSPRO_SET_PALETTES) snprintf(w, sizeof(w), "%s", v >= 0 && v < PALETTES ? kPalettes[v] : "?");
+	else if (which == CVSPRO_SET_UNLOCK) snprintf(w, sizeof(w), "%s", kOffOn[v != 0]);
 	else if (kSetLines[which].words)
 	{
 		snprintf(w, sizeof(w), "%s", v >= 0 && v <= kSetLines[which].max ? kSetLines[which].words[v] : "?");
@@ -880,6 +887,7 @@ int set_rows(char (*line)[32], int max, menu_page_t *page)
 		if (which == CVSPRO_SET_REGION && !(st & CVSPRO_SETS_REGION)) continue;
 		if (which == CVSPRO_SET_TEST && !(st & CVSPRO_SETS_TESTMENU)) continue;
 		if (which == CVSPRO_SET_PALETTES && !(st & CVSPRO_SETS_PALETTES)) continue;
+		if (which == CVSPRO_SET_UNLOCK && !(st & CVSPRO_SETS_UNLOCK)) continue;
 		if (which == CVSPRO_SET_TEST) strcpy(line[n], " Test menu");
 		else if (which == CVSPRO_SET_DEFAULTS) strcpy(line[n], " Default settings");
 		else star |= set_line(line[n], which, st);
@@ -951,6 +959,7 @@ int set_act(int row, int key)
 		int v = set_value(which);
 		set_ask(which, key == MENU_KEY_LEFT ? (v + PALETTES - 1) % PALETTES : (v + 1) % PALETTES);
 	}
+	else if (which == CVSPRO_SET_UNLOCK) set_ask(which, !set_value(which));
 	else if (which == CVSPRO_SET_DEFAULTS) set_ask(CVSPRO_SET_DEFAULTS, 0);
 	else if (which == CVSPRO_SET_TEST)
 	{
@@ -964,6 +973,62 @@ int set_act(int row, int key)
 		return MENU_EXTRA_CLOSE;
 	}
 	return MENU_EXTRA_DRAW;
+}
+
+// Change game: the versions whose data is there; the one chosen starts at once, in the same program, and is the one the
+// menu entry opens next time
+const char *const kGames[] = { "Pro: Arcade", "Pro: Dreamcast", "CvS: Arcade", "CvS: Dreamcast Japan", "CvS: Dreamcast USA",
+	"CvS: Dreamcast Europe" };
+enum { GAMES = sizeof(kGames) / sizeof(kGames[0]) };
+int g_game_row[16];               // what each line of the page is: a version, or -1
+uint64_t g_game_seen;             // the page last polled: a while ago, it opens now
+
+int games_found() { return g_joy ? g_joy->set_value[CVSPRO_SET_FOUND] : 0; }
+
+// the version the game says it plays, so that a restart starts that one
+void game_mode()
+{
+	int v = g_joy ? g_joy->set_value[CVSPRO_SET_GAME] : -1;
+	if (!g_replay[0] && v >= 0 && v < GAMES && (games_found() >> v & 1)) g_mode = kModes[v];
+	menu_extra[1].label = games_found() & (games_found() - 1) ? " Change game               \x16" : nullptr;
+}
+
+int game_rows(char (*line)[32], int, menu_page_t *page)
+{
+	uint32_t st = g_joy ? g_joy->set_state : 0;
+	bool off = (st & (CVSPRO_SETS_NET | CVSPRO_SETS_SCRIPT | CVSPRO_SETS_TEST)) || g_net != NET_NONE;
+	int n = 0, now = set_value(CVSPRO_SET_GAME);
+	for (int i = 0; i < 16; i++) g_game_row[i] = -1;
+	for (int i = 0; i < GAMES; i++)
+	{
+		if (!(games_found() >> i & 1)) continue;
+		if (i >= 2 && n > 0 && g_game_row[n - 1] >= 0 && g_game_row[n - 1] < 2) line[n++][0] = 0;     // Pro's, then the original's
+		put_line(line[n], kGames[i], i == now ? "now" : "");
+		if (i == now && now_ms() - g_game_seen > 400) page->cursor = n;
+		(off ? page->dim : page->pick) |= 1u << n;
+		g_game_row[n++] = i;
+	}
+	g_game_seen = now_ms();
+	line[n++][0] = 0;
+	if (off)
+	{
+		strcpy(line[n++], g_net != NET_NONE || (st & CVSPRO_SETS_NET) ? " Off in online play" :
+			st & CVSPRO_SETS_SCRIPT ? " Off during a replay" : " Off in the test menu");
+	}
+	else
+	{
+		strcpy(line[n++], " The game being played ends.");
+		strcpy(line[n++], " This one opens next time.");
+	}
+	return n;
+}
+
+int game_act(int row, int key)
+{
+	int v = row >= 0 && row < 16 ? g_game_row[row] : -1;
+	if (key != MENU_KEY_SELECT || v < 0) return MENU_EXTRA_STAY;
+	if (v != set_value(CVSPRO_SET_GAME)) set_ask(CVSPRO_SET_GAME, v);
+	return MENU_EXTRA_CLOSE;
 }
 
 // the main page's Restart the game: the same as the settings page's, with why not when it can't. In netplay it
@@ -998,6 +1063,12 @@ int set_poll()
 	if (h == g_set_shown) return MENU_EXTRA_STAY;
 	g_set_shown = h;
 	return MENU_EXTRA_DRAW;
+}
+
+int game_poll()
+{
+	g_game_seen = now_ms();
+	return set_poll();
 }
 
 pid_t game_start()
@@ -1098,6 +1169,7 @@ int game_wait(pid_t pid, bool *restart, bool *quit)
 		unpack_show();
 		net_cfg_show();
 		pause_label();
+		game_mode();
 		if (g_said && menu_present() == 0)
 		{
 			InfoMessage(g_said, 2500, g_said_title);
@@ -1179,9 +1251,9 @@ int main(int argc, char *argv[])
 	for (int i = 0; i < mgl_get()->count; i++)
 	{
 		const char *p = mgl_get()->item[i].path;
-		if (!strcasecmp(p, "arcade")) g_mode = "--arcade";
-		else if (!strcasecmp(p, "dc")) g_mode = "--dc";
-		else if (!strncasecmp(p, "replay/", 7) && replay_name(p + 7))
+		for (const char *m : kModes)
+			if (!strcasecmp(p, m + 2)) g_mode = m;
+		if (!strncasecmp(p, "replay/", 7) && replay_name(p + 7))
 		{
 			snprintf(g_replay, sizeof(g_replay), "replays/%s.txt", p + 7);
 			g_mode = "--arcade";
@@ -1222,19 +1294,23 @@ int main(int argc, char *argv[])
 	net_load();
 	menu_extra[0].label = g_pause_label;
 	menu_extra[0].act = pause_act;
-	menu_extra[1].label = " Game settings             \x16";
-	menu_extra[1].title = "Game settings";
-	menu_extra[1].rows = set_rows;
-	menu_extra[1].act = set_act;
-	menu_extra[1].poll = set_poll;
-	menu_extra[2].label = " Netplay                   \x16";
-	menu_extra[2].title = "Netplay";
-	menu_extra[2].rows = net_rows;
-	menu_extra[2].act = net_act;
-	menu_extra[2].poll = net_poll;
-	menu_extra[3].label = " Restart the game";
-	menu_extra[3].act = restart_act;
-	menu_extra[3].gap = 1;
+	menu_extra[1].title = "Change game";       // its label once two versions are found (game_mode)
+	menu_extra[1].rows = game_rows;
+	menu_extra[1].act = game_act;
+	menu_extra[1].poll = game_poll;
+	menu_extra[2].label = " Game settings             \x16";
+	menu_extra[2].title = "Game settings";
+	menu_extra[2].rows = set_rows;
+	menu_extra[2].act = set_act;
+	menu_extra[2].poll = set_poll;
+	menu_extra[3].label = " Netplay                   \x16";
+	menu_extra[3].title = "Netplay";
+	menu_extra[3].rows = net_rows;
+	menu_extra[3].act = net_act;
+	menu_extra[3].poll = net_poll;
+	menu_extra[4].label = " Restart the game";
+	menu_extra[4].act = restart_act;
+	menu_extra[4].gap = 1;
 	acquire_console();
 	if (!g_gl) user_io_status_set("[9]", 1);
 	input_set_joy_passthrough(1);
@@ -1265,13 +1341,14 @@ int main(int argc, char *argv[])
 		if (WIFEXITED(status) && WEXITSTATUS(status) == 127) fail(" Cannot start the game");
 		// main_mister.c's 10 + PICK_: the data missing or unreadable (logs/last-run.log has the whole of it)
 		if (WIFEXITED(status) && WEXITSTATUS(status) == 11)
-			fail(" No game data found. Put\n the GD-ROM in games/cvspro/\n roms/cvs, or the disc\n in games/cvspro/disc", 10);
+			fail(" No game data found. Put\n the arcade's in games/\n cvspro/roms/cvs, a disc\n in games/cvspro/disc", 10);
 		if (WIFEXITED(status) && WEXITSTATUS(status) == 12)
-			fail(" No arcade GD-ROM in\n games/cvspro/roms/cvs\n (gdl-0004.chd and\n cvsgd.zip)", 10);
+			fail(is_cvs() ? " No Capcom vs. SNK arcade\n data in games/cvspro/\n roms/cvs (capsnk.zip)"
+			              : " No arcade GD-ROM in\n games/cvspro/roms/cvs\n (gdl-0004.chd and\n cvsgd.zip)", 10);
 		if (WIFEXITED(status) && WEXITSTATUS(status) == 13)
-			fail(" No Dreamcast disc in\n games/cvspro/disc", 10);
+			fail(is_cvs() ? " No disc of that version\n of Capcom vs. SNK in\n games/cvspro/disc" : " No Dreamcast disc in\n games/cvspro/disc", 10);
 		if (WIFEXITED(status) && WEXITSTATUS(status) == 14)
-			fail(" The disc in games/cvspro/disc\n could not be read, or it\n is not the Japanese disc", 10);
+			fail(" The disc in games/cvspro/disc\n could not be read, or it\n is not that version's", 10);
 		if (WIFEXITED(status) && WEXITSTATUS(status) == 15)
 			fail(" Could not write\n SNKGD_SL.BIN (152 MB)\n beside the CHD or on\n the SD card", 10);
 		if (quit) back_to_menu();

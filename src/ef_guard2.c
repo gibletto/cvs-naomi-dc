@@ -55,9 +55,9 @@ void ef_hit_spark2_set( PLAYER_WORK *w, int x, int y )
 	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
 	ew->trans_type = 1 ;
-	if( w->chr_dir == 0 ) lw->x = w->xyz.x.w.h + x ;
-	else lw->x = w->xyz.x.w.h - x ;
-	lw->y = w->xyz.y.w.h + y ;
+	if( w->chr_dir == 0 ) lw->x = PIX( w->xyz.x ) + x ;
+	else lw->x = PIX( w->xyz.x ) - x ;
+	lw->y = PIX( w->xyz.y ) + y ;
 	ew->obj_prio = 3 ;
 }
 
@@ -89,8 +89,8 @@ static void ef_guard2_int( PLAYER_WORK *w )
 	w->src_mode = 4 ;
 	w->dst_mode = 1 ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = lw->scale.y = 3.3333333f ;
 	w->tile.listType = -1 ;
 	w->tile.attr = 10 ;
@@ -106,8 +106,8 @@ static void ef_guard2_mov( PLAYER_WORK *w )
 	EF_GUARD2_LOCAL *lw ;
 
 	lw = EF_GUARD2_LW( w ) ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	if( screen_lr_ck( w ) == 0 ){
 		w->routine_0 ++ ;
 		return ;

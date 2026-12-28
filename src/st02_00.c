@@ -105,8 +105,8 @@ static void st02_00_area_set( PLAYER_WORK *w )
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( pl->xyz.x.w.h >= st02_00_area[i].min && pl->xyz.x.w.h <= st02_00_area[i].max ){
-			if( pl->pl_type == PL_DHALSIM && pl->chr_dir == 0 && pl->xyz.x.w.h <= 85 && pl->xyz.x.w.h >= 50 ) lw->area = NULL ;
+		if( PIX( pl->xyz.x ) >= st02_00_area[i].min && PIX( pl->xyz.x ) <= st02_00_area[i].max ){
+			if( pl->pl_type == PL_DHALSIM && pl->chr_dir == 0 && PIX( pl->xyz.x ) <= 85 && PIX( pl->xyz.x ) >= 50 ) lw->area = NULL ;
 			else lw->area = &st02_00_area[i] ;
 			return ;
 		}
@@ -125,15 +125,15 @@ static void st02_00_pos_set( PLAYER_WORK *w )
 		return ;
 	}
 	w->chr_dir = pl->chr_dir ;
-	w->xyz.x.w.h = pl->xyz.x.w.h + lw->area->x ;
-	w->xyz.y.w.h = pl->xyz.y.w.h + lw->area->y ;
+	PIX( w->xyz.x ) = PIX( pl->xyz.x ) + lw->area->x ;
+	PIX( w->xyz.y ) = PIX( pl->xyz.y ) + lw->area->y ;
 	w->obj_prio = lw->area->prio ;
 	w->tile.trnsl = lw->area->trnsl * pl->tile.trnsl ;
 	w->tile.ang = pl->tile.ang ;
 	w->scale.x = lw->area->scale ;
 	w->scale.y = lw->area->scale ;
-	w->pos.x = w->xyz.x.w.h ;
-	w->pos.y = w->xyz.y.w.h ;
+	w->pos.x = PIX( w->xyz.x ) ;
+	w->pos.y = PIX( w->xyz.y ) ;
 	w->disp_flag = 1 ;
 }
 
@@ -253,8 +253,8 @@ static void st02_00_claw_char_set( PLAYER_WORK *w )
 
 	nail_char_set( w, pl ) ;
 	w->chr_dir = pl->chr_dir ;
-	w->xyz.x.w.h = pl->xyz.x.w.h + pl->pl_yure_x ;
-	w->xyz.y.w.h = pl->xyz.y.w.h ;
+	PIX( w->xyz.x ) = PIX( pl->xyz.x ) + pl->pl_yure_x ;
+	PIX( w->xyz.y ) = PIX( pl->xyz.y ) ;
 	w->tile.trnsl = pl->tile.trnsl ;
 	w->tile.ang = pl->tile.ang ;
 }
@@ -337,23 +337,23 @@ static void st02_00_hawk_pos_set( PLAYER_WORK *w )
 	ST02_LOCAL *lw = ST02_LW( w ) ;
 	PLAYER_WORK *pl = w->master_add ;
 	PLAYER_WORK *ew = pl->ef_w ;
-	Sint16 y ;	/* its height over the floor, scaled */
+	SDOT y ;	/* its height over the floor, scaled */
 
 	if( lw->area == NULL ){
 		w->disp_flag = 0 ;
 		return ;
 	}
 	w->chr_dir = ew->chr_dir ;
-	w->xyz.x.w.h = ew->xyz.x.w.h + lw->area->x ;
-	y = ( ew->xyz.y.w.h - pl->land_pos ) * lw->area->scale ;
-	w->xyz.y.w.h = lw->area->y + y ;
+	PIX( w->xyz.x ) = PIX( ew->xyz.x ) + lw->area->x ;
+	y = ( PIX( ew->xyz.y ) - pl->land_pos ) * lw->area->scale ;
+	PIX( w->xyz.y ) = VER( lw->area->y + y, y + lw->area->y ) ;
 	w->obj_prio = lw->area->prio ;
 	w->tile.trnsl = lw->area->trnsl * ew->tile.trnsl ;
 	w->tile.ang = ew->tile.ang ;
 	w->scale.x = lw->area->scale ;
 	w->scale.y = lw->area->scale ;
-	w->pos.x = w->xyz.x.w.h ;
-	w->pos.y = w->xyz.y.w.h ;
+	w->pos.x = PIX( w->xyz.x ) ;
+	w->pos.y = PIX( w->xyz.y ) ;
 	w->disp_flag = 1 ;
 }
 
@@ -366,7 +366,7 @@ static void st02_00_hawk_area_set( PLAYER_WORK *w )
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ew->xyz.x.w.h >= st02_00_area[i].min && ew->xyz.x.w.h <= st02_00_area[i].max ){
+		if( PIX( ew->xyz.x ) >= st02_00_area[i].min && PIX( ew->xyz.x ) <= st02_00_area[i].max ){
 			lw->area = &st02_00_area[i] ;
 			return ;
 		}

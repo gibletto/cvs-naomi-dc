@@ -6,11 +6,11 @@
 #include "hit_work.h"
 
 static void pshl04_move( PLAYER_WORK *ew ) ;
-static void type00_move( PLAYER_WORK *ew ) ;
-static void type00_int( PLAYER_WORK *ew ) ;
-static void type00_mov( PLAYER_WORK *ew ) ;
-static void pshl04_die( PLAYER_WORK *ew ) ;
-static void pshl04_ers( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pshl04_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pshl04_ers( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 
 /****************************************************************/
 /*			The Banishing Flat's shot set						*/
@@ -42,29 +42,29 @@ PLAYER_WORK *pshl04_set( PLAYER_WORK *w, Uint8 type, Uint8 type0 )
 /*==============================================================*/
 static void pshl04_move( PLAYER_WORK *ew )
 {
-	static void ( *pshl04_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pshl04_move_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_move
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
-		pshl04_ers( ew ) ;
+		pshl04_ers( ew OWNER( w ) ) ;
 		return ;
 	}
-	pshl04_move_jmp_tbl[ew->type]( ew ) ;
+	pshl04_move_jmp_tbl[ew->type]( ew OWNER( w ) ) ;
 }
 
 /* its step, then its place */
-static void type00_move( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_int,
 		type00_mov,
 		pshl04_die,
 		pshl04_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
@@ -72,9 +72,9 @@ static void type00_move( PLAYER_WORK *ew )
 /*			His data, its boxes and its picture by strength,	*/
 /*			turned, and no vitality to lose						*/
 /*--------------------------------------------------------------*/
-static void type00_int( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
@@ -107,15 +107,15 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 0 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	type00_mov( ew ) ;
+	type00_mov( ew OWNER( w ) ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Held at his hand while his move's frame lasts		*/
 /*--------------------------------------------------------------*/
-static void type00_mov( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	if( w->routine_0 != PL_FIGHT || w->routine_1 != PL_ACT_FREE || w->routine_2 != PL_MV_SPECIAL ){
 		ew->disp_flag = 0 ;
@@ -129,21 +129,21 @@ static void type00_mov( PLAYER_WORK *ew )
 		ew->be_flag = 2 ;
 		return ;
 	}
-	if( !w->chr_dir ) ew->xyz.x.w.h = w->xyz.x.w.h - 75 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 75 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 71 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h + 4 ;
+	if( !w->chr_dir ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 75 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 75 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 71 ;
+	PIX( ew->xyz.z ) = VER( PIX( w->xyz.z ) + 4, PIX( w->xyz.z ) ) ;
 }
 
 /*--------------------------------------------------------------*/
-static void pshl04_die( PLAYER_WORK *ew )
+static void pshl04_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	ew->routine_0 ++ ;
 	ew->disp_flag = 0 ;
 }
 
 /*--------------------------------------------------------------*/
-static void pshl04_ers( PLAYER_WORK *ew )
+static void pshl04_ers( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	Push_work( ew ) ;
 }

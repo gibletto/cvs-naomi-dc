@@ -7,19 +7,19 @@
 #include "pl1e_def.h"
 
 static void pls1e_move( PLAYER_WORK *ew ) ;
-static void type00_move( PLAYER_WORK *ew ) ;
-static void type00_int( PLAYER_WORK *ew ) ;
-static void type00_mov( PLAYER_WORK *ew ) ;
-static void ty00_m00( PLAYER_WORK *ew ) ;
-static void ty00_m01( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void ty00_m00( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void ty00_m01( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void ty00_m02( PLAYER_WORK *ew ) ;
-static void type01_move( PLAYER_WORK *ew ) ;
-static void type01_int( PLAYER_WORK *ew ) ;
-static void type01_mov( PLAYER_WORK *ew ) ;
-static void ty01_m00( PLAYER_WORK *ew ) ;
+static void type01_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void ty01_m00( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void ty01_m01( PLAYER_WORK *ew ) ;
-static void pls1e_die( PLAYER_WORK *ew ) ;
-static void pls1e_ers( PLAYER_WORK *ew ) ;
+static void pls1e_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pls1e_ers( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 
 /****************************************************************/
 /*			An effect of hers, by its number, and its work:		*/
@@ -56,39 +56,39 @@ PLAYER_WORK *pls1e_set( PLAYER_WORK *w, Uint8 no, Uint8 kind )
 /* each effect run by its kind, freed once its fighter's work holds another fighter */
 static void pls1e_move( PLAYER_WORK *ew )
 {
-	static void ( *pls1e_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pls1e_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_move,
 		type01_move
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
-		pls1e_ers( ew ) ;
+		pls1e_ers( ew OWNER( w ) ) ;
 		return ;
 	}
-	pls1e_jmp_tbl[ew->type]( ew ) ;
+	pls1e_jmp_tbl[ew->type]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /*==============================================================*/
 /*			Kind 0: over her head while her prayer lasts		*/
 /*==============================================================*/
-static void type00_move( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_int,
 		type00_mov,
 		pls1e_die,
 		pls1e_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 }
 
 /* her data and colours, its picture 0 at her place, unseen at first */
-static void type00_int( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
@@ -114,7 +114,7 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XYZ_COPY( ew->xyz, w->xyz ) ;
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 32 ;
@@ -122,34 +122,39 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->dst_mode = 1 ;
 	ew->tile.trnsl = 0.0f ;
 	ew->timer0 = 16 ;
-	type00_mov( ew ) ;
+	type00_mov( ew OWNER( w ) ) ;
 }
 
 /* over her while she prays */
-static void type00_mov( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		ty00_m00,
 		ty00_m01,
 		ty00_m02
 	} ;
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	if( w->routine_0 != PL_FIGHT || w->routine_1 != PL_ACT_FREE || w->routine_2 != PL_MV_SUPER ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
 		return ;
 	}
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x ;
+	ew->xyz.y = w->xyz.y + 64 ;
+#else
 	ew->xyz = w->xyz ;
-	ew->xyz.y.w.h += 64 ;
+	PIX( ew->xyz.y ) += 64 ;
+#endif
 	ef_char_move( ew ) ;
-	tbl[ew->routine_1]( ew ) ;
+	tbl[ew->routine_1]( ew OWNER( w ) ) ;
 }
 
 /* faded in over 16 steps, to her own */
-static void ty00_m00( PLAYER_WORK *ew )
+static void ty00_m00( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	ew->tile.trnsl += 0.0625f ;
 	if( ew->timer0-- == 0 ){
@@ -164,9 +169,9 @@ static void ty00_m00( PLAYER_WORK *ew )
 }
 
 /* till the prayer ends */
-static void ty00_m01( PLAYER_WORK *ew )
+static void ty00_m01( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	if( PL1E_LW( w )->pray_end_flag ){
 		ew->routine_1 ++ ;
@@ -188,21 +193,21 @@ static void ty00_m02( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Kind 1: on her, taller, while her prayer lasts		*/
 /*==============================================================*/
-static void type01_move( PLAYER_WORK *ew )
+static void type01_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type01_int,
 		type01_mov,
 		pls1e_die,
 		pls1e_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 }
 
-static void type01_int( PLAYER_WORK *ew )
+static void type01_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
@@ -228,22 +233,22 @@ static void type01_int( PLAYER_WORK *ew )
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XYZ_COPY( ew->xyz, w->xyz ) ;
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	type01_mov( ew ) ;
+	type01_mov( ew OWNER( w ) ) ;
 }
 
-static void type01_mov( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		ty01_m00,
 		ty01_m01
 	} ;
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	if( w->routine_0 != PL_FIGHT || w->routine_1 != PL_ACT_FREE || w->routine_2 != PL_MV_SUPER ){
 		ew->routine_0 ++ ;
@@ -251,14 +256,14 @@ static void type01_mov( PLAYER_WORK *ew )
 		return ;
 	}
 	ef_char_move( ew ) ;
-	ew->xyz = w->xyz ;
-	tbl[ew->routine_1]( ew ) ;
+	XY_COPY( ew->xyz, w->xyz ) ;
+	tbl[ew->routine_1]( ew OWNER( w ) ) ;
 }
 
 /* till the prayer ends */
-static void ty01_m00( PLAYER_WORK *ew )
+static void ty01_m00( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	if( PL1E_LW( w )->pray_end_flag ){
 		ew->routine_1 ++ ;
@@ -277,13 +282,13 @@ static void ty01_m01( PLAYER_WORK *ew )
 	}
 }
 
-static void pls1e_die( PLAYER_WORK *ew )
+static void pls1e_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	ew->routine_0 ++ ;
 	ew->disp_flag = 0 ;
 }
 
-static void pls1e_ers( PLAYER_WORK *ew )
+static void pls1e_ers( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	Push_work( ew ) ;
 }

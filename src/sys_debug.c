@@ -6,6 +6,9 @@
 #include "scr.h"
 #include "sound.h"
 #include "select.h"
+#ifdef CVS1_DC
+#include "ngp_link.h"
+#endif
 
 #define DBG_ROWS	14
 
@@ -13,28 +16,51 @@ extern void vms_dummy1( void ) ;
 extern void vms_dummy2( void ) ;
 extern void sound_dummy2( void ) ;
 extern void sound_dummy3( void ) ;
+#ifdef CVS1_JPDC
+extern void pshl00_part_dummy() ;	/* it takes nothing */
+extern void ef_flash_set( PLAYER_WORK *w ) ;
+#endif
 
 /* the menu's cursor */
 static Sint8 dbg_col ;
 static Sint8 dbg_row ;
 static Sint8 dbg_flag[DBG_ROWS * 4] ;	/* the switches, four to a row */
 
+#ifdef CVS1_JPDC
+static char dbg_name[DBG_ROWS * 4][32] = {
+	"DEVELOP", "player(1P)", "fade", "H flip",
+	"SYSTEM", "player(2P)", "ambience", "ef test0",
+	"PLAYER", "stage", "spjump", "ef test1",
+	"shori bar", "pit", "char no", "ef test2",
+	"CAMERA", "NO DEATH", "Sudden Death", "test_senor",
+	"LIST", "arts stage", "stage grid", "Enemy Select",
+	"PL DATA", "G_MAX(1P)", "player grid", "no rand snd",
+	"HIT FRAME", "G_MAX(2P)", "NGP test", "sound test",
+	"Ressurect", "render tex", "NANDO SEL", "no bgm",
+	"DAMAGE DISP", "AUTO GUARD", "ALL GUARD", "vm test",
+	"DASH OFF", "NANDO DISP", "shadow", "TURBO OFF",
+	"----", "----", "----", "----",
+	"----", "----", "----", "RUN ON",
+	"Rain test", "ura", "time stop", "time set 3",
+} ;
+#else
 static char dbg_name[DBG_ROWS * 4][32] = {
 	"DEVELOP", "player(1P)", "HP_MAX(1P)", "HP_MAX(2P)",
 	"SYSTEM", "player(2P)", "HP_MIN(1P)", "HP_MIN(2P)",
-	"MODEL TEST", "stage", "HP_FIX(1P)", "HP_FIX(2P)",
+	VER_JP( "MODEL TEST", "----" ), "stage", "HP_FIX(1P)", "HP_FIX(2P)",
 	"shori bar", "pit", "GC_MIN(1P)", "GC_MIN(2P)",
 	"CAMERA", "----", "G_MAX (1P)", "G_MAX (2P)",
 	"LIST", "----", "stage grid", "Enemy Select",
-	"TURBO OFF", "----", "player grid", "no rand snd",
-	"HIT FRAME", "----", "----", "sound test",
+	VER( "TURBO OFF", "----" ), "----", "player grid", "no rand snd",
+	"HIT FRAME", "----", VER( "----", "NGP test" ), "sound test",
 	"Ressurect", "----", "NANDO SEL", "no bgm",
 	"DAMAGE DISP", "AUTO GUARD", "ALL GUARD", "vm test",
-	"DASH OFF", "NANDO DISP", "shadow", "----",
-	"PL CHANGE ON", "----", "----", "----",
+	"DASH OFF", "NANDO DISP", "shadow", VER( "----", "TURBO OFF" ),
+	VER_JP( "PL CHANGE ON", "----" ), "----", "----", "----",
 	"----", "----", "----", "RUN ON",
 	"----", "ura", "time stop", "time set 3",
 } ;
+#endif
 
 /****************************************************************/
 /*			All switches off									*/
@@ -77,6 +103,12 @@ void dbg_menu_move( void )
 		vms_dummy2() ;
 		return ;
 	}
+#ifdef CVS1_DC
+	if( dbg_flag_ck( 2, 7 ) ){
+		ngp_test_move() ;
+		return ;
+	}
+#endif
 	if( SW_NEW & KEY_UP ){
 		if( -- dbg_row < 0 ) dbg_row = DBG_ROWS - 1 ;
 	}
@@ -116,6 +148,12 @@ void dbg_menu_disp( void )
 		vms_dummy1() ;
 		return ;
 	}
+#ifdef CVS1_DC
+	if( dbg_flag_ck( 2, 7 ) ){
+		ngp_test_disp() ;
+		return ;
+	}
+#endif
 	for( row = 0 ; row < DBG_ROWS ; row ++ ){
 		for( i = 0 ; i < 4 ; i ++ ){
 			if( i == dbg_col && row == dbg_row ) GTrPrint( i * 16 + 6, row * 2 + 4, 7, ">" ) ;
@@ -142,9 +180,11 @@ void dbg_menu_ck( void )
 }
 
 /*==============================================================*/
-void dbg_ef_test( void )
+void dbg_ef_test( VER_DC( void, PLAYER_WORK *w ) )
 {
+	CVS_JPDC( if( dbg_flag_ck( 0, 10 ) ) pshl00_part_dummy( w ) ; )
 	if( dbg_flag_ck( 2, 12 ) ) call_round_set() ;
+	CVS_JPDC( if( dbg_flag_ck( 3, 3 ) ) ef_flash_set( w ) ; )
 }
 
 /*==============================================================*/
@@ -158,3 +198,11 @@ void dbg_vm_test_off( void )
 {
 	dbg_flag[9 * 4 + 3] = 0 ;
 }
+
+#ifdef CVS1
+/*==============================================================*/
+void dbg_ngp_test_off( void )
+{
+	dbg_flag[7 * 4 + 2] = 0 ;
+}
+#endif

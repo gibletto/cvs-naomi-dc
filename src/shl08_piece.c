@@ -12,7 +12,7 @@ typedef struct SHL08_PIECE_WORK {
 	Sint8	unk_00 ;	/* 0a4: set to 2 or 4 as a piece starts; never read */
 	Sint32	*tbl ;		/* 0a8: Vega's pictures' table */
 	Sint16	unk_08 ;
-	Sint16	floor ;		/* 0ae: the height it lands at */
+	VER( Sint16, Float )	floor ;		/* 0ae: the height it lands at */
 } SHL08_PIECE_WORK ;
 #define PIECE_WK( w )	( ( SHL08_PIECE_WORK * )( w )->local_work )
 
@@ -87,8 +87,12 @@ static void type00_int( PLAYER_WORK *ew )
 	PIECE_WK( ew )->tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->ef_tbl + ew->master_add->pl_data.bin_tbl ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
+#ifdef CVS1
+	XYZ_COPY_Z( ew->xyz, ew->master_add->xyz, -4 ) ;
+#else
 	ew->xyz = ew->master_add->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	PIX( ew->xyz.z ) -= 4 ;
+#endif
 	ew->tile.trnsl = ew->master_add->tile.trnsl ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -156,12 +160,18 @@ static void piece_3( PLAYER_WORK *ew )
 		ew->chr_dir = ew->master_add->chr_dir ;
 		PIECE_WK( ew )->unk_00 = 2 ;
 		ew->timer0 = 120 ;
-		if( ew->chr_dir ) ew->xyz.x.w.h = ew->master_add->xyz.x.w.h + 40 ;
-		else ew->xyz.x.w.h = ew->master_add->xyz.x.w.h - 40 ;
+		if( ew->chr_dir ) PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) + 40 ;
+		else PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) - 40 ;
 		no = Rnd() & 63 ;
-		ew->xyz.y.w.h = no + 96 ;
+#ifdef CVS1
+		no <<= 8 ;
+		ew->xyz.y = FROM8( no ) ;
+		ew->xyz.y += 96 ;
+#else
+		PIX( ew->xyz.y ) = no + 96 ;
+#endif
 		ew->rate_gx = 0 ;
-		ew->rate_gy = -0x4000 ;
+		ew->rate_gy = SPD( -0.25 ) ;
 		ew->timer1 = 3 ;
 		no = Rnd() & 7 ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, no + 7 ) ;
@@ -173,8 +183,8 @@ static void piece_3( PLAYER_WORK *ew )
 			break ;
 		}
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= 40 ){
-			ew->xyz.y.w.h = 40 ;
+		if( PIX( ew->xyz.y ) <= 40 ){
+			PIX( ew->xyz.y ) = 40 ;
 			ew->routine_1 ++ ;
 			ew->rate_y = -ew->rate_y ;
 			ew->rate_y /= 2 ;
@@ -188,8 +198,8 @@ static void piece_3( PLAYER_WORK *ew )
 			break ;
 		}
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= 40 ){
-			ew->xyz.y.w.h = 40 ;
+		if( PIX( ew->xyz.y ) <= 40 ){
+			PIX( ew->xyz.y ) = 40 ;
 			ew->timer1 -- ;
 			if( ew->timer1 < 0 ) ew->routine_0 ++ ;
 			else {
@@ -203,19 +213,19 @@ static void piece_3( PLAYER_WORK *ew )
 }
 
 /* each piece's height to land at over the floor, its x speed's start and its y speed */
-static Sint16 piece_floor_tbl[24] = {
+static SDOT piece_floor_tbl[24] = {
 	0x10, 0x10, 0x18, 0x10, 0x18, 0x20, 0x10, 0x18, 0x20, 0x28, 0x10, 0x18,
 	0x20, 0x28, 0x30, 0x10, 0x18, 0x20, 0x28, 0x30, 0x38, 0x38, 0x38, 0x38,
 } ;
-static Sint32 piece_x_tbl[24] = {
-	0, 0x100000, 0x80000, -0x100000, -0x80000, 0, 0x200000, 0x180000,
-	0x100000, 0x80000, -0x200000, -0x180000, -0x100000, -0x80000, 0, 0x300000,
-	0x280000, 0x200000, 0x180000, 0x100000, 0x80000, 0x80000, 0x80000, 0x80000,
+static SPEED piece_x_tbl[24] = {
+	SPD( 0 ), SPD( 16 ), SPD( 8 ), SPD( -16 ), SPD( -8 ), SPD( 0 ), SPD( 32 ), SPD( 24 ),
+	SPD( 16 ), SPD( 8 ), SPD( -32 ), SPD( -24 ), SPD( -16 ), SPD( -8 ), SPD( 0 ), SPD( 48 ),
+	SPD( 40 ), SPD( 32 ), SPD( 24 ), SPD( 16 ), SPD( 8 ), SPD( 8 ), SPD( 8 ), SPD( 8 ),
 } ;
-static Sint32 piece_y_tbl[24] = {
-	0x9c000, 0x9c000, 0x9e000, 0x9c000, 0x9e000, 0xa0000, 0x9c000, 0x9e000,
-	0xa0000, 0xa2000, 0x9c000, 0x9e000, 0xa0000, 0xa2000, 0xa4000, 0x9c000,
-	0x9e000, 0xa0000, 0xa2000, 0xa4000, 0xa6000, 0xa6000, 0xa6000, 0xa6000,
+static SPEED piece_y_tbl[24] = {
+	SPD( 9.75 ), SPD( 9.75 ), SPD( 9.875 ), SPD( 9.75 ), SPD( 9.875 ), SPD( 10 ), SPD( 9.75 ), SPD( 9.875 ),
+	SPD( 10 ), SPD( 10.125 ), SPD( 9.75 ), SPD( 9.875 ), SPD( 10 ), SPD( 10.125 ), SPD( 10.25 ), SPD( 9.75 ),
+	SPD( 9.875 ), SPD( 10 ), SPD( 10.125 ), SPD( 10.25 ), SPD( 10.375 ), SPD( 10.375 ), SPD( 10.375 ), SPD( 10.375 ),
 } ;
 
 /*==============================================================*/
@@ -224,28 +234,39 @@ static Sint32 piece_y_tbl[24] = {
 /*==============================================================*/
 static void piece_4( PLAYER_WORK *ew )
 {
-	Sint32 x ;
+	VER( Sint32, Float ) x ;
 
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
 		ew->chr_dir = ew->master_add->chr_dir ;
+#ifdef CVS1
+		ew->xyz.x = ew->master_add->xyz.x ;
+		ew->xyz.y = ew->master_add->xyz.y + 72 ;
+#else
 		ew->xyz = ew->master_add->xyz ;
-		ew->xyz.y.w.h += 72 ;
+		PIX( ew->xyz.y ) += 72 ;
+#endif
 		PIECE_WK( ew )->floor = piece_floor_tbl[ew->timer0] + ew->master_add->land_pos ;
+#ifdef CVS1
 		x = piece_x_tbl[ew->timer0] ;
-		ew->rate_x = x + ew->master_add->vs_player->xyz.x.l - ew->xyz.x.l ;
+		x += ew->master_add->vs_player->xyz.x ;
+		ew->rate_x = x - ew->xyz.x ;
+#else
+		x = piece_x_tbl[ew->timer0] ;
+		ew->rate_x = x + FIX( ew->master_add->vs_player->xyz.x ) - FIX( ew->xyz.x ) ;
+#endif
 		ew->rate_y = piece_y_tbl[ew->timer0] ;
 		ew->rate_gx = 0 ;
-		ew->rate_gy = -0x5800 ;
+		ew->rate_gy = SPD( -0.34375 ) ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, ew->timer1 + 66 ) ;
 		break ;
 	case 1 :
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= PIECE_WK( ew )->floor ){
+		if( PIX( ew->xyz.y ) <= PIECE_WK( ew )->floor ){
 			ew->routine_1 ++ ;
-			ew->xyz.y.w.h = PIECE_WK( ew )->floor ;
-			ew->xyz.y.w.l = 0 ;
+			PIX( ew->xyz.y ) = PIECE_WK( ew )->floor ;
+			FIX_CLR( ew->xyz.y ) ;
 			ef_char_set( ew, PIECE_WK( ew )->tbl, ( Rnd() & 3 ) + 62 ) ;
 		}
 		ef_char_move( ew ) ;
@@ -261,27 +282,38 @@ static void piece_4( PLAYER_WORK *ew )
 /*==============================================================*/
 static void piece_5( PLAYER_WORK *ew )
 {
-	Sint32 x ;
+	VER( Sint32, Float ) x ;
 
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
 		ew->chr_dir = ew->master_add->chr_dir ;
+#ifdef CVS1
+		ew->xyz.x = ew->master_add->xyz.x ;
+		ew->xyz.y = ew->master_add->xyz.y + 72 ;
+#else
 		ew->xyz = ew->master_add->xyz ;
-		ew->xyz.y.w.h += 72 ;
+		PIX( ew->xyz.y ) += 72 ;
+#endif
 		PIECE_WK( ew )->floor = piece_floor_tbl[ew->timer0] + ew->master_add->land_pos ;
+#ifdef CVS1
 		x = piece_x_tbl[ew->timer0] ;
-		ew->rate_x = x + ew->master_add->vs_player->xyz.x.l - ew->xyz.x.l ;
+		x += ew->master_add->vs_player->xyz.x ;
+		ew->rate_x = x - ew->xyz.x ;
+#else
+		x = piece_x_tbl[ew->timer0] ;
+		ew->rate_x = x + FIX( ew->master_add->vs_player->xyz.x ) - FIX( ew->xyz.x ) ;
+#endif
 		ew->rate_y = piece_y_tbl[ew->timer0] ;
 		ew->rate_gx = 0 ;
-		ew->rate_gy = -0x5800 ;
+		ew->rate_gy = SPD( -0.34375 ) ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, ew->timer1 + 66 ) ;
 		break ;
 	case 1 :
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= PIECE_WK( ew )->floor ){
+		if( PIX( ew->xyz.y ) <= PIECE_WK( ew )->floor ){
 			ew->routine_1 ++ ;
-			ew->xyz.y.w.h = PIECE_WK( ew )->floor ;
+			PIX( ew->xyz.y ) = PIECE_WK( ew )->floor ;
 			ew->rate_x = ew->rate_gx = 0 ;
 			ew->rate_y /= 4 ;
 			ef_char_set( ew, PIECE_WK( ew )->tbl, ew->timer1 + 66 ) ;
@@ -294,14 +326,14 @@ static void piece_5( PLAYER_WORK *ew )
 }
 
 /* where each side's pieces start from him, x then y, their pictures and their speeds as they fly */
-static Sint32 piece_pos_tbl[2][12] = {
-	{ 0x480000, 0x600000, 0x780000, 0x540000, 0x6c0000, 0x6000, 0x80000, 0x80000, 0x80000, 0x180000, 0x180000, 0x280000 },
-	{ 0x80000, 0x200000, 0x380000, 0x140000, 0x2c0000, 0x200000, 0x80000, 0x80000, 0x80000, 0x180000, 0x180000, 0x280000 },
+static SPEED piece_pos_tbl[2][12] = {
+	{ SPD( 72 ), SPD( 96 ), SPD( 120 ), SPD( 84 ), SPD( 108 ), SPD( 0.375 ), SPD( 8 ), SPD( 8 ), SPD( 8 ), SPD( 24 ), SPD( 24 ), SPD( 40 ) },
+	{ SPD( 8 ), SPD( 32 ), SPD( 56 ), SPD( 20 ), SPD( 44 ), SPD( 32 ), SPD( 8 ), SPD( 8 ), SPD( 8 ), SPD( 24 ), SPD( 24 ), SPD( 40 ) },
 } ;
 static Sint32 piece_no_tbl[8] = { 0x60, 0x68, 0x78, 0x70, 0x68, 0x80, 0x80, 0x80 } ;
 static struct { Float x, y ; } piece_spd_tbl[6] = {
-	{ -0x30000, 0x40000 }, { -0x10000, 0x40000 }, { 0x10000, 0x40000 },
-	{ -0x40000, 0x40000 }, { 0x20000, 0x40000 }, { 0x10000, 0x40000 },
+	{ SPD( -3 ), SPD( 4 ) }, { SPD( -1 ), SPD( 4 ) }, { SPD( 1 ), SPD( 4 ) },
+	{ SPD( -4 ), SPD( 4 ) }, { SPD( 2 ), SPD( 4 ) }, { SPD( 1 ), SPD( 4 ) },
 } ;
 
 /*==============================================================*/
@@ -315,13 +347,13 @@ static void piece_10( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
-		ew->xyz.x.l = ew->master_add->xyz.x.l ;
-		ew->xyz.y.w.h = ew->master_add->land_pos ;
-		ew->xyz.y.w.l = 0 ;
+		FIX( ew->xyz.x ) = FIX( ew->master_add->xyz.x ) ;
+		PIX( ew->xyz.y ) = ew->master_add->land_pos ;
+		FIX_CLR( ew->xyz.y ) ;
 		ew->chr_dir = ew->master_add->chr_dir ;
 		PIECE_WK( ew )->unk_00 = 2 ;
-		ew->xyz.x.l += piece_pos_tbl[ew->master_add->pl_id][ew->timer0] ;
-		ew->xyz.y.l += piece_pos_tbl[ew->master_add->pl_id][ew->timer0 + 6] ;
+		FIX( ew->xyz.x ) += piece_pos_tbl[ew->master_add->pl_id][ew->timer0] ;
+		FIX( ew->xyz.y ) += piece_pos_tbl[ew->master_add->pl_id][ew->timer0 + 6] ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, piece_no_tbl[ew->timer0] ) ;
 		break ;
 	case 1 :
@@ -330,18 +362,18 @@ static void piece_10( PLAYER_WORK *ew )
 			ew->rate_x = piece_spd_tbl[ew->timer1].x ;
 			ew->rate_y = piece_spd_tbl[ew->timer1].y ;
 			ew->rate_gx = 0 ;
-			ew->rate_gy = -0x5800 ;
+			ew->rate_gy = SPD( -0.34375 ) ;
 			n = Rnd() << 10 ;
 			n &= 0x1ffff ;
-			ew->xyz.y.l += n ;
+			FIX( ew->xyz.y ) += n VER( , / 65536.0f ) ;
 			ew->timer1 = 2 ;
 		}
 		break ;
 	case 2 :
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= ew->master_add->land_pos ){
-			ew->xyz.y.w.h = ew->master_add->land_pos ;
-			ew->xyz.y.w.l = 0 ;
+		if( PIX( ew->xyz.y ) <= ew->master_add->land_pos ){
+			PIX( ew->xyz.y ) = ew->master_add->land_pos ;
+			FIX_CLR( ew->xyz.y ) ;
 			ew->timer1 -- ;
 			if( ew->timer1 < 0 ) ew->routine_0 ++ ;
 			else {
@@ -365,15 +397,15 @@ static void type01_int( PLAYER_WORK *ew )
 		ew->routine_1 ++ ;
 		ew->chr_dir = ew->master_add->chr_dir ;
 		PIECE_WK( ew )->unk_00 = 4 ;
-		ew->xyz = ew->master_add->xyz ;
+		XY_COPY( ew->xyz, ew->master_add->xyz ) ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, 136 ) ;
 		break ;
 	case 1 :
 		if( ew->master_add->cg_type ) ew->routine_1 ++ ;
 	case 2 :
 		ew->chr_dir = ew->master_add->chr_dir ;
-		ew->xyz = ew->master_add->xyz ;
-		if( ew->master_add->cg_type >= 0 ) ew->routine_0 ++ ;
+		XY_COPY( ew->xyz, ew->master_add->xyz ) ;
+		if( ew->master_add->cg_type VER( >=, >= ) 0 ) ew->routine_0 ++ ;
 		break ;
 	}
 }
@@ -384,7 +416,7 @@ static void type01_int( PLAYER_WORK *ew )
 /*==============================================================*/
 static void piece_13( PLAYER_WORK *ew )
 {
-	Sint16 x ;
+	VER( Sint16, Sint32 ) x ;
 
 	switch( ew->routine_1 ){
 	case 0 :
@@ -392,10 +424,16 @@ static void piece_13( PLAYER_WORK *ew )
 		ew->chr_dir = ew->master_add->chr_dir ;
 		PIECE_WK( ew )->unk_00 = 2 ;
 		ew->timer1 = Rnd() & 31 ;
+#ifdef CVS1
 		x = ( Uint8 )Rnd() ;
-		ew->xyz.x.w.h = ew->master_add->xyz.x.w.h + x ;
-		ew->xyz.y.w.h = ew->master_add->land_pos + 232 ;
-		ew->xyz.y.w.h = 0 ;		/* the height is put back to 0 at once */
+		ew->xyz.x = ( x << 12 ) / 65536.0f ;
+		ew->xyz.x += ew->master_add->xyz.x ;
+#else
+		x = ( Uint8 )Rnd() ;
+		PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) + x ;
+#endif
+		PIX( ew->xyz.y ) = ew->master_add->land_pos + 232 ;
+		PRO( PIX( ew->xyz.y ) = 0 ; )		/* the height is put back to 0 at once */
 		ew->timer0 = 2 ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, 17 ) ;
 		break ;
@@ -407,7 +445,7 @@ static void piece_13( PLAYER_WORK *ew )
 			ew->rate_gx = 0 ;
 			ew->rate_x = 0 ;
 			ew->rate_y = 0 ;
-			ew->rate_gy = -0x5800 ;
+			ew->rate_gy = SPD( -0.34375 ) ;
 		}
 		break ;
 	case 2 :
@@ -417,10 +455,10 @@ static void piece_13( PLAYER_WORK *ew )
 			break ;
 		}
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= ew->master_add->land_pos ){
+		if( PIX( ew->xyz.y ) <= ew->master_add->land_pos ){
 			ew->routine_1 ++ ;
-			ew->xyz.y.w.h = ew->master_add->land_pos ;
-			ew->xyz.y.w.l = 0 ;
+			PIX( ew->xyz.y ) = ew->master_add->land_pos ;
+			FIX_CLR( ew->xyz.y ) ;
 			ew->rate_y = -ew->rate_y ;
 			ew->rate_y /= 2 ;
 		}
@@ -433,12 +471,12 @@ static void piece_13( PLAYER_WORK *ew )
 			break ;
 		}
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= ew->master_add->land_pos ){
+		if( PIX( ew->xyz.y ) <= ew->master_add->land_pos ){
 			ew->timer0 -- ;
 			if( ew->timer0 < 0 ) ew->routine_0 ++ ;
 			else {
-				ew->xyz.y.w.h = ew->master_add->land_pos ;
-				ew->xyz.y.w.l = 0 ;
+				PIX( ew->xyz.y ) = ew->master_add->land_pos ;
+				FIX_CLR( ew->xyz.y ) ;
 				ew->rate_y = -ew->rate_y ;
 				ew->rate_y /= 2 ;
 			}
@@ -466,8 +504,8 @@ static void pls08_ers( PLAYER_WORK *ew )
 /*==============================================================*/
 static void piece_spd( PLAYER_WORK *ew )
 {
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 	ew->rate_x += ew->rate_gx ;
-	ew->xyz.y.l += ew->rate_y ;
+	FIX( ew->xyz.y ) += ew->rate_y ;
 	ew->rate_y += ew->rate_gy ;
 }

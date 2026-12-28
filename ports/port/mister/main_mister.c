@@ -313,6 +313,12 @@ static void settings_poll(void) {
     } else if (asked && which == MISTER_SET_REGION && !dc && value >= 0 && value < HOST_COUNTRIES) {
         config_set("country", host_country_names[value]);
         host_log("settings: country set to %s, taken at the next start", host_country_names[value]);
+    } else if (asked && which == MISTER_SET_UNLOCK) {
+        config_set("unlock", value ? "all" : "earned");
+        host_log("settings: unlock set to %s, taken at the next start", value ? "all" : "earned");
+    } else if (asked && which == MISTER_SET_GAME && game_found(value)) {
+        game_choose(value);     /* the main loop starts it */
+        restart_fresh = crop >= 0 && crop_saved() != crop;
     } else if (asked && which == MISTER_SET_TEST && !dc) {
         paused = pause_grab = lobby_up = 0;
         test_req = 1;   /* the Test button, a frame's press */
@@ -340,6 +346,14 @@ static void settings_poll(void) {
     values[MISTER_SET_VOLUME] = (int8_t)snd_volume();
     values[MISTER_SET_REGION] = (int8_t)config_country();
     values[MISTER_SET_PALETTES] = (int8_t)custom_color_shown();
+    values[MISTER_SET_UNLOCK] = (int8_t)config_unlock();
+    values[MISTER_SET_GAME] = (int8_t)game_offer();
+    for (i = 0; i < GAMES; i++) {
+        values[MISTER_SET_FOUND] |= (int8_t)(game_found(i) << i);
+    }
+    if (game_offer() >= GAME_CVS) {     /* the original's: Pro has everything open */
+        state |= MISTER_SETS_UNLOCK | (config_unlock() != host_unlock ? MISTER_SETS_WAITING : 0);
+    }
 #ifdef CVSPRO_NETPLAY
     values[MISTER_SET_LOBBY] = (int8_t)lobby_meeting();
     values[MISTER_SET_NETSTATS] = (int8_t)net_opt_stats();
@@ -1591,7 +1605,16 @@ int main(int argc, char** argv) {
             }
         }
 #endif
+        /* a version picked on the OSD, or in the lobby once that's closed */
+        if (game_waiting() && !lobby_up
+#ifdef CVSPRO_NETPLAY
+            && !net_on() && lobby_state() != LOBBY_MATCHED
+#endif
+        ) {
+            restart_req = 1;
+        }
         if (restart_req && restart_fresh) {
+            game_settle();
             host_log("settings: the program starts again");
             break;
         }

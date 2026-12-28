@@ -61,7 +61,7 @@ static void st08_anm_move( PLAYER_WORK *w )
 
 	if( st_demo_step == ST_DEMO_END ){
 		st08_anm_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( -- w->timer0 > 0 ) return ;
 	if( -- w->timer1 <= 0 ){

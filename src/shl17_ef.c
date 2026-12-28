@@ -131,10 +131,15 @@ static void exp_fr_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 		ew->pl_type = w->pl_type ;
 		ew->type = 3 ;
 		ew->be_flag = 1 ;
+#ifdef CVS1
+		ew->rate_x = x ;
+		ew->rate_y = y ;
+#else
 		ew->xyz = w->xyz ;
-		if( w->chr_dir == 0 ) ew->xyz.x.w.h += x ;
-		else ew->xyz.x.w.h -= x ;
-		ew->xyz.y.w.h += y ;
+		if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += x ;
+		else PIX( ew->xyz.x ) -= x ;
+		PIX( ew->xyz.y ) += y ;
+#endif
 		ew->trans_type = 4 ;
 		if( w->pl_id == 0 ) ew->obj_prio = -1 ;
 		else if( w->pl_id == 1 ) ew->obj_prio = -3 ;
@@ -152,10 +157,15 @@ static void exp_bk_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 		ew->pl_type = w->pl_type ;
 		ew->type = 3 ;
 		ew->be_flag = 1 ;
+#ifdef CVS1
+		ew->rate_x = x ;
+		ew->rate_y = y ;
+#else
 		ew->xyz = w->xyz ;
-		if( w->chr_dir == 0 ) ew->xyz.x.w.h += x ;
-		else ew->xyz.x.w.h -= x ;
-		ew->xyz.y.w.h += y ;
+		if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += x ;
+		else PIX( ew->xyz.x ) -= x ;
+		PIX( ew->xyz.y ) += y ;
+#endif
 		ew->trans_type = 4 ;
 		if( w->pl_id == 0 ) ew->obj_prio = -2 ;
 		else if( w->pl_id == 1 ) ew->obj_prio = -4 ;
@@ -168,22 +178,22 @@ static void exp_bk_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /*			at levels 2 and 3: unseen, it goes on along the		*/
 /*			floor, in front of him by his side					*/
 /****************************************************************/
-void yasakazuki_set( PLAYER_WORK *sw )
+void yasakazuki_set( PLAYER_WORK *VER( sw, w ) )
 {
-	PLAYER_WORK *w = sw->master_add ;
+	PRO( PLAYER_WORK *w = sw->master_add ; )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( NULL, 2, 0 ) ) ){
 		ew->jmp_addr = yasakazuki_move ;
 		ew->master_add = w ;
-		ew->master_id = sw->master_id ;
-		ew->pl_no = sw->pl_no ;
-		ew->xyz = sw->xyz ;
-		ew->pl_type = sw->pl_type ;
-		ew->atck_level = sw->atck_level ;
+		ew->master_id = VER( sw, w )->master_id ;
+		ew->pl_no = VER( sw, w )->pl_no ;
+		PRO( ew->xyz = sw->xyz ; )
+		ew->pl_type = VER( sw, w )->pl_type ;
+		ew->atck_level = VER( sw, w )->atck_level ;
 		ew->type = 0 ;
 		ew->be_flag = 1 ;
-		ew->chr_dir = sw->chr_dir ;
+		PRO( ew->chr_dir = sw->chr_dir ; )
 		ew->trans_type = 4 ;
 		if( w->pl_id == 0 ) ew->obj_prio = -2 ;
 		else if( w->pl_id == 1 ) ew->obj_prio = -4 ;
@@ -304,8 +314,7 @@ static void pls11_int( PLAYER_WORK *ew )
 	ef_char_set( ew, tbl, ew->type ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -345,7 +354,7 @@ static void pls11_fr_1_int( PLAYER_WORK *ew )
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
 	pls11_fr_1_pos_set( ew ) ;
-	ew->xyz.z.w.h -= 4 ;
+	VER( PIX( ew->xyz.z ) -= 4, ew->xyz.z = w->xyz.z + -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -384,11 +393,11 @@ static void pls11_fr_2_int( PLAYER_WORK *ew )
 	ef_char_set( ew, tbl, ew->dir ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h += 14 ;
-	else ew->xyz.x.w.h -= 14 ;
-	ew->xyz.y.w.h += 97 ;
-	ew->xyz.z.w.h -= 4 ;
+	XY_COPY( ew->xyz, w->xyz ) ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += 14 ;
+	else PIX( ew->xyz.x ) -= 14 ;
+	PIX( ew->xyz.y ) += 97 ;
+	VER( PIX( ew->xyz.z ) -= 4, ew->xyz.z = w->xyz.z + -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -466,6 +475,13 @@ static void exp11_int( PLAYER_WORK *ew )
 	ef_char_set( ew, tbl, ew->type ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x ;
+	if( w->chr_dir == 0 ) ew->xyz.x += ew->rate_x ;
+	else ew->xyz.x -= ew->rate_x ;
+	ew->xyz.y = w->xyz.y + ew->rate_y ;
+	ew->xyz.z = w->xyz.z + -4 ;
+#endif
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -488,12 +504,19 @@ static void yasakazuki_int( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
+	CVS( ew->chr_dir = w->chr_dir ; )
 	if( w->atck_level == 1 ) ew->timer0 = 4 ;
 	else ew->timer0 = 8 ;
 	ew->timer1 = 1 ;
-	if( ew->chr_dir == 0 ) ew->rate_x = -0x18000 ;
-	else ew->rate_x = 0x18000 ;
-	ew->xyz.z.w.h -= 4 ;
+	if( ew->chr_dir == 0 ) ew->rate_x = SPD( -1.5 ) ;
+	else ew->rate_x = SPD( 1.5 ) ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + ( w->chr_dir == 0 ? -48.0f : 48.0f ) ;
+	ew->xyz.y = w->xyz.y ;
+	ew->xyz.z = w->xyz.z + -4 ;
+#else
+	PIX( ew->xyz.z ) -= 4 ;
+#endif
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -525,7 +548,7 @@ static void pls11_mov( PLAYER_WORK *ew )
 	}
 	else {
 		ef_char_move( ew ) ;
-		ew->xyz.x.w.h = w->xyz.x.w.h ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
 	}
 }
 
@@ -595,7 +618,7 @@ static void yasakazuki_mov( PLAYER_WORK *ew )
 		pshl11_02_set( ew, ew->timer0 & 1 ) ;
 		ew->timer1 = 20 ;
 	}
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/
@@ -618,7 +641,7 @@ static void pls11_ers( PLAYER_WORK *ew )
 /* by his frame's cg_type: its picture his frame's pl_free, shown while his frame has a place */
 static void pls11_fr_1_pos_set( PLAYER_WORK *ew )
 {
-	static const Sint16 pos_tbl[] = {
+	static const SDOT pos_tbl[] = {
 		9, 94,
 		-2, 91,
 		-8, 87,
@@ -626,16 +649,16 @@ static void pls11_fr_1_pos_set( PLAYER_WORK *ew )
 		-14, 68
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
-	Sint16 dx ;
-	PL_CHAR_HEAD *hd ;
+	SDOT dx ;
+	CVS( register ) PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
 
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	dx = pos_tbl[w->cg_type * 2] ;
-	ew->xyz.y.w.h = pos_tbl[w->cg_type * 2 + 1] ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h += dx ;
-	else ew->xyz.x.w.h -= dx ;
+	PIX( ew->xyz.y ) = pos_tbl[w->cg_type * 2 + 1] ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += dx ;
+	else PIX( ew->xyz.x ) -= dx ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->ef_tbl ;
@@ -659,9 +682,9 @@ static void pls11_fr_3_pos_set( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->xyz = w->xyz ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h += 25 ;
-	else ew->xyz.x.w.h -= 25 ;
-	ew->xyz.y.w.h += 83 ;
-	ew->xyz.z.w.h -= 4 ;
+	XY_COPY( ew->xyz, w->xyz ) ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += 25 ;
+	else PIX( ew->xyz.x ) -= 25 ;
+	PIX( ew->xyz.y ) += 83 ;
+	VER( PIX( ew->xyz.z ) -= 4, ew->xyz.z = w->xyz.z + -4 ) ;
 }

@@ -88,6 +88,7 @@ static int same_name(const char* a, const char* b) {
 /* the player's own: the data's folders, the settings, saves, logs and the updater's own files, never replaced */
 static int player_file(const char* s) {
     static const char* const mine[] = { "disc", "roms", "licenses", "cvspro.cfg", "eeprom.bin", "backup.bin",
+                                        "cvs_eeprom.bin", "cvs_backup.bin", "vmu_save_A1.bin", "cvs_vmu_save_A1.bin",
                                         "update_check.txt", OLD_LIST };
     size_t i, n = strlen(s);
     if (strncmp(s, "disc/", 5) == 0 || strncmp(s, "roms/", 5) == 0) {

@@ -33,14 +33,17 @@ const Sint32 side_obj_tbl[20] = {
 	28, 29, 30, 34, 20, 21, 22, 23, 24, 25, 26, 27, 118, 119, 137, 138, 143, 144, 4, 9,
 } ;
 /* each character's name's place in the names' texture */
-const Float side_name_uv[35][2] = {
+const Float side_name_uv[PL_MAX][2] = {
 	{ 0.5f, 0.0f }, { 0.5f, -0.0625f }, { 0.5f, -0.125f }, { 0.5f, -0.1875f }, { 0.0f, -0.0625f },
 	{ 0.0f, -0.125f }, { 0.0f, 0.0f }, { 0.0f, -0.1875f }, { 0.0f, -0.3125f }, { 0.5f, -0.5625f },
 	{ 0.5f, -0.5f }, { 0.0f, -0.375f }, { 0.0f, -0.4375f }, { 0.5f, -0.75f }, { 0.5f, -0.8125f },
 	{ 0.5f, 0.0f }, { 0.5f, -0.4375f }, { 0.5f, -0.375f }, { 0.5f, -0.25f }, { 0.0f, -0.9375f },
 	{ 0.5f, -0.3125f }, { 0.0f, -0.6875f }, { 0.5f, -0.6875f }, { 0.0f, -0.8125f }, { 0.0f, -0.875f },
 	{ 0.5f, -0.625f }, { 0.0f, -0.5f }, { 0.0f, -0.625f }, { 0.0f, -0.5625f }, { 0.0f, -0.75f },
-	{ 0.5f, -0.875f }, { 0.5f, -0.375f }, { 0.0f, -0.25f }, { 0.0f, 0.0f }, { 0.0f, -0.0625f },
+	{ 0.5f, -0.875f }, { 0.5f, -0.375f }, { 0.0f, -0.25f },
+#ifndef CVS1
+	{ 0.0f, 0.0f }, { 0.0f, -0.0625f },
+#endif
 } ;
 /* the ratio's model, by side and ratio */
 const Sint32 side_rate_tbl[2][4] = {
@@ -147,6 +150,15 @@ static void side_name_init( PLAYER_WORK *w )
 	w->type = 0xff ;
 	w->disp_flag = 1 ;
 	w->routine_0 ++ ;
+#ifdef CVS1_JPDC
+	if( Sys->country_flag != 0 ){
+		if( w->id == 0 ){
+			w->obj = effect_head->obj[106] ;
+		} else {
+			w->obj = effect_head->obj[107] ;
+		}
+	}
+#endif
 	if( !player_work[w->id].ex_flag && player_work[w->id].pl_type != PL_EVIL_RYU && player_work[w->id].pl_type != PL_OROCHI_IORI ){
 		w->draw_type &= ~OBJ_FADE_COL ;
 	} else {
@@ -155,7 +167,40 @@ static void side_name_init( PLAYER_WORK *w )
 		w->col.g = 0.0f ;
 		w->col.b = 0.0f ;
 	}
+#if defined( CVS1_AC ) || defined( CVS1_WEST )
+	/* abroad three of them trade names */
+#ifdef CVS1_AC
+	if( !Sys->country_flag ){
+		w->type = player_work[w->id].pl_type ;
+	} else
+#endif
+	{
+		switch( player_work[w->id].pl_type ){
+		case 8 :
+			w->type = 10 ;
+			break ;
+		case 10 :
+			w->type = 32 ;
+			break ;
+		case 13 :
+			if( w->id == 0 ){
+				w->obj = effect_head->obj[106] ;
+			} else {
+				w->obj = effect_head->obj[107] ;
+			}
+			w->type = player_work[w->id].pl_type ;
+			break ;
+		case 32 :
+			w->type = 8 ;
+			break ;
+		default :
+			w->type = player_work[w->id].pl_type ;
+			break ;
+		}
+	}
+#else
 	w->type = player_work[w->id].pl_type ;
+#ifndef CVS1
 	if( w->type >= 33 ){
 		if( w->id == 0 ){
 			w->obj = effect_head->obj[106] ;
@@ -163,6 +208,8 @@ static void side_name_init( PLAYER_WORK *w )
 			w->obj = effect_head->obj[107] ;
 		}
 	}
+#endif
+#endif
 	obj_uv_begin( cont_head->obj[side_obj_tbl[w->id]], w->obj ) ;
 	while( obj_uv_next() == 0 ){
 		obj_uv_get( &u, &v ) ;
@@ -197,7 +244,7 @@ static void side_face1_init( PLAYER_WORK *w )
 	Sint32 tex ;
 	int n ;
 	int no ;
-	Sint32 src ;
+	PRO( Sint32 src ; )
 
 	w->pos.x = 0.0f ;
 	w->pos.y = -50.0f ;
@@ -211,11 +258,15 @@ static void side_face1_init( PLAYER_WORK *w )
 		if( player_work[0].team_pl_type[n] >= 0 ){
 			w->disp_flag = 1 ;
 			no = player_work[0].team_pl_type[n] ;
-			no += player_work[0].groove * 35 ;
+			no += player_work[0].groove * PL_MAX ;
 			nlSetCommonTextureOffset( 0x600 ) ;
+#ifdef CVS1
+			nlCommonTextureReloadI( w->timer, rank_face_thd, no ) ;
+#else
 			src = ( Sint32 )( RANK_FACE_PACK_ADRS[no] + ( Sint32 )RANK_FACE_PACK_ADRS ) ;
 			lz_unpack16( ( Uint8 * )src, RANK_FACE_TEX_ADRS ) ;
 			nlCommonTextureReloadA( w->timer, RANK_FACE_TEX_ADRS ) ;
+#endif
 			if( ( w->id == 5 && player_work[0].team_pl_type[n] == PL_GEESE && Sys->stage >= 5 && !Sys->vs_flag && player_work[0].boss_flag != 0 )
 			 || ( Sys->round_mode != 0 && w->id >= 5 ) ){
 				w->disp_flag = 0 ;
@@ -232,7 +283,7 @@ static void side_face2_init( PLAYER_WORK *w )
 	Sint32 tex ;
 	int n ;
 	int no ;
-	Sint32 src ;
+	PRO( Sint32 src ; )
 
 	w->pos.x = 0.0f ;
 	w->pos.y = -50.0f ;
@@ -241,27 +292,30 @@ static void side_face2_init( PLAYER_WORK *w )
 	obj_tex_no_get( w->obj, &tex ) ;
 	w->timer = tex ;
 	if( w->type <= 3 ){
-		n = player_work[1].team_order[w->type] ;
-		if( n >= 0 ){
+		if( ( n = player_work[1].team_order[w->type] ) >= 0 ){
 		if( player_work[1].team_pl_type[n] >= 0 ){
 			w->disp_flag = 1 ;
 			no = player_work[1].team_pl_type[n] ;
 			if( no == 9 || no == 25 || no == 18 ){
 				if( no == 9 ){
-					no = 70 ;
+					no = PL_MAX * 2 ;
 				} else if( no == 25 ){
-					no = 71 ;
+					no = PL_MAX * 2 + 1 ;
 				} else {
-					no = 72 ;
+					no = PL_MAX * 2 + 2 ;
 				}
 				if( player_work[1].groove ) no += 3 ;
 			} else {
-				no += player_work[1].groove * 35 ;
+				no += player_work[1].groove * PL_MAX ;
 			}
 			nlSetCommonTextureOffset( 0x600 ) ;
+#ifdef CVS1
+			nlCommonTextureReloadI( w->timer, rank_face_thd, no ) ;
+#else
 			src = ( Sint32 )( RANK_FACE_PACK_ADRS[no] + ( Sint32 )RANK_FACE_PACK_ADRS ) ;
 			lz_unpack16( ( Uint8 * )src, RANK_FACE_TEX_ADRS ) ;
 			nlCommonTextureReloadA( w->timer, RANK_FACE_TEX_ADRS ) ;
+#endif
 			if( ( w->id == 9 && player_work[1].team_pl_type[n] == PL_GEESE && Sys->stage >= 5 && !Sys->vs_flag && player_work[1].boss_flag )
 			 || ( Sys->round_mode != 0 && w->id >= 9 ) ){
 				w->disp_flag = 0 ;

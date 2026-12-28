@@ -6,20 +6,20 @@
 #include "hit_work.h"
 
 static void pshl1e_move( PLAYER_WORK *ew ) ;
-static void type00_move( PLAYER_WORK *ew ) ;
-static void type00_int( PLAYER_WORK *ew ) ;
-static void type00_mov( PLAYER_WORK *ew ) ;
-static void type00_die( PLAYER_WORK *ew ) ;
-static void type01_move( PLAYER_WORK *ew ) ;
-static void type01_int( PLAYER_WORK *ew ) ;
-static void type01_mov( PLAYER_WORK *ew ) ;
-static void type01_die( PLAYER_WORK *ew ) ;
-static void type02_move( PLAYER_WORK *ew ) ;
-static void type02_int( PLAYER_WORK *ew ) ;
-static void type02_mov( PLAYER_WORK *ew ) ;
-static void type02_die( PLAYER_WORK *ew ) ;
-static void pshl1e_die( PLAYER_WORK *ew ) ;
-static void pshl1e_ers( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type02_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type02_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type02_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type02_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pshl1e_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pshl1e_ers( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 
 /****************************************************************/
 /*			A shot of Mamahaha's set, by what she does			*/
@@ -54,7 +54,7 @@ PLAYER_WORK *pshl1e_set( PLAYER_WORK *ew, Uint8 kind, Uint8 no )
 /*==============================================================*/
 static void pshl1e_move( PLAYER_WORK *ew )
 {
-	static void ( *pshl1e_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pshl1e_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_move,
 		type01_move,
 		type02_move
@@ -62,34 +62,34 @@ static void pshl1e_move( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
-		pshl1e_ers( ew ) ;
+		pshl1e_ers( ew OWNER( w ) ) ;
 		return ;
 	}
-	pshl1e_jmp_tbl[ew->type]( ew ) ;
+	pshl1e_jmp_tbl[ew->type]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /*==============================================================*/
 /*			Mamahaha's as she flies at the opponent, by step	*/
 /*==============================================================*/
-static void type00_move( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_int,
 		type00_mov,
 		type00_die,
 		pshl1e_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			At Mamahaha, its picture by strength; no vitality	*/
 /*--------------------------------------------------------------*/
-static void type00_int( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PLAYER_WORK *hk = ew->ef_w ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -116,9 +116,9 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz.x.w.h = hk->xyz.x.w.h ;
-	ew->xyz.y.w.h = hk->xyz.y.w.h ;
-	ew->xyz.z.w.h = hk->xyz.z.w.h ;
+	PIX( ew->xyz.x ) = PIX( hk->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( hk->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( hk->xyz.z ) ;
 	ew->disp_flag = 1 ;
 	ew->hit_flag = 0 ;
 	ew->damage_new = 0xff ;
@@ -127,14 +127,14 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	type00_mov( ew ) ;
+	type00_mov( ew OWNER( w ) ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			With Mamahaha till she stops flying at the			*/
 /*			opponent											*/
 /*--------------------------------------------------------------*/
-static void type00_mov( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
@@ -144,43 +144,49 @@ static void type00_mov( PLAYER_WORK *ew )
 		ew->be_flag = 2 ;
 	}
 	else shell_char_move( ew ) ;
-	ew->xyz.x.w.h = hk->xyz.x.w.h ;
-	ew->xyz.y.w.h = hk->xyz.y.w.h ;
+	PIX( ew->xyz.x ) = PIX( hk->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( hk->xyz.y ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Its hit, and the pause, passed on to Mamahaha		*/
 /*--------------------------------------------------------------*/
-static void type00_die( PLAYER_WORK *ew )
+static void type00_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
 	hk->hit_flag = ew->hit_flag ;
 	hk->hs_timer = ew->hs_timer ;
+#ifdef CVS1
+	w->pl_shl_cnt -- ;
+	ew->routine_0 ++ ;
+	ew->disp_flag = 0 ;
+#else
 	pshl1e_die( ew ) ;
+#endif
 }
 
 /*==============================================================*/
 /*			Mamahaha's as she shoots, by step					*/
 /*==============================================================*/
-static void type01_move( PLAYER_WORK *ew )
+static void type01_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type01_int,
 		type01_mov,
 		type01_die,
 		pshl1e_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			At Mamahaha, its picture by her shot				*/
 /*--------------------------------------------------------------*/
-static void type01_int( PLAYER_WORK *ew )
+static void type01_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PLAYER_WORK *hk = ew->ef_w ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -208,22 +214,22 @@ static void type01_int( PLAYER_WORK *ew )
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz.x.w.h = hk->xyz.x.w.h ;
-	ew->xyz.y.w.h = hk->xyz.y.w.h ;
-	ew->xyz.z.w.h = hk->xyz.z.w.h ;
+	PIX( ew->xyz.x ) = PIX( hk->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( hk->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( hk->xyz.z ) ;
 	ew->disp_flag = 1 ;
 	ew->hit_flag = 0 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
-	type01_mov( ew ) ;
+	type01_mov( ew OWNER( w ) ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			With Mamahaha while she shoots						*/
 /*--------------------------------------------------------------*/
-static void type01_mov( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew OWNER_ARG( own ) )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
@@ -233,42 +239,48 @@ static void type01_mov( PLAYER_WORK *ew )
 		ew->be_flag = 2 ;
 	}
 	else shell_char_move( ew ) ;
-	ew->xyz.x.w.h = hk->xyz.x.w.h ;
-	ew->xyz.y.w.h = hk->xyz.y.w.h ;
+	PIX( ew->xyz.x ) = PIX( hk->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( hk->xyz.y ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Its hit passed on to Mamahaha						*/
 /*--------------------------------------------------------------*/
-static void type01_die( PLAYER_WORK *ew )
+static void type01_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
 	hk->hit_flag = ew->hit_flag ;
+#ifdef CVS1
+	w->pl_shl_cnt -- ;
+	ew->routine_0 ++ ;
+	ew->disp_flag = 0 ;
+#else
 	pshl1e_die( ew ) ;
+#endif
 }
 
 /*==============================================================*/
 /*			Mamahaha's as she dives, by step					*/
 /*==============================================================*/
-static void type02_move( PLAYER_WORK *ew )
+static void type02_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type02_int,
 		type02_mov,
 		type02_die,
 		pshl1e_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			At Mamahaha, its picture by her dive and strength	*/
 /*--------------------------------------------------------------*/
-static void type02_int( PLAYER_WORK *ew )
+static void type02_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PLAYER_WORK *hk = ew->ef_w ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -296,22 +308,22 @@ static void type02_int( PLAYER_WORK *ew )
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz.x.w.h = hk->xyz.x.w.h ;
-	ew->xyz.y.w.h = hk->xyz.y.w.h ;
-	ew->xyz.z.w.h = hk->xyz.z.w.h ;
+	PIX( ew->xyz.x ) = PIX( hk->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( hk->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( hk->xyz.z ) ;
 	ew->disp_flag = 1 ;
 	ew->hit_flag = 0 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
-	type02_mov( ew ) ;
+	type02_mov( ew OWNER( w ) ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			With Mamahaha while she dives						*/
 /*--------------------------------------------------------------*/
-static void type02_mov( PLAYER_WORK *ew )
+static void type02_mov( PLAYER_WORK *ew OWNER_ARG( own ) )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
@@ -321,28 +333,28 @@ static void type02_mov( PLAYER_WORK *ew )
 		ew->be_flag = 2 ;
 	}
 	else shell_char_move( ew ) ;
-	ew->xyz.x.w.h = hk->xyz.x.w.h ;
-	ew->xyz.y.w.h = hk->xyz.y.w.h ;
+	PIX( ew->xyz.x ) = PIX( hk->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( hk->xyz.y ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Its hit, and the pause, passed on to Mamahaha		*/
 /*--------------------------------------------------------------*/
-static void type02_die( PLAYER_WORK *ew )
+static void type02_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
 	hk->hit_flag = ew->hit_flag ;
 	hk->hs_timer = ew->hs_timer ;
-	pshl1e_die( ew ) ;
+	pshl1e_die( ew OWNER( w ) ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Its shot no longer out								*/
 /*--------------------------------------------------------------*/
-static void pshl1e_die( PLAYER_WORK *ew )
+static void pshl1e_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	w->pl_shl_cnt -- ;
 	ew->routine_0 ++ ;
@@ -350,7 +362,7 @@ static void pshl1e_die( PLAYER_WORK *ew )
 }
 
 /*--------------------------------------------------------------*/
-static void pshl1e_ers( PLAYER_WORK *ew )
+static void pshl1e_ers( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	ew->disp_flag = 0 ;
 	Push_work( ew ) ;

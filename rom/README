@@ -3,3 +3,5 @@ Put your copy of the arcade game here (or in MAME's folder of the set, cvsgd/):
 - the PIC, 317-5076-jpn.pic, as it is or in cvsgd.zip: its key decrypts the disc's image.
 The arcade build takes from them only the game's data and the program Sega's library sends to the I/O
 controller (tools/cvsrom.py). The Dreamcast build needs nothing from here.
+For the original Capcom vs. SNK's arcade programs (build.bat cvs1 and cvs1test), put MAME's capsnk.zip here: only that I/O
+program is taken from it. Pro's disc does as well. The original's discs' builds need nothing from here.

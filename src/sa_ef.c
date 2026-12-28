@@ -38,7 +38,7 @@ static NLVERTEX00 sa_flash_vtx[4] = {
 /*			A super combo's flash, with the effect of its		*/
 /*			groove												*/
 /****************************************************************/
-void pl_spcom_ef( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void pl_spcom_ef( PLAYER_WORK *w, EF_OFS x, EF_OFS y )
 {
 	pl_spcom_ef2( w, x, y ) ;
 	ef_zanzo_set( w, 0 ) ;
@@ -49,7 +49,7 @@ void pl_spcom_ef( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /*			the screen lit, its sound, and the parts of its		*/
 /*			groove												*/
 /****************************************************************/
-void pl_spcom_ef2( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void pl_spcom_ef2( PLAYER_WORK *w, EF_OFS x, EF_OFS y )
 {
 	PLAYER_WORK *ew ;
 
@@ -103,7 +103,7 @@ static void sa_flash_mv( PLAYER_WORK *w )
 	vtx = sa_flash_vtx ;
 	if( !player_work[0].pl_special_req && !player_work[1].pl_special_req ){
 		sa_flash_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( sa_flash_key_tbl[w->type0][w->routine_0].time == -1 ) return ;
 	if( -- w->timer0 > 0 ) return ;

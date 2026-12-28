@@ -106,9 +106,9 @@ static void efct16_rush_int( PLAYER_WORK *w )
 	w->tile.ang = 0 ;
 	if( w->id == 0 ) lw->add_ang = 0x800 ;
 	else lw->add_ang = -0x800 ;
-	if( mw->chr_dir == 0 ) w->xyz.x.w.h = mw->xyz.x.w.h + efct16_rush_pos_tbl[w->type].x ;
-	else w->xyz.x.w.h = mw->xyz.x.w.h - efct16_rush_pos_tbl[w->type].x ;
-	w->xyz.y.w.h = mw->xyz.y.w.h + efct16_rush_pos_tbl[w->type].y ;
+	if( mw->chr_dir == 0 ) PIX( w->xyz.x ) = PIX( mw->xyz.x ) + efct16_rush_pos_tbl[w->type].x ;
+	else PIX( w->xyz.x ) = PIX( mw->xyz.x ) - efct16_rush_pos_tbl[w->type].x ;
+	PIX( w->xyz.y ) = PIX( mw->xyz.y ) + efct16_rush_pos_tbl[w->type].y ;
 	lw->scale.x = lw->scale.y = 0.5f ;
 	w->tile.trnsl = 1.0f ;
 	w->tile.attr = efct16_rush_attr[w->cg_ctr] | 10 ;
@@ -141,8 +141,8 @@ static void efct16_rush_pos( PLAYER_WORK *w )
 
 	mw = w->master_add ;
 	lw = EFCT16_RUSH_LW( w ) ;
-	if( mw->chr_dir == 0 ) w->xyz.x.w.h = mw->xyz.x.w.h + efct16_rush_pos_tbl[w->type].x ;
-	else w->xyz.x.w.h = mw->xyz.x.w.h - efct16_rush_pos_tbl[w->type].x ;
+	if( mw->chr_dir == 0 ) PIX( w->xyz.x ) = PIX( mw->xyz.x ) + efct16_rush_pos_tbl[w->type].x ;
+	else PIX( w->xyz.x ) = PIX( mw->xyz.x ) - efct16_rush_pos_tbl[w->type].x ;
 	lw->ang += lw->add_ang ;
 	w->tile.ang = lw->ang ;
 	w->tile.attr = efct16_rush_attr[w->cg_ctr] | 10 ;

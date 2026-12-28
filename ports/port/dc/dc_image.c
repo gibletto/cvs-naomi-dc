@@ -325,19 +325,74 @@ static void track_close(TRACK* t) {
     memset(t, 0, sizeof *t);
 }
 
-/* a file in dir whose name ends so */
+typedef struct {
+    char name[256];             /* its path in the disc, as A/B */
+    uint32_t lba, bytes;
+} ENTRY;
+
+static ENTRY* entries;
+static int n_entries, max_entries;
+
+static int open_track(TRACK* t, const char* dir, const char* image, const char** err);
+static int read_directory(TRACK* t);
+
+/* whose disc the image is, a DISC_, by its program's size; -1 when it is none of them or can't be read. Kept, as
+   the same few images are asked about over and over */
+static int image_disc(const char* dir, const char* image) {
+    static struct {
+        char path[1100];
+        int disc;
+    } known[16];
+    static int n_known;
+    char path[1100];
+    const char* err = NULL;
+    TRACK t;
+    int i, disc = -1;
+    snprintf(path, sizeof path, "%s/%s", dir, image);
+    for (i = 0; i < n_known; i++) {
+        if (strcmp(known[i].path, path) == 0) {
+            return known[i].disc;
+        }
+    }
+    if (open_track(&t, dir, image, &err) && read_directory(&t)) {
+        for (i = 0; i < n_entries; i++) {
+            if (strcmp(entries[i].name, "1ST_READ.BIN") == 0) {
+                disc = dc_disc_of((long)entries[i].bytes);
+            }
+        }
+    }
+    track_close(&t);
+    n_entries = 0;
+    i = n_known < 16 ? n_known++ : 15;
+    snprintf(known[i].path, sizeof known[i].path, "%s", path);
+    known[i].disc = disc;
+    return disc;
+}
+
+/* a file in dir whose name ends so, an image of the disc wanted (dc_disc). Pro's may also be one that isn't known to
+   be another's, so that what is wrong with it can be said */
 static int find_kind(const char* dir, const char* end, char* name, size_t size) {
     DIR* d = opendir(dir);
     struct dirent* e;
+    char other[300] = "";
     int found = 0;
     while (d != NULL && !found && (e = readdir(d)) != NULL) {
         if (ends_with(e->d_name, end)) {
-            snprintf(name, size, "%s", e->d_name);
-            found = 1;
+            int disc = image_disc(dir, e->d_name);
+            if (disc == dc_disc) {
+                snprintf(name, size, "%s", e->d_name);
+                found = 1;
+            } else if (disc < 0 && other[0] == 0) {
+                snprintf(other, sizeof other, "%s", e->d_name);
+            }
         }
     }
     if (d != NULL) {
         closedir(d);
+    }
+    if (!found && dc_disc == DISC_PRO && other[0] != 0) {
+        snprintf(name, size, "%s", other);
+        found = 1;
     }
     return found;
 }
@@ -354,14 +409,6 @@ const char* dc_image_find(const char* dir) {
     }
     return NULL;
 }
-
-typedef struct {
-    char name[256];             /* its path in the disc, as A/B */
-    uint32_t lba, bytes;
-} ENTRY;
-
-static ENTRY* entries;
-static int n_entries, max_entries;
 
 static int add_entry(const char* name, uint32_t lba, uint32_t bytes) {
     if (dc_disc_unread(name)) {
@@ -512,7 +559,7 @@ static int w_end(void) {
    each one: a FAT folder of 700 files is searched through at every create, remove and rename) */
 const char* const dc_unpack_mark = "UNPACK.TMP";
 
-const char* dc_image_unpack(const char* dir, void (*progress)(uint32_t done, uint32_t total)) {
+const char* dc_image_unpack(const char* dir, const char* to, void (*progress)(uint32_t done, uint32_t total)) {
     const char* image = dc_image_find(dir);
     const char* err = NULL;
     char path[1400], mark[1400];
@@ -524,7 +571,8 @@ const char* dc_image_unpack(const char* dir, void (*progress)(uint32_t done, uin
     if (image == NULL) {
         return fail("no disc image in %s", dir);
     }
-    host_log("disc image: unpacking %s/%s", dir, image);
+    host_log("disc image: unpacking %s/%s into %s", dir, image, to);
+    make_dir(to);
     snprintf(path, sizeof path, "%s/%s", dir, image);
     t.raw = malloc((size_t)CHUNK * 2352);
     if (t.raw == NULL) {
@@ -555,7 +603,7 @@ const char* dc_image_unpack(const char* dir, void (*progress)(uint32_t done, uin
     for (i = 0; i < n_entries; i++) {
         total += entries[i].bytes;
     }
-    snprintf(mark, sizeof mark, "%s/%s", dir, dc_unpack_mark);
+    snprintf(mark, sizeof mark, "%s/%s", to, dc_unpack_mark);
     {
         FILE* m = fopen(mark, "wb");
         ok = m != NULL;
@@ -563,7 +611,7 @@ const char* dc_image_unpack(const char* dir, void (*progress)(uint32_t done, uin
             fclose(m);
         }
     }
-    ok = w_start(dir) && ok;
+    ok = w_start(to) && ok;
     wall = unpack_us();
     for (i = 0; ok && i < n_entries; i++) {
         const ENTRY* e = &entries[i];
@@ -874,7 +922,6 @@ static int pack_list(const char* dir, const char* path, int depth) {
     return ok;
 }
 
-static int open_track(TRACK* t, const char* dir, const char* image, const char** err);
 static int read_directory(TRACK* t);
 
 void dc_pack_clear(const char* dir) {

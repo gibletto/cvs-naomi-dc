@@ -12,7 +12,7 @@ round stops at its first game frame where a fighter, the clock or the random num
                        whose differences must end within N game frames: a longer run that ends in the round is
                        "back in step" (a long guess, as in a mash on a bad line: the netplay checksums say whether
                        the sides agreed), one still differing at the round's end "lasting"
-CVSPRO_DECOMP: the decomp, built (build/cvs.map, symbols.txt, include/); FCR_BUILD: the port's build (the fcr one,
+CVSPRO_DECOMP: the decomp, built (build/cvs.map, symbols.txt, include/); FCR_GAME=capsnk: the original's (game.py); FCR_BUILD: the port's build (the fcr one,
 -DCVSPRO_FMAC=OFF, as Flycast Dojo rounds); CVSPRO_ROM: the image, or the folder with the CHD and the PIC.
 """
 import glob, json, os, re, struct, subprocess, sys
@@ -21,13 +21,14 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import scrd  # noqa: E402
+import game  # noqa: E402
 import syms  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DECOMP = os.environ.get("CVSPRO_DECOMP", os.path.dirname(ROOT))
 BUILD = os.environ.get("FCR_BUILD", os.path.join(ROOT, "build-fcr"))
-PLW, SIDES = 0x614, 2           # a side's team plays in its one PLAYER_WORK
-TEAM = (0x534, 0x55C)           # team_pl_type .. my_stage_num: the select's choices
+PLW, SIDES = game.offsets("pl_work.h", ["sizeof( PLAYER_WORK )"])[0], 2           # a side's team plays in its one PLAYER_WORK
+TEAM = game.offsets("pl_work.h", ["offsetof( PLAYER_WORK, %s" % n for n in ("team_pl_type )", "my_stage_num ) + 1")])           # team_pl_type .. my_stage_num, the select's choices
 SW = 0x3C                       # a side's SW_WORK
 CAM = 0x194                     # the camera (SCR_WORK), to its wait_timer
 SEL = (0x78, 0xA0)              # SystemWork.sel_pl_type .. sel_ratio: the same teams, as the order select reads them
@@ -36,8 +37,8 @@ TIMER = 0x1C                    # SystemWork.game_timer0: moves each frame the g
 KEYS = [("start", 0x8000), ("service", 0x4000), ("up", 0x2000), ("down", 0x1000), ("left", 0x0800), ("right", 0x0400),
         ("b1", 0x0200), ("b2", 0x0100), ("b3", 0x0080), ("b4", 0x0040), ("b5", 0x0020), ("b6", 0x0010),
         ("b7", 0x0008), ("b8", 0x0004)]
-KEPT = 0xFFF3                   # the buttons compared: the seventh and eighth, which the game doesn't read, aren't sent in netplay
-KEY_COPIES = {"atck_lever", "pad_sw", "pl_sp_buff", "pl_io_buff", "atck_sw", "atck_sp_sw", "atck_io_sw"}
+KEPT = 0xFFF0                   # the buttons compared: those past the sixth, which the game doesn't read, aren't sent in netplay
+KEY_COPIES = {"atck_lever", "pad_sw", "pl_sw_buff", "pl_sp_buff", "pl_io_buff", "atck_sw", "atck_sp_sw", "atck_io_sw"}
 # not the fight: the select's and the arcade's records, and what only the drawing reads
 IGNORE = {"score", "win_score", "cont_credit", "cont_remain", "gp_point", "rank", "pl_disp_rank", "pl_sc_rank",
           "pl_vs_rank", "rank_type", "stage_tbl_type", "mode_tbl_type", "cpu_tbl_type", "my_stage_num", "tile"}
@@ -45,6 +46,8 @@ IGNORE = {"score", "win_score", "cont_credit", "cont_remain", "gp_point", "rank"
 GLOBAL_RANGES = [("scr_work", "ScreenWork"), ("stage_type", "stage_type"), ("Global_work", "Work_free_ctr"),
                  ("score_wait", "scene_cam_no"), ("time_over_flag", "sys_grd_break"), ("Pal_timer", "Pal_turbo"),
                  ("hurry_flag", "hurry_flag"), ("atemi_ok_flag", "gp_guard_timer"), ("afterimg_buf", "bg_layer"),
+                 # the camera's first frames after power-on, which it lets pass
+                 ("scr_wait_cnt", "scr_wait_cnt"),
                  # the computer's: its script's place, its level
                  ("a0", "em_dmm"), ("lv_point", "lv_hold")]
 POOLS = ["Global_work", "player_work"]
@@ -61,7 +64,7 @@ def holders(r):
     pools = [(SYMS.addr(n), SYMS.addr(n) + SYMS.size(n)) for n in POOLS]
     out = []
     for a, n in SYMS.arcade:
-        if n in GLOBALS or n in ("player_work", "SystemWork", "Psw", "Krnd0") or a >= syms.FILES:
+        if n in GLOBALS or n in ("player_work", "SystemWork", "Psw", "Krnd0") or not scrd.FROM <= a < syms.FILES:
             continue
         size = SYMS.size(n)
         if size > 0x4000:
@@ -80,24 +83,13 @@ GLOBALS = []
 
 
 def fields():
-    """PLAYER_WORK's fields from the decomp's header: [offset, size, name, kind] (p pointer, f float, i other)."""
-    text = open(os.path.join(DECOMP, "include", "pl_work.h")).read()
-    body = text[text.index("typedef struct PLAYER_WORK {"):text.index("} PLAYER_WORK;")]
+    """PLAYER_WORK's fields as the game has them: [offset, size, name, kind] (p pointer, f float, i other)."""
     out = []
-    for line in body.splitlines()[1:]:
-        m = re.match(r"\s*(.+?)\s*;\s*/\*\s*([0-9a-f]{3})\b", line)
-        if not m:
-            continue
-        decl, off = m.group(1), int(m.group(2), 16)
-        if "(" in decl:
-            name = re.search(r"\(\s*\*+\s*(\w+)", decl).group(1)
-        else:
-            name = re.findall(r"(\w+)\s*(?:\[[^\]]*\])*$", decl)[0]
-        kind = "p" if "*" in decl else "f" if re.match(r"(Float|VEC\d|MATRIX|NLCOLOR)\b", decl) else "i"
-        if out and out[-1][0] == off:
-            continue
-        out.append([off, 0, name, kind])
-    out.sort()
+    names = game.members("pl_work.h", "PLAYER_WORK")
+    at = game.offsets("pl_work.h", ["offsetof( PLAYER_WORK, %s )" % n for n, _ in names])
+    floats = r"(Float|VEC\d|MATRIX|NLCOLOR%s)\b" % ("|SPEED|SDOT|FIXED|XYZ" if "CVS1" in game.GAME["macros"] else "")
+    for (name, decl), off in zip(names, at):
+        out.append([off, 0, name, "p" if "*" in decl else "f" if re.match(floats, decl) else "i"])
     for i, f in enumerate(out):
         f[1] = (out[i + 1][0] if i + 1 < len(out) else PLW) - f[0]
     return out
@@ -282,7 +274,7 @@ def run_port(text, out, exe, blank=True, more=None):
              PATH="C:/msys64/mingw32/bin;" + e.get("PATH", ""))
     e.update(more or {})
     with open(os.path.join(out, "run.log"), "w") as log:
-        r = subprocess.run([exe, "--arcade"], cwd=out, env=e, stdout=log, stderr=subprocess.STDOUT, timeout=3600)
+        r = subprocess.run([exe, game.GAME["flag"]], cwd=out, env=e, stdout=log, stderr=subprocess.STDOUT, timeout=3600)
     return r.returncode
 
 
@@ -383,7 +375,7 @@ def compare(rnd, port, window=None):
 def set_up(exe):
     """the names' addresses, in the decomp and in exe"""
     global SYMS
-    SYMS = syms.Symbols(DECOMP, exe, os.path.join(os.path.dirname(exe), "arc.o"))
+    SYMS = syms.Symbols(DECOMP, exe, os.path.join(os.path.dirname(exe), game.GAME["obj"]))
     GLOBALS[:] = globals_()
 
 

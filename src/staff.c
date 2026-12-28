@@ -13,19 +13,25 @@
 #include "tex_load.h"
 #include "disp.h"
 #include "libc.h"
+#include "vms.h"
+#ifdef CVS1_DC
+#include "adx.h"
+#include "disc_check.h"
+#endif
 
 extern void ex_sound_load4( void ) ;	/* the ending's sounds */
 extern void end_tex_load( int no ) ;	/* the textures of one of the ending's pictures */
 extern void end_tex_set( int no ) ;	/* and their unpacking and loading */
 extern void StaffrollMain( void ) ;	/* the staff roll */
+CVS( extern void win_card_move( void ) ; )	/* the winners' cards, from the win message */
 
 /* the country's file of messages: at its head, each page's messages' lines, and their counts */
 #ifdef TARGET_DC
 #define END_MES_TBL	( *( char **** * )END_MES_ADRS )
 #define END_LINE_TBL	( *( Sint8 *** )( END_MES_ADRS + 4 ) )
 #else
-#define END_MES_TBL	( *( char **** * )0x0dd72000 )
-#define END_LINE_TBL	( *( Sint8 *** )0x0dd72004 )
+#define END_MES_TBL	( *( char **** * )VER( 0x0dd72000, 0x0dd3d000 ) )
+#define END_LINE_TBL	( *( Sint8 *** )VER( 0x0dd72004, 0x0dd3d004 ) )
 #endif
 
 /* a step of the ending's script, at a frame */
@@ -82,9 +88,16 @@ static const END_OBJ end_obj_0[] = {
 	{ 40, 41, 359, 5, 7 }, { 40, 41, 359, 6, 7 }, { 40, 41, 343, 33, 22 },
 	{ 40, 41, 343, 34, 22 }, { 40, 41, 343, 35, 22 }, { 42, 43, 345, 12, 26 },
 	{ 42, 43, 345, 13, 27 }, { 42, 43, 345, 14, 27 }, { 42, 43, 345, 15, 27 },
+#ifdef CVS1
+	{ 42, 43, 345, 16, 27 }, { 44, 45, 347, 17, 0 }, { 44, 45, 347, 18, 0 },
+	{ 44, 45, 347, 19, 0 }, { 44, 45, 347, 20, 0 }, { 46, 47, 349, 21, 0 },
+	{ 48, 49, 351, 28, 23 }, { 48, 49, 351, 29, 0 }, { 48, 49, 351, 31, 6 },
+	{ 50, 51, 359, 32, 0 }, { -1, -1, -1, -1, -1 },
+#else
 	{ 42, 43, 345, 16, 27 }, { 44, 45, 349, 38, 28 }, { 44, 45, 349, 36, 0 },
 	{ 44, 45, 349, 37, 0 }, { 48, 49, 351, 28, 23 }, { 48, 49, 351, 29, 0 },
 	{ 48, 49, 351, 31, 6 }, { 50, 51, 359, 32, 0 }, { -1, -1, -1, -1, -1 },
+#endif
 } ;
 static const END_OBJ end_obj_1[] = {
 	{ 1, 2, 109, 0, 8 }, { 1, 2, 109, 1, 8 }, { 1, 2, 109, 2, 8 },
@@ -124,11 +137,20 @@ static const END_OBJ end_obj_1[] = {
 	{ 40, 41, 359, 5, 7 }, { 40, 41, 359, 6, 7 }, { 40, 41, 343, 33, 22 },
 	{ 40, 41, 343, 34, 22 }, { 40, 41, 343, 35, 22 }, { 42, 43, 345, 12, 26 },
 	{ 42, 43, 345, 13, 27 }, { 42, 43, 345, 14, 27 }, { 42, 43, 345, 15, 27 },
+#ifdef CVS1
+	{ 42, 43, 345, 16, 27 }, { 44, 45, 347, 17, 0 }, { 44, 45, 347, 18, 0 },
+	{ 44, 45, 347, 19, 0 }, { 44, 45, 347, 20, 0 }, { 46, 47, 349, 21, 0 },
+	{ 48, 49, 351, 28, 23 }, { 48, 49, 351, 29, 0 }, { 48, 49, 351, 22, 6 },
+	{ 48, 49, 351, 23, 6 }, { 48, 49, 351, 24, 6 }, { 48, 49, 351, 25, 6 },
+	{ 48, 49, 351, 26, 6 }, { 48, 49, 351, 27, 6 }, { 50, 51, 359, 30, 0 },
+	{ -1, -1, -1, -1, -1 },
+#else
 	{ 42, 43, 345, 16, 27 }, { 44, 45, 349, 38, 28 }, { 44, 45, 349, 36, 0 },
 	{ 44, 45, 349, 37, 0 }, { 48, 49, 351, 28, 23 }, { 48, 49, 351, 29, 0 },
 	{ 48, 49, 351, 22, 6 }, { 48, 49, 351, 23, 6 }, { 48, 49, 351, 24, 6 },
 	{ 48, 49, 351, 25, 6 }, { 48, 49, 351, 26, 6 }, { 48, 49, 351, 27, 6 },
 	{ 50, 51, 359, 30, 0 }, { -1, -1, -1, -1, -1 },
+#endif
 } ;
 static const END_OBJ end_obj_2[] = {
 	{ 1, 2, 209, 0, 20 }, { 1, 2, 209, 1, 20 }, { 1, 3, 209, 2, 19 },
@@ -150,6 +172,16 @@ static const END_SCR end_scr_0[] = {
 	{ 1620, 65, 0 }, { 1679, 121, 0 }, { 1680, 0, 29 }, { 1681, 64, 0 },
 	{ 1681, 0, 30 }, { 1800, 0, 31 }, { 2040, 65, 0 }, { 2041, 97, 3 },
 	{ 2100, 0, 39 }, { 2101, 48, 3 }, { 2102, 50, 3 }, { 2103, 96, 1 },
+#ifdef CVS1
+	{ 2104, 115, 8 }, { 2120, 64, 0 }, { 2121, 0, 40 }, { 2300, 0, 41 },
+	{ 2320, 114, 9 }, { 2460, 0, 42 }, { 2461, 0, 43 }, { 2462, 114, 10 },
+	{ 2820, 0, 44 }, { 2821, 0, 45 }, { 2822, 114, 11 }, { 3060, 0, 46 },
+	{ 3061, 0, 47 }, { 3062, 114, 12 }, { 3300, 0, 48 }, { 3301, 0, 49 },
+	{ 3302, 114, 13 }, { 3420, 114, 14 }, { 3780, 114, 15 }, { 4020, 0, 50 },
+	{ 4021, 0, 51 }, { 4022, 114, 16 }, { 4380, 114, 17 }, { 4620, 114, 18 },
+	{ 4680, 65, 0 }, { 4681, 97, 8 }, { 4760, 0, 59 }, { 4780, 32, 0 },
+	{ 4790, 32, 0 },
+#else
 	{ 2104, 115, 8 }, { 2105, 49, 4 }, { 2120, 64, 0 }, { 2121, 0, 40 },
 	{ 2300, 0, 41 }, { 2320, 114, 9 }, { 2460, 0, 42 }, { 2461, 0, 43 },
 	{ 2462, 114, 10 }, { 2463, 50, 4 }, { 2760, 114, 11 }, { 3060, 114, 12 },
@@ -159,6 +191,7 @@ static const END_SCR end_scr_0[] = {
 	{ 5220, 0, 50 }, { 5221, 0, 51 }, { 5222, 114, 17 }, { 5580, 114, 18 },
 	{ 5820, 114, 19 }, { 5880, 65, 0 }, { 5881, 97, 8 }, { 5960, 0, 59 },
 	{ 5980, 32, 0 }, { 5990, 32, 0 },
+#endif
 } ;
 static const END_SCR end_scr_1[] = {
 	{ 1, 0, 0 }, { 1, 16, 1 }, { 2, 0, 1 }, { 2, 96, 0 },
@@ -170,6 +203,16 @@ static const END_SCR end_scr_1[] = {
 	{ 1620, 0, 19 }, { 1621, 0, 20 }, { 1622, 0, 21 }, { 1623, 66, 0 },
 	{ 1820, 0, 22 }, { 1821, 0, 23 }, { 1850, 65, 0 }, { 1851, 97, 3 },
 	{ 1970, 0, 29 }, { 1971, 48, 3 }, { 1972, 50, 3 }, { 1973, 96, 1 },
+#ifdef CVS1
+	{ 1974, 115, 5 }, { 1990, 64, 0 }, { 1991, 0, 40 }, { 2170, 0, 41 },
+	{ 2190, 114, 6 }, { 2330, 0, 42 }, { 2331, 0, 43 }, { 2332, 114, 7 },
+	{ 2690, 0, 44 }, { 2691, 0, 45 }, { 2692, 114, 8 }, { 2930, 0, 46 },
+	{ 2931, 0, 47 }, { 2932, 114, 9 }, { 3170, 0, 48 }, { 3171, 0, 49 },
+	{ 3172, 114, 10 }, { 3290, 114, 11 }, { 3530, 114, 12 }, { 3770, 0, 50 },
+	{ 3771, 0, 51 }, { 3772, 114, 13 }, { 4130, 114, 14 }, { 4490, 114, 15 },
+	{ 4550, 65, 0 }, { 4551, 97, 8 }, { 4630, 0, 59 }, { 4650, 32, 0 },
+	{ 4660, 32, 0 },
+#else
 	{ 1974, 115, 5 }, { 1975, 49, 4 }, { 1990, 64, 0 }, { 1991, 0, 40 },
 	{ 2170, 0, 41 }, { 2190, 114, 6 }, { 2330, 0, 42 }, { 2331, 0, 43 },
 	{ 2332, 114, 7 }, { 2333, 50, 4 }, { 2630, 114, 8 }, { 2930, 114, 9 },
@@ -179,6 +222,7 @@ static const END_SCR end_scr_1[] = {
 	{ 4970, 0, 50 }, { 4971, 0, 51 }, { 4972, 114, 14 }, { 5330, 114, 15 },
 	{ 5690, 114, 16 }, { 5750, 65, 0 }, { 5751, 97, 8 }, { 5830, 0, 59 },
 	{ 5850, 32, 0 }, { 5860, 32, 0 },
+#endif
 } ;
 static const END_SCR end_scr_2[] = {
 	{ 1, 0, 0 }, { 1, 16, 2 }, { 2, 0, 1 }, { 2, 96, 0 },
@@ -193,7 +237,7 @@ static const END_SCR end_scr_2[] = {
 static const END_OBJ *end_obj_tbl[3] = { end_obj_0, end_obj_1, end_obj_2 } ;
 static const END_SCR *end_scr_tbl[3] = { end_scr_0, end_scr_1, end_scr_2 } ;
 /* the lines' box, along the foot of the screen */
-static NLVERTEX00 end_mes_box[4] = {
+static CVS_JPDC( const ) NLVERTEX00 end_mes_box[4] = {
 	{ 0.0f, 336.0f, 11.0f, 0xaf000000 }, { 0.0f, 428.0f, 11.0f, 0xaf000000 },
 	{ 640.0f, 336.0f, 11.0f, 0xaf000000 }, { 640.0f, 428.0f, 11.0f, 0xaf000000 },
 } ;
@@ -213,73 +257,6 @@ void EndingMainMove( void )
 	ending_main_jmp[Sys->r_no_3]() ;
 }
 
-/* the ending's pictures' textures, for end_tex_set, each by its place in the file unpacked */
-#define END_TEX( ofs )	( ( void * )( END_TEX_ADRS + ( ofs ) ) )
-static NLthd end_thd_0[] = {
-	{ 0x200, 0x200, 0x100, END_TEX( 0x000000 ), 0 },
-	{ 0x200, 0x200, 0x100, END_TEX( 0x080000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x100000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x110800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x121000 ), 0 },
-	{ 0x100, 0x100, 0x300, END_TEX( 0x131800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x136000 ), 0 },
-	{ 0x100, 0x100, 0x300, END_TEX( 0x146800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x14b000 ), 0 },
-	{ 0x80, 0x80, 0x300, END_TEX( 0x15b800 ), 0 },
-	{ 0x200, 0x200, 0x100, END_TEX( 0x15d000 ), 0 },
-	{ 0x100, 0x100, 0x100, END_TEX( 0x1dd000 ), 0 },
-	{ 0x100, 0x100, 0x100, END_TEX( 0x1fd000 ), 0 },
-	{ -1, -1, -1, ( void * )-1, -1 },
-} ;
-static NLthd end_thd_1[] = {
-	{ 0x200, 0x200, 0x300, END_TEX( 0x000000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x010800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x021000 ), 0 },
-	{ 0x100, 0x100, 0x300, END_TEX( 0x031800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x036000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x046800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x057000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x067800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x078000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x088800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x099000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x0a9800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x0ba000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x0ca800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x0db000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x0eb800 ), 0 },
-	{ 0x200, 0x200, 0x100, END_TEX( 0x0fc000 ), 0 },
-	{ -1, -1, -1, ( void * )-1, -1 },
-} ;
-static NLthd end_thd_2[] = {
-	{ 0x200, 0x200, 0x100, END_TEX( 0x000000 ), 0 },
-	{ 0x100, 0x100, 0x100, END_TEX( 0x080000 ), 0 },
-	{ 0x100, 0x100, 0x100, END_TEX( 0x0a0000 ), 0 },
-	{ 0x100, 0x100, 0x100, END_TEX( 0x0c0000 ), 0 },
-	{ 0x200, 0x200, 0x100, END_TEX( 0x0e0000 ), 0 },
-	{ 0x100, 0x100, 0x100, END_TEX( 0x160000 ), 0 },
-	{ 0x200, 0x200, 0x100, END_TEX( 0x180000 ), 0 },
-	{ 0x100, 0x100, 0x100, END_TEX( 0x200000 ), 0 },
-	{ -1, -1, -1, ( void * )-1, -1 },
-} ;
-static NLthd end_thd_3[] = {
-	{ 0x200, 0x200, 0x300, END_TEX( 0x000000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x010800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x021000 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x031800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x042000 ), 0 },
-	{ 0x200, 0x200, 0x100, END_TEX( 0x052800 ), 0 },
-	{ 0x200, 0x200, 0x100, END_TEX( 0x0d2800 ), 0 },
-	{ 0x200, 0x200, 0x300, END_TEX( 0x152800 ), 0 },
-	{ 0x100, 0x100, 0x300, END_TEX( 0x163000 ), 0 },
-	{ -1, -1, -1, ( void * )-1, -1 },
-} ;
-static NLthd end_thd_4[] = {
-	{ 0x100, 0x100, 0x102, END_TEX( 0x000000 ), 0 },
-	{ -1, -1, -1, ( void * )-1, -1 },
-} ;
-NLthd *end_thd_tbl[5] = { end_thd_0, end_thd_1, end_thd_2, end_thd_3, end_thd_4 } ;
-
 static void ending_init( void )
 {
 	if( LoadBusyCheck() ) return ;
@@ -295,11 +272,12 @@ static void ending_init( void )
 	load_init() ;
 	ex_sound_load4() ;
 	scene_load( SCENE_ENDING ) ;
+	CVS_AC( vm_point_set() ; )
 	nfInit( 0 ) ;
 	Sys->end_cut = 0 ;
 	Sys->r_no_4 = 0 ;
 	Sys->r_no_5 = Sys->ending_type ;
-	Sys->r_no_6 = Sys->ending_type ;
+	PRO( Sys->r_no_6 = Sys->ending_type ; )
 	Sys->cnt_0 = 0 ;
 	Sys->cnt_1 = 0 ;
 	Sys->cnt_2 = 0 ;
@@ -320,9 +298,10 @@ static void ending_move( void )
 	Uint32 fade_out ;
 	Uint32 back ;
 	int side ;
-	int chr ;
+	PRO( int chr ; )
 
 	Sys->cnt_0 ++ ;
+	CVS_AC( win_card_move() ; )
 	while( Sys->cnt_0 >= end_scr_p->time && end_scr_p->time > 0 ){
 		switch( end_scr_p->cmd ){
 		case 0x00 :	/* the cut */
@@ -399,8 +378,9 @@ static void ending_move( void )
 			Sys->cnt_1 = end_scr_p->arg ;
 			Sys->cnt_2 = ( end_scr_p->cmd & 7 ) + 36 ;
 			Sys->cnt_3 = 1 ;
-			Sys->r_no_5 = Sys->r_no_6 ;
+			PRO( Sys->r_no_5 = Sys->r_no_6 ; )
 			break ;
+#ifndef CVS1
 		case 0x74 :	/* a character's own, by the name */
 			if( Sys->end_pl_type[end_scr_p->arg] == -1 ) break ;
 			chr = Sys->end_pl_type[end_scr_p->arg] % 35 ;
@@ -409,9 +389,10 @@ static void ending_move( void )
 			Sys->cnt_3 = 1 ;
 			Sys->r_no_5 = 3 ;
 			break ;
+#endif
 		case 0x79 :	/* the message off */
 			Sys->cnt_3 = 0 ;
-			Sys->r_no_5 = Sys->r_no_6 ;
+			PRO( Sys->r_no_5 = Sys->r_no_6 ; )
 			break ;
 		}
 		end_scr_p ++ ;
@@ -423,6 +404,7 @@ static void ending_move( void )
 	SysTransSet( ending_mes_disp ) ;
 	font_tex_send() ;
 	if( LoadBusyCheck() ) return ;
+	CVS_AC( if( Sys->vm_busy ) return ; )
 	side = Sys->player_flag & 1 ? 0 : 1 ;
 	if( Psw[side].on & KEY_START ){
 		Sys->r_no_3 = 3 ;
@@ -480,8 +462,8 @@ static void ending_mes_disp( void )
 	int top ;
 
 	if( Sys->cnt_3 ){
-		v = end_mes_box ;
-#ifdef TARGET_DC
+		v = ( NLVERTEX00 * )end_mes_box ;
+#if defined( TARGET_DC ) && !defined( CVS1_JP )
 		/* the box moves with the screen's position */
 		v[0].x = v[2].x = CS_Option_Work.adjust_x + 0.0f ;
 		v[1].x = v[3].x = CS_Option_Work.adjust_x + 640.0f ;
@@ -495,7 +477,7 @@ static void ending_mes_disp( void )
 		if( 0 ) i = y ;	/* makes no code: it turns the compiler's choice of registers */
 		y = top ;
 		mes = tbl ;
-#ifndef TARGET_DC
+#if !defined( TARGET_DC ) || defined( CVS1_JP )
 		if( 0 ) mes += i ;	/* makes no code: it turns the compiler's choice of registers */
 #endif
 		for( i = 0 ; i < n ; i = i + 1 ){
@@ -506,3 +488,8 @@ static void ending_mes_disp( void )
 		}
 	}
 }
+
+#ifdef CVS1_DC
+#define DISC_WORD_CK	disc_word_ck2
+#include "disc_word_ck.h"
+#endif

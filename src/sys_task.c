@@ -16,13 +16,21 @@
 #ifdef TARGET_DC
 #include "net_work.h"
 #include "net.h"
+#include "disc_check.h"
 #endif
 
 #define COUNTRY_SPR_ADRS	( ( void * )0x0c5ec800 )	/* the country's sprites: file COUNTRY_SPR_FILE Japan's, the next the rest's */
 #ifdef TARGET_DC
-#define COUNTRY_SPR_FILE	0x2b3
+#ifdef CVS1_US
+#define DISC_COUNTRY	NLA_COUNTRY_USA
+#elif defined( CVS1_EU )
+#define DISC_COUNTRY	NLA_COUNTRY_EXPORT
 #else
-#define COUNTRY_SPR_FILE	0x20d
+#define DISC_COUNTRY	NLA_COUNTRY_JAPAN
+#endif
+#define COUNTRY_SPR_FILE	FILE_SPR_VMJ
+#else
+#define COUNTRY_SPR_FILE	VER( 0x20d, 0x1b9 )
 #endif
 
 extern void SortModeSet( Sint32 mode ) ;
@@ -40,6 +48,7 @@ extern void MainMenu( void ) ;
 #endif
 
 void sys_dummy( void ) ;
+CVS_WEST( void direct_connect_ck( void ) ; )
 static void sys_task( void ) ;
 
 /****************************************************************/
@@ -54,12 +63,17 @@ void System_Init( void )
 	Sys->monitor_31k = 0 ;
 	Sys->attract_step = 0 ;
 	tmr_last = syTmrGenGetCount() ;
-	Pal_timer = 6 ;
-	Pal_flag = 0 ;
-	Pal_turbo = 0 ;
+	NOT_CVS_JPDC( Pal_timer = 6 ; )
+	NOT_CVS_JPDC( Pal_flag = 0 ; )
+	NOT_CVS_JPDC( Pal_turbo = 0 ; )
 #ifdef TARGET_DC
-	Sys->country_flag = NLA_COUNTRY_JAPAN ;
+	Sys->country_flag = DISC_COUNTRY ;
+#ifdef CVS1_EU
+	Sys->attract_step = 11 ;
+	Pal_flag = 1 ;
+#else
 	Sys->attract_step = 7 ;
+#endif
 	switch( syCblCheck() ){
 	case SYE_CBL_VGA :
 		Sys->monitor_31k = 1 ;
@@ -90,12 +104,12 @@ void System_Init( void )
 	Sys->damage_level = conf_damage_level ;
 	Sys->vms_mode = conf_vms_mode ;
 	Sys->vm_write = conf_vm_write ;
-	Sys->vm_write = 0 ;
+	PRO( Sys->vm_write = 0 ; )
 	Sys->speed_fix = conf_speed_fix ;
 	Sys->event_flag = conf_event_flag ;
 	Sys->no_challenge_flag = conf_no_challenge_flag ;
 	Sys->open_lv = conf_open_lv ;
-	if( Sys->event_flag ) Sys->no_challenge_flag = 1 ;
+	PRO( if( Sys->event_flag ) Sys->no_challenge_flag = 1 ; )
 	Sys->round_time_no = 2 ;
 	Sys->free_play = credit_conf->CoinFlag == NLA_FREEPLAY ? 1 : 0 ;
 	sys_open_init() ;
@@ -119,6 +133,18 @@ void System_Init( void )
 	fog_init( 0 ) ;
 	dbg_flag_init() ;
 	rank_data_init() ;
+#ifdef CVS1_DC
+	{
+		const char *name ;
+
+		name = "DC15POL.BIN" ;
+		disc_err0 = disc_word_ck0( name, 0x7000000, 0xfa00000, 0x3c145ffc ) ;
+		name = "DC15TEX.BIN" ;
+		disc_err1 = disc_word_ck1( name, 0x7000000, 0xfa00000, 0x6c105dff ) ;
+		name = "COMPOT.BIN" ;
+		disc_err2 = disc_word_ck2( name, 0x3000000, 0x6400000, 0x120d0a02 ) ;
+	}
+#endif
 }
 
 /****************************************************************/
@@ -171,7 +197,26 @@ void Texture_Init( void )
 /****************************************************************/
 void System_Main( void )
 {
+#ifdef CVS1_EU
+	/* on a television of 50 Hz a second step goes with every sixth frame */
+	if( Pal_flag ){
+		Pal_turbo = 0 ;
+		if( -- Pal_timer <= 0 ){
+			Pal_turbo = 1 ;
+			Pal_timer = 6 ;
+		}
+	}
+#endif
 	if( !Sys->stop_flag ) sys_task() ;
+#ifdef CVS1_EU
+	if( tex_req_flag ){	/* the textures asked for go first */
+		Pal_turbo = 0 ;
+		Pal_timer = 1 ;
+	}
+	Psw[0].on = 0 ;
+	Psw[1].on = 0 ;
+	if( Pal_turbo ) sys_task() ;
+#endif
 	Sys->stop_flag = 0 ;
 	col_send() ;
 	sys_dummy() ;
@@ -190,6 +235,9 @@ static void sys_task( void )
 #else
 		test_mode_jump,
 #endif
+#ifdef CVS1_WEST
+		direct_connect_ck,	/* nothing goes to it */
+#endif
 	} ;
 
 	if( !SystemSleep ){
@@ -203,7 +251,39 @@ static void sys_task( void )
 	vib_move() ;
 }
 
-#ifdef TARGET_DC
+#ifdef CVS1_WEST
+/****************************************************************/
+/*			A page of the direct connection's, not made: Start	*/
+/*			goes back to the attract							*/
+/****************************************************************/
+void direct_connect_ck( void )
+{
+	Sint8 side ;
+
+	side = 0 ;
+	GTrPrint( 50, 50, 12, "Direct Connect Check" ) ;
+	GTrPrint( 50, 54, 12, "Press Start to Return" ) ;
+	if( Psw[0].on & KEY_START ) side = 1 ;
+	if( Psw[1].on & KEY_START ) side += 2 ;
+	if( side ){
+		Sys->r_no_0 = 1 ;
+		Sys->r_no_1 = 0 ;
+		Sys->r_no_2 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
+		Sys->r_no_5 = 0 ;
+		Sys->r_no_6 = 0 ;
+		Sys->r_no_7 = 0 ;
+		Sys->cnt_0 = 0 ;
+		Sys->cnt_1 = 0 ;
+		Sys->cnt_2 = 0 ;
+		Sys->cnt_3 = 0 ;
+		fade_init() ;
+	}
+}
+#endif
+
+#if defined( TARGET_DC ) && !defined( CVS1_WEST )
 /****************************************************************/
 /*			Does nothing, and nothing calls it					*/
 /****************************************************************/

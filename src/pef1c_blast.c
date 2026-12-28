@@ -105,18 +105,20 @@ static void pef1c_blast_int( PLAYER_WORK *w )
 	lw = PEF1C_BLAST_LW( w ) ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
+#ifndef CVS1
 	if( mw->pl_sp_kind != 2 || mw->routine_2 != PL_MV_SPECIAL ){
 		w->disp_flag = 0 ;
 		w->routine_0 = 3 ;
 		return ;
 	}
+#endif
 	lw->cel = &pef1c_blast_cel[w->id] ;
 	lw->tbl = &pef1c_blast_tbl[w->id] ;
 	lw->key = lw->tbl->key ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz = ew->xyz ;
-	lw->pos.x = w->xyz.x.w.h ;
-	lw->pos.y = w->xyz.y.w.h ;
+	XY_COPY( w->xyz, ew->xyz ) ;
+	lw->pos.x = PIX( w->xyz.x ) ;
+	lw->pos.y = PIX( w->xyz.y ) ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 9 : 11 ;
 	lw->scale.x = lw->key[w->routine_1].scale_x * pef1c_blast_rate[w->type0] ;
 	lw->scale.y = lw->key[w->routine_1].scale_y * pef1c_blast_rate[w->type0] ;
@@ -155,8 +157,8 @@ static void pef1c_blast_mov( PLAYER_WORK *w )
 		}
 	}
 	if( -- w->timer1 == 0 && lw->end == 0 ) pef1c_blast_put( ew, w->id, w->type0 ) ;
-	w->xyz.x.w.h = lw->pos.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	PIX( w->xyz.x ) = lw->pos.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	w->chr_dir = mw->chr_dir ;
 	old = &lw->key[w->routine_1 - 1] ;
 	now = &lw->key[w->routine_1] ;

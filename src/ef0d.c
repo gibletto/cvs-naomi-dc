@@ -82,7 +82,7 @@ static void ef0d_int( PLAYER_WORK *ew )
 	ew->code_ptr = w->code_ptr ;
 	ew->spr_no = w->spr_no ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	ew->tile.trnsl = 0.0f ;
 	ew->tile.listType = -1 ;
 	ew->scale.x = 1.0f ;
@@ -196,16 +196,21 @@ static void ef0d_pos( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w ;
 	EF0D_LOCAL *lw ;
-	Sint16 x, y ;
+	SDOT x, y ;
 
 	lw = EF0D_LW( ew ) ;
 	w = ew->master_add ;
 	lw->ang = ( lw->ang + lw->speed ) % 360 ;
 	x = nlSin( DEG_ANG( lw->ang ) ) * lw->dist ;
 	y = nlCos( DEG_ANG( lw->ang ) ) * lw->dist ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + x ;
+	ew->xyz.y = w->xyz.y + y ;
+#else
 	ew->xyz = w->xyz ;
-	ew->xyz.x.w.h += x ;
-	ew->xyz.y.w.h += y ;
+	PIX( ew->xyz.x ) += x ;
+	PIX( ew->xyz.y ) += y ;
+#endif
 	ew->code_ptr = w->code_ptr ;
 	ew->spr_no = w->spr_no ;
 	ew->chr_dir = w->chr_dir ;

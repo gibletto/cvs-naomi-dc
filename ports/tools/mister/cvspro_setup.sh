@@ -135,7 +135,7 @@ install() {
 		"$FAT/Scripts/cvspro_update.sh" 2> /dev/null
 	# a Pinedra from before release 20261122 has its core by its old name: the entries load that one until it is updated
 	if [ ! -f "$FAT/pinedra/config/Pinedra Collection.rbf" ] && [ -f "$FAT/pinedra/config/Pinedra Config.rbf" ]; then
-		for m in "$FAT/_Other/CVSPRO Arcade (Pinedra).mgl" "$FAT/_Other/CVSPRO Dreamcast (Pinedra).mgl"; do
+		for m in "$FAT/_Other/Capcom vs. SNK (Pinedra).mgl" "$GAME/shortcuts/"*" (Pinedra).mgl"; do	# ours only, by name
 			[ -f "$m" ] && sed -i 's|pinedra/config/Pinedra Collection<|pinedra/config/Pinedra Config<|' "$m"
 		done
 		say "The menu entries load Pinedra's core by its old name (Pinedra Config): after updating Pinedra, run this again."
@@ -155,13 +155,17 @@ install() {
 	sync
 
 	echo
-	say "Done: $version. In the menu: _Other, then \"CVSPRO Arcade (Pinedra)\" or \"CVSPRO Dreamcast (Pinedra)\"."
+	say "Done: $version. In the menu: _Other, then \"Capcom vs. SNK (Pinedra)\". It opens the version played last."
+	say "Change game, in the OSD (F12 or the OSD button), has the others whose data is here. For an entry of its own for a version, copy it from games/cvspro/shortcuts to _Other."
 	# where the game's launcher will find them: a USB drive or a network share, then the SD card
-	local m d found_rom="" found_disc=""
+	local m d found_rom="" found_disc="" found_cvs=""
 	for m in /media/usb0 /media/usb1 /media/usb2 /media/usb3 /media/usb4 /media/usb5 /media/network "$FAT/cifs" "$FAT"; do
 		d=$m/games/cvspro
 		if [ -z "$found_rom" ] && lists "$d/roms/cvs" '^(gdl-0004\.chd|snkgd_sl\.bin)$'; then
 			found_rom=$d/roms/cvs
+		fi
+		if [ -z "$found_cvs" ] && lists "$d/roms/cvs" '^(capsnk\.zip|capsnk\.bin)$'; then
+			found_cvs=$d/roms/cvs
 		fi
 		if [ -z "$found_disc" ] && lists "$d/disc" '^1ST_READ\.BIN$|\.(chd|gdi|cue|iso)$'; then
 			found_disc=$d/disc
@@ -176,6 +180,11 @@ install() {
 		say "Dreamcast: the disc is in $found_disc."
 	else
 		say "Dreamcast: put the Japanese disc (an image, or its files) in games/cvspro/disc, on the SD card, a USB drive or a network share."
+	fi
+	if [ -n "$found_cvs" ]; then
+		say "The original's arcade: its cartridge is in $found_cvs."
+	else
+		say "The original's arcade: put MAME's capsnk.zip beside the GD-ROM, in games/cvspro/roms/cvs. Its discs go in games/cvspro/disc."
 	fi
 }
 

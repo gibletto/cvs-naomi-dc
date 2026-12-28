@@ -118,7 +118,7 @@ extern void tk_progress_set( Uint8 *no ) ;
 extern Sint32 net_exit_save( void ) ;
 extern void net_mdm_open( void ) ;
 
-extern char net_login_id[29] ;
+extern char net_login_id[VER( 29, 28 )] ;
 extern char net_login_pass[PASS_LEN + 2] ;
 extern char net_login_pass2[PASS_LEN + 2] ;	/* the password typed the last time */
 extern Sint8 line_check_ok ;	/* the check has let the caller's number through */
@@ -260,7 +260,7 @@ static void dialing_10_00( void )
 	if( !( net_isp->flag & 1 ) ){
 		strcpy( ppp_tel_no, net_isp->set_0.tel[isp_tel_no] ) ;
 		strncpy( net_login_id, net_isp->set_0.id, 28 ) ;
-		net_login_id[28] = 0 ;
+		net_login_id[28] = CVS( net_login_id[29] = ) 0 ;
 		strncpy( net_login_pass, net_isp->set_0.pass, PASS_LEN ) ;
 		net_login_pass[PASS_LEN] = 0 ;
 		ppp_dns1 = net_isp->set_0.dns[0] ;
@@ -269,7 +269,7 @@ static void dialing_10_00( void )
 	else {
 		strcpy( ppp_tel_no, net_isp->set_1.tel[isp_tel_no] ) ;
 		strncpy( net_login_id, net_isp->set_1.id, 28 ) ;
-		net_login_id[28] = 0 ;
+		net_login_id[28] = CVS( net_login_id[29] = ) 0 ;
 		strncpy( net_login_pass, net_isp->set_1.pass, PASS_LEN ) ;
 		net_login_pass[PASS_LEN] = 0 ;
 		ppp_dns1 = net_isp->set_1.dns[0] ;
@@ -866,7 +866,7 @@ void internet_to_modem( void )
 		}
 		break ;
 	case 4 :
-		net_exit_flag = 0 ;
+		PRO( net_exit_flag = 0 ; )
 		ret = net_exit_save() ;
 		if( ret ){
 			if( ret == 1 ){
@@ -874,11 +874,14 @@ void internet_to_modem( void )
 				tk_disp_dialog( 16 ) ;
 				dcon_tk_w.timer[0] = 32 ;
 			}
-			else dcon_exit() ;
+			else {
+				dcon_exit() ;
+				CVS( break ; )
+			}
 		}
-		return ;
+		VER( return, break ) ;
 	case 5 :
-		net_exit_flag = 0 ;
+		PRO( net_exit_flag = 0 ; )
 		if( -- dcon_tk_w.timer[0] > 0 ) break ;
 		COM_R_No_1 ++ ;
 		CS_Music_Pause( 1 ) ;

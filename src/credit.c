@@ -74,7 +74,11 @@ static Sint16 name_007[] = { T( 40, 34 ), SP, SP, SP, SP, SP, L( 'T' ), L( 'A' )
 static Sint16 name_008[] = { T( 40, 34 ), SP, SP, SP, SP, R( 'P' ), R( 'R' ), R( 'O' ), R( 'G' ), R( 'R' ), R( 'A' ), R( 'M' ), R( 'E' ), R( 'R' ), LF, END } ;	/* PROGRAMER */
 static Sint16 name_009[] = { T( 49, 39 ), SP, L( 'A' ), L( 'K' ), L( 'I' ), L( 'H' ), L( 'I' ), L( 'R' ), L( 'O' ), SP, L( 'Y' ), L( 'O' ), L( 'K' ), L( 'O' ), L( 'Y' ), L( 'A' ), L( 'M' ), L( 'A' ), LF, END } ;	/* AKIHIRO YOKOYAMA */
 static Sint16 name_010[] = { T( 40, 34 ), SP, SP, SP, SP, L( 'B' ), L( 'A' ), L( 'T' ), L( 'A' ), L( 'Y' ), L( 'O' ), L( 'N' ), LF, END } ;	/* BATAYON, on the Dreamcast only */
+#ifdef CVS1
+static Sint16 name_011[] = { T( 49, 39 ), L( 'H' ), L( 'A' ), L( 'R' ), L( 'D' ), DOT, L( 'Y' ), L( 'A' ), L( 'S' ), HYPHEN, L( 'D' ), L( 'A' ), L( 'R' ), L( 'K' ), L( 'S' ), L( 'I' ), L( 'D' ), L( 'E' ), HYPHEN, LF, END } ;	/* HARD.YAS-DARKSIDE- */
+#else
 static Sint16 name_011[] = { T( 49, 39 ), L( 'H' ), L( 'A' ), L( 'R' ), L( 'D' ), DOT, L( 'Y' ), L( 'A' ), L( 'S' ), HYPHEN, L( 'L' ), L( 'I' ), L( 'G' ), L( 'H' ), L( 'T' ), L( 'S' ), L( 'I' ), L( 'D' ), L( 'E' ), HYPHEN, LF, END } ;	/* HARD.YAS-LIGHTSIDE- */
+#endif
 static Sint16 name_012[] = { T( 49, 39 ), SP, SP, L( 'H' ), L( 'Y' ), L( 'P' ), L( 'E' ), L( 'R' ), SP, L( 'S' ), L( 'H' ), L( 'I' ), L( 'N' ), L( 'C' ), L( 'H' ), L( 'A' ), L( 'N' ), LF, END } ;	/* HYPER SHINCHAN */
 static Sint16 name_013[] = { T( 49, 39 ), SP, SP, SP, SP, SP, L( 'K' ), L( 'A' ), L( 'W' ), DOT, L( 'T' ), L( 'L' ), L( 'D' ), LF, END } ;	/* KAW.TLD */
 static Sint16 name_014[] = { T( 49, 39 ), SP, L( 'K' ), L( 'N' ), L( 'I' ), L( 'G' ), L( 'H' ), L( 'T' ), SP, L( 'R' ), L( 'I' ), L( 'D' ), L( 'E' ), L( 'R' ), SP, L( 'G' ), L( 'I' ), L( 'U' ), LF, END } ;	/* KNIGHT RIDER GIU */
@@ -169,7 +173,11 @@ static Sint16 name_102[] = { T( 40, 34 ), SP, L( 'M' ), L( 'A' ), L( 'S' ), L( '
 static Sint16 name_103[] = { T( 40, 34 ), SP, SP, SP, L( 'E' ), L( 'I' ), L( 'J' ), L( 'I' ), SP, L( 'S' ), L( 'H' ), L( 'I' ), L( 'R' ), L( 'O' ), L( 'I' ), LF, END } ;	/* EIJI SHIROI */
 static Sint16 name_104[] = { T( 40, 34 ), SP, SP, SP, SP, SP, SP, L( 'T' ), L( 'O' ), L( 'N' ), L( 'K' ), L( 'O' ), LF, END } ;	/* TONKO */
 static Sint16 name_105[] = { T( 40, 34 ), SP, SP, SP, SP, L( 'S' ), L( 'E' ), L( 'N' ), L( 'R' ), L( 'I' ), SP, L( 'K' ), L( 'I' ), L( 'T' ), L( 'A' ), LF, END } ;	/* SENRI KITA */
+#ifdef CVS1_JP
+static Sint16 name_106[] = { T( 40, 34 ), SP, SP, SP, SP, SP, SP, L( 'H' ), L( 'I' ), L( 'R' ), L( 'O' ), LF, END } ;	/* HIRO */
+#else
 static Sint16 name_106[] = { T( 40, 34 ), SP, SP, SP, SP, L( 'H' ), L( 'I' ), L( 'R' ), L( 'O' ), L( 'A' ), L( 'K' ), L( 'I' ), LF, END } ;	/* HIROAKI */
+#endif
 static Sint16 name_107[] = { T( 40, 34 ), SP, SP, SP, SP, L( 'T' ), L( 'O' ), L( 'Y' ), L( 'O' ), L( 'C' ), L( 'H' ), L( 'A' ), L( 'N' ), LF, END } ;	/* TOYOCHAN */
 static Sint16 name_108[] = { T( 40, 34 ), L( 'A' ), L( 'N' ), L( 'D' ), SP, L( 'S' ), L( 'N' ), L( 'K' ), SP, L( 'A' ), L( 'L' ), L( 'L' ), SP, L( 'S' ), L( 'T' ), L( 'A' ), L( 'F' ), L( 'F' ), LF, END } ;	/* AND SNK ALL STAFF */
 static Sint16 name_109[] = { T( 40, 34 ), SP, SP, SP, SP, SP, R( 'P' ), R( 'R' ), R( 'O' ), R( 'D' ), R( 'U' ), R( 'C' ), R( 'E' ), R( 'R' ), LF, END } ;	/* PRODUCER */

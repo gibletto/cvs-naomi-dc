@@ -115,8 +115,8 @@ static void move_free( PLAYER_WORK *ew )
 {
 	if( ew->master_add->routine_2 != PL_MV_SUPER ) ew->routine_0 ++ ;
 	else {
-		ew->xyz.x.w.h = ew->master_add->xyz.x.w.h ;
-		ew->xyz.y.w.h = ew->master_add->xyz.y.w.h ;
+		PIX( ew->xyz.x ) = PIX( ew->master_add->xyz.x ) ;
+		PIX( ew->xyz.y ) = PIX( ew->master_add->xyz.y ) ;
 		if( !ew->master_add->code_ptr->free_no ) ew->be_flag = 2 ;
 		else ew->be_flag = 1 ;
 		shell_char_set( ew, PSHL20_LW( ew )->char_tbl, 0 ) ;
@@ -130,7 +130,7 @@ static void move_damg( PLAYER_WORK *ew )
 {
 	ew->be_flag = 1 ;
 	ew->damage_new = 0xff ;
-	ew->routine_1 = 0 ;
+	VER( ew->routine_1 = 0, ew->routine_0 ++ ) ;
 }
 
 /*--------------------------------------------------------------*/

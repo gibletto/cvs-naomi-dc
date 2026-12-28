@@ -7,6 +7,9 @@
 #include "scr.h"
 #include "key.h"
 
+/* the frames the camera takes to reach its goal */
+#define SCR_CHASE	VER( 1, 25 )
+
 static void scr_normal_init( void ) ;
 static void scr_normal_move( void ) ;
 static void scr_follow_init( void ) ;
@@ -712,7 +715,7 @@ static void scr_demo_run( void )
 /*==============================================================*/
 static void scr_demo_wait( void )
 {
-	if( scr_demo_wait_cnt ++ >= 1 ){
+	if( scr_demo_wait_cnt ++ >= VER( 1, 25 ) ){
 		scr_work.scr_routine[0] ++ ;
 		scr_demo_wait_cnt = 0 ;
 	}
@@ -774,10 +777,12 @@ void scr_move( void )
 /****************************************************************/
 void scr_debug_print( void )
 {
-	GTrPrint( 3, 12, 0, "pos = %f %f %f\n", scr_work.eye[0].x, scr_work.eye[0].y, scr_work.eye[0].z ) ;
-	GTrPrint( 3, 13, 0, "tar = %f %f %f\n", scr_work.target[0].x, scr_work.target[0].y, scr_work.target[0].z ) ;
-	GTrPrint( 3, 14, 0, "ang = %f", scr_work.fov[0] ) ;
-	GTrPrint( 3, 15, 0, "pl1 = %d\n", player_work[0].kabe_flag ) ;
+	GTrPrint( 3, 12, VER( 0, 7 ), "pos = %f %f %f\n", scr_work.eye[0].x, scr_work.eye[0].y, scr_work.eye[0].z ) ;
+	GTrPrint( 3, 13, VER( 0, 7 ), "tar = %f %f %f\n", scr_work.target[0].x, scr_work.target[0].y, scr_work.target[0].z ) ;
+	GTrPrint( 3, 14, VER( 0, 7 ), "ang = %f", scr_work.fov[0] ) ;
+#ifndef CVS1
+	GTrPrint( 3, 15, VER( 0, 7 ), "pl1 = %d\n", player_work[0].kabe_flag ) ;
+#endif
 }
 
 /****************************************************************/
@@ -955,8 +960,8 @@ void scr_mode_move( void )
 		eye->y = scr_work.eye[0].y ;
 		obj->x = eye->x ;
 		obj->y = eye->y ;
-		scr_eye_move( 0, 1 ) ;
-		scr_target_move( 0, 1 ) ;
+		scr_eye_move( 0, SCR_CHASE ) ;
+		scr_target_move( 0, SCR_CHASE ) ;
 		return ;
 	}
 	if( scr_pl1w->scr_stop_req != 0 || scr_pl2w->scr_stop_req != 0 ){
@@ -1007,8 +1012,8 @@ void scr_mode_move( void )
 	scr_x_limit( &goal, obj ) ;
 	obj->x = eye->x ;
 	obj->y = eye->y ;
-	scr_eye_move( 0, 1 ) ;
-	scr_target_move( 0, 1 ) ;
+	scr_eye_move( 0, SCR_CHASE ) ;
+	scr_target_move( 0, SCR_CHASE ) ;
 	scr_shake_move() ;
 }
 
@@ -1074,8 +1079,8 @@ void scr_x_move( void )
 	scr_x_limit( eye, obj ) ;
 	obj->x = eye->x ;
 	obj->y = eye->y ;
-	scr_eye_move( 1, 1 ) ;
-	scr_target_move( 1, 1 ) ;
+	scr_eye_move( 1, SCR_CHASE ) ;
+	scr_target_move( 1, SCR_CHASE ) ;
 }
 
 void scr_x_move2( void )
@@ -1089,8 +1094,8 @@ void scr_x_move2( void )
 	scr_x_limit( eye, obj ) ;
 	obj->x = eye->x ;
 	obj->y = eye->y ;
-	scr_eye_move( 2, 1 ) ;
-	scr_target_move( 2, 1 ) ;
+	scr_eye_move( 2, SCR_CHASE ) ;
+	scr_target_move( 2, SCR_CHASE ) ;
 }
 
 /****************************************************************/

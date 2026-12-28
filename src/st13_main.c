@@ -14,7 +14,7 @@ void st13_main( void )
 {
 	int i ;
 
-	if( Sys->wait_appear_flag ) return ;
+	PRO( if( Sys->wait_appear_flag ) return ; )
 	for( i = 0 ; i < 2 ; i ++ ) st13_spark_check( &player_work[i] ) ;
 }
 

@@ -11,4 +11,7 @@ net_sub	*	Sint32 tk_lever_ck_tou( Uint8 *x, Uint8 *y, Uint8 cols, Uint8 rows, Si
 st10_demo	*	const NLVERTEX00 st10_fade_vtx[4]	NLVERTEX00 st10_fade_vtx[4]	1
 s_play	*	unk_00 : 28;	unk_00 : 3;	1
 s_play	*	unk_00_0 : 3;	unk_00_0 : 28;	1
-st04_07	*	const ST04_07_CHR st04_07_chr0[35] = {	ST04_07_CHR st04_07_chr0[35] = {	1
+st04_07	*	const ST04_07_CHR st04_07_chr0[PL_MAX] = {	ST04_07_CHR st04_07_chr0[PL_MAX] = {	1
+sound	*	void CpSnd_pl_vo_Req( PLAYER_WORK *w, Uint8 no )	void CpSnd_pl_vo_Req( w, no ) PLAYER_WORK *w ; Uint8 no ;	-,cvs1*=1
+pls17	*	void pls17_set( PLAYER_WORK *w, Uint8 no )	void pls17_set( w, no ) PLAYER_WORK *w ; Uint8 no ;	-,cvs1*=1
+pshl19	*	PLAYER_WORK *pshl19_set( PLAYER_WORK *w, Uint8 type )	PLAYER_WORK *pshl19_set( w, type ) PLAYER_WORK *w ; Uint8 type ;	-,cvs1*=1

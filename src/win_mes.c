@@ -47,9 +47,9 @@ typedef struct WIN_OBJ {
 #define WIN_LINES_TBL	( *( Sint8 *** )( WIN_MES_ADRS + 4 ) )
 #define WIN_NO_TBL		( *( Sint8 ** )( WIN_MES_ADRS + 8 ) )
 #else
-#define WIN_MES_TBL		( *( char ***** )0x0dd40000 )
-#define WIN_LINES_TBL	( *( Sint8 *** )0x0dd40004 )
-#define WIN_NO_TBL		( *( Sint8 ** )0x0dd40008 )
+#define WIN_MES_TBL		( *( char ***** )VER( 0x0dd40000, 0x0dd10000 ) )
+#define WIN_LINES_TBL	( *( Sint8 *** )VER( 0x0dd40004, 0x0dd10004 ) )
+#define WIN_NO_TBL		( *( Sint8 ** )VER( 0x0dd40008, 0x0dd10008 ) )
 #endif
 
 extern void scene_cam_here_init( void ) ;
@@ -75,7 +75,7 @@ static void win_score_move( void ) ;
 static void win_mes_set( void ) ;
 static void win_message( void ) ;
 #ifndef TARGET_DC
-static void win_card_move( void ) ;
+PRO( static ) void win_card_move( void ) ;
 #endif
 
 /* the scene's models */
@@ -270,7 +270,7 @@ static void win_demo01( void )
 	scene_cam_here_move() ;
 	Work_move( 4 ) ;
 	SysTransSet( scene_disp ) ;
-	if( Sys->cnt_3 <= 121 ) return ;
+	if( Sys->cnt_3 VER_JPDC( <= 121, < 120 ) ) return ;
 	Sys->r_no_4 ++ ;
 	if( Sys->cpu_here_flag ){
 		Sys->r_no_4 = 5 ;
@@ -680,7 +680,7 @@ static void win_obj_move( PLAYER_WORK *w )
 			case 62 :
 				if( pl->win_cnt < 2 ){
 					Push_work( w ) ;
-					return ;
+					NOT_CVS_JPDC( return ; )
 				}
 				break ;
 			}
@@ -763,7 +763,7 @@ static void win_obj_move( PLAYER_WORK *w )
 			break ;
 		case 2 :
 			Push_work( w ) ;
-			return ;
+			NOT_CVS_JPDC( return ; )
 		}
 		break ;
 	case 11 :
@@ -1020,8 +1020,8 @@ mes_pair :
 	i = ( w->team_no + 1 ) % w->team_cnt ;
 	n = w->team_pl_type[w->team_order[i]] ;
 	if( n == 15 || n == 31 ) goto mes_win ;
-	win_mes_tbl = WIN_MES_TBL[chr][no_tbl[n + 8 + 35]] ;
-	win_mes_lines = WIN_LINES_TBL[chr][no_tbl[n + 8 + 35]] ;
+	win_mes_tbl = WIN_MES_TBL[chr][no_tbl[n + 8 + PL_MAX]] ;
+	win_mes_lines = WIN_LINES_TBL[chr][no_tbl[n + 8 + PL_MAX]] ;
 	win_mes_no = n ;
 	return ;
 mes_win :
@@ -1147,7 +1147,7 @@ set :
 	Sys->win_rate = rate ;
 	Sys->win_level = level ;
 	w->score = w->win_score + w->gp_point / 1000 * rate * 100 ;
-	if( w->score > 9999999 ) w->score = 9999999 ;
+	NOT_CVS_JPDC( if( w->score > 9999999 ) w->score = 9999999 ; )
 	bonus = 0 ;
 	if( !w->team_no ){
 		bonus = 1 ;
@@ -1155,7 +1155,7 @@ set :
 	}
 	Sys->win_bonus = bonus ;
 	w->score += win_bonus_tbl[bonus] ;
-	if( w->score > 9999999 ) w->score = 9999999 ;
+	NOT_CVS_JPDC( if( w->score > 9999999 ) w->score = 9999999 ; )
 }
 
 /*==============================================================*/
@@ -1199,11 +1199,15 @@ void CpuHereCheck( void )
 	em->team_cnt = 1 ;
 	em->team_order[0] = 0 ;
 	em->team_pl_type[0] = !w->groove ? 14 : 30 ;
+#ifdef CVS1
+	em->team_ratio[0] = sel_ratio_get( em->team_pl_type[0] ) ;
+#else
 	if( !( Rnd() & 3 ) ){
 		em->team_pl_type[0] = Sys->cpu_here_flag == 1 ? 15 : 31 ;
 		stage_type = Sys->cpu_here_flag == 1 ? 0 : 8 ;
 	}
 	em->team_ratio[0] = 3 ;
+#endif
 	em->team_color[0] = sel_color_set( side, 0 ) ;
 	Sys->sel_pl_type[side][0] = em->team_pl_type[0] ;
 	Sys->sel_ratio[side][0] = em->team_ratio[0] ;
@@ -1287,7 +1291,7 @@ static int win_card_side( int side )
 	return 1 ;
 }
 
-static void win_card_move( void )
+PRO( static ) void win_card_move( void )
 {
 	Sys->vm_busy = 0 ;
 	if( !Sys->vms_mode ) return ;

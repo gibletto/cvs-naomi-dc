@@ -50,7 +50,7 @@ extern void sel_panel_set( Uint8 side ) ;
 
 extern const Sint8 vs_stage_tbl[9] ;	/* the stages of a match between the two sides */
 
-Uint8 sel_use_tbl[2][35] ;	/* the characters each side has taken */
+Uint8 sel_use_tbl[2][PL_MAX] ;	/* the characters each side has taken */
 Sint8 rt_cur_tbl[2] ;	/* each side's ratio left, of 4 */
 Sint32 sel_timer ;	/* the select's time left, in frames */
 Sint32 sel_unused ;	/* cleared, and never read */
@@ -67,6 +67,8 @@ Sint8 sel_cur_chr ;	/* the character under the cursor, -1 none */
 
 /* the colour of the member a side is choosing */
 #define SEL_COLOR( side )	Sys->sel_color[side][Sys->sel_member[side]]
+/* a colour of two buttons, the heavier pressed first: the original's Japanese disc doesn't ask whether it is open */
+#define AND_COL_OPEN( id )	NOT_CVS_JPDC( && sel_col_open_ck( sel_cur_chr, id ) )
 
 /* the digits' models: the vertices that move, */
 const Sint32 sel_num_vtx[84] = {
@@ -383,11 +385,23 @@ const VEC3 sel_num_pos[10][84] = {
 
 /* the characters left on each side's lists, by ratio */
 Sint16 sel_list_cnt[2][4] = {
-	{ 18, 8, 6, 3 },
-	{ 18, 8, 6, 3 }
+	{ VER( 18, 16 ), 8, 6, 3 },
+	{ VER( 18, 16 ), 8, 6, 3 }
 } ;
 /* each groove's model of each character */
-Uint8 rt_face_tbl[2][35] = {
+Uint8 rt_face_tbl[2][PL_MAX] = {
+#ifdef CVS1
+	{
+		18, 19, 20, 21, 3, 4, 2, 5, 7, 27, 26, 8,
+		9, 30, 31, 33, 25, 24, 22, 17, 23, 13, 29, 15,
+		16, 28, 10, 12, 11, 14, 32, 34, 6
+	},
+	{
+		51, 52, 53, 54, 36, 37, 35, 38, 40, 60, 59, 41,
+		42, 63, 64, 66, 58, 57, 55, 50, 56, 46, 62, 48,
+		49, 61, 43, 45, 44, 47, 65, 67, 39
+	}
+#else
 	{
 		18, 19, 20, 21, 3, 4, 2, 5, 7, 27, 26, 8,
 		9, 30, 31, 33, 25, 24, 22, 17, 23, 13, 29, 15,
@@ -398,9 +412,22 @@ Uint8 rt_face_tbl[2][35] = {
 		42, 63, 64, 66, 58, 57, 55, 50, 56, 46, 62, 48,
 		49, 61, 43, 45, 44, 47, 65, 67, 39, 149, 151
 	}
+#endif
 } ;
 /* each character's place on each groove's list */
-Uint8 sel_chr_no_tbl[2][35] = {
+Uint8 sel_chr_no_tbl[2][PL_MAX] = {
+#ifdef CVS1
+	{
+		8, 9, 10, 11, 13, 1, 12, 3, 26, 25, 24, 0,
+		2, 31, 15, 30, 23, 22, 20, 19, 21, 18, 29, 27,
+		17, 28, 4, 6, 7, 5, 16, 32, 14
+	},
+	{
+		23, 22, 21, 20, 18, 6, 19, 4, 27, 28, 29, 7,
+		5, 31, 16, 32, 8, 9, 11, 12, 10, 13, 24, VER_JPDC( 26, 25 ),	/* the Japanese disc gives two the same place */
+		14, 25, 3, 1, 0, 2, 15, 30, 17
+	}
+#else
 	{
 		10, 11, 12, 13, 15, 2, 14, 4, 28, 27, 26, 1,
 		3, 33, 17, 32, 25, 24, 22, 21, 23, 20, 31, 29,
@@ -411,21 +438,38 @@ Uint8 sel_chr_no_tbl[2][35] = {
 		6, 33, 18, 34, 10, 11, 13, 14, 12, 15, 26, 28,
 		16, 27, 4, 2, 1, 3, 17, 32, 19, 9, 0
 	}
+#endif
 } ;
 /* the grooves' lists: the character and its bit */
-static Uint8 sel_list_cap[35][2] = {
+static Uint8 sel_list_cap[PL_MAX][2] = {
+#ifdef CVS1
+	{ 11, 0 }, { 5, 0 }, { 12, 40 }, { 7, 36 }, { 26, 8 }, { 29, 36 }, { 27, 36 }, { 28, 0 },
+	{ 0, 49 }, { 1, 25 }, { 2, 9 }, { 3, 25 }, { 6, 1 }, { 4, 17 }, { 32, 5 }, { 14, 1 },
+	{ 30, 1 }, { 24, 17 }, { 21, 5 }, { 19, 5 }, { 18, 29 }, { 20, 9 }, { 17, 17 }, { 16, 57 },
+	{ 10, 14 }, { 9, 14 }, { 8, 6 }, { 23, 2 }, { 25, 14 }, { 22, 14 }, { 15, 3 }, { 13, 3 },
+	{ 31, 3 },
+#else
 	{ 33, 0 }, { 11, 0 }, { 5, 0 }, { 12, 40 }, { 7, 36 }, { 26, 8 }, { 29, 36 }, { 27, 36 },
 	{ 28, 0 }, { 34, 0 }, { 0, 49 }, { 1, 25 }, { 2, 9 }, { 3, 25 }, { 6, 1 }, { 4, 17 },
 	{ 32, 5 }, { 14, 1 }, { 30, 1 }, { 24, 17 }, { 21, 5 }, { 19, 5 }, { 18, 29 }, { 20, 9 },
 	{ 17, 17 }, { 16, 57 }, { 10, 14 }, { 9, 14 }, { 8, 6 }, { 23, 2 }, { 25, 14 }, { 22, 14 },
-	{ 15, 3 }, { 13, 3 }, { 31, 3 }
+	{ 15, 3 }, { 13, 3 }, { 31, 3 },
+#endif
 } ;
-static Uint8 sel_list_snk[35][2] = {
+static Uint8 sel_list_snk[PL_MAX][2] = {
+#ifdef CVS1
+	{ 28, 0 }, { 27, 36 }, { 29, 36 }, { 26, 8 }, { 7, 36 }, { 12, 40 }, { 5, 0 }, { 11, 0 },
+	{ 16, 57 }, { 17, 17 }, { 20, 9 }, { 18, 29 }, { 19, 5 }, { 21, 5 }, { 24, 17 }, { 30, 1 },
+	{ 14, 1 }, { 32, 5 }, { 4, 17 }, { 6, 1 }, { 3, 25 }, { 2, 9 }, { 1, 25 }, { 0, 49 },
+	{ 22, 14 }, { 25, 14 }, { 23, 2 }, { 8, 6 }, { 9, 14 }, { 10, 14 }, { 31, 3 }, { 13, 3 },
+	{ 15, 3 },
+#else
 	{ 34, 0 }, { 28, 0 }, { 27, 36 }, { 29, 36 }, { 26, 8 }, { 7, 36 }, { 12, 40 }, { 5, 0 },
 	{ 11, 0 }, { 33, 0 }, { 16, 57 }, { 17, 17 }, { 20, 9 }, { 18, 29 }, { 19, 5 }, { 21, 5 },
 	{ 24, 17 }, { 30, 1 }, { 14, 1 }, { 32, 5 }, { 4, 17 }, { 6, 1 }, { 3, 25 }, { 2, 9 },
 	{ 1, 25 }, { 0, 49 }, { 22, 14 }, { 25, 14 }, { 23, 2 }, { 8, 6 }, { 9, 14 }, { 10, 14 },
-	{ 31, 3 }, { 13, 3 }, { 15, 3 }
+	{ 31, 3 }, { 13, 3 }, { 15, 3 },
+#endif
 } ;
 Uint8 *sel_list_tbl[2] = { sel_list_cap[0], sel_list_snk[0] } ;
 /* the ratio cursor's place across, by the cursor and its row's turn */
@@ -451,10 +495,13 @@ Float rt_face_y_tbl[4][4] = {
 } ;
 
 /* each character's ratio, less one */
-static const Sint8 sel_ratio_tbl[35] = {
+static const Sint8 sel_ratio_tbl[PL_MAX] = {
 	1, 1, 1, 1, 1, 0, 1, 0, 2, 2, 2, 0, 0, 3, 1, 3,
 	1, 1, 1, 1, 1, 1, 2, 2, 1, 2, 0, 0, 0, 0, 1, 3,
-	1, 0, 0,
+	1,
+#ifndef CVS1
+	0, 0,
+#endif
 } ;
 
 static void grv_sel_init( void ) ;
@@ -1254,12 +1301,12 @@ static void pl_sel_sub_pl( PLAYER_WORK *w )
 	if( sel_wait[w->pl_id] ){
 		sel_wait[w->pl_id] -- ;
 	}
-	else if( ( Psw[w->pl_id].on & KEY_ATCK || sel_timer == 0 ) && sel_use_tbl[w->pl_id][sel_cur_chr] == 0 ){
+	else if( ( Psw[w->pl_id].on & KEY_ATCK || sel_timer == 0 ) && !sel_use_tbl[w->pl_id][sel_cur_chr] ){
 		sel_wait[w->pl_id] = 2 ;
 		CpSnd_cm_sd_Req( w->pl_id + SYS_SE_SEL_DECIDE, w->pl_id ? 15 : 0 ) ;
-		chr = sel_cur_chr ;
-		if( sel_cur_chr == PL_DAN || sel_cur_chr == PL_JOE ) chr += 2 ;	/* 34 is the announcer's */
-		CpSnd_sl_vo_Req( chr, w->pl_id ? 15 : 0, w->pl_id ) ;
+		PRO( chr = sel_cur_chr ; )
+		PRO( if( sel_cur_chr == PL_DAN || sel_cur_chr == PL_JOE ) chr += 2 ; )	/* 34 is the announcer's */
+		CpSnd_sl_vo_Req( VER( chr, sel_cur_chr ), w->pl_id ? 15 : 0, w->pl_id ) ;
 		Sys->sel_pl_type[w->pl_id][Sys->sel_member[w->pl_id]] = sel_cur_chr ;
 		Sys->sel_ratio[w->pl_id][Sys->sel_member[w->pl_id]] = Sys->sel_cur[w->pl_id] ;
 		scene_file_req( w->pl_id * 4 + Sys->sel_member[w->pl_id] + SCENE_FACE ) ;
@@ -1274,20 +1321,20 @@ static void pl_sel_sub_pl( PLAYER_WORK *w )
 			else SEL_COLOR( w->pl_id ) = 0 ;
 		}
 		else if( Psw[w->pl_id].on & KEY_HP ){
-			if( Psw[w->pl_id].new & KEY_LP && sel_col_open_ck( sel_cur_chr, w->pl_id ) ) SEL_COLOR( w->pl_id ) = 4 ;
+			if( Psw[w->pl_id].new & KEY_LP AND_COL_OPEN( w->pl_id ) ) SEL_COLOR( w->pl_id ) = 4 ;
 			else if( Psw[w->pl_id].new & KEY_HK && sel_col_open_ck( sel_cur_chr, w->pl_id ) ) SEL_COLOR( w->pl_id ) = 7 ;
 			else if( Psw[w->pl_id].new & KEY_LK && vms_char_open_ck( sel_cur_chr, w->pl_id, 1 ) ) SEL_COLOR( w->pl_id ) = 9 ;
 			else SEL_COLOR( w->pl_id ) = 1 ;
 		}
 		else if( Psw[w->pl_id].on & KEY_LK ){
-			if( Psw[w->pl_id].new & KEY_LP && sel_col_open_ck( sel_cur_chr, w->pl_id ) ) SEL_COLOR( w->pl_id ) = 6 ;
+			if( Psw[w->pl_id].new & KEY_LP AND_COL_OPEN( w->pl_id ) ) SEL_COLOR( w->pl_id ) = 6 ;
 			else if( Psw[w->pl_id].new & KEY_HK && sel_col_open_ck( sel_cur_chr, w->pl_id ) ) SEL_COLOR( w->pl_id ) = 5 ;
 			else if( Psw[w->pl_id].new & KEY_HP && vms_char_open_ck( sel_cur_chr, w->pl_id, 1 ) ) SEL_COLOR( w->pl_id ) = 9 ;
 			else SEL_COLOR( w->pl_id ) = 2 ;
 		}
 		else if( Psw[w->pl_id].on & KEY_HK ){
-			if( Psw[w->pl_id].new & KEY_LK && sel_col_open_ck( sel_cur_chr, w->pl_id ) ) SEL_COLOR( w->pl_id ) = 5 ;
-			else if( Psw[w->pl_id].new & KEY_HP && sel_col_open_ck( sel_cur_chr, w->pl_id ) ) SEL_COLOR( w->pl_id ) = 7 ;
+			if( Psw[w->pl_id].new & KEY_LK AND_COL_OPEN( w->pl_id ) ) SEL_COLOR( w->pl_id ) = 5 ;
+			else if( Psw[w->pl_id].new & KEY_HP AND_COL_OPEN( w->pl_id ) ) SEL_COLOR( w->pl_id ) = 7 ;
 			else if( Psw[w->pl_id].new & KEY_LP && vms_char_open_ck( sel_cur_chr, w->pl_id, 0 ) ) SEL_COLOR( w->pl_id ) = 8 ;
 			else SEL_COLOR( w->pl_id ) = 3 ;
 		}
@@ -1507,7 +1554,7 @@ static void sel_side_init( int side )
 Sint8 sel_ratio_get( Sint8 chr )
 {
 	if( chr == -1 ) return 0 ;
-	if( chr > 34 ) return 0 ;
+	if( chr > PL_MAX - 1 ) return 0 ;
 	if( Sys->pair_mode == 0 ) return sel_ratio_tbl[chr] ;
 	return 1 ;
 }
@@ -1562,19 +1609,19 @@ Sint8 sel_color_set( int side, int no )
 /*--------------------------------------------------------------*/
 static void sel_open_set( void )
 {
-	vms_side[0].open_player[0] = Sys->use_player[0] ;
-	vms_side[0].open_player[1] = Sys->use_player[1] ;
-	vms_side[0].open_player[2] = Sys->ex_player[0] ;
-	vms_side[0].open_player[3] = Sys->ex_player[1] ;
-	vms_side[0].open_player[4] = Sys->col_player[0] ;
-	vms_side[0].open_player[5] = Sys->col_player[1] ;
+	vms_side[0].use_player[0] = Sys->use_player[0] ;
+	vms_side[0].use_player[1] = Sys->use_player[1] ;
+	vms_side[0].ex_player[0] = Sys->ex_player[0] ;
+	vms_side[0].ex_player[1] = Sys->ex_player[1] ;
+	vms_side[0].col_player[0] = Sys->col_player[0] ;
+	vms_side[0].col_player[1] = Sys->col_player[1] ;
 	vms_side[0].pair_mode = Sys->pair_mode ;
-	vms_side[1].open_player[0] = Sys->use_player[0] ;
-	vms_side[1].open_player[1] = Sys->use_player[1] ;
-	vms_side[1].open_player[2] = Sys->ex_player[0] ;
-	vms_side[1].open_player[3] = Sys->ex_player[1] ;
-	vms_side[1].open_player[4] = Sys->col_player[0] ;
-	vms_side[1].open_player[5] = Sys->col_player[1] ;
+	vms_side[1].use_player[0] = Sys->use_player[0] ;
+	vms_side[1].use_player[1] = Sys->use_player[1] ;
+	vms_side[1].ex_player[0] = Sys->ex_player[0] ;
+	vms_side[1].ex_player[1] = Sys->ex_player[1] ;
+	vms_side[1].col_player[0] = Sys->col_player[0] ;
+	vms_side[1].col_player[1] = Sys->col_player[1] ;
 	vms_side[1].pair_mode = Sys->pair_mode ;
 }
 

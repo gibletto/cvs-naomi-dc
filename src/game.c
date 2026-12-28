@@ -4,6 +4,7 @@
 #include "libc.h"
 #include "system.h"
 #include "work.h"
+#include "disc_check.h"
 #include "fade.h"
 #include "vms.h"
 #include "cpu_level.h"
@@ -79,6 +80,7 @@ static void game_root_init( void )
 
 	if( screen_fade_ck() ) return ;
 	sound_unlock() ;
+	DISC_CHECK ;
 #ifdef TARGET_DC
 	net_exit_flag = 0 ;
 	net_exit_step = 0 ;
@@ -98,16 +100,19 @@ static void game_root_init( void )
 	Sys->pit_y = 0x72 ;
 #ifdef TARGET_DC
 	if( CS_Option_Work.cable == 1 ) Sys->pit_y = 0x70 ;
+#ifndef CVS1
 	Sys->renda_level = conf_difficulty ;
 	Sys->time_speed = 1 ;
 	Sys->damage_level = conf_damage_level ;
 	Sys->speed_fix = conf_speed_fix ;
 	Sys->turbo_level = conf_turbo_level ;
+#endif
 	op = &CS_Option_Work ;
 	Sys->gauge_recover = op->gauge_recover ;
 	Sys->run_ok = op->run_dash_ok[0] ;
 	Sys->dash_ok = op->run_dash_ok[1] ;
 	Sys->bgm_type = op->bgm_type ;
+	CVS_DC( if( 0 ) i = 0 ; )	/* makes no code: it turns the way the next field is reached */
 #else
 	Sys->gauge_recover = 0 ;
 	Sys->run_ok = 0 ;
@@ -136,12 +141,12 @@ static void game_root_init( void )
 	Sys->member_ratio = 0 ;
 #ifdef TARGET_DC
 	Sys->round_mode = 0 ;
-	Sys->use_player[0] = Sys->open_player[0] | vms_work.side0.open_player[0] ;
-	Sys->use_player[1] = Sys->open_player[1] | vms_work.side0.open_player[1] ;
-	Sys->ex_player[0] = Sys->open_player[2] | vms_work.side0.open_player[2] ;
-	Sys->ex_player[1] = Sys->open_player[3] | vms_work.side0.open_player[3] ;
-	Sys->col_player[0] = Sys->open_player[4] | vms_work.side0.open_player[4] ;
-	Sys->col_player[1] = Sys->open_player[5] | vms_work.side0.open_player[5] ;
+	Sys->use_player[0] = Sys->open_player[0] | vms_work.side0.use_player[0] ;
+	Sys->use_player[1] = Sys->open_player[1] | vms_work.side0.use_player[1] ;
+	Sys->ex_player[0] = Sys->open_player[2] | vms_work.side0.ex_player[0] ;
+	Sys->ex_player[1] = Sys->open_player[3] | vms_work.side0.ex_player[1] ;
+	Sys->col_player[0] = Sys->open_player[4] | vms_work.side0.col_player[0] ;
+	Sys->col_player[1] = Sys->open_player[5] | vms_work.side0.col_player[1] ;
 	Sys->open_flag[0] = vms_work.side0.boss_open ;
 	Sys->open_flag[1] = vms_work.side0.cap_here_open ;
 	Sys->open_flag[2] = vms_work.side0.snk_here_open ;
@@ -154,7 +159,7 @@ static void game_root_init( void )
 	}
 #else
 	Sys->round_mode = 0 ;
-	Sys->turbo_level = 1 ;
+	PRO( Sys->turbo_level = 1 ; )
 	Sys->use_player[0] = Sys->open_player[0] ;
 	Sys->use_player[1] = Sys->open_player[1] ;
 	Sys->ex_player[0] = Sys->open_player[2] ;
@@ -225,7 +230,7 @@ static void initialize( void )
 	Sys->easy_sel_flag = 0 ;
 	Sys->rebattle_flag = 0 ;
 	Sys->appear_skip = 0 ;
-	Sys->esel_cnt = 0 ;
+	PRO( Sys->esel_cnt = 0 ; )
 	here_busy_flag = 0 ;
 	sprite_keep_flag = 0 ;
 	player_work[0].vm_step = 0 ;
@@ -236,6 +241,10 @@ static void initialize( void )
 	Sys->pause_disable = 0 ;
 	if( Sys->cs_mode_flag == HOME_NETWORK ) Sys->pause_disable = 1 ;
 	CS_PauseInit() ;
+#endif
+#ifdef CVS1_DC
+	if( Sys->cs_mode_flag == HOME_VERSUS ) vms_work.add_points[0] += SHOP_PAY( 10 ) ;	/* a game played gives points for the shop */
+	if( vms_work.add_points[0] > SHOP_PAY_MAX ) vms_work.add_points[0] = SHOP_PAY_MAX ;
 #endif
 }
 
@@ -311,6 +320,7 @@ static void select_main( void )
 /*==============================================================*/
 static void game_main( void )
 {
+	DISC_STOP ;
 	GameMainMove() ;
 }
 
@@ -342,7 +352,9 @@ static void continue_main( void )
 		if( stat != 3 ){
 			if( bg_set_flag ) rank_cam_move() ;
 			Work_move( 4 ) ;
+#ifndef CVS1_DC
 			font_tex_send() ;
+#endif
 			SysTransSet( fix_disp ) ;
 		}
 		return ;
@@ -381,6 +393,6 @@ static void game_exit( void )
 	Sys->cnt_1 = 0 ;
 	Sys->cnt_2 = 0 ;
 	Sys->cnt_3 = 0 ;
-	vms_work.add_points[0] = 0 ;
+	PRO( vms_work.add_points[0] = 0 ; )
 	fade_init() ;
 }

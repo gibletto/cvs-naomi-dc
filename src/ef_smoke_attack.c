@@ -44,7 +44,7 @@ const PART_ANM ef_smoke_attack_anm = { &ef_smoke_attack_cel[0], 8 } ;
 /*			An attack's dust at the fighter's feet, following	*/
 /*			it for time frames									*/
 /****************************************************************/
-void ef_smoke_attack_set( PLAYER_WORK *w, Sint16 time )
+void ef_smoke_attack_set( PLAYER_WORK *w, EF_OFS time )
 {
 	PLAYER_WORK *ew ;
 
@@ -93,9 +93,9 @@ static void ef_smoke_attack_int( PLAYER_WORK *w )
 	w->dst_mode = 5 ;
 	lw->anm = &ef_smoke_attack_anm ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = mw->xyz.x.w.h ;
-	w->xyz.y.w.h = mw->land_pos ;
-	lw->y = w->xyz.y.w.h ;
+	PIX( w->xyz.x ) = PIX( mw->xyz.x ) ;
+	PIX( w->xyz.y ) = mw->land_pos ;
+	lw->y = PIX( w->xyz.y ) ;
 	lw->scale.x = lw->scale.y = 2.0f ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 13 : 15 ;
 	w->tile.attr |= 0x2000 ;
@@ -116,11 +116,11 @@ static void ef_smoke_attack_mov( PLAYER_WORK *w )
 
 	lw = EF_SMOKE_ATTACK_LW( w ) ;
 	mw = w->master_add ;
-	w->xyz.x.w.h = mw->xyz.x.w.h ;
-	w->xyz.y.w.h = mw->land_pos ;
+	PIX( w->xyz.x ) = PIX( mw->xyz.x ) ;
+	PIX( w->xyz.y ) = mw->land_pos ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 	if( -- w->timer0 == 0 ){
-		lw->x = mw->xyz.x.w.h ;
+		lw->x = PIX( mw->xyz.x ) ;
 		lw->y = mw->land_pos ;
 		part_anm_init( w, lw->anm ) ;
 		w->cg_ctr = lw->anm->num - 1 ;
@@ -140,8 +140,8 @@ static void ef_smoke_attack_fade( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		return ;
 	}
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->tile.trnsl -= 0.075f ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 }
@@ -207,8 +207,8 @@ static void ef_throw_land_int( PLAYER_WORK *w )
 	w->dst_mode = 5 ;
 	lw->anm = &ef_smoke_attack_anm ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = mw->xyz.x.w.h ;
-	w->xyz.y.w.h = mw->land_pos ;
+	PIX( w->xyz.x ) = PIX( mw->xyz.x ) ;
+	PIX( w->xyz.y ) = mw->land_pos ;
 	lw->y = mw->land_pos ;
 	lw->scale.x = lw->scale.y = 2.0f ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 13 : 15 ;
@@ -241,8 +241,8 @@ static void ef_throw_land_mov( PLAYER_WORK *w )
 	lw->y = mw->land_pos ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 	if( -- w->timer0 == 0 ){
-		w->xyz.x.w.h = lw->x ;
-		w->xyz.y.w.h = lw->y ;
+		PIX( w->xyz.x ) = lw->x ;
+		PIX( w->xyz.y ) = lw->y ;
 		part_anm_init( w, lw->anm ) ;
 		w->cg_ctr = lw->anm->num - 1 ;
 		w->timer0 = 8 ;
@@ -261,7 +261,7 @@ static void ef_throw_land_fade( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		return ;
 	}
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->tile.trnsl -= 0.075f ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 }

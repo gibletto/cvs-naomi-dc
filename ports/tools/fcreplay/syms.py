@@ -1,14 +1,17 @@
 """The arcade program's symbols (the decomp's link map and symbols.txt) and the same names in the port's executable, to turn a pointer of the board's into the port's."""
-import bisect, os, re, subprocess
+import bisect, os, re, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from game import GAME  # noqa: E402
 
 NM = os.environ.get("FCR_NM", "C:/msys64/mingw32/bin/nm.exe")     # the executable's own binutils' nm
 FILES = 0x0C318000      # from here main RAM holds the files the game loads, at the same addresses in both
 PROGRAM = 0x0C021000    # and below the program, the system's area (and words that are not pointers)
 
 # file statics that symbols.txt has no line for: o_sub1.c's, and statics.py's
-STATICS = [(0x0C1E1720, "Krnd0"), (0x0C1E1722, "Krnd1")]
+STATICS = [(GAME["krnd"], "Krnd0"), (GAME["krnd"] + 2, "Krnd1")]
 STATICS += [(int(r[0], 16), r[1]) for r in (x.split("\t") for x in open(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "statics.tsv")))]
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), GAME["statics"])))]
 
 
 def nm(path):
@@ -23,7 +26,7 @@ def nm(path):
 class Symbols:
     def __init__(self, decomp, exe, arc_o):
         self.arcade = []
-        link_map = os.path.join(decomp, "build", "cvs.map")
+        link_map = os.path.join(decomp, "build", GAME["map"])
         for line in open(link_map):
             m = re.match(r"\s*_(\w+)\s+H'([0-9A-F]{8})\s+(DAT|ENT)", line)
             if m:
@@ -34,7 +37,7 @@ class Symbols:
         # symbols.txt's names: in the program's code its routines; past it the statics the map leaves out,
         # those the port has
         self.routines, module, statics = {}, None, []
-        for line in open(os.path.join(decomp, "symbols.txt")):
+        for line in open(os.path.join(decomp, GAME["symbols"])):
             p = line.split("#")[0].split()
             if len(p) >= 2:
                 module = p[2] if len(p) >= 3 else module

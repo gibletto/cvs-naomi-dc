@@ -45,10 +45,10 @@ static void dark_move( PLAYER_WORK *ew )
 		dark_die,
 		dark_ers
 	} ;
-	PLAYER_WORK *w = ew->master_add ;
+	PRO( PLAYER_WORK *w = ew->master_add ; )
 
 	tbl[ew->routine_0]( ew ) ;
-	ew->obj_prio = w->obj_prio ;
+	PRO( ew->obj_prio = w->obj_prio ; )
 	xyz_pos_set( ew ) ;
 }
 
@@ -140,12 +140,12 @@ static void dark_set_pos( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *em = w->vs_player ;
-	Sint16 dx ;
+	SDOT dx ;
 
 	ew->chr_dir = w->chr_dir ^ 1 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	dx = w->xyz.x.w.h - em->xyz.x.w.h ;
-	ew->xyz.x.w.h = em->xyz.x.w.h - dx ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	dx = PIX( w->xyz.x ) - PIX( em->xyz.x ) ;
+	PIX( ew->xyz.x ) = PIX( em->xyz.x ) - dx ;
 }
 
 /*--------------------------------------------------------------*/

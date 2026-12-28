@@ -8,9 +8,9 @@
 typedef struct {
 	Uint8	warp_timer ;	/* a4: the steps he takes to fade out as he warps */
 	Uint8	warp_over_flag ;	/* a5: while set he warps to the other side; nothing sets it */
-	Uint8	unk_a6[0xa8 - 0xa6] ;
+	Uint8	unk_a6[VER( 2, 6 )] ;
 	Float	warp_alpha ;	/* a8: how solid he is drawn as he warps */
-	Sint16	warp_x ;	/* ac: the place in x he warps to */
+	SDOT	warp_x ;	/* ac: the place in x he warps to */
 	Uint8	unk_ae ;
 	Uint8	entry_step ;	/* af: the step of an entrance */
 	Uint8	diver_drop_flag ;	/* b0: set as the Skull Diver is to come down */

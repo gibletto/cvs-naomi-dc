@@ -3,6 +3,9 @@
 Real Fightcade matches played again in the port: every fighter compared with Flycast Dojo's RAM on every game
 frame of every round.
 
+`FCR_GAME` picks the game: `cvsgd` (Pro, the default) or `capsnk` (the original), whose names, folders and program are in
+`game.py`. The original's list and streams want `--game=capsnk` too (`fclist.py`, `fcspec.py`), and its ROM `CVSPRO_CVS_ROM`.
+
 1. `fclist.py OUT.json`: a page or two of Fightcade's replay list for the game. The site wants the browser's
    Cloudflare clearance: `FCR_AUTH` names a folder that holds `fc_cookie.txt` (`cf_clearance=...`) and
    `fc_useragent.txt` (the user agent of the browser the cookie is bound to). Both are read when the script

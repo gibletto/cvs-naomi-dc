@@ -24,6 +24,7 @@ static void pshl19_00_mov0( PLAYER_WORK *ew ) ;
 static void pshl19_00_mov1( PLAYER_WORK *ew ) ;
 static void pshl19_00_mov2( PLAYER_WORK *ew ) ;
 static void pshl19_00_die( PLAYER_WORK *ew ) ;
+CVS( static void pshl19_00_ers( PLAYER_WORK *ew ) ; )
 static void pshl19_00_die0( PLAYER_WORK *ew ) ;
 static void pshl19_00_die1( PLAYER_WORK *ew ) ;
 static void pshl19_04_move( PLAYER_WORK *ew ) ;
@@ -32,22 +33,26 @@ static void pshl19_04_mov( PLAYER_WORK *ew ) ;
 static void pshl19_04_mov0( PLAYER_WORK *ew ) ;
 static void pshl19_04_mov1( PLAYER_WORK *ew ) ;
 static void pshl19_04_die( PLAYER_WORK *ew ) ;
+CVS( static void pshl19_04_ers( PLAYER_WORK *ew ) ; )
 static void pshl19_04_die0( PLAYER_WORK *ew ) ;
 static void pshl19_04_die1( PLAYER_WORK *ew ) ;
 static void pshl19_06_move( PLAYER_WORK *ew ) ;
 static void pshl19_06_int( PLAYER_WORK *ew ) ;
 static void pshl19_06_mov( PLAYER_WORK *ew ) ;
 static void pshl19_06_die( PLAYER_WORK *ew ) ;
+CVS( static void pshl19_06_ers( PLAYER_WORK *ew ) ; )
 static void pshl19_08_move( PLAYER_WORK *ew ) ;
 static void pshl19_08_int( PLAYER_WORK *ew ) ;
 static void pshl19_08_mov( PLAYER_WORK *ew ) ;
 static void pshl19_08_die( PLAYER_WORK *ew ) ;
+CVS( static void pshl19_08_ers( PLAYER_WORK *ew ) ; )
 static void pshl19_0b_move( PLAYER_WORK *ew ) ;
 static void pshl19_0b_int( PLAYER_WORK *ew ) ;
 static void pshl19_0b_mov( PLAYER_WORK *ew ) ;
 static void pshl19_0b_mov0( PLAYER_WORK *ew ) ;
 static void pshl19_0b_mov1( PLAYER_WORK *ew ) ;
 static void pshl19_0b_die( PLAYER_WORK *ew ) ;
+CVS( static void pshl19_0b_ers( PLAYER_WORK *ew ) ; )
 static void pshl19_0d_move( PLAYER_WORK *ew ) ;
 static void pshl19_0d_int( PLAYER_WORK *ew ) ;
 static void pshl19_0d_mov( PLAYER_WORK *ew ) ;
@@ -134,7 +139,7 @@ static void pshl19_00_move( PLAYER_WORK *ew )
 		pshl19_00_int,
 		pshl19_00_mov,
 		pshl19_00_die,
-		pshl19_ers
+		VER( pshl19_ers, pshl19_00_ers )
 	} ;
 
 	pshl19_00_jmp_tbl[ew->routine_0]( ew ) ;
@@ -158,8 +163,7 @@ static void pshl19_00_int( PLAYER_WORK *ew )
 	ew->pl_data.spr_adrs = w->pl_data.spr_adrs ;
 	ew->pl_data.cell_adrs = w->pl_data.cell_adrs ;
 	ew->pl_data.col_data = w->pl_data.col_data ;
-	ew->shell_vs_refrect = 1 ;
-	ew->baigaeshi_ok = 1 ;
+	VER( ew->shell_vs_refrect = 1 ; ew->baigaeshi_ok = 1, ew->baigaeshi_ok = ew->shell_vs_refrect = 1 ) ;
 	ew->damage_new = ew->type - 1 ;
 	ew->damage_old = ew->damage_new ;
 	pshl_tbl_set( ew, ew->type ) ;
@@ -167,9 +171,9 @@ static void pshl19_00_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -186,17 +190,17 @@ static void pshl19_00_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 16 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 104 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - 104 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 72 ;
-	if( ew->atck_level == 0 ) ew->rate_x = 0x50000 ;
-	else ew->rate_x = 0x60000 ;
+	if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 104 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 104 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 72 ;
+	if( ew->atck_level == 0 ) ew->rate_x = SPD( 5 ) ;
+	else ew->rate_x = SPD( 6 ) ;
 	if( !ew->chr_dir ) ew->rate_x = -ew->rate_x ;
 	ew->rate_gx = 6 ;
-	ew->scale.x = 0.3f ;
-	ew->scale.y = 0.3f ;
-	lw->unk_02 = 0 ;
-	lw->unk_03 = 0 ;
+	CVS( ew->rate_y = 0.3f ; ew->rate_gy = 0.3f ; )
+	ew->scale.x = VER( 0.3f, ew->rate_y ) ;
+	ew->scale.y = VER( 0.3f, ew->rate_gy ) ;
+	VER( lw->unk_02 = 0 ; lw->unk_03 = 0, lw->unk_03 = lw->unk_02 = 0 ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -221,7 +225,7 @@ static void pshl19_00_mov( PLAYER_WORK *ew )
 static void pshl19_00_mov0( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
-	int y = w->xyz.y.w.h ;	/* never used */
+	int y = PIX( w->xyz.y ) ;	/* never used */
 
 	if( ew->routine_1 ){
 		if( ew->routine_2 == 0 ){
@@ -246,7 +250,21 @@ static void pshl19_00_mov0( PLAYER_WORK *ew )
 		ew->routine_2 = 0 ;
 		ew->routine_3 = 0 ;
 	}
-	ew->rate_gx -- ;
+	VER( ew->rate_gx --, ew->rate_gx -= 1 ) ;
+#ifdef CVS1
+	ew->rate_y = ew->rate_y * 1.2f ;
+	ew->rate_gy = ew->rate_gy * 1.2f ;
+	if( ew->rate_y >= 0.7f ){
+		ew->rate_y = 0.7f ;
+		ew->rate_gx = 0 ;
+	}
+	if( ew->rate_gy >= 0.7f ){
+		ew->rate_gy = 0.7f ;
+		ew->rate_gx = 0 ;
+	}
+	ew->scale.x = ew->rate_y ;
+	ew->scale.y = ew->rate_gy ;
+#else
 	ew->scale.x = ew->scale.x * 1.2f ;
 	ew->scale.y = ew->scale.y * 1.2f ;
 	if( ew->scale.x >= 0.7f ){
@@ -257,14 +275,16 @@ static void pshl19_00_mov0( PLAYER_WORK *ew )
 		ew->scale.y = 0.7f ;
 		ew->rate_gx = 0 ;
 	}
+#endif
 	if( ew->rate_gx == 0 ){
 		ew->routine_3 = 2 ;
 		ew->rate_gx = 3 ;
-		ew->scale.x = 0.7f ;
-		ew->scale.y = 0.7f ;
+		CVS( ew->rate_y = 0.7f ; ew->rate_gy = 0.7f ; )
+		ew->scale.x = VER( 0.7f, ew->rate_y ) ;
+		ew->scale.y = VER( 0.7f, ew->rate_gy ) ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*--------------------------------------------------------------*/
@@ -273,7 +293,7 @@ static void pshl19_00_mov0( PLAYER_WORK *ew )
 static void pshl19_00_mov1( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
-	int y = w->xyz.y.w.h ;	/* never used */
+	int y = PIX( w->xyz.y ) ;	/* never used */
 
 	if( ew->routine_1 ){
 		if( ew->routine_2 == 0 ){
@@ -298,7 +318,7 @@ static void pshl19_00_mov1( PLAYER_WORK *ew )
 		ew->routine_2 = 0 ;
 		ew->routine_3 = 0 ;
 	}
-	ew->rate_gx -- ;
+	VER( ew->rate_gx --, ew->rate_gx -= 1 ) ;
 	if( ew->rate_gx == 0 ){
 		ew->routine_3 ++ ;
 		ew->rate_gx = 3 ;
@@ -308,7 +328,7 @@ static void pshl19_00_mov1( PLAYER_WORK *ew )
 		ew->scale.y = ew->rate_gy ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*--------------------------------------------------------------*/
@@ -317,7 +337,7 @@ static void pshl19_00_mov1( PLAYER_WORK *ew )
 static void pshl19_00_mov2( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
-	int y = w->xyz.y.w.h ;	/* never used */
+	int y = PIX( w->xyz.y ) ;	/* never used */
 
 	if( ew->routine_1 ){
 		if( ew->routine_2 == 0 ){
@@ -343,7 +363,7 @@ static void pshl19_00_mov2( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*--------------------------------------------------------------*/
@@ -391,6 +411,14 @@ static void pshl19_00_die1( PLAYER_WORK *ew )
 	ew->routine_1 = 0 ;
 }
 
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pshl19_00_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			The Dark Barrier, by step							*/
 /*==============================================================*/
@@ -400,7 +428,7 @@ static void pshl19_04_move( PLAYER_WORK *ew )
 		pshl19_04_int,
 		pshl19_04_mov,
 		pshl19_04_die,
-		pshl19_ers
+		VER( pshl19_ers, pshl19_04_ers )
 	} ;
 
 	pshl19_04_jmp_tbl[ew->routine_0]( ew ) ;
@@ -428,9 +456,9 @@ static void pshl19_04_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 4 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -447,12 +475,12 @@ static void pshl19_04_int( PLAYER_WORK *ew )
 	ew->range_l = 16 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 72 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - 72 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 52 ;
+	if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 72 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 72 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 52 ;
 	ew->rate_x = 10 ;
-	ew->rate_y = 0 ;
-	ew->rate_gy = 0 ;
+	ew->rate_y = VER( 0, 0.1f ) ;
+	ew->rate_gy = VER( 0, 0.1f ) ;
 	ew->routine_1 = 0 ;
 }
 
@@ -479,12 +507,12 @@ static void pshl19_04_mov0( PLAYER_WORK *ew )
 
 	ew->disp_flag = 1 ;
 	ew->hit_flag = 0 ;
-	ew->rate_x -- ;
+	VER( ew->rate_x --, ew->rate_x += -1 ) ;
 	ew->rate_y = ew->rate_y * 1.2f ;
 	ew->scale.x = ew->rate_y ;
 	ew->rate_gy = ew->rate_gy * 1.2f ;
 	ew->scale.y = ew->rate_gy ;
-	if( ew->rate_x == 0 ){
+	if( !ew->rate_x ){
 		ew->routine_1 ++ ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
@@ -546,7 +574,7 @@ static void pshl19_04_die0( PLAYER_WORK *ew )
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->atck_level + 15 ) ;
 	if( ew->hit_flag ){
-		CpSnd_pl_vo_Req( w, 43 ) ;
+		CpSnd_pl_vo_Req( w, VER( 43, 0x302b ) ) ;
 		ew->hit_flag = 0 ;
 	}
 }
@@ -559,12 +587,12 @@ static void pshl19_04_die1( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->rate_x -- ;
+	VER( ew->rate_x --, ew->rate_x += -1 ) ;
 	ew->rate_y = ew->rate_y * 0.8f ;
 	ew->scale.x = ew->rate_y ;
 	ew->rate_gy = ew->rate_gy * 0.8f ;
 	ew->scale.y = ew->rate_gy ;
-	if( ew->rate_x == 0 ){
+	if( !ew->rate_x ){
 		ew->routine_0 ++ ;
 		ew->routine_1 = 0 ;
 		ew->routine_2 = 0 ;
@@ -575,6 +603,14 @@ static void pshl19_04_die1( PLAYER_WORK *ew )
 	shell_char_move( ew ) ;
 }
 
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pshl19_04_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			Types 6 and 7, by step								*/
 /*==============================================================*/
@@ -584,7 +620,7 @@ static void pshl19_06_move( PLAYER_WORK *ew )
 		pshl19_06_int,
 		pshl19_06_mov,
 		pshl19_06_die,
-		pshl19_ers
+		VER( pshl19_ers, pshl19_06_ers )
 	} ;
 
 	pshl19_06_jmp_tbl[ew->routine_0]( ew ) ;
@@ -614,9 +650,9 @@ static void pshl19_06_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -632,14 +668,14 @@ static void pshl19_06_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 16 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 64 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - 64 ;
+	if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 64 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 64 ;
 	if( ew->atck_level == 0 ){
-		ew->rate_x = 0x40000 ;
+		ew->rate_x = SPD( 4 ) ;
 		ew->rate_gx = 0 ;
 	}
 	else {
-		ew->rate_x = 0x60000 ;
+		ew->rate_x = SPD( 6 ) ;
 		ew->rate_gx = 0 ;
 	}
 	ew->rate_y = 0 ;
@@ -656,7 +692,7 @@ static void pshl19_06_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 	else if( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ){
 		ew->routine_0 ++ ;
@@ -685,6 +721,14 @@ static void pshl19_06_die( PLAYER_WORK *ew )
 	ew->routine_0 ++ ;
 }
 
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pshl19_06_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			Types 8 to 10, by step								*/
 /*==============================================================*/
@@ -694,7 +738,7 @@ static void pshl19_08_move( PLAYER_WORK *ew )
 		pshl19_08_int,
 		pshl19_08_mov,
 		pshl19_08_die,
-		pshl19_ers
+		VER( pshl19_ers, pshl19_08_ers )
 	} ;
 
 	pshl19_08_jmp_tbl[ew->routine_0]( ew ) ;
@@ -719,9 +763,9 @@ static void pshl19_08_int( PLAYER_WORK *ew )
 	adr = ( Sint32 )w->pl_data.bin_tbl ;
 	tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->shot_tbl + w->pl_data.bin_tbl ) ;
 	shell_char_set( ew, tbl, ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -737,11 +781,12 @@ static void pshl19_08_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	if( ew->chr_dir != 1 ) ew->xyz.x.w.h = w->xyz.x.w.h - 80 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 80 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
+	if( ew->chr_dir != 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 80 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 80 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
 	ew->rate_x = 88 ;
-	CpSnd_pl_vo_Req( w, 51 ) ;
+	CVS( ew->rate_y = 1 ; ew->rate_gy = 1 ; )
+	CpSnd_pl_vo_Req( w, VER( 51, 0x3033 ) ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -753,9 +798,20 @@ static void pshl19_08_mov( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
-	else ew->rate_x -- ;
+	else VER( ew->rate_x --, ew->rate_x += -1 ) ;
+#ifdef CVS1
+	if( ew->rate_x < 28 ){
+		ew->rate_y = ew->rate_y * 0.8f ;
+		ew->scale.x = ew->rate_y ;
+	}
+	if( ew->rate_x < 48 ){
+		ew->rate_gy = ew->rate_gy * 1.2f ;
+		ew->scale.y = ew->rate_gy ;
+	}
+#else
 	if( ew->rate_x < 28 ) ew->scale.x = ew->scale.x * 0.8f ;
 	if( ew->rate_x < 48 ) ew->scale.y = ew->scale.y * 1.2f ;
+#endif
 	if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || ew->rate_x == 0 ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
@@ -774,6 +830,14 @@ static void pshl19_08_die( PLAYER_WORK *ew )
 	w->pl_shl_cnt -- ;
 }
 
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pshl19_08_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			Types 11 and 12, by step							*/
 /*==============================================================*/
@@ -783,7 +847,7 @@ static void pshl19_0b_move( PLAYER_WORK *ew )
 		pshl19_0b_int,
 		pshl19_0b_mov,
 		pshl19_0b_die,
-		pshl19_ers
+		VER( pshl19_ers, pshl19_0b_ers )
 	} ;
 
 	pshl19_0b_jmp_tbl[ew->routine_0]( ew ) ;
@@ -811,16 +875,17 @@ static void pshl19_0b_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->atck_level + 11 ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 4 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
 	ew->scale.z = 1.0f ;
 	ew->rate_gx = 6 ;
-	ew->scale.x = 0.2f ;
-	ew->scale.y = 0.2f ;
+	CVS( ew->rate_y = 0.2f ; ew->rate_gy = 0.2f ; )
+	ew->scale.x = VER( 0.2f, ew->rate_y ) ;
+	ew->scale.y = VER( 0.2f, ew->rate_gy ) ;
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
@@ -830,9 +895,9 @@ static void pshl19_0b_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 16 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 96 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - 96 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 68 ;
+	if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 96 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 96 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 68 ;
 }
 
 /*--------------------------------------------------------------*/
@@ -862,20 +927,28 @@ static void pshl19_0b_mov0( PLAYER_WORK *ew )
 		ew->disp_flag = 0 ;
 	}
 	if( ew->chr_dir == 1 ){
-		if( ew->xyz.x.w.h >= w->xyz.x.w.h + 116 ) ew->xyz.x.w.h = w->xyz.x.w.h + 116 ;
-		else ew->xyz.x.w.h += 4 ;
+		if( PIX( ew->xyz.x ) >= PIX( w->xyz.x ) + 116 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 116 ;
+		else PIX( ew->xyz.x ) += 4 ;
 	}
 	else {
-		if( ew->xyz.x.w.h <= w->xyz.x.w.h - 116 ) ew->xyz.x.w.h = w->xyz.x.w.h - 116 ;
-		else ew->xyz.x.w.h -= 4 ;
+		if( PIX( ew->xyz.x ) <= PIX( w->xyz.x ) - 116 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 116 ;
+		else PIX( ew->xyz.x ) -= 4 ;
 	}
-	ew->rate_gx -- ;
+	VER( ew->rate_gx --, ew->rate_gx -= 1 ) ;
+#ifdef CVS1
+	ew->rate_y = ew->rate_y * 1.2f ;
+	ew->scale.x = ew->rate_y ;
+	ew->rate_gy = ew->rate_gy * 1.2f ;
+	ew->scale.y = ew->rate_gy ;
+#else
 	ew->scale.x = ew->scale.x * 1.2f ;
 	ew->scale.y = ew->scale.y * 1.2f ;
+#endif
 	if( ew->rate_gx == 0 ){
 		ew->routine_3 = 1 ;
-		ew->scale.x = 0.7f ;
-		ew->scale.y = 0.7f ;
+		CVS( ew->rate_y = 0.7f ; ew->rate_gy = 0.7f ; )
+		ew->scale.x = VER( 0.7f, ew->rate_y ) ;
+		ew->scale.y = VER( 0.7f, ew->rate_gy ) ;
 	}
 	shell_char_move( ew ) ;
 }
@@ -892,8 +965,8 @@ static void pshl19_0b_mov1( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
 	}
-	if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 116 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - 116 ;
+	if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 116 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 116 ;
 	shell_char_move( ew ) ;
 }
 
@@ -907,6 +980,14 @@ static void pshl19_0b_die( PLAYER_WORK *ew )
 	ew->routine_0 ++ ;
 	w->pl_shl_cnt -- ;
 }
+
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pshl19_0b_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
 
 /*==============================================================*/
 /*			Types 13 and 14, by step							*/
@@ -940,22 +1021,22 @@ static void pshl19_0d_int( PLAYER_WORK *ew )
 	ew->pl_data.cell_adrs = w->pl_data.cell_adrs ;
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->shell_vs_refrect = 0 ;
-	ew->damage_new = 1 ;
-	ew->damage_old = 1 ;
+	PRO( ew->damage_new = 1 ; ew->damage_old = 1 ; )
 	pshl_tbl_set( ew, ew->type ) ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->atck_level + 11 ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 4 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
 	ew->rate_gx = 6 ;
-	ew->scale.x = 0.2f ;
-	ew->scale.y = 0.2f ;
+	CVS( ew->rate_y = 0.2f ; ew->rate_gy = 0.2f ; )
+	ew->scale.x = VER( 0.2f, ew->rate_y ) ;
+	ew->scale.y = VER( 0.2f, ew->rate_gy ) ;
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
@@ -965,9 +1046,9 @@ static void pshl19_0d_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 16 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 96 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - 96 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 48 ;
+	if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 96 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 96 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 48 ;
 }
 
 /*--------------------------------------------------------------*/
@@ -992,6 +1073,7 @@ static void pshl19_0d_mov0( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
+#ifndef CVS1
 	if( ew->routine_1 ){
 		if( ew->routine_2 == 0 ){
 			ew->routine_2 ++ ;
@@ -1010,25 +1092,36 @@ static void pshl19_0d_mov0( PLAYER_WORK *ew )
 		}
 		return ;
 	}
+#endif
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
-	else if( w->pl_damage_flag || w->cg_type == 0 ){
+	else if( VER_JPDC( w->pl_damage_flag, w->routine_0 != 1 && w->routine_1 != 1 ) || w->cg_type == 0 ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
+#ifndef CVS1
 		pshl19_0d_die( ew ) ;
 		return ;
+#endif
 	}
 	else {
-		if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 96 ;
-		else ew->xyz.x.w.h = w->xyz.x.w.h - 96 ;
-		ew->xyz.y.w.h = w->xyz.y.w.h + 48 ;
+		if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 96 ;
+		else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 96 ;
+		PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 48 ;
 	}
-	ew->rate_gx -- ;
+	VER( ew->rate_gx --, ew->rate_gx -= 1 ) ;
+#ifdef CVS1
+	ew->rate_y = ew->rate_y * 1.2f ;
+	ew->scale.x = ew->rate_y ;
+	ew->rate_gy = ew->rate_gy * 1.2f ;
+	ew->scale.y = ew->rate_gy ;
+#else
 	ew->scale.x = ew->scale.x * 1.2f ;
 	ew->scale.y = ew->scale.y * 1.2f ;
+#endif
 	if( ew->rate_gx == 0 ){
 		ew->routine_3 = 1 ;
-		ew->scale.x = 0.7f ;
-		ew->scale.y = 0.7f ;
+		CVS( ew->rate_y = 0.7f ; ew->rate_gy = 0.7f ; )
+		ew->scale.x = VER( 0.7f, ew->rate_y ) ;
+		ew->scale.y = VER( 0.7f, ew->rate_gy ) ;
 	}
 	shell_char_move( ew ) ;
 }
@@ -1041,6 +1134,7 @@ static void pshl19_0d_mov1( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
+#ifndef CVS1
 	if( ew->routine_1 ){
 		if( ew->routine_2 == 0 ){
 			ew->routine_2 ++ ;
@@ -1059,20 +1153,21 @@ static void pshl19_0d_mov1( PLAYER_WORK *ew )
 		}
 		return ;
 	}
+#endif
 	if( !screen_lr_ck( ew ) ){
 		ew->routine_0 ++ ;
 		return ;
 	}
-	else if( w->pl_damage_flag || w->cg_type == 0 ){
+	else if( VER_JPDC( w->pl_damage_flag, w->routine_0 != 1 && w->routine_1 != 1 ) || w->cg_type == 0 ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
-		pshl19_0d_die( ew ) ;
+		PRO( pshl19_0d_die( ew ) ; )
 		return ;
 	}
 	else {
-		if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 96 ;
-		else ew->xyz.x.w.h = w->xyz.x.w.h - 96 ;
-		ew->xyz.y.w.h = w->xyz.y.w.h + 48 ;
+		if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 96 ;
+		else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 96 ;
+		PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 48 ;
 	}
 	shell_char_move( ew ) ;
 }

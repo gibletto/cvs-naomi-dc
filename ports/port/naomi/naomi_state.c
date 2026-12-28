@@ -227,19 +227,20 @@ static const STATE_SYM* sym_find(const STATE_SYM* syms, unsigned n, uint32_t id)
    are kept too. A bad line, or a range outside its variable or main RAM, rejects the whole list */
 enum { STATE_MIN_MOST = 4 << 20 };  /* cap on the ranges' total (all the game's data is less) */
 
-/* The list's text: the built-in one (state_min.c) if CVSPRO_STATE_MIN is unset, a file's if it names one, NULL for
+/* The list's text: the built-in one for the game (HOST_PRO's or HOST_CVS's) if CVSPRO_STATE_MIN is unset, a file's if it names one, NULL for
    CVSPRO_STATE_MIN=all (save the whole state). Sets *bad if the file can't be read. The caller frees it */
-static char* min_lines(int* bad) {
+static char* min_lines(int game, int* bad) {
     const char* path = getenv("CVSPRO_STATE_MIN");
     char* text = NULL;
     FILE* f;
     long n = -1;
     *bad = 0;
     if (path == NULL) {
-        size_t k = strlen(state_min_text) + 1;
+        const char* list = game == HOST_CVS ? state_min_cvs_text : state_min_text;
+        size_t k = strlen(list) + 1;
         text = malloc(k);
         *bad = text == NULL;
-        return text != NULL ? memcpy(text, state_min_text, k) : NULL;
+        return text != NULL ? memcpy(text, list, k) : NULL;
     }
     if (strcmp(path, "all") == 0) {
         return NULL;
@@ -295,7 +296,7 @@ static int min_read(const HOST_PROGRAM* p) {
     const char* path = getenv("CVSPRO_STATE_MIN") != NULL ? getenv("CVSPRO_STATE_MIN") : "the build's list";
     char line[160];
     int bad = 0, lines = 0, gone = 0;
-    char* text = min_lines(&bad);
+    char* text = min_lines(p->game, &bad);
     const char* next = text;
     uint32_t* upto = syms != NULL && nsyms > 0 ? calloc(nsyms, sizeof *upto) : NULL;   /* where each variable's lines end */
     unsigned char* named = upto != NULL ? calloc(nsyms, 1) : NULL;
@@ -400,25 +401,27 @@ static int min_read(const HOST_PROGRAM* p) {
     }
     host_log("state: %d ranges from %s, %lu bytes", nmin, path, (unsigned long)fixed_bytes);
     if (gone > 0) {
-        host_log("state: %d lines name variables this program doesn't have (the list is for both versions), ignored", gone);
+        host_log("state: %d lines name variables this program doesn't have (the list is for all the game's versions), ignored", gone);
     }
     return nmin > 0;
 }
 
-/* A hash of the list and of the no-draw setting, mixed into the build id so both players must use the same. 0 when
-   the whole state is saved */
+/* A hash of both games' lists and of the no-draw setting, mixed into the build id so both players must use the same (the
+   game to play is agreed after it). 0 when the whole state is saved */
 uint32_t state_mode_id(void) {
-    int bad;
-    char* text = min_lines(&bad);
+    int bad, game;
     uint32_t h = 2166136261u;
-    const char* c;
-    if (text == NULL) {
-        return bad;
+    for (game = HOST_PRO; game <= HOST_CVS; game++) {
+        char* text = min_lines(game, &bad);
+        const char* c;
+        if (text == NULL) {
+            return bad;
+        }
+        for (c = text; *c != 0; c++) {
+            h = (h ^ (uint32_t)(unsigned char)*c) * 16777619u;
+        }
+        free(text);
     }
-    for (c = text; *c != 0; c++) {
-        h = (h ^ (uint32_t)(unsigned char)*c) * 16777619u;
-    }
-    free(text);
     if (state_resim_nodraw()) {
         h ^= 0x5A5A5A5Au;
     }

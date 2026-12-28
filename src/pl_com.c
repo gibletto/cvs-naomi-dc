@@ -13,6 +13,18 @@ typedef struct RENDA_WORK {
 	Sint8	*cnt ;		/* the presses counted */
 } RENDA_WORK ;
 
+/* the original counts a done command's time down in each check; Pro in what they share (command_check and the rest) */
+#ifdef CVS1
+#define CHECK_STEP( cw )	if( ( cw )->pl_check_ok ) ( cw )->pl_check_ok -- ;
+#define CHECK_OK( cw )
+#define CHECK_OK_TIME	2
+#define check_ok( cw, sw )	btn_check_ok( cw )	/* the buttons aren't kept */
+#else
+#define CHECK_OK_TIME	4
+#define CHECK_STEP( cw )
+#define CHECK_OK( cw )	if( cw->pl_check_ok ){ if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ; else return 1 ; }
+#endif
+
 static int command_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com ) ;
 static int cmd_ck_init( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com_tbl ) ;
 static int cmd_ck_move( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com_tbl ) ;
@@ -61,7 +73,9 @@ static int rnd_check_next( COM_WORK *cw ) ;
 static int btn_check_next( COM_WORK *cw ) ;
 static int check_reset( COM_WORK *cw ) ;
 static int check_until( COM_WORK *cw ) ;
+#ifndef CVS1
 static int check_ok( COM_WORK *cw, Uint16 sw ) ;
+#endif
 static int btn_check_ok( COM_WORK *cw ) ;
 static int schg_check_ok( COM_WORK *cw ) ;
 
@@ -92,7 +106,9 @@ static Uint16 chg_4646k_tbl[] = { 60, COM_ANY | KEY_BACK, COM_ANY | KEY_FORWARD,
 static Uint16 cmd_tame4646pk[] = { 60, COM_ANY | KEY_BACK, COM_ANY | KEY_FORWARD, COM_ANY | KEY_BACK, COM_LAST | KEY_FORWARD, KEY_ATCK } ;
 static Uint16 chg_1318k_tbl[] = { 60, KEY_DOWN | KEY_BACK, KEY_DOWN | KEY_FORWARD, KEY_DOWN | KEY_BACK, COM_ANY | COM_LAST | KEY_UP, KEY_LK | KEY_HK } ;
 static Uint16 chg_1318p_tbl[] = { 60, KEY_DOWN | KEY_BACK, KEY_DOWN | KEY_FORWARD, KEY_DOWN | KEY_BACK, COM_ANY | COM_LAST | KEY_UP, KEY_PUNCH } ;
+#ifndef CVS1
 static Uint16 cmd_16k_tbl[] = { KEY_DOWN | KEY_BACK, COM_LAST | KEY_FORWARD, KEY_LK | KEY_HK } ;
+#endif
 static Uint16 cmd_22k_tbl[] = { 0, COM_ANY | KEY_DOWN, 0, COM_ANY | COM_LAST | KEY_DOWN, KEY_LK | KEY_HK } ;
 static Uint16 cmd_2k[] = { COM_ANY | COM_LAST | KEY_DOWN, KEY_LK | KEY_HK } ;
 static Uint16 cmd_214pk[] = { KEY_DOWN, KEY_DOWN | KEY_BACK, COM_LAST | KEY_BACK, KEY_ATCK } ;
@@ -104,8 +120,13 @@ static Uint16 cmd_63214pk[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, K
 static Uint16 cmd_6463214k[] = { KEY_FORWARD, KEY_BACK, KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, COM_LAST | KEY_BACK, KEY_LK | KEY_HK } ;
 static Uint16 cmd_64632k[] = { KEY_FORWARD, KEY_BACK, KEY_FORWARD, KEY_DOWN | KEY_FORWARD, COM_LAST | KEY_DOWN, KEY_LK | KEY_HK } ;
 static Uint16 cmd_63214k_tbl[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, COM_LAST | KEY_BACK, KEY_LK | KEY_HK } ;
+#ifdef CVS1
+static Uint16 cmd_632146p_tbl[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, KEY_BACK, COM_LAST | KEY_FORWARD, KEY_PUNCH } ;
+static Uint16 cmd_632146k_tbl[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, KEY_BACK, COM_LAST | KEY_FORWARD, KEY_LK | KEY_HK } ;
+#else
 static Uint16 cmd_632146p_tbl[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, COM_LAST | KEY_FORWARD, KEY_PUNCH } ;
 static Uint16 cmd_632146k_tbl[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, COM_LAST | KEY_FORWARD, KEY_LK | KEY_HK } ;
+#endif
 static Uint16 cmd_1632143p_tbl[] = { KEY_DOWN | KEY_BACK, KEY_FORWARD, KEY_DOWN, KEY_BACK, COM_LAST | KEY_DOWN | KEY_FORWARD, KEY_PUNCH } ;
 static Uint16 cmd_2363214p_tbl[] = { KEY_DOWN, KEY_DOWN | KEY_FORWARD, KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, COM_LAST | KEY_DOWN | KEY_BACK, KEY_PUNCH } ;
 static Uint16 cmd_2363214k_tbl[] = { KEY_DOWN, KEY_DOWN | KEY_FORWARD, KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, COM_LAST | KEY_DOWN | KEY_BACK, KEY_LK | KEY_HK } ;
@@ -114,7 +135,9 @@ static Uint16 cmd_21416p_tbl[] = { KEY_DOWN, KEY_BACK, KEY_DOWN | KEY_BACK, COM_
 static Uint16 cmd_2141236k_tbl[] = { KEY_DOWN, KEY_DOWN | KEY_BACK, KEY_BACK, KEY_DOWN | KEY_BACK, KEY_DOWN, COM_LAST | KEY_DOWN | KEY_FORWARD, KEY_LK | KEY_HK } ;
 static Uint16 cmd_2369k[] = { KEY_DOWN, KEY_DOWN | KEY_FORWARD, KEY_FORWARD, COM_LAST | KEY_UP | KEY_FORWARD, KEY_LK | KEY_HK } ;
 static Uint16 cmd_2369p[] = { KEY_DOWN, KEY_DOWN | KEY_FORWARD, KEY_FORWARD, COM_LAST | KEY_UP | KEY_FORWARD, KEY_PUNCH } ;
+#ifndef CVS1
 static Uint16 cmd_236236s[] = { KEY_DOWN, KEY_DOWN | KEY_FORWARD, KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_FORWARD, COM_LAST | KEY_FORWARD } ;
+#endif
 static Uint16 cmd_236s_tbl[] = { KEY_DOWN, KEY_DOWN | KEY_FORWARD, COM_LAST | KEY_FORWARD } ;
 static Uint16 cmd_214s_tbl[] = { KEY_DOWN, KEY_DOWN | KEY_BACK, COM_LAST | KEY_BACK } ;
 static Uint16 cmd_412p_tbl[] = { KEY_BACK, KEY_DOWN | KEY_BACK, COM_LAST | KEY_DOWN, KEY_PUNCH } ;
@@ -126,7 +149,11 @@ static Uint16 cmd_421k_tbl[] = { KEY_BACK, KEY_DOWN, COM_LAST | KEY_DOWN | KEY_B
 static Uint16 cmd_1236p[] = { KEY_DOWN | KEY_BACK, KEY_DOWN, KEY_DOWN | KEY_FORWARD, COM_LAST | KEY_FORWARD, KEY_PUNCH } ;
 static Uint16 cmd_41236p_tbl[] = { KEY_BACK, KEY_DOWN | KEY_BACK, KEY_DOWN, COM_LAST | KEY_DOWN | KEY_FORWARD, KEY_PUNCH } ;
 static Uint16 cmd_41236k_tbl[] = { KEY_BACK, KEY_DOWN | KEY_BACK, KEY_DOWN, KEY_DOWN | KEY_FORWARD, COM_LAST | KEY_FORWARD, KEY_LK | KEY_HK } ;
+#ifdef CVS1
+static Uint16 cmd_641236p_tbl[] = { KEY_FORWARD, KEY_BACK, KEY_DOWN | KEY_BACK, KEY_DOWN, COM_LAST | KEY_DOWN | KEY_FORWARD, KEY_PUNCH } ;
+#else
 static Uint16 cmd_641236p_tbl[] = { KEY_FORWARD, KEY_BACK, KEY_DOWN | KEY_BACK, KEY_DOWN, KEY_DOWN | KEY_FORWARD, COM_LAST | KEY_FORWARD, KEY_PUNCH } ;
+#endif
 static Uint16 cmd_641236k[] = { KEY_FORWARD, KEY_BACK, KEY_DOWN | KEY_BACK, KEY_DOWN, KEY_DOWN | KEY_FORWARD, COM_LAST | KEY_FORWARD, KEY_LK | KEY_HK } ;
 static Uint16 cmd_1239p_tbl[] = { KEY_DOWN | KEY_BACK, KEY_DOWN, KEY_DOWN | KEY_FORWARD, COM_LAST | KEY_UP | KEY_FORWARD, KEY_PUNCH } ;
 static Uint16 cmd_63214p_tbl[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, COM_LAST | KEY_BACK, KEY_PUNCH } ;
@@ -144,8 +171,13 @@ static Uint16 cmd_632163214p_tbl[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_
 static Uint16 cmd_632163214k_tbl[] = { KEY_FORWARD, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, KEY_BACK, KEY_DOWN | KEY_FORWARD, KEY_DOWN, KEY_DOWN | KEY_BACK, COM_LAST | KEY_BACK, KEY_LK | KEY_HK } ;
 static Uint16 cmd_623pks[] = { KEY_FORWARD, KEY_DOWN, COM_LAST | KEY_DOWN | KEY_FORWARD, COM_ALL | KEY_ATCK } ;
 static Uint16 cmd_421pks[] = { KEY_BACK, KEY_DOWN, COM_LAST | KEY_DOWN | KEY_BACK, COM_ALL | KEY_ATCK } ;
+#ifdef CVS1
+static Uint16 rapid_p_tbl[] = { KEY_PUNCH, 15, 5, 9, 5 } ;
+static Uint16 rapid_k_tbl[] = { KEY_LK | KEY_HK, 15, 5, 9, 5 } ;
+#else
 static Uint16 rapid_p_tbl[] = { KEY_PUNCH, 15, 5, 12, 5 } ;
 static Uint16 rapid_k_tbl[] = { KEY_LK | KEY_HK, 15, 5, 12, 5 } ;
+#endif
 static Uint16 round1_p_tbl[] = { 2, KEY_PUNCH } ;
 static Uint16 round2_p_tbl[] = { 6, KEY_PUNCH } ;
 static Uint16 round2_k_tbl[] = { 6, KEY_LK | KEY_HK } ;
@@ -161,26 +193,31 @@ static RENDA_WORK renda_w[2][2] ;
 /* The dashes and the super jump: the stick tapped twice one way, and down then up */
 int fdash_check( PLAYER_WORK *w )
 {
+	CHECK_STEP( &w->sys_com_w[0] )
 	return dash_check( w, &w->sys_com_w[0], KEY_FORWARD ) ;
 }
 
 int bdash_check( PLAYER_WORK *w )
 {
+	CHECK_STEP( &w->sys_com_w[1] )
 	return dash_check( w, &w->sys_com_w[1], KEY_BACK ) ;
 }
 
 int sjump_check( PLAYER_WORK *w )
 {
+	CHECK_STEP( &w->sys_com_w[2] )
 	return button0_check( w, &w->sys_com_w[2], btn_28_tbl ) ;
 }
 
 int btn_aa6cd_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return button1_check( w, cw, btn_aa6cd_tbl ) ;
 }
 
 int com_6hplp66( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return button1_check( w, cw, cmd_6hplp66 ) ;
 }
 
@@ -210,133 +247,161 @@ int cmd_HH_check( PLAYER_WORK *w )
 }
 
 /* The special moves' motions */
+#ifndef CVS1
 int cmd_16k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_16k_tbl ) ;
 }
+#endif
 
 int cmd_22k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_22k_tbl ) ;
 }
 
 int com_2k( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_2k ) ;
 }
 
 int com_214pk( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_214pk ) ;
 }
 
 int cmd_646p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_646p_tbl ) ;
 }
 
 int cmd_236p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_236p_tbl ) ;
 }
 
 int cmd_236k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_236k_tbl ) ;
 }
 
 int com_632k( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_632k ) ;
 }
 
 int com_63214pk( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_63214pk ) ;
 }
 
 int cmd_63214k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_63214k_tbl ) ;
 }
 
 int cmd_632146p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_632146p_tbl ) ;
 }
 
 int cmd_632146k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_632146k_tbl ) ;
 }
 
 int cmd_1632143p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_1632143p_tbl ) ;
 }
 
 int cmd_2363214p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_2363214p_tbl ) ;
 }
 
 int cmd_2363214k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_2363214k_tbl ) ;
 }
 
 int cmd_2141236p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_2141236p_tbl ) ;
 }
 
 int cmd_21416p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_21416p_tbl ) ;
 }
 
 int cmd_2141236k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_2141236k_tbl ) ;
 }
 
 int com_2369k( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_2369k ) ;
 }
 
 int com_2369p( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_2369p ) ;
 }
 
 int com_1236p( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_1236p ) ;
 }
 
 int com_6463214k( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_6463214k ) ;
 }
 
 int com_64632k( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_64632k ) ;
 }
 
 int cmd_41236p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_41236p_tbl ) ;
 }
 
 int cmd_41236k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_41236k_tbl ) ;
 }
 
 int cmd_641236p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_641236p_tbl ) ;
 }
 
@@ -347,96 +412,115 @@ int com_641236p2( PLAYER_WORK *w, COM_WORK *cw )
 
 int com_641236k( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_641236k ) ;
 }
 
 int cmd_1239p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_1239p_tbl ) ;
 }
 
 int com_4123641236p( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_4123641236p ) ;
 }
 
 int cmd_63214p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_63214p_tbl ) ;
 }
 
 int cmd_623p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_623p_tbl ) ;
 }
 
 int cmd_623k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_623k_tbl ) ;
 }
 
 int cmd_421p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_421p_tbl ) ;
 }
 
 int cmd_421k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_421k_tbl ) ;
 }
 
 int cmd_214p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_214p_tbl ) ;
 }
 
 int cmd_214k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_214k_tbl ) ;
 }
 
 int cmd_412p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_412p_tbl ) ;
 }
 
 int com_412k( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_412k ) ;
 }
 
 int cmd_214214p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_214214p_tbl ) ;
 }
 
 int cmd_214214k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_214214k_tbl ) ;
 }
 
 int cmd_21416k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_21416k_tbl ) ;
 }
 
 int cmd_23623k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_23623k_tbl ) ;
 }
 
 int cmd_236236p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_236236p_tbl ) ;
 }
 
 int cmd_236236k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_236236k_tbl ) ;
 }
 
 int cmd_23623p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_23623p_tbl ) ;
 }
 
@@ -452,165 +536,197 @@ int cmd_6321463214k_check( PLAYER_WORK *w, COM_WORK *cw )
 
 int cmd_632163214p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_632163214p_tbl ) ;
 }
 
 int cmd_632163214k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_632163214k_tbl ) ;
 }
 
 int com_623pks( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_623pks ) ;
 }
 
 int com_421pks( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_check( w, cw, cmd_421pks ) ;
 }
 
 /* Turns of the stick */
 int round1_p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return round_check( w, cw, round1_p_tbl ) ;
 }
 
 int round2_p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return round_check( w, cw, round2_p_tbl ) ;
 }
 
 int round2_k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return round_check( w, cw, round2_k_tbl ) ;
 }
 
 int round1_k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return round_check( w, cw, round1_k_tbl ) ;
 }
 
 int com_360pk( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return round_check( w, cw, cmd_360pk ) ;
 }
 
 /* Charges */
 int chg_46p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_46p_tbl ) ;
 }
 
 int chg_43p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_43p_tbl ) ;
 }
 
 int chg_46k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_46k_tbl ) ;
 }
 
 int chg_16k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_16k_tbl ) ;
 }
 
 int com_tame16p( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, cmd_tame16p ) ;
 }
 
 int chg_43k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_43k_tbl ) ;
 }
 
 int chg_28p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_28p_tbl ) ;
 }
 
 int chg_28k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, cmd_tame28k ) ;
 }
 
 int chg_4646p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_4646p_tbl ) ;
 }
 
 int chg_4646k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_4646k_tbl ) ;
 }
 
 int com_tame4646pk( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, cmd_tame4646pk ) ;
 }
 
 int chg_1318k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_1318k_tbl ) ;
 }
 
 int chg_1318p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return charge_check( w, cw, chg_1318p_tbl ) ;
 }
 
 int com_tame4646p2( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return com_tame2_ck( w, cw, chg_4646p_tbl ) ;
 }
 
 int com_tame4646k2( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return com_tame2_ck( w, cw, chg_4646k_tbl ) ;
 }
 
 /* Mashing */
 int rapid_p_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return rapid_check( w, cw, rapid_p_tbl ) ;
 }
 
 int rapid_k_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return rapid_check( w, cw, rapid_k_tbl ) ;
 }
 
 /* Buttons held */
 int schg_LP_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return shotchg_check( w, cw, cmd_hold_lp ) ;
 }
 
 int schg_HP_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return shotchg_check( w, cw, cmd_hold_hp ) ;
 }
 
 int schg_LHP_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return shotchg_check( w, cw, schg_LHP_tbl ) ;
 }
 
 int schg_LK_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return shotchg_check( w, cw, cmd_hold_lk ) ;
 }
 
 int schg_HK_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return shotchg_check( w, cw, cmd_hold_hk ) ;
 }
 
 int schg_LHK_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return shotchg_check( w, cw, schg_LHK_tbl ) ;
 }
 
@@ -625,18 +741,23 @@ int cmd_start_check( PLAYER_WORK *w )
 	return 0 ;
 }
 
+#ifndef CVS1
 int cmd_236236s_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_st_check( w, cw, cmd_236236s ) ;
 }
+#endif
 
 int cmd_236s_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_st_check( w, cw, cmd_236s_tbl ) ;
 }
 
 int cmd_214s_check( PLAYER_WORK *w, COM_WORK *cw )
 {
+	CHECK_STEP( cw )
 	return command_st_check( w, cw, cmd_214s_tbl ) ;
 }
 
@@ -647,10 +768,7 @@ static int command_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		cmd_ck_init, cmd_ck_move, cmd_ck_shot,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return cmd_check_tbl[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -720,10 +838,7 @@ static int charge_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		chg_ck_init, chg_ck_move, chg_ck_wait, chg_ck_levr, chg_ck_shot,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return chg_check_tbl[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -817,10 +932,7 @@ static int com_tame2_ck( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		chg_ck_init, chg_ck_move, chg_ck_wait, com_tame2_lever, com_tame2_sw,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return com_tame2_jmp[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -874,10 +986,7 @@ static int round_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		rnd_ck_init, rnd_ck_lev0, rnd_ck_lev1, rnd_ck_lev2, rnd_ck_shot,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return rnd_ck_tbl[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -886,7 +995,11 @@ static int rnd_ck_init( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com_tbl )
 	Uint16 lever ;
 
 	lever = w->atck_io_sw.new & KEY_LEVER ;
+#ifdef CVS1
+	if( !lever ) return check_reset( cw ) ;
+#else
 	if( lever == 0 ) return check_reset( cw ) ;
+#endif
 	else {
 		cw->pl_check_no ++ ;
 		cw->pl_check_cnt = com_tbl[0] ;
@@ -968,9 +1081,15 @@ static int rnd_ck_shot( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com_tbl )
 	Uint16 lev, c ;
 
 	if( -- cw->pl_check_timer == 0 ) return check_reset( cw ) ;
+#ifndef CVS1
 	lev = w->atck_sw.trg ;
+#endif
 	c = com_tbl[1] & KEY_ATCK ;
+#ifdef CVS1
+	if( !( w->atck_sw.trg & c ) ) return check_until( cw ) ;
+#else
 	if( !( lev & c ) ) return check_until( cw ) ;
+#endif
 	return check_ok( cw, lev ) ;
 }
 
@@ -981,10 +1100,7 @@ static int command_st_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		cmd_ck_init, cmd_st_ck_move, cmd_st_ck_shot,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return cmd_st_check_tbl[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -1007,11 +1123,15 @@ static int cmd_st_ck_move( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 
 static int cmd_st_ck_shot( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 {
+#ifndef CVS1
 	Uint16 sw ;
 
 	sw = w->atck_sw.trg ;
+#endif
 	if( -- cw->pl_check_timer == 0 ) return check_reset( cw ) ;
-#ifdef TARGET_DC
+#ifdef CVS1
+	else if( w->atck_sp_sw.trg & KEY_START ) return btn_check_ok( cw ) ;
+#elif defined( TARGET_DC )
 	else if( ( sw & KEY_START ) && ( w->atck_sw.new & KEY_LK ) ) return check_ok( cw, sw ) ;	/* with the light kick held */
 #else
 	else if( sw & KEY_START ) return check_ok( cw, sw ) ;
@@ -1026,10 +1146,7 @@ static int dash_check( PLAYER_WORK *w, COM_WORK *cw, int sw )
 		dash_ck_init, dash_ck_move, dash_ck_move2, dash_ck_exit,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return dash_check_tbl[cw->pl_check_no]( w, cw, sw ) ;
 }
 
@@ -1072,10 +1189,7 @@ static int rapid_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		rapid_ck_init, rapid_ck_move,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return rapid_check_tbl[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -1138,10 +1252,7 @@ static int button0_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		button0_ck_init, button0_ck_move,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return button0_check_tbl[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -1168,6 +1279,12 @@ static int btn_ck_ok_ck( COM_WORK *cw, Uint16 c )
 	return btn_check_next( cw ) ;
 }
 
+/* true when none of the buttons just pressed is one of sw's; the original's ! is in the wrong place, so it never is */
+#ifdef CVS1
+#define BTN_MISSED( w, sw )	( ( w )->atck_sp_sw.trg & !( ( sw ) & ( KEY_LEVER | KEY_ATCK ) ) & ( KEY_LEVER | KEY_ATCK ) )
+#else
+#define BTN_MISSED( w, sw )	( !( ( w )->atck_sp_sw.trg & ( sw ) & ( KEY_LEVER | KEY_ATCK ) ) )
+#endif
 static int button0_ck_move( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com_tbl )
 {
 	Uint16 tbl_buff ;
@@ -1176,9 +1293,9 @@ static int button0_ck_move( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com_tbl )
 	tbl_buff = com_tbl[cw->pl_check_ptr] ;
 	if( !( w->atck_sp_sw.trg & ( KEY_LEVER | KEY_ATCK ) ) ) return check_until( cw ) ;
 	else if( tbl_buff & COM_ANY ){
-		if( !( w->atck_sp_sw.trg & tbl_buff & ( KEY_LEVER | KEY_ATCK ) ) ) return check_until( cw ) ;
+		if( BTN_MISSED( w, tbl_buff ) ) return check_until( cw ) ;
 	} else {
-		if( !( w->atck_sp_sw.trg & tbl_buff & ( KEY_LEVER | KEY_ATCK ) ) ) return check_reset( cw ) ;
+		if( BTN_MISSED( w, tbl_buff ) ) return check_reset( cw ) ;
 		else if( ( w->atck_sp_sw.new & ( KEY_LEVER | KEY_ATCK ) ) != ( tbl_buff & ( KEY_LEVER | KEY_ATCK ) ) ) return check_reset( cw ) ;
 	}
 	return btn_ck_ok_ck( cw, tbl_buff ) ;
@@ -1191,10 +1308,7 @@ static int button1_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		button1_ck_init, button1_ck_move,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return button1_check_tbl[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -1231,10 +1345,7 @@ static int shotchg_check( PLAYER_WORK *w, COM_WORK *cw, Uint16 *com )
 		schg_ck_init, schg_ck_move, schg_ck_exit,
 	} ;
 
-	if( cw->pl_check_ok ){
-		if( -- cw->pl_check_ok == 0 ) pl_com_clr( cw ) ;
-		else return 1 ;
-	}
+	CHECK_OK( cw )
 	return schg_check_tbl[cw->pl_check_no]( w, cw, com ) ;
 }
 
@@ -1311,22 +1422,24 @@ static int check_until( COM_WORK *cw )
 	return 0 ;
 }
 
+#ifndef CVS1
 static int check_ok( COM_WORK *cw, Uint16 sw )
 {
-	cw->pl_check_ok = 4 ;
+	cw->pl_check_ok = CHECK_OK_TIME ;
 	cw->pl_check_cnt = sw ;
 	return 1 ;
 }
+#endif
 
 static int btn_check_ok( COM_WORK *cw )
 {
-	cw->pl_check_ok = 4 ;
+	cw->pl_check_ok = CHECK_OK_TIME ;
 	return 1 ;
 }
 
 static int schg_check_ok( COM_WORK *cw )
 {
-	cw->pl_check_ok = 4 ;
+	cw->pl_check_ok = CHECK_OK_TIME ;
 	cw->pl_check_no = 0 ;
 	if( cw->pl_check_cnt < 121 ){
 		cw->pl_check_cnt = 0 ;

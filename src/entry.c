@@ -358,7 +358,7 @@ static Sint8 name_time_limit( PLAYER_WORK *pl_w )
 	pl_w->pl_cnt0 -- ;
 	pl_w->pl_cnt1 -- ;
 	if( pl_w->pl_cnt0 <= 0 || pl_w->pl_cnt1 <= 0 ){
-		for( i = pl_w->pl_r_no_2 ; i < 3 ; i ++ ) pl_w->rank.name[i] = NAME_SPACE ;
+		PRO( for( i = pl_w->pl_r_no_2 ; i < 3 ; i ++ ) pl_w->rank.name[i] = NAME_SPACE ; )
 		pl_entry_mv02( pl_w ) ;
 		return 1 ;
 	}
@@ -617,6 +617,13 @@ void to_game_init( PLAYER_WORK *pl_w )
 	pl_w->gp_mark_cnt[2] = 0 ;
 	pl_w->gp_mark_cnt[3] = 0 ;
 	pl_w->gp_mark_cnt[4] = 0 ;
+#ifdef CVS1
+	pl_w->score = 0 ;
+	pl_w->gp_point = 20000 ;
+	pl_w->win_cnt = 0 ;
+	pl_w->super_fin_cnt = 0 ;
+	pl_w->pl_demo_bit = 0 ;
+#else
 	pl_w->win_cnt = 0 ;
 	pl_w->super_fin_cnt = 0 ;
 	pl_w->pl_demo_bit = 0 ;
@@ -624,6 +631,7 @@ void to_game_init( PLAYER_WORK *pl_w )
 	player_work[1].score = 0 ;
 	player_work[0].gp_point = 20000 ;
 	player_work[1].gp_point = 20000 ;
+#endif
 }
 
 /*==============================================================*/
@@ -638,7 +646,7 @@ static void to_continue_init( PLAYER_WORK *pl_w )
 	cnt = pl_w->score % 10 + 1 ;
 	if( cnt > 9 ) cnt = 9 ;
 	pl_w->score = high + cnt ;
-	pl_w->gp_point = 20000 ;
+	CVS( if( pl_w->gp_point < 20000 ) ) pl_w->gp_point = 20000 ;
 	pl_w->win_cnt = 0 ;
 	pl_w->super_fin_cnt = 0 ;
 	pl_w->gp_mark_cnt[0] = 0 ;
@@ -699,7 +707,7 @@ static void to_over_sub( PLAYER_WORK *pl_w )
 		pl_w->blink_timer = 40 ;
 		pl_w->pl_r_no_2 = 0 ;
 		pl_w->pl_r_no_3 = 1 ;
-		pl_w->ne_dec_flag = 0 ;
+		PRO( pl_w->ne_dec_flag = 0 ; )
 	}
 }
 

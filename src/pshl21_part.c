@@ -91,7 +91,7 @@ static void pshl21_part_int( PLAYER_WORK *w )
 	w->tile.trnsl = pshl21_part_pos[w->id].trnsl ;
 	w->chr_dir = ew->chr_dir ;
 	w->xyz = ew->xyz ;
-	w->xyz.x.w.h += ( w->chr_dir == 0 ) ? pshl21_part_pos[w->id].x : -pshl21_part_pos[w->id].x ;
+	PIX( w->xyz.x ) += ( w->chr_dir == 0 ) ? pshl21_part_pos[w->id].x : -pshl21_part_pos[w->id].x ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 9 : 11 ;
 	lw->scale.x = pshl21_part_tbl[w->type].scale_x * pshl21_part_pos[w->id].scale_x ;
 	lw->scale.y = pshl21_part_tbl[w->type].scale_y * pshl21_part_pos[w->id].scale_y ;
@@ -119,7 +119,7 @@ static void pshl21_part_mov( PLAYER_WORK *w )
 	}
 	w->chr_dir = ew->chr_dir ;
 	w->xyz = ew->xyz ;
-	w->xyz.x.w.h += ( w->chr_dir == 0 ) ? pshl21_part_pos[w->id].x : -pshl21_part_pos[w->id].x ;
+	PIX( w->xyz.x ) += ( w->chr_dir == 0 ) ? pshl21_part_pos[w->id].x : -pshl21_part_pos[w->id].x ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 9 : 11 ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 }

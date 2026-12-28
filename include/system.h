@@ -3,6 +3,8 @@
 #define SYSTEM_H
 
 #include "types.h"
+#include "ver.h"
+#include "file_no.h"
 #include "key.h"
 
 /* the game's global work: its tasks' steps, the frame counts and the machine's state */
@@ -165,7 +167,7 @@ typedef struct SYSTEM_WORK {
 	Uint8	order_step[2];	/* 115: each side's step on the order select */
 	Sint8	sel_side_flag;	/* 117: the sides in the select (entry_flag, or sanka_flag once it starts) */
 	Uint8	unk_118[0x140 - 0x118];
-	Sint32	open_player[6];	/* 140: the characters, EX forms and colours open, in pairs of -1 and 7 once everything is */
+	Uint32	open_player[6];	/* 140: the characters, EX forms and colours open, in pairs of -1 and 7 once everything is */
 	Sint8	open_flag[8];	/* 158: what else is open, always set: [0] Akuma as the boss, [1] and [2] the hidden Capcom and SNK fighters, [4] pair_mode; the rest 0 and never read */
 } SYSTEM_WORK;
 
@@ -198,7 +200,6 @@ typedef struct FILE_DATA {
 	char	name[16];	/* 004 */
 } FILE_DATA;
 
-#define FILE_MAX	715	/* the files on the disc */
 #else
 /* a file in the ROM */
 typedef struct FILE_DATA {
@@ -206,7 +207,7 @@ typedef struct FILE_DATA {
 	Uint32	size;		/* 004 */
 } FILE_DATA;
 
-#define FILE_MAX	0x211	/* the files in the ROM */
+#define FILE_MAX	VER( 0x211, 0x1bb )	/* the files in the ROM */
 #endif
 
 /* the queue of files read a little each frame, in the frame's spare time (load_main) */
@@ -297,7 +298,7 @@ typedef struct KEY_SET {
 #define REPLAY_REC	2	/* a match is recorded */
 #define REPLAY_END	3	/* the recording ended, or the replay's settings are set */
 #define REPLAY_NET_PLAY	4	/* a network match's replay plays */
-#define REPLAY_KEY_MAX		0xdd9	/* the words of keys a side's recording ends at */
+#define REPLAY_KEY_MAX		VER_DC( 0xdd9, VER_WEST( 0xddb, 0xdda ) )	/* the words of keys a side's recording ends at */
 /* a word of a side's keys: these, and the frames they were held */
 #define REPLAY_KEY_UP		0x8000
 #define REPLAY_KEY_DOWN		0x4000
@@ -348,9 +349,11 @@ typedef struct REPLAY_FILE {
 	Uint8	pIID[6];	/* 1f4: the console's ID (syCfgGetIndividualID) */
 	Sint8	round_mode;	/* 1fa: Sys->round_mode */
 	Uint8	unk_1fb[0x210 - 0x1fb];
-	Uint16	key[2][0xdda];	/* 210: each side's keys: the keys and frames held (64 and the frames in the next word past 63) */
+	Uint16	key[2][VER_DC( 0xdda, 0xddb )];	/* 210: each side's keys: the keys and frames held (64 and the frames in the next word past 63) */
+#ifndef CVS1_DC
 	Uint16	sum;		/* 3978: on the Dreamcast, its file's two sums */
 	Uint16	sum2;
+#endif
 	Uint32	crc_align;	/* 397c: cleared as the recording starts */
 } REPLAY_FILE;
 

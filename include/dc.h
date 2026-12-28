@@ -45,7 +45,7 @@ extern int memory_card_move( Sint8 mode ) ;	/* the card's work, run each frame: 
 #define MSG_MAX		29	/* the message window's messages (msg_tbl.c) */
 
 /* the characters' palettes, eight of two lines each, loaded for the colour edit */
-#define PE_COL_ADRS	0x0c8b0000
+#define PE_COL_ADRS	VER( 0x0c8b0000, 0x0c8a0000 )
 #define PE_COL_MAX	32	/* a palette's colours */
 #define PE_COL_LINES	2
 #define PL_COL_ADRS( pl )	( ( Uint16 * )PE_COL_ADRS + ( (pl)->pl_type * 8 + (pl)->obj_color ) * PE_COL_MAX )

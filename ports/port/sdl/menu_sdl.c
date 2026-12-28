@@ -1,6 +1,6 @@
 /*
  * menu_sdl.c  The F1 menu over the paused game, on tabs: CONTROLS (each player's keys and buttons), SETTINGS (the
- * sound's limiter, output, mode and volume, the arcade's free play, unlock all, the arcade's region, the Dreamcast's
+ * sound's limiter, output, mode and volume, the version played, the original's unlock all, the arcade's free play and region, the Dreamcast's
  * language, the arcade disc (in a build with the US disc's game), the test menu, a restart, the update reminder and
  * exit), DISPLAY (the picture and the pacing) and NETPLAY (netmenu_sdl.c). A newer release shows at the top on every
  * tab, where UPDATE NOW puts it in; its box is also the note at the start. Drawn in menu_look.c's look; the keys, a
@@ -57,7 +57,8 @@ enum {
 };
 enum {
     ROW_DEFAULTS = ACTIONS, ROW_RENDERER, ROW_PICTURE, ROW_SPRITES, ROW_HUD, ROW_COLORS, ROW_SCALE, ROW_FULL,
-    ROW_RATE, ROW_VSYNC, ROW_VRR, ROW_SOUND, ROW_OUTPUT, ROW_MODE, ROW_VOLUME, ROW_WORDS, ROW_FREEPLAY,
+    ROW_RATE, ROW_VSYNC, ROW_VRR, ROW_SOUND, ROW_OUTPUT, ROW_MODE, ROW_VOLUME, ROW_WORDS, ROW_GAME, ROW_UNLOCK,
+    ROW_FREEPLAY,
 #ifdef CVSPRO_ARCADE
     ROW_REGION,
 #endif
@@ -96,14 +97,21 @@ static void change_scale(int way) {
     scale_set(scales[now].mode);
 }
 
-/* a row left out: the sound's mode but on Windows; the update's check in a build without a version */
+/* the version picked for the lobby and the next start, else the one running, is the original */
+static int original(void) {
+    return game_offer() >= GAME_CVS;
+}
+
+/* a row left out: the game when only one version is here; unlock all but for the original (Pro has everything open);
+   the sound's mode but on Windows; the update's check in a build without a version */
 static int row_hidden(int a) {
 #ifdef CVSPRO_DC
     if (a == ROW_LANGUAGE) {
         return !host_english_found;     /* the English patch's file isn't there to turn on or off */
     }
 #endif
-    return (a == ROW_MODE && sdl_audio_mode() < 0) || (a == ROW_CHECK && !update_can_ask());
+    return (a == ROW_GAME && game_next(game_offer(), 1) == game_offer()) || (a == ROW_UNLOCK && !original()) ||
+           (a == ROW_MODE && sdl_audio_mode() < 0) || (a == ROW_CHECK && !update_can_ask());
 }
 
 /* the arcade's free play and test menu: greyed out in the Dreamcast version */
@@ -152,7 +160,7 @@ static const char* group(int a) {
            : a == ROW_RATE       ? "TIMING"
            : a == ROW_SOUND      ? "SOUND"
            : a == ROW_WORDS      ? ""      /* the menus' language, not the game's */
-           : a == ROW_FREEPLAY   ? "GAME"
+           : a == ROW_GAME       ? "GAME"
            : a == ROW_UPDATE     ? "UPDATES"
            : a == ROW_DONE       ? ""
                                  : NULL;
@@ -332,6 +340,9 @@ static int english_set(void) {
 #endif
 
 static int row_star(int a) {
+    if (a == ROW_UNLOCK) {
+        return 1;
+    }
 #ifdef CVSPRO_DC
     if (a == ROW_LANGUAGE) {
         return 1;
@@ -347,6 +358,12 @@ static int row_star(int a) {
 }
 
 static int row_new(int a) {
+    if (a == ROW_GAME) {
+        return game_waiting();
+    }
+    if (a == ROW_UNLOCK) {
+        return !game_waiting() && config_unlock() != host_unlock;
+    }
 #ifdef CVSPRO_DC
     if (a == ROW_LANGUAGE) {
         return host_english_found && !arcade() && english_set() != host_english;
@@ -468,6 +485,10 @@ static const char* setting(int a, char* buf, size_t size) {
     } else if (a == ROW_LANGUAGE) {
         snprintf(buf, size, "%s", tr(english_set() ? "ENGLISH" : "JAPANESE"));
 #endif
+    } else if (a == ROW_GAME) {
+        snprintf(buf, size, "%s", tr(game_name(game_offer())));
+    } else if (a == ROW_UNLOCK) {
+        snprintf(buf, size, "%s", tr(config_unlock() ? "ON" : "OFF"));
     } else if (a == ROW_FREEPLAY) {
         snprintf(buf, size, "%s", tr(host_freeplay ? "ON" : "OFF"));
     } else if (a == ROW_UPDATE) {
@@ -609,6 +630,8 @@ static const char* row_name(int a) {
     case ROW_VOLUME: return "VOLUME";
     case ROW_WORDS: return "LANGUAGE/言語";      /* the same in both, so either player finds it */
     case ROW_COLORS: return "PALETTES";
+    case ROW_GAME: return "VERSION";
+    case ROW_UNLOCK: return "UNLOCK ALL*";
     case ROW_FREEPLAY: return "FREE PLAY";
 #ifdef CVSPRO_ARCADE
     case ROW_REGION: return "REGION*";
@@ -910,7 +933,9 @@ static void draw_settings(int n) {
         }
     }
     group_box(first, last);
-    if (star) {
+    if (page == PAGE_SETTINGS && game_waiting()) {
+        draw_text(0, n - 2, tr("THIS VERSION STARTS WHEN YOU CLOSE THE MENU"), LOOK_PICK);
+    } else if (star) {
         draw_text(0, n - 2, tr("* NEEDS A RESTART"), LOOK_WORD);
     }
     look_hint(dst, dst_w, dst_h, LEFT, line_y(n - 1), "UP/DOWN CHOOSE  LEFT/RIGHT CHANGE  TAB/LB/RB PAGE", SCALE);
@@ -1169,6 +1194,12 @@ static void act(int up, int down, int left, int right, int enter, int reset, int
     } else if ((left || right || enter) && (row == ROW_VSYNC || row == ROW_VRR)) {
         turn_word(row == ROW_VSYNC ? "vsync" : "vrr", three, 3, left ? -1 : 1);
         pacing_changed();
+    } else if (enter && row == ROW_GAME && game_waiting()) {
+        close_menu();
+    } else if ((left || right || enter) && row == ROW_GAME) {
+        game_choose(game_next(game_offer(), left ? -1 : 1));
+    } else if ((left || right || enter) && row == ROW_UNLOCK) {
+        config_set("unlock", config_unlock() ? "earned" : "all");
     } else if ((left || right || enter) && row == ROW_FREEPLAY) {
         change_freeplay();
     } else if ((left || right || enter) && row == ROW_SOUND) {

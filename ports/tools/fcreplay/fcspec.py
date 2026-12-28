@@ -1,7 +1,7 @@
 """Fetch a Fightcade replay as Flycast Dojo spectates one: a SPECTATE_REQUEST for the quark to Fightcade's
 server, then its messages saved as they come (a Dojo 6 stream, which flyreplay.py reads).
 
-  python -I tools/fcreplay/fcspec.py QUARK OUT [--port=7007] [--idle=20]
+  python -I tools/fcreplay/fcspec.py QUARK OUT [--port=7007] [--idle=20] [--game=cvsgd]
 QUARK is the replay's quark id (fclist.py's quarkid); the stream starts with the players' names, so keep OUT
 out of the repo.
 """

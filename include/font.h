@@ -8,9 +8,9 @@
 #define FONT_SPR	0x800	/* the first bank's first sprite texture; the second bank's follow it */
 #define FONT_MAX	320	/* the sprite textures of a bank */
 #ifdef TARGET_DC
-#define FONT_FILE	0x213	/* the font files, one for each size */
+#define FONT_FILE	FILE_S18RM04	/* the font files, one for each size */
 #else
-#define FONT_FILE	0x1c0	/* the font's file, of size 1 */
+#define FONT_FILE	VER( 0x1c0, 0x1b2 )	/* the font's file, of size 1 */
 #endif
 
 /* a letter's texture's flags */

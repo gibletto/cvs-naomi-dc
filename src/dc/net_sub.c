@@ -2273,7 +2273,7 @@ Sint32 net_menu_again( void )
 			net_save_err = 0 ;
 			pts = &vms_work.add_points[0] ;
 			if( *pts ){
-				if( *pts > 999 ) *pts = 999 ;
+				if( *pts > SHOP_PAY_MAX ) *pts = SHOP_PAY_MAX ;
 				vms_work.points[0] += vms_work.add_points[0] ;
 				if( vms_work.points[0] > 999999 ) vms_work.points[0] = 999999 ;
 				vms_work.add_points[0] = 0 ;

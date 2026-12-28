@@ -6,7 +6,7 @@
 
 /* a piece's facing, scale and flips */
 typedef struct TAME_PART {
-	Sint8	dir ;		/* 000: the way it faces */
+	VER( Sint8, Uint8 )	dir ;		/* 000: the way it faces */
 	Sint8	gauge ;		/* 001: 1 as high as the gauge */
 	Float	scale ;		/* 004 */
 	Uint16	attr ;		/* 008: its picture's flips and blend */
@@ -49,13 +49,16 @@ const TAME_PART tame_part[3] = {
 } ;
 
 /* by the fighter */
-const TAME_POS pl_tame_pos_tbl[36] = {
+const TAME_POS pl_tame_pos_tbl[PL_MAX + 1] = {
 	{ 9, 0 }, { 9, 0 }, { 0, 0 }, { 11, 0 }, { -24, -4 }, { 32, 0 },
 	{ 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 	{ 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 12, -1 }, { -11, 0 },
 	{ 8, -1 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 	{ -8, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { -16, 0 },
-	{ 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+	{ 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+#ifndef CVS1
+	{ 0, 0 }, { 0, 0 },
+#endif
 } ;
 
 /****************************************************************/
@@ -112,9 +115,9 @@ static void ef_tame_int( PLAYER_WORK *w )
 	w->routine_0 ++ ;
 	lw->anm = &tame_anm[w->id] ;
 	w->chr_dir = tame_part[w->id].dir ;
-	if( mw->chr_dir == 0 ) w->xyz.x.w.h = mw->xyz.x.w.h + pl_tame_pos_tbl[w->pl_type].x ;
-	else w->xyz.x.w.h = mw->xyz.x.w.h - pl_tame_pos_tbl[w->pl_type].x ;
-	w->xyz.y.w.h = mw->xyz.y.w.h + pl_tame_pos_tbl[w->pl_type].y + lw->anm->pos.y ;
+	if( mw->chr_dir == 0 ) PIX( w->xyz.x ) = PIX( mw->xyz.x ) + pl_tame_pos_tbl[w->pl_type].x ;
+	else PIX( w->xyz.x ) = PIX( mw->xyz.x ) - pl_tame_pos_tbl[w->pl_type].x ;
+	PIX( w->xyz.y ) = PIX( mw->xyz.y ) + pl_tame_pos_tbl[w->pl_type].y + lw->anm->pos.y ;
 	if( tame_part[w->id].gauge == 0 ){
 		lw->scale.x = tame_part[w->id].scale * 1.2f ;
 		lw->scale.y = tame_part[w->id].scale ;
@@ -139,15 +142,15 @@ static void ef_tame_mov( PLAYER_WORK *w )
 	lw = TAME_LW( w ) ;
 	if( mw->routine_0 == PL_FIGHT && mw->routine_1 == PL_ACT_FREE && mw->routine_2 == PL_MV_GAUGE_UP ){
 		if( tame_part[w->id].gauge == 1 ) lw->scale.y = mw->sp_gauge / 100.0f * 3.0f ;
-		if( mw->chr_dir == 0 ) w->xyz.x.w.h = mw->xyz.x.w.h + pl_tame_pos_tbl[w->pl_type].x ;
-		else w->xyz.x.w.h = mw->xyz.x.w.h - pl_tame_pos_tbl[w->pl_type].x ;
-		w->xyz.y.w.h = mw->xyz.y.w.h + pl_tame_pos_tbl[w->pl_type].y + lw->anm->pos.y ;
+		if( mw->chr_dir == 0 ) PIX( w->xyz.x ) = PIX( mw->xyz.x ) + pl_tame_pos_tbl[w->pl_type].x ;
+		else PIX( w->xyz.x ) = PIX( mw->xyz.x ) - pl_tame_pos_tbl[w->pl_type].x ;
+		PIX( w->xyz.y ) = PIX( mw->xyz.y ) + pl_tame_pos_tbl[w->pl_type].y + lw->anm->pos.y ;
 		part_anm_move( w, lw->anm, &lw->scale ) ;
 	} else {
 		w->timer1 = 8 ;
-		if( mw->chr_dir == 0 ) lw->x = mw->xyz.x.w.h + pl_tame_pos_tbl[w->pl_type].x ;
-		else lw->x = mw->xyz.x.w.h - pl_tame_pos_tbl[w->pl_type].x ;
-		lw->y = mw->xyz.y.w.h + pl_tame_pos_tbl[w->pl_type].y + lw->anm->pos.y ;
+		if( mw->chr_dir == 0 ) lw->x = PIX( mw->xyz.x ) + pl_tame_pos_tbl[w->pl_type].x ;
+		else lw->x = PIX( mw->xyz.x ) - pl_tame_pos_tbl[w->pl_type].x ;
+		lw->y = PIX( mw->xyz.y ) + pl_tame_pos_tbl[w->pl_type].y + lw->anm->pos.y ;
 		w->routine_0 ++ ;
 	}
 }
@@ -165,8 +168,8 @@ static void ef_tame_die( PLAYER_WORK *w )
 	}
 	if( w->id < 2 ) lw->scale.x *= 0.8f ;
 	w->tile.trnsl -= 0.125f ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 }
 

@@ -14,7 +14,11 @@
 /* sound.c: the fighters' sounds: shared ones and their own, panned to where they stand */
 extern void CpSnd_cm_vo_Req( PLAYER_WORK *w, Uint8 code ) ;	/* a sound of the shared ones, by the fighter */
 extern void CpSnd_cw_vo_Req( PLAYER_WORK *w, Uint8 no ) ;	/* the same, for an effect (by its side) */
+#ifdef CVS1
+extern void CpSnd_pl_vo_Req() ;	/* ( PLAYER_WORK *w, Uint8 no ): its callers pass an int */
+#else
 extern void CpSnd_pl_vo_Req( PLAYER_WORK *w, Uint8 no ) ;	/* one of the character's sounds */
+#endif
 extern void CpSnd_wk_vo_Req( PLAYER_WORK *w, Uint8 code ) ;	/* the same, for an effect */
 extern void CpSnd_sw_vo_Req( PLAYER_WORK *w, Uint8 no ) ;	/* the stage's sound no, from where its model is */
 extern void CpSnd_sw_vo_Req2( PLAYER_WORK *w, Uint8 no ) ;	/* the same, panned as a fighter is, by its xyz */

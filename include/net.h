@@ -104,10 +104,10 @@ typedef struct NET_RULE {
 	Sint8	net_single;	/* 01e: one game only */
 	Sint8	net_no_record;	/* 01f: the scores are not kept */
 	Uint8	unk_20[8];
-	Sint32	char_enable[2];	/* 028: the characters that may be chosen, a bit each */
-	Sint32	char_open[2][2];	/* 030: and those opened for each side, whatever its card */
-	Sint32	ex_open[2];	/* 040: their other open bits */
-	Sint32	ex_enable[2];	/* 048: and those allowed */
+	Uint32	char_enable[2];	/* 028: the characters that may be chosen, a bit each */
+	Uint32	char_open[2][2];	/* 030: and those opened for each side, whatever its card */
+	Uint32	ex_open[2];	/* 040: their other open bits */
+	Uint32	ex_enable[2];	/* 048: and those allowed */
 	Sint8	sel_chr[16];	/* 050: the characters the sides' teams start on */
 } NET_RULE;
 

@@ -588,6 +588,12 @@ void network_select_menu( void )
 			dcon_tk_w.r_no[4] ++ ;
 			break ;
 		case 2 :
+#ifdef CVS1
+			if( -- dcon_tk_w.timer[0] > 0 && !tk_sw_on_ck( 0x48 ) ) break ;
+			tk_erase_dialog( 4 ) ;
+			dcon_tk_w.timer[0] = 12 ;
+			dcon_tk_w.r_no[4] ++ ;
+#else
 			dcon_tk_w.timer[0] -- ;
 			if( dcon_tk_w.timer[0] <= 0 || dcon_tk_w.timer[0] <= 1200 && tk_sw_on_ck( 0x48 ) ){
 				tk_erase_dialog( 4 ) ;
@@ -595,6 +601,7 @@ void network_select_menu( void )
 				dcon_tk_w.r_no[4] ++ ;
 			}
 			break ;
+#endif
 		case 3 :
 			if( -- dcon_tk_w.timer[0] > 0 ) break ;
 			dcon_tk_w.r_no[4] = 0 ;
@@ -734,8 +741,9 @@ void network_connect( void )
 			break ;
 		case 1 :
 			if( -- dcon_tk_w.timer[0] > 0 ) break ;
-			net_bgm_on = 0 ;
+			NOT_CVS_JP( net_bgm_on = 0 ; )
 			dcon_tk_w.r_no[5] ++ ;
+			CVS_JP( net_bgm_on = 0 ; )
 			break ;
 		case 2 :
 			no = isp_tel_first() ;

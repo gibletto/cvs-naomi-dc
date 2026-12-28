@@ -116,8 +116,7 @@ static void pls17_int( PLAYER_WORK *ew )
 	ef_char_set( ew, tbl, ew->type ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -145,7 +144,7 @@ static void pls17_mov( PLAYER_WORK *ew )
 	}
 	else {
 		ef_char_move( ew ) ;
-		ew->xyz.x.w.h = w->xyz.x.w.h ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
 	}
 	ew->tile.attr = w->tile.attr ;
 }
@@ -202,7 +201,7 @@ static void pls17_mov2( PLAYER_WORK *ew )
 	}
 	else {
 		ef_char_move( ew ) ;
-		ew->xyz.x.w.h = w->xyz.x.w.h ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
 	}
 	ew->tile.attr = w->tile.attr ;
 }
@@ -334,8 +333,8 @@ static void pls17_int4( PLAYER_WORK *ew )
 
 	pls17_int( ew ) ;
 	ew->routine_1 = 0 ;
-	ew->rate_x = w->chr_dir ? 0x64000 : -0x64000 ;
-	ew->xyz.x.w.h += w->chr_dir ? 59 : -59 ;
+	ew->rate_x = w->chr_dir ? SPD( 6.25 ) : SPD( -6.25 ) ;
+	PIX( ew->xyz.x ) += w->chr_dir ? 59 : -59 ;
 	ew->obj_prio = 24 ;
 	ew->tile.attr = w->tile.attr ;
 	ew->tile.offset_color = w->tile.offset_color ;
@@ -376,7 +375,7 @@ static void pls17_mv40( PLAYER_WORK *ew )
 		ew->pl_no = w->pl_no ;
 		ew->pl_type = w->pl_type ;
 	}
-	if( ew->cg_type ) ew->xyz.x.l += ew->rate_x ;
+	if( ew->cg_type ) FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 static void pls17_mv41( PLAYER_WORK *ew )

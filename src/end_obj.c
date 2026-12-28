@@ -32,6 +32,78 @@ static void end_obj_spr( PLAYER_WORK *w, int no ) ;
 static void end_obj_pos( PLAYER_WORK *w ) ;
 void end_obj_move( PLAYER_WORK *w ) ;
 
+/* the ending's pictures' textures, for end_tex_set, each by its place in the file unpacked */
+#define END_TEX( ofs )	( ( void * )( END_TEX_ADRS + ( ofs ) ) )
+static NLthd end_thd_0[] = {
+	{ 0x200, 0x200, 0x100, END_TEX( 0x000000 ), 0 },
+	{ 0x200, 0x200, 0x100, END_TEX( 0x080000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x100000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x110800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x121000 ), 0 },
+	{ 0x100, 0x100, 0x300, END_TEX( 0x131800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x136000 ), 0 },
+	{ 0x100, 0x100, 0x300, END_TEX( 0x146800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x14b000 ), 0 },
+	{ 0x80, 0x80, 0x300, END_TEX( 0x15b800 ), 0 },
+	{ 0x200, 0x200, 0x100, END_TEX( 0x15d000 ), 0 },
+	{ 0x100, 0x100, 0x100, END_TEX( 0x1dd000 ), 0 },
+	{ 0x100, 0x100, 0x100, END_TEX( 0x1fd000 ), 0 },
+	{ -1, -1, -1, ( void * )-1, -1 },
+} ;
+static NLthd end_thd_1[] = {
+	{ 0x200, 0x200, 0x300, END_TEX( 0x000000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x010800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x021000 ), 0 },
+	{ 0x100, 0x100, 0x300, END_TEX( 0x031800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x036000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x046800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x057000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x067800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x078000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x088800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x099000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x0a9800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x0ba000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x0ca800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x0db000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x0eb800 ), 0 },
+	{ 0x200, 0x200, 0x100, END_TEX( 0x0fc000 ), 0 },
+	{ -1, -1, -1, ( void * )-1, -1 },
+} ;
+static NLthd end_thd_2[] = {
+	{ 0x200, 0x200, 0x100, END_TEX( 0x000000 ), 0 },
+	{ 0x100, 0x100, 0x100, END_TEX( 0x080000 ), 0 },
+	{ 0x100, 0x100, 0x100, END_TEX( 0x0a0000 ), 0 },
+	{ 0x100, 0x100, 0x100, END_TEX( 0x0c0000 ), 0 },
+	{ 0x200, 0x200, 0x100, END_TEX( 0x0e0000 ), 0 },
+	{ 0x100, 0x100, 0x100, END_TEX( 0x160000 ), 0 },
+	{ 0x200, 0x200, 0x100, END_TEX( 0x180000 ), 0 },
+	{ 0x100, 0x100, 0x100, END_TEX( 0x200000 ), 0 },
+	{ -1, -1, -1, ( void * )-1, -1 },
+} ;
+static NLthd end_thd_3[] = {
+	{ 0x200, 0x200, 0x300, END_TEX( 0x000000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x010800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x021000 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x031800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x042000 ), 0 },
+	{ 0x200, 0x200, 0x100, END_TEX( 0x052800 ), 0 },
+	{ 0x200, 0x200, 0x100, END_TEX( 0x0d2800 ), 0 },
+	{ 0x200, 0x200, 0x300, END_TEX( 0x152800 ), 0 },
+	{ 0x100, 0x100, 0x300, END_TEX( 0x163000 ), 0 },
+	{ -1, -1, -1, ( void * )-1, -1 },
+} ;
+#ifndef CVS1
+static NLthd end_thd_4[] = {
+	{ 0x100, 0x100, 0x102, END_TEX( 0x000000 ), 0 },
+	{ -1, -1, -1, ( void * )-1, -1 },
+} ;
+#endif
+NLthd *end_thd_tbl[] = {
+	end_thd_0, end_thd_1, end_thd_2, end_thd_3,
+	PRO( end_thd_4 )
+} ;
+
 /* the sprites of the pictures, by table */
 static const END_SPR end_spr_0[] = {
 	{ 912, 0.0f, 432.0f, 2.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.65625f },
@@ -249,9 +321,11 @@ static const END_SPR end_spr_3[] = {
 	{ 919, 0.0f, 0.0f, 5.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.9375f },
 	{ 920, 512.0f, 0.0f, 5.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.5f, 1.0f },
 	{ 920, 512.0f, 256.0f, 5.0f, 1.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.875f },
+#ifndef CVS1
 	{ 915, 256.0f, 24.0f, 5.0f, 1.0f, 1.0f, 0.5f, 0.046875f, 1.0f, 0.578125f },
 	{ 916, 512.0f, 24.0f, 5.0f, 1.0f, 1.0f, 0.0f, 0.046875f, 0.21875f, 0.578125f },
 	{ 944, 311.0f, 38.0f, 5.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
+#endif
 } ;
 static const END_SPR *end_spr_tbl[4] = { end_spr_0, end_spr_1, end_spr_2, end_spr_3 } ;
 /* the pictures' other sprites */
@@ -417,8 +491,10 @@ PLAYER_WORK *end_obj_set( int spr, int tbl )
 void end_obj_move( PLAYER_WORK *w )
 {
 	END_LOCAL *lw = END_LW( w ) ;
+#ifndef CVS1
 	Float s ;
 	Sint8 no ;
+#endif
 
 	switch( w->routine_0 ){
 	case 0 :
@@ -1071,6 +1147,7 @@ void end_obj_move( PLAYER_WORK *w )
 				if( w->id == 27 ) Push_work( w ) ;
 			}
 			break ;
+#ifndef CVS1
 		case 28 :	/* the faces of those it was cleared with, one after another */
 			switch( w->routine_1 ){
 			case 0 :
@@ -1121,7 +1198,9 @@ void end_obj_move( PLAYER_WORK *w )
 			break ;
 		default :
 			break ;
+#endif
 		}
+		CVS( if( 0 ) w ++ ; )	/* no code: turns the choice of registers */
 		break ;
 	case 2 :
 		w->disp_flag = 0 ;

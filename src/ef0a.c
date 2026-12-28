@@ -142,16 +142,22 @@ static void ef0a_int( PLAYER_WORK *ew )
 	PLAYER_WORK *w ;
 	EF0A_LOCAL *lw ;
 
-	lw = EF0A_LW( ew ) ;
+	PRO( lw = EF0A_LW( ew ) ; )
 	w = ew->master_add ;
+	CVS( lw = EF0A_LW( ew ) ; )
 	ew->routine_0 ++ ;
 	ew->routine_1 = 0 ;
 	lw->cel = &ef0a_cel[ew->type] ;
 	lw->key = ef0a_tbl[ew->type].key ;
 	ew->chr_dir = w->chr_dir ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + ( ( ew->chr_dir == 0 ) ? ef0a_tbl[ew->type].x : -ef0a_tbl[ew->type].x ) ;
+	ew->xyz.y = w->xyz.y + ef0a_tbl[ew->type].y ;
+#else
 	ew->xyz = w->xyz ;
-	ew->xyz.x.w.h += ( ew->chr_dir == 0 ) ? ef0a_tbl[ew->type].x : -ef0a_tbl[ew->type].x ;
-	ew->xyz.y.w.h += ef0a_tbl[ew->type].y ;
+	PIX( ew->xyz.x ) += ( ew->chr_dir == 0 ) ? ef0a_tbl[ew->type].x : -ef0a_tbl[ew->type].x ;
+	PIX( ew->xyz.y ) += ef0a_tbl[ew->type].y ;
+#endif
 	ew->acc.scale.x = lw->key[ew->routine_1].scale_x ;
 	ew->acc.scale.y = lw->key[ew->routine_1].scale_y ;
 	ew->tile.trnsl = lw->key[ew->routine_1].trnsl ;
@@ -215,8 +221,8 @@ static void ef0a_mov1( PLAYER_WORK *ew )
 static void ef0a_mov2( PLAYER_WORK *ew )
 {
 	ef0a_mov( ew ) ;
-	ew->rate_x += ( ew->chr_dir == 0 ) ? 2 : -2 ;
-	ew->xyz.x.w.h += ew->rate_x ;
+	VER( ew->rate_x, ew->spd.x ) += ( ew->chr_dir == 0 ) ? 2 : -2 ;
+	PIX( ew->xyz.x ) += VER( ew->rate_x, ew->spd.x ) ;
 	part_anm_move( ew, &ef0a_anm, &ew->acc.scale ) ;
 }
 
@@ -239,9 +245,14 @@ static void ef0a_mov( PLAYER_WORK *ew )
 		ef0a_step( ew ) ;
 	}
 	ew->chr_dir = w->chr_dir ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + ( ( ew->chr_dir == 0 ) ? ef0a_tbl[ew->type].x : -ef0a_tbl[ew->type].x ) ;
+	ew->xyz.y = w->xyz.y + ef0a_tbl[ew->type].y ;
+#else
 	ew->xyz = w->xyz ;
-	ew->xyz.x.w.h += ( ew->chr_dir == 0 ) ? ef0a_tbl[ew->type].x : -ef0a_tbl[ew->type].x ;
-	ew->xyz.y.w.h += ef0a_tbl[ew->type].y ;
+	PIX( ew->xyz.x ) += ( ew->chr_dir == 0 ) ? ef0a_tbl[ew->type].x : -ef0a_tbl[ew->type].x ;
+	PIX( ew->xyz.y ) += ef0a_tbl[ew->type].y ;
+#endif
 	ew->acc.scale.x += lw->add_scale[0] ;
 	ew->acc.scale.y += lw->add_scale[1] ;
 	if( ew->acc.scale.x < 0.0f ) ew->acc.scale.x = 0.0f ;

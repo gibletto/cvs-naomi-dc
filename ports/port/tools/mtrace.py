@@ -2,10 +2,11 @@
 
   mtrace.py DIR EXE SYMBOLS [DIR...]   (Python 3)
   mtrace.py game EXE                   the game's code for CVSPRO_MTRACE_GAME (the build's programs beside EXE)
-  mtrace.py names OUT DIR SYMS [DIR SYMS]  the state list for CVSPRO_STATE_MIN, from each program's merged trace
+  mtrace.py names OUT DIR SYMS [DIR SYMS]...  the state list for CVSPRO_STATE_MIN, from each program's merged trace
                                        (DIR's ranges_undo.txt and drawn.txt, made with MTRACE_NODRAW=1; SYMS: the
                                        traced build's gen/PROGRAM/state_syms.txt). OUT port/naomi/state_min.c writes
-                                       the built-in list, one for both programs
+                                       the built-in list, one for both programs; port/naomi/state_min_cvs.c the
+                                       original Capcom vs. SNK's, one for its four
 
 DIR has the trace (mtrace.txt and mtrace_N.bin); more than one DIR is merged (a byte that's state in any run is
 state). EXE is the traced build (its names, by nm). SYMBOLS is the decomp's symbols.txt, which names main RAM.
@@ -24,6 +25,7 @@ lines in ranges_undo.txt: kept, but out of the checksum.
 """
 import bisect
 import os
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -48,7 +50,7 @@ def game_code(exe):
             if f[2].lstrip("_") == "mtrace_frame":
                 frame = int(f[0], 16)
     spans = []
-    for o in ("arc", "test", "us", "dc"):
+    for o in ("arc", "test", "us", "dc", "cvs1", "cvs1test", "cvs1dc", "cvs1us", "cvs1eu"):
         path = os.path.join(build, o + ".o")
         if not os.path.exists(path):
             continue
@@ -141,14 +143,15 @@ def namer(table):
 
 
 # the game's arrays (pl_work.h) whose every slot is alike: a slot holds any kind of work, so what the drawing writes in
-# one it may write in any
-POOLS = {"Global_work": 0x1CC, "player_work": 0x614}
+# one it may write in any. How many slots: their size is not the same in both games
+POOLS = {"Global_work": 300, "player_work": 2}
 
 # a word of each slot that only the drawing reads, but the game writes: a pool work's model (obj). The Dreamcast's two
 # languages show some names with other models, and may play each other
 MODELS = {"Global_work": 0x78}
-# and what is read from the two languages' own files, only to be drawn: the win quote's lines
-TEXTS = {"win_mes_tbl", "win_mes_lines"}
+# and what is read from the two languages' own files, only to be drawn: the win quote's lines; and the queues of text to
+# draw, which the drawing adds to as well
+TEXTS = {"win_mes_tbl", "win_mes_lines", "str_cnt", "str2_cnt"}
 
 # the buffers the game hands Sega's and CRI's libraries (the common textures, the sprites, the memory card's disk, the
 # controllers, and the Dreamcast's streams and its disc's folders). The port's own libraries don't use them, so nothing
@@ -197,14 +200,32 @@ def program_names(trace, syms_txt):
         if rows[k][i][2] in kept:
             kept[rows[k][i][2]][2].add(at)
     for size, key, drawn in kept.values():
-        pool = POOLS.get(base(key))
-        if pool:
+        pool = size // POOLS.get(base(key), size)
+        if base(key) in POOLS:
             drawn |= {at % pool + s for at in drawn for s in range(0, size, pool)}
         if base(key) in MODELS:
             drawn |= set(range(MODELS[base(key)], size, pool))
         if base(key) in TEXTS:
             drawn |= set(range(size))
     return kept, {ident: [size, key] for _, size, ident, key in rows["b"] if ident not in kept}
+
+
+def carry_over(kept, programs, list_c):
+    """adds the variables Pro's list has and these PROGRAMS have too, but no trace of theirs changed: the stages' and
+    the rest that their matches didn't reach"""
+    sizes = {}
+    for _, syms_txt in programs:
+        for line in open(syms_txt):
+            f = line.split()
+            sizes[f[0]] = (max(int(f[3], 16), sizes.get(f[0], (0,))[0]), f[4])
+    drawn = defaultdict(set)
+    for nosum, ident, at, n in re.findall(r'"(nosum )?sym (\w+) (\w+) (\d+)\\n"', open(list_c).read()):
+        drawn[ident] |= set(range(int(at, 16), int(at, 16) + int(n))) if nosum else set()
+    more = [ident for ident in drawn if ident in sizes and ident not in kept]
+    for ident in more:
+        size, key = sizes[ident]
+        kept[ident] = [size, key, {at for at in drawn[ident] if at < size}]
+    print("%d variables from %s" % (len(more), list_c))
 
 
 def names(out, programs):
@@ -229,6 +250,8 @@ def names(out, programs):
         print("%s: %d variables with state, %d bytes; %d more in bss, %d bytes; %d left out, %d bytes" % (
             syms_txt, len(mine), sum(v[0] for v in mine.values()), len(rest), sum(rest),
             len(others) - len(rest), sum(v[0] for v in others.values()) - sum(rest)))
+    if out.endswith("_cvs.c"):
+        carry_over(kept, programs, out.replace("_cvs.c", ".c"))
     lines = []
     for ident, (size, key, drawn) in sorted(kept.items(), key=lambda v: v[1][1]):
         words = [any(at in drawn for at in range(w * 4, w * 4 + 4)) for w in range((size + 3) // 4)]
@@ -244,9 +267,12 @@ def names(out, programs):
               for ident, key in sorted(skipped.items(), key=lambda v: v[1])]
     with open(out, "w", newline="\n") as f:
         if out.endswith(".c"):
-            f.write("/* state_min.c  The variables rollback saves (naomi_state.c), for the arcade version and the\n"
+            cvs = out.endswith("_cvs.c")
+            f.write("/* %s  The variables rollback saves (naomi_state.c), for %s\n"
                     "   Dreamcast's. Made by port/tools/mtrace.py names from traces of matches: don't edit by hand */\n\n"
-                    '#include "naomi_state.h"\n\nconst char state_min_text[] =\n')
+                    '#include "naomi_state.h"\n\nconst char state_min_%stext[] =\n'
+                    % (("state_min_cvs.c", "the original's arcade version and its", "cvs_") if cvs
+                       else ("state_min.c", "the arcade version and the", "")))
             was = None
             for text, name in lines:
                 f.write('    "%s\\n"%s\n' % (text, "" if name == was else "    /* %s */" % name))
@@ -261,7 +287,7 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == "game":
         print(game_code(sys.argv[2]))
         return 0
-    if len(sys.argv) in (5, 7) and sys.argv[1] == "names":
+    if len(sys.argv) >= 5 and len(sys.argv) % 2 == 1 and sys.argv[1] == "names":
         names(sys.argv[2], list(zip(sys.argv[3::2], sys.argv[4::2])))
         return 0
     if len(sys.argv) < 4:

@@ -144,6 +144,7 @@ uint32_t state_checksum_later(const STATE* s, unsigned frame, unsigned before, u
 uint32_t state_mode_id(void);           /* hash of the state list and no-draw setting (0: whole state) */
 int state_resim_nodraw(void);           /* 1: replayed frames aren't drawn */
 extern const char state_min_text[];     /* the built-in state list (state_min.c) */
+extern const char state_min_cvs_text[]; /* and the original game's (state_min_cvs.c), whose works are other sizes */
 void state_checksum_step(unsigned frame);
 void state_checksum_later_report(void);
 extern int state_sums_only;             /* set before state_init: no saves, only state_sum_rolling (delay-based play) */

@@ -1,6 +1,6 @@
 """Write the C a host build needs for what the game's objects (the first OBJDIR) use and no object defines.
 
-usage: gen_host.py DECOMP NM OBJCOPY OUTDIR OBJDIR... [--program=arcade|test|dc] [--prefix=NAME] [--underscore]
+usage: gen_host.py DECOMP NM OBJCOPY OUTDIR OBJDIR... [--program=NAME] [--prefix=NAME] [--underscore]
                    [--ram-base=ADDRESS] [--pointers=FILE] [--sources=FILE] [--places=FILE]
 
 An OBJDIR may be @FILE, a list of objects one to a line: the build's own list, which leaves out the objects
@@ -56,6 +56,28 @@ PROGRAMS = {
                   [(0x8C010080, 0x8C0F78A8), (0x8C0F9338, 0x8C16C420), (0x8C1F0A60, 0x8C24A178)],
                   [(0x8C010000, 0x8C010080), (0x8C0F78A8, 0x8C0F9338), (0x8C16C420, 0x8C1F0A60), (0x8C24A178, 0x8C2502A0)],
                   0x8C010000, 0x8C489360),
+    # the original Capcom vs. SNK's: the cartridge's two, and the three discs'
+    "cvs1": Program("original arcade", "symbols_cvs1.txt", "pointers_cvs1.tsv", "cvs1.sub", "functions_cvs1.tsv",
+                    [(0x0C021000, 0x0C0C3950), (0x0C0C53E0, 0x0C14EAC0)],
+                    [(0x0C0C3950, 0x0C0C53E0), (0x0C14EAC0, 0x0C1C8C34)], 0x0C000000, 0x0C49C000),
+    "cvs1test": Program("original test", "symbols_cvs1test.txt", "pointers_cvs1test.tsv", "cvs1test.sub",
+                        "functions_cvs1test.tsv", [(0x0C020000, 0x0C04E020)], [(0x0C04E020, 0x0C05B100)],
+                        0x0C000000, 0x0C800000),
+    "cvs1dc": Program("original Japanese Dreamcast", "symbols_cvs1dc.txt", "pointers_cvs1dc.tsv", "cvs1dc.sub",
+                      "functions_cvs1dc.tsv",
+                      [(0x8C010080, 0x8C0FEAEC), (0x8C10057C, 0x8C171820), (0x8C1F7A40, 0x8C251158)],
+                      [(0x8C010000, 0x8C010080), (0x8C0FEAEC, 0x8C10057C), (0x8C171820, 0x8C1F7A40),
+                       (0x8C251158, 0x8C257280)], 0x8C010000, 0x8C48EFA0),
+    "cvs1us": Program("original US Dreamcast", "symbols_cvs1us.txt", "pointers_cvs1us.tsv", "cvs1us.sub",
+                      "functions_cvs1us.tsv",
+                      [(0x8C010080, 0x8C102358), (0x8C103DE8, 0x8C175100), (0x8C1FB440, 0x8C254B58)],
+                      [(0x8C010000, 0x8C010080), (0x8C102358, 0x8C103DE8), (0x8C175100, 0x8C1FB440),
+                       (0x8C254B58, 0x8C25AC80)], 0x8C010000, 0x8C4929A0),
+    "cvs1eu": Program("original European Dreamcast", "symbols_cvs1eu.txt", "pointers_cvs1eu.tsv", "cvs1eu.sub",
+                      "functions_cvs1eu.tsv",
+                      [(0x8C010080, 0x8C102944), (0x8C1043D4, 0x8C1756E0), (0x8C1FBB00, 0x8C255218)],
+                      [(0x8C010000, 0x8C010080), (0x8C102944, 0x8C1043D4), (0x8C1756E0, 0x8C1FBB00),
+                       (0x8C255218, 0x8C25B340)], 0x8C010000, 0x8C4930A0),
 }
 CODE, DATA = PROGRAMS["arcade"].code, PROGRAMS["arcade"].data
 START, END = PROGRAMS["arcade"].start, PROGRAMS["arcade"].end

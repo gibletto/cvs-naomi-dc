@@ -125,18 +125,20 @@ static void pef1d_int( PLAYER_WORK *w )
 	lw = PEF1D_LW( w ) ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
+#ifndef CVS1
 	if( ew->routine_0 >= 2 ){
 		w->disp_flag = 0 ;
 		w->routine_0 = 3 ;
 		return ;
 	}
+#endif
 	w->src_mode = 4 ;
 	w->dst_mode = pef1d_tbl[w->id].dst_mode ;
 	if( w->type == 2 ) w->dst_mode = 1 ;
 	lw->key = pef1d_tbl[w->id].key ;
 	lw->cel = &pef1d_type[w->type].cel[w->type0][w->id] ;
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->obj_prio = pef1d_tbl[w->id].obj_prio ;
 	lw->scale.x = lw->key[w->routine_1].scale_x * pef1d_type[w->type].scale_x ;
 	lw->scale.y = lw->key[w->routine_1].scale_y * pef1d_type[w->type].scale_y ;
@@ -187,7 +189,7 @@ static void pef1d_key( PLAYER_WORK *w )
 		pef1d_add( w ) ;
 	}
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	lw->scale.x += lw->add.x ;
 	lw->scale.y += lw->add.y ;
 	lw->scale.x = ( lw->scale.x < 0.0f ) ? 0.0f : lw->scale.x ;

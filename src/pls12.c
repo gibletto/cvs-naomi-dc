@@ -98,8 +98,9 @@ static void pls12_move00( PLAYER_WORK *ew )
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->tile.attr = w->tile.attr ;
+	NOT_CVS_JPDC( ew->tile.attr = w->tile.attr ; )
 	pls12_jmp_tbl[ew->routine_0]( ew ) ;
+	CVS_JPDC( ew->tile.attr = w->tile.attr ; )
 	xyz_pos_set( ew ) ;
 }
 
@@ -119,8 +120,7 @@ static void pls12_int( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -141,13 +141,18 @@ static void pls12_int( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h -= 32 ;
-	else ew->xyz.x.w.h += 32 ;
-	ew->xyz.y.w.h += 107 ;
-	ew->rate_x = 0x30000 ;
-	ew->rate_gx = 0 ;
-	ew->rate_y = 0x50000 ;
-	ew->rate_gy = -0x4000 ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x + ( w->chr_dir == 0 ? -32.0f : 32.0f ) ;
+	ew->xyz.y = w->xyz.y + 107 ;
+#else
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) -= 32 ;
+	else PIX( ew->xyz.x ) += 32 ;
+	PIX( ew->xyz.y ) += 107 ;
+#endif
+	ew->rate_x = SPD16( 3 ) ;
+	ew->rate_gx = SPD16( 0 ) ;
+	ew->rate_y = SPD16( 5 ) ;
+	ew->rate_gy = SPD( -0.25 ) ;
 	ew->tile.attr = w->tile.attr ;
 	ew->tile.offset_color = w->tile.offset_color ;
 	ew->tile.base_color = w->tile.base_color ;
@@ -174,19 +179,19 @@ static void pls12_mov00( register PLAYER_WORK *ew )
 
 	if( ew->chr_dir == 0 ){
 		ew->rate_x += ew->rate_gx ;
-		ew->xyz.x.l -= ew->rate_x ;
+		FIX( ew->xyz.x ) -= ew->rate_x ;
 	}
 	else {
 		ew->rate_x += ew->rate_gx ;
-		ew->xyz.x.l += ew->rate_x ;
+		FIX( ew->xyz.x ) += ew->rate_x ;
 	}
 	ew->rate_y += ew->rate_gy ;
-	ew->xyz.y.l += ew->rate_y ;
+	FIX( ew->xyz.y ) += ew->rate_y ;
 	if( screen_lr_ck( ew ) == 0 ) ew->routine_1 ++ ;
-	else if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || ew->xyz.y.w.h < w->land_pos ){
+	else if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || PIX( ew->xyz.y ) < w->land_pos ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->land_pos ;
-		ew->xyz.y.w.l = 0 ;
+		PIX( ew->xyz.y ) = w->land_pos ;
+		FIX_CLR( ew->xyz.y ) ;
 		adr = ( Sint32 )w->pl_data.bin_tbl ;
 		tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->ef_tbl + w->pl_data.bin_tbl ) ;
 		ef_char_set( ew, tbl, 17 ) ;
@@ -197,6 +202,8 @@ static void pls12_mov00( register PLAYER_WORK *ew )
 /* there until it leaves the screen */
 static void pls12_mov01( PLAYER_WORK *ew )
 {
+	CVS( PLAYER_WORK *w = ew->master_add ; )	/* never used */
+
 	if( screen_lr_ck( ew ) == 0 ) ew->routine_0 ++ ;
 }
 
@@ -214,8 +221,9 @@ static void pls12_move01( PLAYER_WORK *ew )
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->tile.attr = w->tile.attr ;
+	NOT_CVS_JPDC( ew->tile.attr = w->tile.attr ; )
 	if( Sys->wait_appear_flag == 0 ) pls12_jmp_tbl1[ew->routine_0]( ew ) ;
+	CVS_JPDC( ew->tile.attr = w->tile.attr ; )
 	xyz_pos_set( ew ) ;
 }
 
@@ -236,8 +244,7 @@ static void pls12_int1( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -258,13 +265,13 @@ static void pls12_int1( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h = em->xyz.x.w.h + 64 ;
-	else ew->xyz.x.w.h = em->xyz.x.w.h - 64 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 107 ;
-	ew->rate_x = -0x20000 ;
-	ew->rate_gx = 0 ;
-	ew->rate_y = 0x40000 ;
-	ew->rate_gy = -0x4000 ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) = PIX( em->xyz.x ) + 64 ;
+	else PIX( ew->xyz.x ) = PIX( em->xyz.x ) - 64 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 107 ;
+	ew->rate_x = SPD( -2 ) ;
+	ew->rate_gx = SPD16( 0 ) ;
+	ew->rate_y = SPD16( 4 ) ;
+	ew->rate_gy = SPD( -0.25 ) ;
 	ew->tile.attr = w->tile.attr ;
 	ew->tile.offset_color = w->tile.offset_color ;
 	ew->tile.base_color = w->tile.base_color ;
@@ -289,22 +296,22 @@ static void pls12_mov10( PLAYER_WORK *ew )
 
 	if( ew->chr_dir == 0 ){
 		ew->rate_x += ew->rate_gx ;
-		ew->xyz.x.l -= ew->rate_x ;
+		FIX( ew->xyz.x ) -= ew->rate_x ;
 	}
 	else {
 		ew->rate_x += ew->rate_gx ;
-		ew->xyz.x.l += ew->rate_x ;
+		FIX( ew->xyz.x ) += ew->rate_x ;
 	}
 	ew->rate_y += ew->rate_gy ;
-	ew->xyz.y.l += ew->rate_y ;
+	FIX( ew->xyz.y ) += ew->rate_y ;
 	if( screen_lr_ck( ew ) == 0 ) ew->routine_1 ++ ;
 	/* a ?: and not an ||: the compiler gives them other registers */
 	else if( w->routine_0 == PL_FIGHT ? 1 : w->routine_1 == PL_ACT_DAMAGE ){
 		if( ew->chr_dir != 0 ){
-			if( w->xyz.x.w.h + 72 < ew->xyz.x.w.h ) ;
+			if( PIX( w->xyz.x ) + 72 < PIX( ew->xyz.x ) ) ;
 			else ew->routine_0 ++ ;
 		}
-		else if( w->xyz.x.w.h - 72 > ew->xyz.x.w.h ) ;
+		else if( PIX( w->xyz.x ) - 72 > PIX( ew->xyz.x ) ) ;
 		else ew->routine_0 ++ ;
 	}
 	else ew->routine_0 ++ ;
@@ -314,6 +321,8 @@ static void pls12_mov10( PLAYER_WORK *ew )
 /* there until it leaves the screen */
 static void pls12_mov11( PLAYER_WORK *ew )
 {
+	CVS( PLAYER_WORK *w = ew->master_add ; )	/* never used */
+
 	if( screen_lr_ck( ew ) == 0 ) ew->routine_0 ++ ;
 }
 
@@ -351,8 +360,7 @@ static void pls12_int2( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = em->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, em->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -408,6 +416,8 @@ static void pls12_mov20( PLAYER_WORK *ew )
 /* there until it leaves the screen */
 static void pls12_mov21( PLAYER_WORK *ew )
 {
+	CVS( PLAYER_WORK *w = ew->master_add ; )	/* never used */
+
 	if( screen_lr_ck( ew ) == 0 ) ew->routine_0 ++ ;
 }
 

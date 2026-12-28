@@ -106,7 +106,7 @@ static void pshl_light_int( PLAYER_WORK *w )
 	w->dst_mode = 5 ;
 	lw->anm = &pshl_light_anm[w->id] ;
 	w->chr_dir = cw->chr_dir ;
-	w->xyz = cw->xyz ;
+	XY_COPY( w->xyz, cw->xyz ) ;
 	lw->scale.x = lw->scale.y = 2.0f ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 13 : 15 ;
 	w->tile.attr |= 0x2000 ;
@@ -128,14 +128,14 @@ static void pshl_light_mov( PLAYER_WORK *w )
 	lw = PSHL_LIGHT_LW( w ) ;
 	cw = w->ef_w ;
 	if( cw->routine_0 >= 2 ){
-		lw->x = cw->xyz.x.w.h ;
-		lw->y = cw->xyz.y.w.h ;
+		lw->x = PIX( cw->xyz.x ) ;
+		lw->y = PIX( cw->xyz.y ) ;
 		w->routine_0 ++ ;
 		w->timer0 = 8 ;
 		return ;
 	}
 	w->chr_dir = cw->chr_dir ;
-	w->xyz = cw->xyz ;
+	XY_COPY( w->xyz, cw->xyz ) ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 13 : 15 ;
 	w->tile.attr |= 0x2000 ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
@@ -149,8 +149,8 @@ static void pshl_light_fade( PLAYER_WORK *w )
 
 	lw = PSHL_LIGHT_LW( w ) ;
 	if( -- w->timer0 > 0 ){
-		w->xyz.x.w.h = lw->x ;
-		w->xyz.y.w.h = lw->y ;
+		PIX( w->xyz.x ) = lw->x ;
+		PIX( w->xyz.y ) = lw->y ;
 		w->tile.trnsl -= 0.0875f ;
 		part_anm_move( w, lw->anm, &lw->scale ) ;
 		return ;

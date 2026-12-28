@@ -4,7 +4,7 @@
 #include "dc.h"
 #include "net.h"
 
-Uint8 net_work_unused0[28] ;	/* nothing reads it */
+Uint8 net_work_unused0[VER( 28, 16 )] ;	/* nothing reads it */
 Sint32 net_info_ret ;	/* what reading the settings gave: 0 read, -3 none */
 NET_ISP net_info ;	/* the settings read */
 NET_ISP *net_isp ;	/* which the menus use */
@@ -106,7 +106,7 @@ Sint8 net_line_close_step ;	/* the line's closing */
 Sint8 COM_RET ;	/* how the network game ended */
 Uint8 net_work_unused4[128] ;	/* nothing reads it */
 char net_dial_no[128] ;	/* the number to dial */
-char net_login_id[29] ;
+char net_login_id[VER( 29, 28 )] ;	/* the original's is short of its end mark */
 char net_login_pass[18] ;
 char net_login_pass2[18] ;	/* the password typed the last time */
 Uint8 mdm_unused ;	/* set to 32 as a call is started, not read */

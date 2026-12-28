@@ -302,7 +302,7 @@ int buInit(int capacity, int drives, void* work, void (*func)(void)) {
     format();
     if (keep) {
         snprintf(path, sizeof path, "%s",
-                 getenv("CVSPRO_FRAMES") != NULL ? getenv("CVSPRO_VMU") : host_save_path("vmu_save_A1.bin"));
+                 getenv("CVSPRO_FRAMES") != NULL ? getenv("CVSPRO_VMU") : host_save_path(dc_disc == DISC_PRO ? "vmu_save_A1.bin" : "cvs_vmu_save_A1.bin"));
         f = fopen(path, "rb");
         if (f != NULL) {
             if (fread(card, sizeof card, 1, f) != 1) {

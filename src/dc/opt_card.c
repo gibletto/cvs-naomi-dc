@@ -100,6 +100,10 @@ void mc_mes_disp( void ) ;
 void obj_uv_flow( PLAYER_WORK *w, Float speed ) ;
 void obj_uv_flow_v( PLAYER_WORK *w, Float speed ) ;
 
+#ifdef CVS1
+#define CARD_END_STEP	9	/* the step of memory_card_move the works leave at */
+#endif
+
 /* the page's works */
 static const CARD_OBJ_DATA page_tbl[20] = {
 	{ 0, 1, 0, 0 }, { 2, 5, 0, 0 }, { 3, 0, 0, 0 }, { 4, 0, 0, 0 }, { 33, 2, 0, 0 }, { 34, 4, 0, 0 },
@@ -152,7 +156,8 @@ Sint8 card_unit_tbl[8] = { 0, 2, 4, 6, 1, 3, 5, 7 } ;
 static Sint8 card_port_tbl[8] = { 0, 0, 1, 1, 2, 2, 3, 3 } ;
 
 /* the card's messages, a line or two each */
-char *card_mes[65] = {
+#ifndef CVS1_WEST
+char *card_mes[] = {
 	"　", "　",
 	"メモリーカードを選択してください", "　",
 	"メモリーカードがささっていません", "　",
@@ -182,21 +187,66 @@ char *card_mes[65] = {
 	"作成しました", "　",
 	"　", "作成しますか？",
 	"　作成中です・・・電源を切ったり", "メモリーカードを抜いたりしないでください",
+#ifndef CVS1
 	"コンバートを行うには", "メモリーカードが必要です",
 	"ＣＡＰＣＯＭ　ＶＳ．ＳＮＫの", "ファイルがありません",
 	"ロードするＣＡＰＣＯＭ　ＶＳ．ＳＮＫの", "ファイルが必要です",
 	"　", "オリジナルカラーデータを本作ＰＲＯにセーブします",
 	"　", "シークレットファクターをダウンロードします",
+#endif
 } ;
 
-static char **card_msg_tbl[34] = {
+static char **card_msg_tbl[] = {
 	&card_mes[0], &card_mes[2], &card_mes[4], &card_mes[6], &card_mes[8], &card_mes[10],
 	&card_mes[12], &card_mes[13], &card_mes[15], &card_mes[17], &card_mes[19], &card_mes[21],
 	&card_mes[23], &card_mes[25], &card_mes[27], &card_mes[29], &card_mes[31], &card_mes[33],
 	&card_mes[34], &card_mes[36], &card_mes[37], &card_mes[39], &card_mes[41], &card_mes[43],
-	&card_mes[45], &card_mes[47], &card_mes[49], &card_mes[51], &card_mes[53], &card_mes[55],
-	&card_mes[57], &card_mes[59], &card_mes[61], &card_mes[63],
+	&card_mes[45], &card_mes[47], &card_mes[49], &card_mes[51], &card_mes[53],
+#ifndef CVS1
+	&card_mes[55], &card_mes[57], &card_mes[59], &card_mes[61], &card_mes[63],
+#endif
 } ;
+#else
+char *card_mes[] = {
+	"　", "　",
+	"Select a Memory Card.", "　",
+	"Memory Card could not be", "found.",
+	"Select a Memory Card to load.", " 　　/ 　　/ 　　/ 　　     ",
+	"　", "Load?",
+	"Now loading... Please do not turn ", "the power off or remove the Memory Card.",
+	"Load complete!",
+	"　", "SAVE?",
+	"Now saving... Please do not turn", "the power off or remove the Memory Card.",
+	"Save complete!", "　",
+	"Memory Card could not be found.", "　",
+	"Load canceled.\t", "　",
+	"Load canceled.\tThe game data ", "will not be saved automatically.",
+	"Save canceled.\t", "　",
+	"Save canceled.\tThe game data ", "will not be saved automatically.",
+	"The System File could not be found.", "　",
+	"Select a Memory Card to save.", " 　　/ 　　/ 　　/ 　　     ",
+	"Not enough free blocks to save.",
+	"　　blocks of free memory are", "required on a Memory Card to save.",
+	" ", "A file already exists. OK to overwrite?",
+	"The Replay File could not be found.", "　",
+	"The Color Edit data File could not be found.", "　",
+	"Select a Memory Card to save.", "　　/   　/   　/ ",
+	"The Upload File could not be found.", "　",
+	"　　blocks of free memory are", "required on a Memory Card to save.",
+	"Save file could not be created", "successfully!",
+	"A save file has been created.", "　",
+	"　", "OK to create a save file?",
+	"Now creating a save file. Please do not turn", "the power off or remove the Memory Card.",
+} ;
+
+static char **card_msg_tbl[] = {
+	&card_mes[0], &card_mes[2], &card_mes[4], &card_mes[6], &card_mes[8], &card_mes[10],
+	&card_mes[12], &card_mes[13], &card_mes[15], &card_mes[17], &card_mes[19], &card_mes[21],
+	&card_mes[23], &card_mes[25], &card_mes[27], &card_mes[29], &card_mes[31], &card_mes[33],
+	&card_mes[34], &card_mes[36], &card_mes[38], &card_mes[40], &card_mes[42], &card_mes[44],
+	&card_mes[46], &card_mes[48], &card_mes[50], &card_mes[52], &card_mes[54],
+} ;
+#endif
 
 static void ( *memory_card_jmp[6] )( void ) = {
 	memory_card00, memory_card01, memory_card02, memory_card03, memory_card04, memory_card05,
@@ -210,7 +260,7 @@ static void ( *mc_card_jmp[20] )( PLAYER_WORK *w ) = {
 	mc_card_move_0010, mc_card_move_0011, obj_flash_move, mc_card_move_0013,
 } ;
 
-static char *yes_no_str[2] = { "はい", "いいえ" } ;
+static char *yes_no_str[2] = { VER_WEST( "はい", "YES" ), VER_WEST( "いいえ", " NO" ) } ;
 
 Sint8 card_auto ;
 Sint8 card_msg_no ;
@@ -368,7 +418,7 @@ int memory_card_move( Sint8 mode )
 	switch( Sys->cnt_2 ){
 	case 0:
 		Sys->cnt_2 ++ ;
-		card_auto = CS_Option_Work.auto_save_flag ^ 1 ;
+		NOT_CVS_JP( card_auto = CS_Option_Work.auto_save_flag ^ 1 ; )
 		switch( mode & CARD_FILE ){
 		case CARD_REPLAY:
 		case CARD_COL:
@@ -383,7 +433,12 @@ int memory_card_move( Sint8 mode )
 			else mc_w.slot = 0 ;
 			mc_w.port = card_port_tbl[vms_work.auto_drive] ;
 		}else{
+#ifdef CVS1_JP
+			mc_w.port = -1 ;
+			mc_w.slot = 0 ;
+#else
 			mc_w.slot = mc_w.port = 0 ;
+#endif
 		}
 		mc_w.mode = mode ;
 		mc_w.result = -1 ;
@@ -561,6 +616,7 @@ int memory_card_move( Sint8 mode )
 	return ret ;
 }
 
+#ifndef CVS1
 /* the same for Capcom vs. SNK's colours: its file read from one card, and this game's system file
    written with them to another */
 int card_convert_move( void )
@@ -718,7 +774,9 @@ int card_convert_move( void )
 	mc_mes_disp() ;
 	return ret ;
 }
+#endif
 
+#ifndef CVS1
 /* and for its secrets, downloaded to a card with its file */
 int card_download_move( void )
 {
@@ -871,7 +929,9 @@ int card_download_move( void )
 	mc_mes_disp() ;
 	return ret ;
 }
+#endif
 
+#ifndef CVS1
 /* a card chosen with the levers: 1 once decided */
 int card_unit_sel( void )
 {
@@ -900,6 +960,7 @@ int card_unit_sel( void )
 	}else Sys->cnt_1 -- ;
 	return ret ;
 }
+#endif
 
 /* no card */
 void no_vm_err_sub( void )
@@ -963,7 +1024,7 @@ void mc_loading_sub( void )
 			if( rc == 0 ){
 				Sys->cnt_2 = 8 ;
 				AdjustScreen() ;
-				option_conf_set( 1 ) ;
+				NOT_CVS_JP( option_conf_set( 1 ) ; )
 			}else{
 				Sys->cnt_2 = 6 ;
 				if( rc == BU_ERR_NOT_FOUND ){
@@ -1001,6 +1062,7 @@ void mc_loading_sub( void )
 	}
 }
 
+#ifndef CVS1
 /* Capcom vs. SNK's file read: 1 done, 2 failed, 0 still running */
 int card_cvs_load( void )
 {
@@ -1033,6 +1095,7 @@ int card_cvs_load( void )
 	}
 	return ret ;
 }
+#endif
 
 /* the system file written, in Sys->cnt_3's steps: a file there is asked about */
 void card_sys_save( Sint16 no )
@@ -1248,6 +1311,7 @@ void mc_saving_sub( void )
 	}
 }
 
+#ifndef CVS1
 /* the system file written with the converted colours: 1 done, 2 failed, 3 with no file to write
    over, 4 left, 0 still running */
 int card_convert_save( void )
@@ -1337,7 +1401,9 @@ int card_convert_save( void )
 	}
 	return ret ;
 }
+#endif
 
+#ifndef CVS1
 /* the same for the secrets, in Capcom vs. SNK's file */
 int card_download_save( void )
 {
@@ -1426,6 +1492,7 @@ int card_download_save( void )
 	}
 	return ret ;
 }
+#endif
 
 /* the page left, once the auto save's card is seen to */
 void memory_card03( void )
@@ -1473,7 +1540,15 @@ void mc_card_move( PLAYER_WORK *w )
 /* a part of the page: it comes in, stays and goes */
 void mc_card_move_0000( PLAYER_WORK *w )
 {
+#ifdef CVS1_JP
+	if( mc_page_end ){	/* and it goes on */
+		w->disp_flag = 0 ;
+		Push_work( w ) ;
+	}
+	{
+#else
 	if( !mc_page_end ){
+#endif
 		switch( w->routine_0 ){
 		case 0:
 			w->draw_type |= 0x10 ;
@@ -1496,9 +1571,11 @@ void mc_card_move_0000( PLAYER_WORK *w )
 			}
 			break ;
 		}
+#ifndef CVS1_JP
 	}else{
 		w->disp_flag = 0 ;
 		Push_work( w ) ;
+#endif
 	}
 }
 
@@ -1686,7 +1763,7 @@ void mc_card_move_0004( PLAYER_WORK *w )
 	if( mc_page_end ){
 		w->disp_flag = 0 ;
 		Push_work( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	card_row_col_set( w ) ;
 	if( w->type0 == 3 ){
@@ -1718,7 +1795,7 @@ void mc_card_move_0004( PLAYER_WORK *w )
 /* the title's back, the page's and the card screen's */
 void mc_card_move_0005( PLAYER_WORK *w )
 {
-	Sint16 n ;
+	PRO( Sint16 n ; )
 
 	if( w->type0 ){
 		if( !mc_card_end ){
@@ -1732,6 +1809,7 @@ void mc_card_move_0005( PLAYER_WORK *w )
 				if( obj_fade_move( w, 0 ) ) w->routine_0 ++ ;
 				break ;
 			case 2:
+#ifndef CVS1
 				switch( mc_w.mode & CARD_FILE ){
 				case CARD_CONVERT:
 					n = 10 ;
@@ -1743,7 +1821,8 @@ void mc_card_move_0005( PLAYER_WORK *w )
 					n = 9 ;
 					break ;
 				}
-				if( Sys->cnt_2 >= n ){
+#endif
+				if( Sys->cnt_2 VER( >= n, == CARD_END_STEP ) ){
 					w->routine_0 ++ ;
 					w->timer0 = 0 ;
 				}
@@ -1821,7 +1900,7 @@ void card_spd_out( PLAYER_WORK *w )
 /* a part of the card's screen: it slides in, stays and slides out */
 void mc_card_move_0006( PLAYER_WORK *w )
 {
-	Sint16 n ;
+	PRO( Sint16 n ; )
 
 	if( !mc_card_end ){
 		switch( w->routine_0 ){
@@ -1839,6 +1918,7 @@ void mc_card_move_0006( PLAYER_WORK *w )
 			}
 			break ;
 		case 2:
+#ifndef CVS1
 			switch( mc_w.mode & CARD_FILE ){
 			case CARD_CONVERT:
 				n = 10 ;
@@ -1850,7 +1930,8 @@ void mc_card_move_0006( PLAYER_WORK *w )
 				n = 9 ;
 				break ;
 			}
-			if( Sys->cnt_2 >= n ){
+#endif
+			if( Sys->cnt_2 >= VER( n, CARD_END_STEP ) ){
 				w->routine_0 ++ ;
 				card_spd_out( w ) ;
 			}
@@ -1877,7 +1958,7 @@ void mc_card_move_0007( PLAYER_WORK *w )
 {
 	int sel ;
 	Float spd ;
-	Sint16 n ;
+	PRO( Sint16 n ; )
 
 	if( mc_card_end ){
 		w->disp_flag = 0 ;
@@ -1908,6 +1989,7 @@ void mc_card_move_0007( PLAYER_WORK *w )
 		if( w->timer0 <= 0 ) w->routine_0 ++ ;
 		break ;
 	case 2:
+#ifndef CVS1
 		switch( mc_w.mode & CARD_FILE ){
 		case CARD_CONVERT:
 			n = 10 ;
@@ -1919,7 +2001,8 @@ void mc_card_move_0007( PLAYER_WORK *w )
 			n = 9 ;
 			break ;
 		}
-		if( Sys->cnt_2 >= n ){
+#endif
+		if( Sys->cnt_2 >= VER( n, CARD_END_STEP ) ){
 			w->routine_0 ++ ;
 			w->timer0 = ( w->type0 & 3 ) * 2 + 60 ;
 			spd = -30.0f / w->timer0 ;
@@ -1982,7 +2065,7 @@ void mc_card_move_0009( PLAYER_WORK *w )
 /* another part of the card's screen, which slides like the first */
 void mc_card_move_000a( PLAYER_WORK *w )
 {
-	Sint16 n ;
+	PRO( Sint16 n ; )
 
 	if( !mc_card_end ){
 		switch( w->routine_0 ){
@@ -1999,6 +2082,7 @@ void mc_card_move_000a( PLAYER_WORK *w )
 			}
 			break ;
 		case 2:
+#ifndef CVS1
 			switch( mc_w.mode & CARD_FILE ){
 			case CARD_CONVERT:
 				n = 10 ;
@@ -2010,7 +2094,8 @@ void mc_card_move_000a( PLAYER_WORK *w )
 				n = 9 ;
 				break ;
 			}
-			if( Sys->cnt_2 >= n ){
+#endif
+			if( Sys->cnt_2 >= VER( n, CARD_END_STEP ) ){
 				w->routine_0 ++ ;
 				card_spd_out( w ) ;
 			}
@@ -2047,7 +2132,7 @@ void mc_card_move_000b( PLAYER_WORK *w )
 /* a title of the card's screen: it fades in */
 void mc_card_move_000c( PLAYER_WORK *w )
 {
-	Sint16 n ;
+	PRO( Sint16 n ; )
 
 	if( !mc_card_end ){
 		switch( w->routine_0 ){
@@ -2063,6 +2148,7 @@ void mc_card_move_000c( PLAYER_WORK *w )
 			}
 			break ;
 		case 2:
+#ifndef CVS1
 			switch( mc_w.mode & CARD_FILE ){
 			case CARD_CONVERT:
 				n = 10 ;
@@ -2074,7 +2160,8 @@ void mc_card_move_000c( PLAYER_WORK *w )
 				n = 9 ;
 				break ;
 			}
-			if( Sys->cnt_2 >= n ){
+#endif
+			if( Sys->cnt_2 VER( >= n, == CARD_END_STEP ) ){
 				w->routine_0 ++ ;
 				w->timer0 = 0 ;
 			}
@@ -2096,7 +2183,7 @@ void mc_card_move_000c( PLAYER_WORK *w )
 /* a socket's plate, lit while it is chosen */
 void mc_card_move_000d( PLAYER_WORK *w )
 {
-	Sint16 n ;
+	PRO( Sint16 n ; )
 
 	if( mc_card_end ){
 		w->disp_flag = 0 ;
@@ -2116,6 +2203,7 @@ void mc_card_move_000d( PLAYER_WORK *w )
 				w->pos.x = 0.0f ;
 			}
 		case 2:
+#ifndef CVS1
 			switch( mc_w.mode & CARD_FILE ){
 			case CARD_CONVERT:
 				n = 10 ;
@@ -2127,7 +2215,8 @@ void mc_card_move_000d( PLAYER_WORK *w )
 				n = 9 ;
 				break ;
 			}
-			if( Sys->cnt_2 >= n ){
+#endif
+			if( Sys->cnt_2 >= VER( n, CARD_END_STEP ) ){
 				w->routine_0 ++ ;
 				card_spd_out( w ) ;
 			}else if( w->type0 == mc_w.slot ){
@@ -2158,7 +2247,7 @@ void mc_card_move_000d( PLAYER_WORK *w )
 /* a socket's arrows, which flow while it is chosen */
 void mc_card_move_000e( PLAYER_WORK *w )
 {
-	Sint16 n ;
+	PRO( Sint16 n ; )
 
 	if( mc_card_end ){
 		w->disp_flag = 0 ;
@@ -2181,6 +2270,7 @@ void mc_card_move_000e( PLAYER_WORK *w )
 			}
 			break ;
 		case 2:
+#ifndef CVS1
 			switch( mc_w.mode & CARD_FILE ){
 			case CARD_CONVERT:
 				n = 10 ;
@@ -2192,7 +2282,8 @@ void mc_card_move_000e( PLAYER_WORK *w )
 				n = 9 ;
 				break ;
 			}
-			if( Sys->cnt_2 >= n ){
+#endif
+			if( Sys->cnt_2 >= VER( n, CARD_END_STEP ) ){
 				w->routine_0 ++ ;
 				card_spd_out( w ) ;
 			}else if( mc_w.slot == w->type0 ){
@@ -2309,7 +2400,7 @@ void mc_card_move_0011( PLAYER_WORK *w )
 /* the card screen's back, which turns */
 void mc_card_move_0013( PLAYER_WORK *w )
 {
-	Sint16 n ;
+	PRO( Sint16 n ; )
 
 	if( w->type0 && mc_card_end ){
 		w->disp_flag = 0 ;
@@ -2341,6 +2432,7 @@ void mc_card_move_0013( PLAYER_WORK *w )
 		if( -- w->timer0 == 0 ) w->routine_0 ++ ;
 		break ;
 	case 2:
+#ifndef CVS1
 		switch( mc_w.mode & CARD_FILE ){
 		case CARD_CONVERT:
 			n = 10 ;
@@ -2352,7 +2444,8 @@ void mc_card_move_0013( PLAYER_WORK *w )
 			n = 9 ;
 			break ;
 		}
-		if( Sys->cnt_2 >= n ){
+#endif
+		if( Sys->cnt_2 >= VER( n, CARD_END_STEP ) ){
 			w->routine_0 ++ ;
 			w->timer0 = 90 ;
 		}
@@ -2466,10 +2559,15 @@ void mc_card_title_set( void )
 		n = 11 ;
 		break ;
 	case CARD_COL:
+#ifdef CVS1
+		n = 53 ;
+		break ;
+#else
 	case CARD_CONVERT:
 	case CARD_DOWNLOAD:
 		n = 3 ;
 		break ;
+#endif
 	}
 	if( ( w = Pull_work( NULL, 4, 0 ) ) != NULL ){
 		w->disp_flag = 1 ;
@@ -2505,8 +2603,7 @@ void mc_card_title_set( void )
 		w->col.g = 1.0f ;
 		w->col.b = 1.0f ;
 	}
-	n = mc_w.mode & CARD_STEP ;
-	n += 8 ;
+	VER( n = mc_w.mode & CARD_STEP ; n += 8 ;, n = ( mc_w.mode & CARD_STEP ) + 8 ; )
 	if( ( w = Pull_work( NULL, 4, 0 ) ) != NULL ){
 		w->disp_flag = 1 ;
 		w->jmp_addr = mc_card_move ;
@@ -2751,10 +2848,11 @@ void mc_mes_disp( void )
 			card_msg_no = 22 ;
 			mes = card_msg_tbl[22] ;
 			strcpy( str, mes[0] ) ;
-			x = 320.0f - strlen( str ) / 2 * 12.0f ;
+			x = 320.0f - strlen( str ) VER_WEST( / 2, ) * 12.0f ;
 		}else x = 320.0f - strlen( str ) / 2 * 10.0f ;
 		gfDisp_yu( x, 382.0f, 0, str ) ;
 		if( !vms_card_sys_ck( card_unit_tbl[mc_w.slot * 4 + mc_w.port] ) ) break ;
+#ifndef CVS1_WEST
 		strcpy( str, mes[1] ) ;
 		x += 60.0f ;
 		gfDisp_yu( x, 410.0f, 0, str ) ;
@@ -2771,20 +2869,41 @@ void mc_mes_disp( void )
 		sprintf( str, "%2d", n ) ;
 		gfDisp_yu( x + 226.66667f, 410.0f, 0, str ) ;
 		gfDisp_yu( x + 253.33333f, 410.0f, 0, ":" ) ;
+#else
+		/* the day, the month and the year */
+		x += 40.0f ;
+		n = vms_work.day ;
+		sprintf( str, "%2d", n ) ;
+		gfDisp_yu( x, 410.0f, 0, str ) ;
+		gfDisp_yu( x + 40.0f, 410.0f, 0, "/" ) ;
+		n = vms_work.month ;
+		sprintf( str, "%2d", n ) ;
+		gfDisp_yu( x + VER_WEST( 53.33333f, 53.333333f ), 410.0f, 0, str ) ;
+		gfDisp_yu( x + 80.0f, 410.0f, 0, "/" ) ;
+		n = vms_work.year ;
+		sprintf( str, "%4d", n ) ;
+		gfDisp_yu( x + VER_WEST( 93.33334f, 93.333333f ), 410.0f, 0, str ) ;
+		n = vms_work.hour ;
+		sprintf( str, "%2d", n ) ;
+		gfDisp_yu( x + 186.66667f, 410.0f, 0, str ) ;
+		gfDisp_yu( x + 213.33333f, 410.0f, 0, ":" ) ;
+#endif
 		n = vms_work.minute ;
 		if( n < 10 ){
 			sprintf( str, "%1d", 0 ) ;
-			gfDisp_yu( x + 266.66667f, 410.0f, 0, str ) ;
+			gfDisp_yu( x + VER_WEST( 266.66667f, 226.66667f ), 410.0f, 0, str ) ;
 			sprintf( str, "%1d", n ) ;
-			gfDisp_yu( x + 280.0f, 410.0f, 0, str ) ;
+			gfDisp_yu( x + VER_WEST( 280.0f, 240.0f ), 410.0f, 0, str ) ;
 		}else{
 			sprintf( str, "%2d", n ) ;
-			gfDisp_yu( x + 266.66667f, 410.0f, 0, str ) ;
+			gfDisp_yu( x + VER_WEST( 266.66667f, 226.66667f ), 410.0f, 0, str ) ;
 		}
 		break ;
+#ifndef CVS1_WEST
 	case 17:
 		gfDisp_yu( 320 - strlen( str ) / 2 * 10, 382.0f, 0, str ) ;
 		break ;
+#endif
 	case 18:
 	case 24:
 		x = 320 - strlen( str ) / 2 * 10 ;
@@ -2792,25 +2911,28 @@ void mc_mes_disp( void )
 		switch( mc_w.mode & CARD_FILE ){
 		case CARD_SYS:
 		case CARD_COL:
+#ifndef CVS1
 		case CARD_CONVERT:
 		case CARD_DOWNLOAD:
+#endif
 			sprintf( str, "%2d", 9 ) ;
-			if( rp_from_net ) gfDisp_yu( x + 216.0f, 382.0f, 4, str ) ;
-			else gfDisp_yu( x + 162.0f, 382.0f, 4, str ) ;
+			if( rp_from_net ) gfDisp_yu( x NOT_CVS_WEST( + 216.0f ), 382.0f, 4, str ) ;
+			else gfDisp_yu( x NOT_CVS_WEST( + 162.0f ), 382.0f, 4, str ) ;
 			break ;
 		case CARD_REPLAY:
 			sprintf( str, "%2d", 30 ) ;
-			if( rp_from_net ) gfDisp_yu( x + 216.0f, 382.0f, 4, str ) ;
-			else gfDisp_yu( x + 162.0f, 382.0f, 4, str ) ;
+			if( rp_from_net ) gfDisp_yu( x NOT_CVS_WEST( + 216.0f ), 382.0f, 4, str ) ;
+			else gfDisp_yu( x NOT_CVS_WEST( + 162.0f ), 382.0f, 4, str ) ;
 			break ;
 		case CARD_UPLOAD:
 			sprintf( str, "%2d", 4 ) ;
-			gfDisp_yu( x + 144.0f, 382.0f, 4, str ) ;
+			gfDisp_yu( x NOT_CVS_WEST( + 144.0f ), 382.0f, 4, str ) ;
 			break ;
 		}
 		strcpy( str, mes[1] ) ;
 		gfDisp_yu( 320 - strlen( str ) / 2 * 10, 410.0f, 0, str ) ;
 		break ;
+#ifndef CVS1_WEST
 	case 19:
 		gfDisp_yu( 320 - strlen( str ) / 2 * 10, 410.0f, 0, str ) ;
 		break ;
@@ -2837,6 +2959,27 @@ void mc_mes_disp( void )
 	case 25:
 		gfDisp_yu( 320 - strlen( str ) / 2 * 10, 382.0f, 0, str ) ;
 		break ;
+#else
+	case 5:
+	case 8:
+	case 12:
+	case 14:
+	case 19:
+	case 28:
+		gfDisp_yu( 320 - strlen( str ) / 2 * 10, 382.0f, 0, str ) ;
+		strcpy( str, mes[1] ) ;
+		gfDisp_yu( 320 - strlen( str ) / 2 * 10, 410.0f, 0, str ) ;
+		break ;
+	case 6:
+	case 9:
+	case 11:
+	case 13:
+	case 17:
+	case 25:
+	case 26:
+		gfDisp_yu( 320 - strlen( str ) / 2 * 10, 382.0f, 0, str ) ;
+		break ;
+#endif
 	case 0:
 		break ;
 	default:

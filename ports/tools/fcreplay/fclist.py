@@ -1,6 +1,7 @@
 """List Fightcade's replays of the game (its site's searchquarks), a page at a time, into a JSON file.
 
   python -I tools/fcreplay/fclist.py OUT.json [--pages=2] [--limit=15] [--offset=0] [--best]
+      [--game=flycast_cvsgd]     flycast_capsnk: the original Capcom vs. SNK's
 The site wants a browser's Cloudflare clearance: FCR_AUTH names a folder with fc_cookie.txt (the cf_clearance
 cookie) and fc_useragent.txt (the user agent of the browser it is bound to). They are read here and sent to
 fightcade.com only, never printed. The list holds players' names: keep it out of the repo.
@@ -8,7 +9,7 @@ fightcade.com only, never printed. The list holds players' names: keep it out of
 import json, os, sys, time, urllib.error, urllib.request
 
 API = "https://www.fightcade.com/api/"
-GAME = "flycast_cvsgd"
+GAME = "flycast_cvsgd"        # --game
 
 
 def auth():
@@ -36,8 +37,10 @@ def page(offset, limit, best, cookie, agent):
 
 
 def main():
+    global GAME
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict((a[2:].split("=", 1) + [""])[:2] for a in sys.argv[1:] if a.startswith("--"))
+    GAME = opts.get("game", GAME)
     cookie, agent = auth()
     limit, at, rows = int(opts.get("limit", 15)), int(opts.get("offset", 0)), []
     for n in range(int(opts.get("pages", 2))):

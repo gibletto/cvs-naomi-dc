@@ -78,7 +78,7 @@ static void st03_anm3_move( PLAYER_WORK *w )
 	if( st_demo_step == 0 ) goto move ;
 	w->disp_flag = 0 ;
 	st03_anm3_die( w ) ;
-	return ;
+	NOT_CVS_JPDC( return ; )
 move :
 	part_anm_move( w, &st03_anm3_anm[w->id], &lw->scale ) ;
 }

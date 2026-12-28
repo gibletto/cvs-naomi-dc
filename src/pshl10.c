@@ -88,9 +88,9 @@ static void pshl10_00_int( PLAYER_WORK *ew )
 	Sint32 adr, *tbl ;
 
 	ew->routine_0 ++ ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->pl_data.bin_tbl = w->pl_data.bin_tbl ;
 	ew->pl_data.bin_hit = w->pl_data.bin_hit ;
 	ew->pl_data.spr_adrs = w->pl_data.spr_adrs ;
@@ -101,7 +101,12 @@ static void pshl10_00_int( PLAYER_WORK *ew )
 	adr = ( Sint32 )w->pl_data.bin_tbl ;
 	tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->shot_tbl + w->pl_data.bin_tbl ) ;
 	shell_char_set( ew, tbl, 0 ) ;
+#ifdef CVS1
+	ew->rate_x = 0 ;
+	ew->rate_y = 0 ;
+#else
 	ew->rate_y = ( Sint16 )( ew->rate_x = 0 ) ;
+#endif
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -125,7 +130,7 @@ static void pshl10_00_int( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pshl10_01_int( PLAYER_WORK *ew )
 {
-	static const Sint32 pshl10_01_spd_tbl[2] = { 0x30000, 0x50000 } ;
+	static const SPEED pshl10_01_spd_tbl[2] = { SPD( 3 ), SPD( 5 ) } ;
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -147,10 +152,10 @@ static void pshl10_01_int( PLAYER_WORK *ew )
 	ew->rate_y = 0 ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 48 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 48 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 48 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 48 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -200,7 +205,7 @@ static void pshl10_00_mov( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
 }
 
 /*==============================================================*/
@@ -223,7 +228,7 @@ static void pshl10_01_mov( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/
@@ -254,7 +259,7 @@ static void pshl10_00_die0( PLAYER_WORK *ew )
 	w->pl_shl_adrs = 0 ;
 	hd = ( PL_CHAR_HEAD * )( top = w->pl_data.bin_tbl ) ;
 	top += hd->shot_tbl ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -269,7 +274,7 @@ static void pshl10_00_die1( PLAYER_WORK *ew )
 		ew->routine_1 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
 }
 
 /*==============================================================*/

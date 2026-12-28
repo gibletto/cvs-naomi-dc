@@ -46,12 +46,12 @@ static __inline__ float host_fmac( float a, float b, float c )
 
 /* a pointer read from a file of the game's that was linked in the P1 mirror (0x8C000000, the same RAM on the SH-4) as
    the host's RAM has it; any other as it is. The words in RAM stay the board's; port/data/board_ptrs.tsv lists the
-   reads: the winners' words, the bosses' talks and the ending's messages. The arcade's files for the countries but
+   reads: the winners' words, the bosses' talks and the ending's messages. Pro's arcade's files for the countries but
    Japan were linked for other places than the game loads them to, and the board would read what else is there: here
    they are read where they are */
 static __inline__ void *board_ptr( unsigned a )
 {
-#if !defined( TARGET_DC )
+#if !defined( TARGET_DC ) && !defined( CVS1 )
 	if( a - 0x8dd10000u < 0x2c000u ) a += 0x30000 ;	/* the winners' words, at 0x0dd40000 */
 	else if( a - 0x8dd3c000u < 0x4000u ) a += 0x35000 ;	/* the talks at 0x0dd71000, the ending's at 0x0dd72000 */
 #endif
@@ -65,6 +65,18 @@ static __inline__ void *board_ptr( unsigned a )
 #else
 #define BY_PROGRAM( arcade, dc )	( arcade )
 #endif
+/* or each of the original's programs a third way: its arcade's, and its discs' for Japan, the USA and Europe */
+#if defined( CVS1_US )
+#define BY_VERSION( pro, arcade, japan, usa, europe )	( usa )
+#elif defined( CVS1_EU )
+#define BY_VERSION( pro, arcade, japan, usa, europe )	( europe )
+#elif defined( CVS1_DC )
+#define BY_VERSION( pro, arcade, japan, usa, europe )	( japan )
+#elif defined( CVS1 )
+#define BY_VERSION( pro, arcade, japan, usa, europe )	( arcade )
+#else
+#define BY_VERSION( pro, arcade, japan, usa, europe )	( pro )
+#endif
 
 #if defined( TARGET_DC )
 /* port/dc/dc_eng.c: the Dreamcast version in English. port/data/english.tsv has where the game asks */
@@ -76,6 +88,13 @@ extern int host_eng_file( int no, int winner ) ;
 extern int host_eng_yellow( int bgm_type, int packs ) ;
 extern float host_eng_x( int sign, float x ) ;
 #define host_eng_tbl( address, own )	( host_english ? ( void * )host_eng( address ) : ( void * )( own ) )
+#endif
+
+#if defined( CVS1 )
+/* port/game/open.c: the original with everything open (unlock = all). port/data/open.tsv has where the game asks */
+extern int host_unlock ;
+extern const struct VMS_SIDE *open_side( void ) ;
+extern void open_all( void ) ;
 #endif
 
 /* port/game/draw_wrap.c: a queued drawing routine to run now or not, in a frame that isn't drawn (undrawn.tsv) */

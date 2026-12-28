@@ -3,11 +3,13 @@
 #ifndef VMS_H
 #define VMS_H
 
+#include "ver.h"
+
 #include "types.h"
 #include "system.h"
 
 /* the colours a system file holds: two sets of 16 for each of 35 characters, for each side */
-#define VMS_COL_SET	( 35 * 16 )
+#define VMS_COL_SET	( VER( 35, 33 ) * 16 )
 #define VMS_COL_SIDE	( VMS_COL_SET * 2 )
 
 #define VMS_PORT_MAX	8
@@ -41,7 +43,7 @@ typedef struct VMS_SLOT {
 	Sint32	upl_file;	/* 018: CVS.SPRO_UPL */
 	Sint32	net_file;	/* 01c: CAP_NET_.NET */
 	Sint32	dnl_file;	/* 020: CVS.SPRO_DNL */
-	Sint32	cvs_file;	/* 024: CAPVSSNK_SYS, Capcom vs. SNK's system file */
+	PRO( Sint32	cvs_file; )	/* 024: CAPVSSNK_SYS, Capcom vs. SNK's system file */
 	Sint32	rd_file[VMS_RD_MAX];	/* 028: CVS.SPRO_RD0 to RD9 */
 	Sint32	free_blocks;	/* 050: the card's free blocks */
 	Uint16	year;		/* 054: the system file's date */
@@ -56,7 +58,9 @@ typedef struct VMS_DATE {
 
 /* what each side's system file gives it */
 typedef struct VMS_SIDE {
-	Sint32	open_player[6];	/* 000: the characters open, their EX forms and their other colours, two words each */
+	Uint32	use_player[2];	/* 000: the characters open, a bit each, */
+	Uint32	ex_player[2];	/* 008: their EX forms */
+	Uint32	col_player[2];	/* 010: and their other colours */
 	Uint8	boss_open;	/* 018: Akuma as the boss; always set, as the next two and pair_mode are (vms_open_set) */
 	Uint8	cap_here_open, snk_here_open;	/* 019: the hidden fighters, Capcom's and SNK's */
 	Sint8	secret_stage;	/* 01b: the stages open, a bit each (Sys->secret_stage), and their songs */
@@ -111,7 +115,7 @@ typedef struct VMS_WORK {
 	Uint32	card_ex[2][2];	/* 0cc: and their other open bits */
 	Sint32	open_keep[2][2];	/* 0dc: both as a colour's save starts, to go back to */
 	Sint32	ex_keep[2][2];	/* 0ec */
-	Uint8	unk_0fc[0x124 - 0xfc];
+	Uint8	unk_0fc[VER( 0x124, 0x104 ) - 0xfc];
 } VMS_WORK;
 
 #ifdef TARGET_DC
@@ -148,6 +152,15 @@ extern REPLAY_HEAD vms_rd_head[VMS_RD_MAX] ;	/* the heads of the card's replays 
 #endif
 extern VMS_WORK vms_work ;
 extern VMS_SIDE vms_side[2] ;	/* each side's, from its system file */
+#endif
+
+/* the points a game pays for the original's shop, and the most it can: ten times as many in Europe */
+#ifdef CVS1_EU
+#define SHOP_PAY( n )	( ( n ) * 10 )
+#define SHOP_PAY_MAX	9999
+#else
+#define SHOP_PAY( n )	( n )
+#define SHOP_PAY_MAX	999
 #endif
 
 #endif

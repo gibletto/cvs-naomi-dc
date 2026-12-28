@@ -66,8 +66,8 @@ void hit_efct_set( PLAYER_WORK *w )
 			no ++ ;
 			lw->x = ( w->hit_mark_x0 - w->hit_mark_x1 ) / 2 + w->hit_mark_x1 ;
 			lw->y = ( w->hit_mark_y0 - w->hit_mark_y1 ) / 2 + w->hit_mark_y1 ;
-			ew->xyz.x.w.h = lw->x ;
-			ew->xyz.y.w.h = lw->y ;
+			PIX( ew->xyz.x ) = lw->x ;
+			PIX( ew->xyz.y ) = lw->y ;
 			ew->obj_prio = 3 ;
 		}
 	}
@@ -129,7 +129,7 @@ static void set02_ef_int( PLAYER_WORK *w )
 	w->scale.x = 1.0f ;
 	w->scale.y = 1.0f ;
 	w->scale.z = 1.0f ;
-	w->xyz.z.w.h = mw->xyz.z.w.h - 8 ;
+	PIX( w->xyz.z ) = PIX( mw->xyz.z ) - 8 ;
 	w->tile.u0 = cel->u0 ;
 	w->tile.v0 = cel->v0 ;
 	w->tile.u1 = cel->u1 ;
@@ -193,7 +193,7 @@ static void set02_pos_set( PLAYER_WORK *w )
 
 	lw = PIECE_LW( w ) ;
 	ty = w->type0 ;
-	dx = lw->x - w->xyz.x.w.h ;
+	dx = lw->x - PIX( w->xyz.x ) ;
 	acc = w->spd.y ;
 	if( w->timer0 > piece_tbl[ty].wait ){
 		w->spd.x -= acc ;
@@ -203,7 +203,7 @@ static void set02_pos_set( PLAYER_WORK *w )
 		}
 		w->tile.trnsl = 1.0f - 1.0f / w->spd.x ;
 	}
-	if( w->chr_dir == 0 ) w->xyz.x.w.h += w->spd.x ;
-	else w->xyz.x.w.h -= w->spd.x ;
-	w->xyz.y.w.h = lw->y + nlTan( w->rot[2] ) * fabs( dx ) ;
+	if( w->chr_dir == 0 ) PIX( w->xyz.x ) += w->spd.x ;
+	else PIX( w->xyz.x ) -= w->spd.x ;
+	PIX( w->xyz.y ) = lw->y + nlTan( w->rot[2] ) * fabs( dx ) ;
 }

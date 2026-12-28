@@ -63,8 +63,14 @@ static void dm_yure_int( PLAYER_WORK *w )
 	w->pl_data.col_data = mw->pl_data.col_data ;
 	w->code_ptr = mw->code_ptr ;
 	w->spr_no = mw->spr_no ;
+#ifdef CVS1
+	w->xyz.x = mw->xyz.x ;
+	w->xyz.y = mw->xyz.y ;
+	w->xyz.z = mw->xyz.z - ( 8 - w->type0 ) ;
+#else
 	w->xyz = mw->xyz ;
-	w->xyz.z.w.h -= 8 - w->type0 ;
+	PIX( w->xyz.z ) -= 8 - w->type0 ;
+#endif
 	w->tile.trnsl = 0.6f ;
 	w->tile.listType = -1 ;
 	w->tile.attr = 0x100a ;
@@ -120,8 +126,13 @@ static void dm_yure_r( PLAYER_WORK *w )
 	PLAYER_WORK *mw ;
 
 	mw = w->master_add ;
+#ifdef CVS1
+	w->xyz.x = mw->xyz.x + pl_yure_tbl[w->timer1] * 6 ;
+	w->xyz.y = mw->xyz.y ;
+#else
 	w->xyz = mw->xyz ;
-	w->xyz.x.w.h += pl_yure_tbl[w->timer1] * 6 ;
+	PIX( w->xyz.x ) += pl_yure_tbl[w->timer1] * 6 ;
+#endif
 	w->code_ptr = mw->code_ptr ;
 	w->spr_no = mw->spr_no ;
 	w->chr_dir = mw->chr_dir ;
@@ -133,8 +144,13 @@ static void dm_yure_l( PLAYER_WORK *w )
 	PLAYER_WORK *mw ;
 
 	mw = w->master_add ;
+#ifdef CVS1
+	w->xyz.x = mw->xyz.x - pl_yure_tbl[w->timer1] * 6 ;
+	w->xyz.y = mw->xyz.y ;
+#else
 	w->xyz = mw->xyz ;
-	w->xyz.x.w.h -= pl_yure_tbl[w->timer1] * 6 ;
+	PIX( w->xyz.x ) -= pl_yure_tbl[w->timer1] * 6 ;
+#endif
 	w->code_ptr = mw->code_ptr ;
 	w->spr_no = mw->spr_no ;
 	w->chr_dir = mw->chr_dir ;

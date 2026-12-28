@@ -27,6 +27,7 @@ starts late catches up. A bundle is under 1.4 KB, so it fits in one packet.
 |--------------------------|------|------------------------------------------------------|
 | `/cvspro/frame`          | i    | the frame it was sent on                             |
 | `/cvspro/mode`           | s    | `arcade`, `dc` or `test`                             |
+| `/cvspro/game`           | s    | `pro`, or `cvs` for the original Capcom vs. SNK      |
 | `/cvspro/active`         | i    | 1 while a game program runs (not the test program)   |
 | `/cvspro/p1/health`      | f    | vitality / its maximum, 0 to 1                       |
 | `/cvspro/p1/vital`       | i    | vitality: about 14400 when full (by the fighter), below 0 once beaten |
@@ -58,7 +59,7 @@ The players and the round are only sent while `/cvspro/active` is 1.
 
 ## How it reads the game
 
-Each version of the game (the arcade and the Dreamcast) is built with `port/game/fight.c`, which
+Each version of the game (each arcade's and each Dreamcast disc's) is built with `port/game/fight.c`, which
 copies the values above out of that version's own data. `port/sdl/osc.c` sends them once a frame, after the game's
 own frame, so it keeps up when you switch version with F9. On Linux and the MiSTer it sends from a thread of its
 own, so the game never waits on the network. If the network can't take a bundle, that bundle is dropped.

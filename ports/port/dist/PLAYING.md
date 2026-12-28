@@ -1,7 +1,8 @@
 # Capcom vs. SNK Pro: playing
 
-`cvspro.exe` plays both the arcade game and the Dreamcast version. `cvsprodc.exe` plays only the Dreamcast one. On
-Linux the `.AppImage` plays both. No game data comes with it, so you'll need your own.
+`cvspro.exe` plays Capcom vs. SNK Pro, the arcade game and the Dreamcast version, and the original Capcom vs. SNK, its
+arcade game and its Japanese, USA and European discs. `cvsprodc.exe` plays only Pro's Dreamcast version. On Linux the
+`.AppImage` plays them all. No game data comes with it, so you'll need your own.
 
 ## The game's data
 
@@ -21,10 +22,16 @@ and the game reads them as they are:
 - an `.iso` of track 3, or track 3's `.bin` on its own
 - the disc's files, already extracted (`1ST_READ.BIN` and the rest)
 
-**Somewhere else.** Set `arcade = ...` or `dc = ...` in `cvspro.cfg`, or give the folder on the command line, like
+**The original Capcom vs. SNK.** Its arcade is MAME's `capsnk.zip`, in `roms/cvs` too; the first start joins its ROMs
+into `CAPSNK.BIN` beside it. Its discs go in `disc`, in any of the forms above: the Japanese (T-1217M), the USA (T-1218N)
+and the European (T-7017D). They can all be in there together, with Pro's; the game tells them apart. If you've extracted
+one, put its files in a folder of its own in there: `cvs-japan`, `cvs-usa` or `cvs-europe`.
+
+**Somewhere else.** Set `arcade = ...` or `dc = ...` in `cvspro.cfg` (`cvs-arcade`, `cvs-japan`, `cvs-usa` or `cvs-europe`
+for the original's), or give the folder on the command line, like
 `cvspro --dc D:\games\cvspro-disc`.
 
-If the game finds both versions, it asks which one to play. Pick with left and right (or the mouse), then press A or
+If the game finds more than one version, it asks which to play. Pick with left and right (or the mouse), then press A or
 Enter. B or Escape quits. It remembers your answer as `mode` in `cvspro.cfg`; take that line out to be asked again.
 
 If something's missing, the game tells you what and where. Put it there and press A or Enter. It all happens in the
@@ -50,6 +57,8 @@ game's own window, so it works with a controller in Steam's Game Mode.
     control back to its default.
     DEFAULT CONTROLS puts back all of one player's.
   - SETTINGS: the menus' language, free play, REGION, the test menu, REMIND ME and a restart.
+    VERSION picks the version to play, which starts when you close the menu. UNLOCK ALL is for the original Capcom vs.
+    SNK: it opens everything its secrets do, and doesn't change your own progress.
     A setting marked `*` takes effect from the next start. Change one and it shows (NEW), and RESTART THE GAME becomes RESTART TO TAKE THE
     CHANGES.
   - DISPLAY: the renderer, the picture, PALETTES (see [Custom colours](#custom-colours)), the scale and full screen, and the game's speed (RATE), VSYNC and VRR. These
@@ -63,7 +72,8 @@ game's own window, so it works with a controller in Steam's Game Mode.
 - F3: frame times. In a netplay match, it changes what shows at the top instead: nothing, names,
   names and ping, or all.
 - P or Pause: pause, and press again to carry on. P only works if no control uses it. Not in netplay.
-- F9: switch between the arcade and the Dreamcast.
+- F9: the next version whose data you have. VERSION on F1's SETTINGS page does the same, and the game starts there next
+  time.
 - F10: scaling (integer, fit, stretch).
 - F11 or Alt+Enter: full screen.
 - Escape: quit.
@@ -256,7 +266,7 @@ Two players can play over a LAN or the internet, each with their own player 1 co
 [GekkoNet](https://github.com/HeatXD/GekkoNet). The other side can be a PC, a Linux machine or a MiSTer.
 
 Both players need the same release and the game data for whatever the host is playing. Netplay always starts from
-the game's defaults and doesn't touch your saves. The host's free play and country settings are used. F1, F2,
+the game's defaults and doesn't touch your saves. The host's free play, country and UNLOCK ALL settings are used. F1, F2,
 F9 and the pause are off during a match; Escape leaves.
 
 Matches from **Play online** go through our relay, so the other player can't see your IP address. In every other kind of
@@ -443,6 +453,8 @@ These sit beside the executable:
 
 - `vmu_save_A1.bin`: the Dreamcast's memory card. It's the same file Flycast uses.
 - `eeprom.bin` and `backup.bin`: the arcade's settings and book-keeping.
+- `cvs_vmu_save_A1.bin`, `cvs_eeprom.bin` and `cvs_backup.bin`: the same for the original Capcom vs. SNK. Its three discs
+  share the memory card, as they would on a Dreamcast.
 
 ## Linux and a Steam Machine
 

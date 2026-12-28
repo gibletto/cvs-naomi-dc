@@ -1022,11 +1022,11 @@ void pe_pal_max_set( void )
 {
 	PLAYER_WORK *pl = &player_work[Sys->player_flag - 1] ;
 
-	if( pl->pl_type >= 32 ){
-		if( vms_work.side0.open_player[5] & ( 1 << ( pl->pl_type - 32 ) ) ) plt_edit.pal_max = 8 ;
+	if( pl->pl_type VER_DC( >=, == ) 32 ){
+		if( vms_work.side0.col_player[1] & VER_DC( 1 << ( pl->pl_type - 32 ), 1 ) ) plt_edit.pal_max = 8 ;
 		else plt_edit.pal_max = 4 ;
 	}else{
-		if( vms_work.side0.open_player[4] & ( 1 << pl->pl_type ) ) plt_edit.pal_max = 8 ;
+		if( vms_work.side0.col_player[0] & ( 1 << pl->pl_type ) ) plt_edit.pal_max = 8 ;
 		else plt_edit.pal_max = 4 ;
 	}
 	if( plt_edit.pal_max == 4 && pl->obj_color >= 4 ) pl->obj_color = 0 ;

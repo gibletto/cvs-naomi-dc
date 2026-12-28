@@ -13,6 +13,8 @@
 #include "disp.h"
 #include "sound.h"
 #include "fog.h"
+CVS( extern void open_mes_set( void ) ; )
+CVS( extern void open_face_set( void ) ; )
 
 extern void scene_cam_play( void ) ;
 extern void scene_a_set( void ) ;
@@ -1889,7 +1891,7 @@ void ascn30_start( void )
 	Sys->r_no_4 = 0 ;
 	scene_cam_play() ;
 	ascn30_set() ;
-	ascn30_set2() ;
+	PRO( ascn30_set2() ; )
 	ascn30_set3() ;
 	Sys->cnt_3 = 0 ;
 	scene_cam_no = 41 ;
@@ -1935,7 +1937,13 @@ void ascn30_play( void )
 		}
 		break ;
 	case 2 :
-		if( Sys->cnt_3 >= 468 ) Sys->r_no_4 ++ ;
+		if( Sys->cnt_3 >= 468 ){
+			Sys->r_no_4 ++ ;
+#ifdef CVS1_AC
+			open_mes_set() ;
+			open_face_set() ;
+#endif
+		}
 	default :
 		title_ang[1] -= 0.1f ;
 		if( Sys->cnt_3 >= 450 ){

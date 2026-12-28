@@ -238,7 +238,7 @@ static void st03_anm4b_move( PLAYER_WORK *w )
 	lw = ST03_ANM4B_LW( w ) ;
 	if( st_demo_step == ST_DEMO_END ){
 		st03_anm4_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( -- w->timer0 <= 0 ){
 		w->pos.x += w->spd.x ;

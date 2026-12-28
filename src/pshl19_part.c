@@ -69,7 +69,7 @@ const VEC2 pshl19_part_scale[1] = { { 1.0f, 1.0f } } ;
 /****************************************************************/
 /*			The parts of the shot set (its type unread)			*/
 /****************************************************************/
-void pshl19_part_set( PLAYER_WORK *ew, Uint8 type )
+void pshl19_part_set( PLAYER_WORK *ew, EF_KIND type )
 {
 	int i ;
 
@@ -140,15 +140,17 @@ static void pshl19_part_int( PLAYER_WORK *w )
 	lw = PSHL19_PART_LW( w ) ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
+#ifndef CVS1
 	if( ew->routine_0 >= 2 ){
 		w->disp_flag = 0 ;
 		w->routine_0 = 3 ;
 		return ;
 	}
+#endif
 	lw->cel = &pshl19_part_cel[w->id] ;
 	lw->key = pshl19_part_tbl[w->id].key ;
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	lw->scale.x = lw->key[w->routine_1].scale_x * pshl19_part_scale[w->type].x ;
 	lw->scale.y = lw->key[w->routine_1].scale_y * pshl19_part_scale[w->type].y ;
 	w->rot[2] = w->tile.ang = lw->key[w->routine_1].ang ;
@@ -191,7 +193,7 @@ static void pshl19_part_mov0( PLAYER_WORK *w )
 		pshl19_part_step( w ) ;
 	}
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? pshl19_part_tbl[w->id].attr : ( ( pshl19_part_tbl[w->id].attr & 3 ) == 2 ) ? pshl19_part_tbl[w->id].attr : 2 ^ pshl19_part_tbl[w->id].attr ;
 	pshl19_part_pos( w ) ;
 }
@@ -222,8 +224,8 @@ static void pshl19_part_mov1( PLAYER_WORK *w )
 		}
 		pshl19_part_step( w ) ;
 	}
-	w->xyz.x.w.h += ( w->chr_dir == 0 ) ? pshl19_part_scale[w->type].x * 2.0f : -( pshl19_part_scale[w->type].x * 2.0f ) ;
-	w->xyz.y.w.h += pshl19_part_scale[w->type].y * 2.0f ;
+	PIX( w->xyz.x ) += ( w->chr_dir == 0 ) ? pshl19_part_scale[w->type].x * 2.0f : -( pshl19_part_scale[w->type].x * 2.0f ) ;
+	PIX( w->xyz.y ) += pshl19_part_scale[w->type].y * 2.0f ;
 	pshl19_part_pos( w ) ;
 }
 

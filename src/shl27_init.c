@@ -33,25 +33,27 @@ void efct1b_set( PLAYER_WORK *w )
 {
 	free_set( w ) ;
 	efct_set( w ) ;
-	return ;
+	PRO( return ; )
 }
 void shl27_third_ef_init( PLAYER_WORK *w )
 {
 	shl27_third_set( w ) ;
 	return ;
 }
+#ifndef CVS1
 void efct1c_set( PLAYER_WORK *w )
 {
 	free_set( w ) ;
 	efct_set( w ) ;
-	return ;
+	PRO( return ; )
 }
 void efct1d_set( PLAYER_WORK *w )
 {
 	free_set( w ) ;
 	efct_set( w ) ;
-	return ;
+	PRO( return ; )
 }
+#endif
 
 /*==============================================================*/
 /*			The work of the part behind the fighter, of the		*/
@@ -170,8 +172,7 @@ static void free1e_int( PLAYER_WORK *ew )
 	free1e_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -202,8 +203,7 @@ static void efct1b_int( PLAYER_WORK *ew )
 	efct1b_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -242,7 +242,7 @@ static void free1e_mov( PLAYER_WORK *ew )
 	}
 	else free1e_char_set( ew ) ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 }
 
 static void efct1b_mov( PLAYER_WORK *ew )
@@ -255,7 +255,7 @@ static void efct1b_mov( PLAYER_WORK *ew )
 	}
 	else efct1b_char_set( ew ) ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 }
 
 static void shl27_third_move( PLAYER_WORK *ew )
@@ -268,7 +268,7 @@ static void shl27_third_move( PLAYER_WORK *ew )
 	}
 	else shl27_third_char( ew ) ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	ew->tile.attr = w->tile.attr ;
 }
 

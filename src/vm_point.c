@@ -134,7 +134,11 @@ static const PAUSE_LINE pause_line[] = {
 	{ 48, 45, 69, 22, "L.K+H.K" },
 	{ 48, 45, 69, 22, "L.P+L.K" },
 	{ 48, 45, 69, 22, "H.P+H.K" },
+#ifndef CVS1_WEST
 	{ 45, 45, 72, 22, "CHOUHATSU" },
+#else
+	{ 51, 45, 66, 22, "TAUNT" },
+#endif
 	{ 63, 69, 72, 28, "OFF" },
 	{ 65, 69, 71, 28, "ON" },
 	{ 57, 73, 75, 29, "NORMAL" },
@@ -160,7 +164,7 @@ static const PAUSE_LINE pause_line[] = {
 #endif
 
 /* by number: 2 the window, 3 and 7 to 13 the messages, 4 to 6 the digits' first places */
-static const VM_POINT_SPR vm_point_spr_tbl[21] = {
+static const VM_POINT_SPR vm_point_spr_tbl[] = {
 	{ 13, 64.0f, -16.0f, 16.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
 	{ 13, 64.0f, -16.0f, 16.0f, 2.0f, 2.0f, 0.0f, 0.0f, 1.0f, 1.0f },
 	{ 11, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.1875f, 0.5f, 1.0f },
@@ -175,13 +179,17 @@ static const VM_POINT_SPR vm_point_spr_tbl[21] = {
 	{ 11, 29.0f, 71.0f, 0.5f, 1.0f, 1.0f, 0.5f, 0.375f, 0.7734375f, 0.5625f },
 	{ 11, 29.0f, 71.0f, 0.5f, 1.0f, 1.0f, 0.5f, 0.5625f, 0.7734375f, 0.75f },
 	{ 11, 29.0f, 71.0f, 0.9f, 1.0f, 1.0f, 0.5f, 0.75f, 0.7734375f, 0.9375f },
-	{ 0x700, 0.0f, 0.0f, 16.0f, 1.25f, 1.875f, 0.0f, 0.0f, 1.0f, 0.5f },
-	{ 0x700, 0.0f, 0.0f, 16.0f, 1.25f, 1.875f, 0.0f, 0.5f, 1.0f, 1.0f },
+#ifndef CVS1_JPDC
+	{ VER_JP( 0x700, 13 ), 0.0f, 0.0f, 16.0f, 1.25f, 1.875f, 0.0f, 0.0f, 1.0f, 0.5f },
+	{ VER_JP( 0x700, 13 ), 0.0f, 0.0f, 16.0f, 1.25f, 1.875f, 0.0f, 0.5f, 1.0f, 1.0f },
+#endif
+#ifndef CVS1_JP
 	{ 0x701, 0.0f, 158.0f, 16.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
 	{ 0x702, 128.0f, 158.0f, 16.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
 	{ 0x703, 256.0f, 158.0f, 16.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
 	{ 0x704, 384.0f, 158.0f, 16.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
 	{ 0x705, 512.0f, 158.0f, 16.0f, 1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f },
+#endif
 } ;
 
 #ifdef TARGET_DC
@@ -276,7 +284,7 @@ static void vm_point_move( PLAYER_WORK *w )
 	case 9 :
 	case 10 :
 	case 11 :
-	case 12 :
+	NOT_CVS_JPDC( case 12 : )
 		if( w->routine_0 == 0 ){
 			w->routine_0 ++ ;
 			w->disp_flag = 0 ;
@@ -347,10 +355,13 @@ static void vm_point_move( PLAYER_WORK *w )
 			break ;
 		}
 		break ;
+#ifndef CVS1_JPDC
 	case 13 :
 		if( !Sys->cnt_1 ) vm_point_spr_set( w, 14 ) ;
 		else vm_point_spr_set( w, 15 ) ;
 		break ;
+#endif
+#ifndef CVS1_JP
 	case 14 :
 	case 15 :
 	case 16 :
@@ -358,6 +369,7 @@ static void vm_point_move( PLAYER_WORK *w )
 	case 18 :
 		if( Sys->r_no_2 > 4 ) vm_point_spr_set( w, w->id + 2 ) ;
 		break ;
+#endif
 	}
 }
 
@@ -1070,19 +1082,19 @@ static void CS_PauseMove06( PAUSE_WORK *w, int side )
 
 	if( !w->erase_flag ){
 		ln = &pause_line[LINE_OVER] ;
-		for( i = 4 ; i ; i -- ){
+		for( i = VER( 4, 0 ) ; VER( i, i < 4 ) ; VER( i --, i ++ ) ){
 			GTrPrint( ln->x, ln->y, ln->pal, ln->mes ) ;
 			ln ++ ;
 		}
 	}
 	old = w->cursor ;
-	key = Psw[side].on | Psw[side].repeat ;
+	key = VER( Psw[side].on | Psw[side].repeat, Psw[0].on | Psw[0].repeat | Psw[1].on | Psw[1].repeat ) ;
 	if( key & KEY_UP ) w->cursor -- ;
 	if( key & KEY_DOWN ) w->cursor ++ ;
 	w->cursor &= 1 ;
 	w->cur_y = w->cursor + LINE_OVER + 2 ;
 	if( old != w->cursor ) sys_sound_req( SYS_SE_CURSOR, 8 ) ;
-	if( Psw[side].on & joy_ok_ck_sub( side ) ){
+	if( VER( Psw[side].on & joy_ok_ck_sub( side ), ( Psw[0].on & joy_ok_ck_sub( 0 ) ) || ( Psw[1].on & joy_ok_ck_sub( 1 ) ) ) ){
 		switch( w->cursor ){
 		case 0 :
 			Sys->replay_fight = 0 ;
@@ -1111,24 +1123,24 @@ static void CS_PauseMove07( PAUSE_WORK *w, int side )
 
 	if( !w->erase_flag ){
 		ln = &pause_line[LINE_OVER] ;
-		for( i = 2 ; i ; i -- ){
+		for( i = VER( 2, 0 ) ; VER( i, i < 2 ) ; VER( i --, i ++ ) ){
 			GTrPrint( ln->x, ln->y, ln->pal, ln->mes ) ;
 			ln ++ ;
 		}
 		ln = &pause_line[LINE_QUIT] ;
-		for( i = 3 ; i ; i -- ){
+		for( i = VER( 3, 0 ) ; VER( i, i < 3 ) ; VER( i --, i ++ ) ){
 			GTrPrint( ln->x, ln->y, ln->pal, ln->mes ) ;
 			ln ++ ;
 		}
 	}
 	old = w->cursor ;
-	key = Psw[side].on | Psw[side].repeat ;
+	key = VER( Psw[side].on | Psw[side].repeat, Psw[0].on | Psw[0].repeat | Psw[1].on | Psw[1].repeat ) ;
 	if( key & KEY_UP ) w->cursor -- ;
 	if( key & KEY_DOWN ) w->cursor ++ ;
 	w->cursor &= 1 ;
 	w->cur_y = w->cursor + LINE_QUIT + 1 ;
 	if( old != w->cursor ) sys_sound_req( SYS_SE_CURSOR, 8 ) ;
-	if( Psw[side].on & joy_ok_ck_sub( 0 ) ){
+	if( VER( Psw[side].on & joy_ok_ck_sub( 0 ), ( Psw[0].on & joy_ok_ck_sub( 0 ) ) || ( Psw[1].on & joy_ok_ck_sub( 1 ) ) ) ){
 		if( !w->cursor ){
 			CS_SoftReset( 2 ) ;
 			Sys->mode_old = Sys->cs_mode_flag ;
@@ -1199,8 +1211,13 @@ static void CS_ShutDraw( void )
 	CS_PauseDraw() ;
 	if( !CS_Pause_Work.routine_0 ) return ;
 	/* "the controller is pulled out, or", "the memory card is being recognized" */
+#ifndef CVS1_WEST
 	font_print( 190.0f, 216.0f, 0, "\203R\203\223\203g\203\215\201[\203\211\202\252\224\262\202\257\202\304\202\242\202\351\202\251" ) ;
 	font_print( 190.0f, 246.0f, 0, "\203\201\203\202\203\212\201[\203J\201[\203h\202\314\224F\216\257\222\206\202\305\202\267" ) ;
+#else
+	font_print( 150.0f, 216.0f, 0, "A contoroller was removed, or a" ) ;
+	font_print( 150.0f, 246.0f, 0, "Memory Card is Being recognized." ) ;
+#endif
 	font_tex_send() ;
 }
 

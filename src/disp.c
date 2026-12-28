@@ -798,7 +798,7 @@ static void shadow_place( PLAYER_WORK *w, NLVERTEX03 *vtx, PL_LIGHT *light )
 	Float k ;
 	int i ;
 
-	nlScreenPoint( ( w->xyz.x.w.h + w->pl_yure_x ) * 1.6666666f, w->xyz.y.w.h * 2.1428571f, w->pos.z, &sx, &sy, &sz ) ;
+	nlScreenPoint( ( PIX( w->xyz.x ) + w->pl_yure_x ) * 1.6666666f, PIX( w->xyz.y ) * 2.1428571f, w->pos.z, &sx, &sy, &sz ) ;
 	k = scr_work.eye[1].z / 812.3573f ;
 	sx = ( sx + -320.0f ) / k + 320.0f ;
 	sy = ( sy + -240.0f ) / k + 240.0f ;
@@ -842,7 +842,7 @@ void pl_disp( PLAYER_WORK *w )
 	if( !w->disp_flag ) return ;
 	scr_matrix_set() ;
 	nlMakeModelViewProjectMatrix( 640.0f, 480.0f ) ;
-	nlScreenPoint( ( w->xyz.x.w.h + w->pl_yure_x ) * 1.6666666f, w->xyz.y.w.h * 2.1428571f, scr_work.eye[0].z + -812.3573f, &sx, &sy, &sz ) ;
+	nlScreenPoint( ( PIX( w->xyz.x ) + w->pl_yure_x ) * 1.6666666f, PIX( w->xyz.y ) * 2.1428571f, scr_work.eye[0].z + -812.3573f, &sx, &sy, &sz ) ;
 	if( !w->square_flag ){
 		w->tile.zm_x = w->scale.x * 2.0f ;
 		w->tile.zm_y = w->scale.y * 2.0f ;

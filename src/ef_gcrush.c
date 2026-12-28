@@ -70,8 +70,8 @@ static void ef_gcrush_int( PLAYER_WORK *w )
 	w->src_mode = 4 ;
 	w->dst_mode = 1 ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = lw->scale.y = 4.0f ;
 	w->tile.listType = -1 ;
 	w->tile.attr = 10 ;
@@ -88,8 +88,8 @@ static void ef_gcrush_mov( PLAYER_WORK *w )
 	EF_GCRUSH_LOCAL *lw ;
 
 	lw = EF_GCRUSH_LW( w ) ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	if( screen_lr_ck( w ) == 0 ){
 		w->routine_0 ++ ;
 		return ;

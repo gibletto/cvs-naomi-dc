@@ -1,0 +1,13 @@
+/* Scene 21's textures. A file of data alone. */
+#include "nl.h"
+#include "tex_load.h"
+
+NLthd scene21_thd[7] = {
+	{ 0x200, 0x200, 0x300, ( void * )0x0c9e0000, 0 },
+	{ 0x100, 0x100, 0x300, ( void * )0x0c9f0800, 0 },
+	{ 0x100, 0x100, 0x300, ( void * )0x0c9f5000, 0 },
+	{ 0x200, 0x200, 0x100, ( void * )0x0c9f9800, 0 },
+	{ 0x200, 0x200, 0x100, ( void * )0x0ca79800, 0 },
+	{ 0x200, 0x200, 0x100, ( void * )0x0caf9800, 0 },
+	{ -1, -1, -1, ( void * )-1, -1 },
+} ;

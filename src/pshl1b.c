@@ -20,9 +20,9 @@ static void pshl1b_00_die( PLAYER_WORK *ew ) ;
 static void pshl1b_00_ers( PLAYER_WORK *ew ) ;
 static void pls1b_pos_set( PLAYER_WORK *ew ) ;
 
-static const Sint32 pshl1b_00_spd_tbl[3] = { 0x30000, 0x50000, 0x50000 } ;
+static const SPEED pshl1b_00_spd_tbl[3] = { SPD( 3 ), SPD( 5 ), SPD( 5 ) } ;
 static const Sint32 pshl1b_damage_tbl[3] = { 4, 6, 9 } ;
-static const Sint16 pls1b_pos_tbl[10] = {	/* by type: before him, and up */
+static const VER( Sint16, Float ) pls1b_pos_tbl[10] = {	/* by type: before him, and up */
 	98, 78,
 	62, 111,
 	98, 78,
@@ -90,11 +90,13 @@ static void pshl1b_00_int( PLAYER_WORK *ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
+#ifndef CVS1_JPDC
 	if( w->routine_1 ){
 		ew->routine_0 = 2 ;
 		ew->disp_flag = 0 ;
 		return ;
 	}
+#endif
 	if( w->cg_prm == 0 ) return ;
 	ew->routine_0 ++ ;
 	ew->pl_data.bin_tbl = w->pl_data.bin_tbl ;
@@ -113,7 +115,7 @@ static void pshl1b_00_int( PLAYER_WORK *ew )
 	ew->rate_x = w->chr_dir ? pshl1b_00_spd_tbl[ew->atck_level] : -pshl1b_00_spd_tbl[ew->atck_level] ;
 	ew->rate_y = 0 ;
 	pls1b_pos_set( ew ) ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -196,11 +198,13 @@ static void pshl1b_01_int( PLAYER_WORK *ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
+#ifndef CVS1_JPDC
 	if( w->routine_1 ){
 		ew->routine_0 = 2 ;
 		ew->disp_flag = 0 ;
 		return ;
 	}
+#endif
 	if( w->cg_prm == 0 ) return ;
 	ew->routine_0 ++ ;
 	ew->pl_data.bin_tbl = w->pl_data.bin_tbl ;
@@ -219,7 +223,7 @@ static void pshl1b_01_int( PLAYER_WORK *ew )
 	ew->rate_x = w->chr_dir ? pshl1b_00_spd_tbl[ew->atck_level] : -pshl1b_00_spd_tbl[ew->atck_level] ;
 	ew->rate_y = 0 ;
 	pls1b_pos_set( ew ) ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -303,11 +307,13 @@ static void pshl1b_02_int( PLAYER_WORK *ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
+#ifndef CVS1_JPDC
 	if( w->routine_1 ){
 		ew->routine_0 = 2 ;
 		ew->disp_flag = 0 ;
 		return ;
 	}
+#endif
 	if( w->cg_prm == 0 ) return ;
 	ew->routine_0 ++ ;
 	ew->pl_data.bin_tbl = w->pl_data.bin_tbl ;
@@ -325,7 +331,7 @@ static void pshl1b_02_int( PLAYER_WORK *ew )
 	ew->rate_x = w->chr_dir ? pshl1b_00_spd_tbl[ew->atck_level] : -pshl1b_00_spd_tbl[ew->atck_level] ;
 	ew->rate_y = 0 ;
 	pls1b_pos_set( ew ) ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -417,8 +423,8 @@ static void pls1b_pos_set( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.x.w.h += w->chr_dir ? pls1b_pos_tbl[ew->type * 2] : -pls1b_pos_tbl[ew->type * 2] ;
-	ew->xyz.y.w.h += pls1b_pos_tbl[ew->type * 2 + 1] ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.x ) += w->chr_dir ? pls1b_pos_tbl[ew->type * 2] : -pls1b_pos_tbl[ew->type * 2] ;
+	PIX( ew->xyz.y ) += pls1b_pos_tbl[ew->type * 2 + 1] ;
 }

@@ -25,6 +25,7 @@ static void pls1a_mov5( PLAYER_WORK *ew ) ;
 static void pls1a_int6( PLAYER_WORK *ew ) ;
 static void pls1a_int7( PLAYER_WORK *ew ) ;
 static void pls1a_die( PLAYER_WORK *ew ) ;
+CVS( static void pls1a_1_ers( PLAYER_WORK *ew ) ; )
 static void pls1a_ers( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
@@ -91,7 +92,7 @@ static void pls1a_move( PLAYER_WORK *ew )
 		pls1a_int1,
 		pls1a_mov1,
 		pls1a_die,
-		pls1a_ers
+		VER( pls1a_ers, pls1a_1_ers )
 	} ;
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		pls1a_move00,
@@ -107,13 +108,14 @@ static void pls1a_move( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->type >= 43 ){
-		ew->tile.trnsl = w->tile.trnsl ;
-		ew->tile.attr = w->tile.attr ;
+		NOT_CVS_JPDC( ew->tile.trnsl = w->tile.trnsl ; ew->tile.attr = w->tile.attr ; )
 		frame_tbl[ew->routine_0]( ew ) ;
+		CVS_JPDC( ew->tile.trnsl = w->tile.trnsl ; ew->tile.attr = w->tile.attr ; )
 	}
 	else {
-		ew->tile.trnsl = w->tile.trnsl ;
+		NOT_CVS_JPDC( ew->tile.trnsl = w->tile.trnsl ; )
 		tbl[ew->type]( ew ) ;
+		CVS_JPDC( ew->tile.trnsl = w->tile.trnsl ; )
 	}
 	xyz_pos_set( ew ) ;
 }
@@ -176,7 +178,8 @@ static void pls1a_int( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *em = w->vs_player ;
 	Sint32 adr, *tbl ;
-	Sint16 ofs = 0 ;
+	VER( Sint16, int ) ofs PRO( = 0 ) ;
+	CVS( Float x ; )
 
 	ew->routine_0 ++ ;
 	ew->pl_data.bin_tbl = w->pl_data.bin_tbl ;
@@ -186,8 +189,7 @@ static void pls1a_int( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -226,6 +228,7 @@ static void pls1a_int( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
+	CVS( ew->xyz.y = w->xyz.y ; )
 	switch( ew->type ){
 	case 0 :
 		ofs = 16 ;
@@ -238,15 +241,29 @@ static void pls1a_int( PLAYER_WORK *ew )
 		break ;
 	case 3 :
 		ofs = 40 ;
-		ew->xyz.y.w.h += 16 ;
+#ifdef CVS1
+		ew->xyz.y = w->xyz.y + 16 ;
+#else
+		PIX( ew->xyz.y ) += 16 ;
+#endif
 		break ;
 	case 4 :
 		ofs = -36 ;
-		ew->xyz.y.w.h -= 16 ;
+#ifdef CVS1
+		ew->xyz.y = w->xyz.y + -16 ;
+#else
+		PIX( ew->xyz.y ) -= 16 ;
+#endif
 		break ;
 	}
-	if( !ew->chr_dir ) ew->xyz.x.w.h = em->xyz.x.w.h - ofs ;
-	else ew->xyz.x.w.h = em->xyz.x.w.h + ofs ;
+#ifdef CVS1
+	x = ofs ;
+	if( !ew->chr_dir ) ew->xyz.x = em->xyz.x - x ;
+	else ew->xyz.x = em->xyz.x + x ;
+#else
+	if( !ew->chr_dir ) PIX( ew->xyz.x ) = PIX( em->xyz.x ) - ofs ;
+	else PIX( ew->xyz.x ) = PIX( em->xyz.x ) + ofs ;
+#endif
 	ew->rate_y = 1 ;
 	ew->rate_gy = 1 ;
 }
@@ -265,15 +282,20 @@ static void pls1a_mov( PLAYER_WORK *ew )
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 	else {
 		if( ew->type == 3 || ew->type == 4 || ew->type == 6 ){
-		if( ew->type == 4 ) ew->xyz.y.w.h += 4 ;
-		else ew->xyz.y.w.h += 3 ;
+#ifdef CVS1
+		if( ew->type == 4 ) ew->xyz.y = ew->xyz.y + 4 ;
+		else ew->xyz.y = ew->xyz.y + 3 ;
+#else
+		if( ew->type == 4 ) PIX( ew->xyz.y ) += 4 ;
+		else PIX( ew->xyz.y ) += 3 ;
+#endif
 		if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || ew->cg_end_flag < 0 ){
 			ew->routine_0 ++ ;
 			ew->disp_flag = 0 ;
 		}
 		}
 		else {
-		ew->rate_x -- ;
+		VER( ew->rate_x --, ew->rate_x += -1 ) ;
 		if( ew->rate_x < 18 ){
 			ew->rate_y = ew->rate_y * 0.8f ;
 			ew->scale.x = ew->rate_y ;
@@ -296,6 +318,14 @@ static void pls1a_die0( PLAYER_WORK *ew )
 	ew->routine_0 ++ ;
 }
 
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pls1a_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			Her frames' picture type at her place				*/
 /*==============================================================*/
@@ -314,8 +344,7 @@ static void pls1a_int1( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->obj_prio = 3 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
@@ -344,7 +373,7 @@ static void pls1a_mov1( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 	PL1A_LOCAL *wk = PL1A_LW( w ) ;
 
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	if( ew->pl_type != w->pl_type ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
@@ -374,8 +403,7 @@ static void pls1a_int5( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->obj_prio = 3 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
@@ -395,13 +423,20 @@ static void pls1a_int5( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h -= 58 ;
-	else ew->xyz.x.w.h += 58 ;
-	if( w->chr_dir != 0 ) ew->rate_x = -0x70000 ;
-	else ew->rate_x = 0x70000 ;
-	ew->rate_gx = 0 ;
-	ew->rate_y = 0x58000 ;
-	ew->rate_gy = -0x4000 ;
+#ifdef CVS1
+	if( w->chr_dir == 0 ) ew->xyz.x = w->xyz.x + -58 ;
+	else ew->xyz.x = w->xyz.x + 58 ;
+	ew->xyz.y = w->xyz.y ;
+	ew->rate_gx = 32 ;
+#else
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) -= 58 ;
+	else PIX( ew->xyz.x ) += 58 ;
+#endif
+	if( w->chr_dir != 0 ) ew->rate_x = SPD( -7 ) ;
+	else ew->rate_x = SPD16( 7 ) ;
+	VER( ew->rate_gx, ew->rate_gy ) = SPD16( 0 ) ;
+	ew->rate_y = SPD16( 5.5 ) ;
+	ew->rate_gy = SPD( -0.25 ) ;
 	ew->tile.attr = w->tile.attr ;
 	ew->tile.offset_color = w->tile.offset_color ;
 	ew->tile.base_color = w->tile.base_color ;
@@ -420,7 +455,15 @@ static void pls1a_mov5( PLAYER_WORK *ew )
 				ew->disp_flag = 0 ;
 			}
 			ef_char_move( ew ) ;
-			if( ew->cg_type ) pl_rate_add( ew ) ;
+			if( ew->cg_type ) {
+#ifdef CVS1
+				ew->xyz.x += ew->rate_x ;
+				ew->rate_y += ew->rate_gy ;
+				ew->xyz.y += ew->rate_y ;
+#else
+				pl_rate_add( ew ) ;
+#endif
+			}
 		}
 	}
 	ew->tile.attr = w->tile.attr ;
@@ -443,8 +486,7 @@ static void pls1a_int6( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -463,9 +505,14 @@ static void pls1a_int6( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
-	ew->xyz.y.w.h -= 16 ;
-	if( !ew->chr_dir ) ew->xyz.x.w.h = em->xyz.x.w.h + 36 ;
-	else ew->xyz.x.w.h = em->xyz.x.w.h - 36 ;
+#ifdef CVS1
+	ew->xyz.y = w->xyz.y ;
+	ew->xyz.y = w->xyz.y + -16 ;
+#else
+	PIX( ew->xyz.y ) -= 16 ;
+#endif
+	if( !ew->chr_dir ) PIX( ew->xyz.x ) = PIX( em->xyz.x ) + 36 ;
+	else PIX( ew->xyz.x ) = PIX( em->xyz.x ) - 36 ;
 	ew->rate_y = 1 ;
 	ew->rate_gy = 1 ;
 }
@@ -478,7 +525,8 @@ static void pls1a_int7( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *em = w->vs_player ;
 	Sint32 adr, *tbl ;
-	Sint16 ofs = 0 ;
+	VER( Sint16, int ) ofs PRO( = 0 ) ;
+	CVS( Float x ; )
 
 	ew->routine_0 ++ ;
 	ew->pl_data.bin_tbl = w->pl_data.bin_tbl ;
@@ -488,8 +536,7 @@ static void pls1a_int7( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -521,6 +568,7 @@ static void pls1a_int7( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 32 ;
 	ew->range_l = ew->range_r = 32 ;
+	CVS( ew->xyz.y = w->xyz.y ; )
 	switch( ew->type ){
 	case 7 :
 		ofs = 16 ;
@@ -529,8 +577,14 @@ static void pls1a_int7( PLAYER_WORK *ew )
 		ofs = 16 ;
 		break ;
 	}
-	if( !ew->chr_dir ) ew->xyz.x.w.h = em->xyz.x.w.h - ofs ;
-	else ew->xyz.x.w.h = em->xyz.x.w.h + ofs ;
+#ifdef CVS1
+	x = ofs ;
+	if( !ew->chr_dir ) ew->xyz.x = em->xyz.x - x ;
+	else ew->xyz.x = em->xyz.x + x ;
+#else
+	if( !ew->chr_dir ) PIX( ew->xyz.x ) = PIX( em->xyz.x ) - ofs ;
+	else PIX( ew->xyz.x ) = PIX( em->xyz.x ) + ofs ;
+#endif
 	ew->rate_y = 1 ;
 	ew->rate_gy = 1 ;
 }
@@ -543,7 +597,12 @@ static void pls1a_die( PLAYER_WORK *ew )
 	ew->routine_0 ++ ;
 }
 
+/*--------------------------------------------------------------*/
+#ifdef CVS1
+static void pls1a_1_ers( PLAYER_WORK *ew )
+#else
 static void pls1a_ers( PLAYER_WORK *ew )
+#endif
 {
 	Push_work( ew ) ;
 }

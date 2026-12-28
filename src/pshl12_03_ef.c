@@ -91,8 +91,8 @@ static void pshl12_03_ef_int( PLAYER_WORK *w )
 	lw->cel = &pshl12_03_ef_cel[0] ;
 	lw->key = pshl12_03_ef_key ;
 	w->chr_dir = ew->chr_dir ;
-	w->xyz.x.w.h = ew->xyz.x.w.h + ( ( w->chr_dir == 0 ) ? PSHL12_03_EF_X : -PSHL12_03_EF_X ) ;
-	w->xyz.y.w.h = ew->xyz.y.w.h ;
+	PIX( w->xyz.x ) = PIX( ew->xyz.x ) + ( ( w->chr_dir == 0 ) ? PSHL12_03_EF_X : -PSHL12_03_EF_X ) ;
+	PIX( w->xyz.y ) = VER( PIX( ew->xyz.y ), ew->xyz.y + 0 ) ;
 	w->tile.ang = ( w->chr_dir == 0 ) ? 0x1555 : 0xeaac ;
 	w->acc.scale.x = lw->key[w->routine_1].scale_x ;
 	w->acc.scale.y = lw->key[w->routine_1].scale_y ;

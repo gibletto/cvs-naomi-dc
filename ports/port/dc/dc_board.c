@@ -62,6 +62,11 @@ void nlInitInterruptDC(void) {
     nlInitInterrupt();
 }
 
+/* the European disc's choice of 50 or 60 Hz: the port's screen keeps its mode (port/data/board_regs.tsv answers 60) */
+void nlChangeDisplayMode(int mode, int flags, int count) {
+    (void)mode, (void)flags, (void)count;
+}
+
 /* the interrupts' own stack: the host's interrupts run on the game's */
 void nlSetIntrStack(void* stack) {
     (void)stack;

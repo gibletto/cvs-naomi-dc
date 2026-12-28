@@ -161,7 +161,8 @@ Here's what happens:
 3. The host checks the key and answers. It doesn't keep anything about the joiner until they answer back, so fake
    hellos can't tie it up. Then the match starts.
 4. Both sides now share keys nobody else has, and everything they send is encrypted. Both restart the game from the
-   same defaults and play the host's version (the arcade or the Dreamcast).
+   same defaults and play the host's version (Pro's arcade or Dreamcast, or one
+   of the original's four). Each version plays only itself: the original's USA disc against the USA disc, and so on.
 
 On a LAN, `--join lan` finds the host by itself, so you don't need a code. A host can also go through a relay
 (`net_relay`) so neither player sees the other's address.
@@ -244,7 +245,7 @@ few frames late, and one you've already heard isn't started again.
 #### Saving for rollback
 
 To go back, rollback needs a saved copy of the game. It only saves what the game carries from one frame to the
-next, about 223 KB for the arcade version and 289 KB for the Dreamcast's. The list of what that is (`state_min.c`)
+next, about 223 KB for the arcade version and 289 KB for the Dreamcast's. The list of what that is (`state_min.c`, and `state_min_cvs.c` for the original)
 comes from memory traces of recorded matches. Anything the list doesn't mention is still saved, just left out of the
 checksum, so a variable renamed or added later can't break rollback. The only variables left out are the buffers the
 game gives Sega's and CRI's libraries, which the port doesn't use. Main RAM and the program's data are saved by tracking which pages

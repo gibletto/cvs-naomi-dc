@@ -202,7 +202,7 @@ static void pef1b_int0( PLAYER_WORK *w )
 	mw = w->master_add ;
 	vw = mw->vs_player ;
 	w->chr_dir = vw->chr_dir ;
-	lw->pos.x = mw->xyz.x.w.h + ( ( mw->chr_dir == 0 ) ? pef1b_pos[w->type].x : -pef1b_pos[w->type].x ) ;
+	lw->pos.x = PIX( mw->xyz.x ) + ( ( mw->chr_dir == 0 ) ? pef1b_pos[w->type].x : -pef1b_pos[w->type].x ) ;
 	lw->pos.y = pef1b_pos[w->type].y ;
 	pef1b_init( w ) ;
 }
@@ -217,7 +217,7 @@ static void pef1b_int1( PLAYER_WORK *w )
 	vw = mw->vs_player ;
 	lw = PEF1B_LW( w ) ;
 	w->chr_dir = vw->chr_dir ;
-	lw->pos.x = mw->xyz.x.w.h + ( ( mw->chr_dir == 0 ) ? pef1b_pos[w->type].x : -pef1b_pos[w->type].x ) ;
+	lw->pos.x = PIX( mw->xyz.x ) + ( ( mw->chr_dir == 0 ) ? pef1b_pos[w->type].x : -pef1b_pos[w->type].x ) ;
 	lw->pos.y = pef1b_pos[w->type].y ;
 	pef1b_init( w ) ;
 	lw->scale.x += mw->atck_level * 0.8f ;
@@ -232,8 +232,8 @@ static void pef1b_int2( PLAYER_WORK *w )
 	mw = w->master_add ;
 	lw = PEF1B_LW( w ) ;
 	w->chr_dir = mw->chr_dir ;
-	lw->pos.x = mw->xyz.x.w.h + ( ( w->chr_dir == 0 ) ? pef1b_pos[w->type].x : -pef1b_pos[w->type].x ) ;
-	lw->pos.y = mw->xyz.y.w.h + pef1b_pos[w->type].y ;
+	lw->pos.x = PIX( mw->xyz.x ) + ( ( w->chr_dir == 0 ) ? pef1b_pos[w->type].x : -pef1b_pos[w->type].x ) ;
+	lw->pos.y = PIX( mw->xyz.y ) + pef1b_pos[w->type].y ;
 	pef1b_init( w ) ;
 }
 
@@ -247,8 +247,8 @@ static void pef1b_int3( PLAYER_WORK *w )
 	lw = PEF1B_LW( w ) ;
 	if( mw->code_ptr->pl_free == 0 ) return ;
 	w->chr_dir = mw->chr_dir ;
-	lw->pos.x = mw->xyz.x.w.h + ( ( w->chr_dir == 0 ) ? pef1b_pos[w->type].x : -pef1b_pos[w->type].x ) ;
-	lw->pos.y = mw->xyz.y.w.h + pef1b_pos[w->type].y ;
+	lw->pos.x = PIX( mw->xyz.x ) + ( ( w->chr_dir == 0 ) ? pef1b_pos[w->type].x : -pef1b_pos[w->type].x ) ;
+	lw->pos.y = PIX( mw->xyz.y ) + pef1b_pos[w->type].y ;
 	pef1b_init( w ) ;
 	w->spd.y = -( pef1b_pos[w->type].y / 8.0f ) ;
 	w->obj_prio = 3 ;
@@ -264,8 +264,8 @@ static void pef1b_init( PLAYER_WORK *w )
 	w->routine_1 = 0 ;
 	lw->key = pef1b_key_tbl[w->type] ;
 	lw->anm = &pef1b_anm ;
-	w->xyz.x.w.h = lw->pos.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	PIX( w->xyz.x ) = lw->pos.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	lw->scale.x = lw->key[w->routine_1].scale_x ;
 	lw->scale.y = lw->key[w->routine_1].scale_y ;
 	w->tile.trnsl = lw->key[w->routine_1].trnsl ;
@@ -293,8 +293,8 @@ static void pef1b_mov0( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		return ;
 	}
-	w->xyz.x.w.h = lw->pos.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	PIX( w->xyz.x ) = lw->pos.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	w->tile.attr = pef1b_attr[w->cg_ctr] | 14 ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 	pef1b_col_set( w ) ;
@@ -312,8 +312,8 @@ static void pef1b_mov1( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		return ;
 	}
-	w->xyz.x.w.h = lw->pos.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	PIX( w->xyz.x ) = lw->pos.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	w->tile.attr = pef1b_attr[w->cg_ctr] | 14 ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 	pef1b_col_set( w ) ;
@@ -340,8 +340,8 @@ static void pef1b_mov2( PLAYER_WORK *w )
 		return ;
 	}
 	else w->disp_flag = 1 ;
-	w->xyz.x.w.h = lw->pos.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	PIX( w->xyz.x ) = lw->pos.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	add = lw->key[w->routine_1].scale_x - lw->key[w->routine_1 - 1].scale_x ;
 	lw->scale.x += add / lw->key[w->routine_1].time ;
 	add = lw->key[w->routine_1].scale_y - lw->key[w->routine_1 - 1].scale_y ;
@@ -371,7 +371,7 @@ static void pef1b_mov3( PLAYER_WORK *w )
 			return ;
 		}
 	}
-	w->xyz.y.w.h += w->spd.y ;
+	PIX( w->xyz.y ) += w->spd.y ;
 	add = lw->key[w->routine_1].scale_x - lw->key[w->routine_1 - 1].scale_x ;
 	lw->scale.x += add / lw->key[w->routine_1].time ;
 	add = lw->key[w->routine_1].scale_y - lw->key[w->routine_1 - 1].scale_y ;

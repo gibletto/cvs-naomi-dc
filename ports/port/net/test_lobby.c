@@ -18,6 +18,7 @@
 
 #include "../sdl/lobby_view.h"
 #include "lobby.h"
+#include "naomi_host.h"
 #include "net_opts.h"
 
 enum { W = 640, H = 480, SETS = 16 };
@@ -48,8 +49,36 @@ void config_set(const char* key, const char* value) {
     }
 }
 
+/* the versions as if all but the original's European disc were here */
+static int game;
+
+int config_unlock(void) {
+    return config_get("unlock") != NULL && strcmp(config_get("unlock"), "all") == 0;
+}
+
 int game_offer(void) {
-    return 0;
+    return game;
+}
+
+int game_found(int g) {
+    return g != GAME_CVS_EUROPE;
+}
+
+const char* game_name(int g) {
+    static const char* const names[GAMES] = { "PRO ARCADE", "PRO DREAMCAST", "CVS ARCADE", "CVS DC JAPAN", "CVS DC USA",
+                                              "CVS DC EUROPE" };
+    return names[g];
+}
+
+int game_next(int g, int way) {
+    do {
+        g = (g + way + GAMES) % GAMES;
+    } while (!game_found(g));
+    return g;
+}
+
+void game_choose(int g) {
+    game = g;
 }
 
 void host_log(const char* fmt, ...) {

@@ -1,0 +1,84 @@
+; bootid: the head of the original's cartridge, which the BIOS reads: what the game is, the coin settings,
+; and where the two programs lie and start. It is linked at 0C020000, before the main program.
+
+          .SECTION  P,CODE,ALIGN=4
+          .SECTION  BOOTID,DATA,ALIGN=4
+
+ROM_NONE: .EQU      -1                  ; a ROM's type in the sum table: none,
+ROM_IC11: .EQU      3                   ; the type of the ROM that holds this head,
+ROM_MASK: .EQU      4                   ; and of the others
+
+          .SDATA    "NAOMI           "                    ; the board
+          .SDATA    "CAPCOM.,LTD.                    "    ; the maker
+          .SDATA    "CAPCOM VS SNK  JAPAN            "    ; the title in each region: Japan,
+          .SDATA    "CAPCOM VS SNK  USA              "    ; USA,
+          .SDATA    "CAPCOM VS SNK  EXPORT           "    ; export,
+          .SDATA    "CAPCOM VS SNK  KOREA            "    ; Korea,
+          .SDATA    "CAPCOM VS SNK  AUSTRALIA        "    ; Australia,
+          .SDATA    "CAPCOM VS SNK                   "    ; and three not used
+          .SDATA    "CAPCOM VS SNK                   "
+          .SDATA    "CAPCOM VS SNK                   "
+          .DATA.W   2000                ; the date
+          .DATA.B   8,4
+          .SDATA    "BBT0"              ; the game's ID (the backup data is kept under it)
+          .DATA.W   1                   ; the board's mode
+          .DATA.W   0                   ; no ROM wait values of our own:
+          .DATAB.L  8,0                 ; the eight values
+
+; each ROM's type and sums (IC11, IC17 to IC32 and five more): this one's own sums can't be in it
+          .DATA.W   ROM_IC11,0,0
+          .DATA.W   ROM_MASK,H'B836,H'4AA4
+          .DATA.W   ROM_MASK,H'19C1,H'9965
+          .DATA.W   ROM_MASK,H'B98C,H'EFB2
+          .DATA.W   ROM_MASK,H'2458,H'31CD
+          .DATA.W   ROM_MASK,H'59D2,H'E957
+          .DATA.W   ROM_MASK,H'1004,H'7E0B
+          .DATA.W   ROM_MASK,H'C63F,H'B2A7
+          .DATA.W   ROM_MASK,H'9D78,H'342F
+          .DATA.W   ROM_MASK,H'681F,H'D97A
+          .DATA.W   ROM_MASK,H'7544,H'E4D3
+          .DATA.W   ROM_MASK,H'8351,H'8A4C
+          .DATA.W   ROM_MASK,H'B713,H'2408
+          .DATA.W   ROM_MASK,H'A12E,H'8DE4
+          .AREPEAT  8
+          .DATA.W   ROM_NONE,0,0
+          .AENDR
+
+; the coin settings in each of the eight regions: whether they are forced, the flags, the chute
+; type, the setting, the two chutes' rates and the bonus, and the credits each sequence takes
+          .DATA.B   1,0,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,1,1,1,0,0,2,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,12,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,0,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,2,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+          .DATA.B   1,2,0,1,1,1,0,0,1,1,1,1,1,1,1,1
+
+; what each of the eight credit sequences is for
+          .SDATA    "CREDIT TO START                 "
+          .SDATA    "CREDIT TO CONTINUE              "
+          .DATAB.B  6*32,0
+
+; the main program: where it lies in the image, where it is loaded and how much is read
+          .DATA.L   H'00001000,(STARTOF P),H'00200000
+          .DATA.L   -1,0,0              ; the end of the list
+          .DATAB.L  6*3,0
+; the test program
+          .DATA.L   H'00200000,H'0C020000,H'00040000
+          .DATA.L   -1,0,0
+          .DATAB.L  6*3,0
+          .DATA.L   (STARTOF P)         ; where the main program starts
+          .DATA.L   H'0C020000          ; where the test program starts
+
+          .DATA.B   H'FF                ; the regions it runs in: all
+          .DATA.B   2                   ; the players
+          .DATA.B   0                   ; the monitor's frequency
+          .DATA.B   1                   ; the monitor's direction: horizontal
+          .DATA.B   0                   ; no check of the board's serial ID
+          .DATA.B   0                   ; the service button's setting
+          .DATAB.W  23*3,H'FFFF         ; the sums as the newer board's test counts them: unwritten
+          .DATAB.B  72,H'FF             ; not used
+; the rest of the head, up to the program at 0C021000, is the image's fill
+
+          .END

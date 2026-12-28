@@ -28,7 +28,7 @@ def names():
 
 def main():
     exe = os.path.join(fcstat.BUILD, "cvspro.exe")
-    fcstat.SYMS = syms.Symbols(fcstat.DECOMP, os.path.abspath(exe), os.path.join(fcstat.BUILD, "arc.o"))
+    fcstat.SYMS = syms.Symbols(fcstat.DECOMP, os.path.abspath(exe), os.path.join(fcstat.BUILD, fcstat.game.GAME["obj"]))
     pl, stage, rounds, frames = collections.Counter(), collections.Counter(), 0, 0
     offs = dict((n, OFFS[n]) for n in ("pl_type", "groove", "ex_flag"))
     for d in sys.argv[1:]:

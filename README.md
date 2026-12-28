@@ -1,4 +1,4 @@
-# Capcom vs. SNK Pro - NAOMI and Dreamcast program source
+# Capcom vs. SNK and Capcom vs. SNK Pro - NAOMI and Dreamcast program source
 
 **AI Disclosure**:
 Yes, this used Claude.
@@ -7,11 +7,14 @@ are ours, written in Capcom's style. See [Names](#names).
 
 ## What this is
 
-This is *Capcom vs. SNK: Millennium Fight 2000 Pro*'s program turned back into C source code. It builds two releases
-of the game, and each one comes out exactly the same, byte for byte, as the one that shipped:
+This is the program of *Capcom vs. SNK: Millennium Fight 2000 Pro* (2001), and of the original *Capcom vs. SNK:
+Millennium Fight 2000* (2000), turned back into C source code. It builds six releases, and each program comes out
+exactly the same, byte for byte, as the one that shipped:
 
-- the arcade disc (GDL-0004, MAME's `cvsgd`)
-- the Japanese Dreamcast disc, *Capcom vs. SNK Pro* (T-1247M, V1.001)
+- Pro's arcade disc (GDL-0004, MAME's `cvsgd`)
+- Pro's Japanese Dreamcast disc (T-1247M, V1.001)
+- the original's arcade cartridge (MAME's `capsnk`)
+- the original's Japanese, USA (V1.001) and European Dreamcast discs
 
 ```
 SNKGD_SL.BIN   125,829,120 bytes   sha1 d07271d964bf6421ea9f13e10ecec57c6e995b2e   the arcade game image, as the GD-ROM has it
@@ -19,7 +22,10 @@ SNKGD_SL.BIN   125,829,120 bytes   sha1 7462c2166d329c655b4b6ec312c069e886056349
 1ST_READ.BIN   2,359,937 bytes   sha1 d030cc0acfcba94bb29fa3948d31893b63b90283   the Dreamcast disc's program
 ```
 
-Most files are shared by both. Where the Dreamcast version differs, the file marks it with `TARGET_DC`.
+The original's programs, with their sizes and SHA-1s, are in [The original](#the-original-capcom-vs-snk).
+
+Most files are shared by all of them. Where the Dreamcast version differs, the file marks it with `TARGET_DC`. Where
+the original differs, it's marked with `CVS1`.
 
 The same C runs on other machines too. `ports/` builds Windows, Linux and MiSTer versions, which play from your own disc.
 
@@ -30,8 +36,9 @@ borrows their layout, style and tools, and their names where the games share cod
 
 - the arcade GD-ROM, GDL-0004 (MAME's `cvsgd`): [Building](#building)
 - the Dreamcast's Japanese disc: [The Dreamcast version](#the-dreamcast-version)
+- the original's cartridge and its three discs: [The original Capcom vs. SNK](#the-original-capcom-vs-snk)
 
-Both need Windows, Hitachi's compiler and Sega's SDK libraries. We can't include those here, but the sections below
+All need Windows, Hitachi's compiler and Sega's SDK libraries. We can't include those here, but the sections below
 say where to find them.
 
 To play the game on another machine, use a port. The releases have them ready to play:
@@ -134,6 +141,31 @@ Then run `build.bat dc` (or `make dc`, with those four variables on its command 
 `build/1ST_READ.BIN` and checks its SHA-1. It doesn't need your disc. The arcade build still works with all seven
 folders set.
 
+## The original Capcom vs. SNK
+
+The first game, from 2000, is built from the same files. What only it has is in `src/cvs1` (`src/cvs1/dc` for its
+discs).
+
+These builds make the programs only. The original's pictures, sound and fighters' data stay in your own copy.
+
+| Run | It writes | Bytes | SHA-1 |
+|---|---|---|---|
+| `build.bat cvs1` | `build/cvs1.bin`, the cartridge's head and game program | 1,739,828 | 782845d8f74c91056aaa122e4e3de66f80580798 |
+| `build.bat cvs1test` | `build/cvs1test.bin`, its test program | 241,920 | 96783926ac45809bbf4ccf76e1e881c6fd95cd92 |
+| `build.bat cvs1dc` | `build/cvs1dc/1ST_READ.BIN`, the Japanese disc's | 2,388,577 | 9155ad6087f7148955d5a1dceb383c611c4b426d |
+| `build.bat cvs1us` | `build/cvs1us/1ST_READ.BIN`, the USA disc's | 2,403,425 | 11d2d17efdb7a32c69fccbb283b8915510b1a293 |
+| `build.bat cvs1eu` | `build/cvs1eu/1ST_READ.BIN`, the European disc's | 2,405,153 | d960a9e5713ce1e05b7b24c51466d973582892cb |
+
+`make` takes the same names (`make cvs1`). The cartridge's two need the same tools as Pro's arcade build, and the three
+discs' need the same as Pro's Dreamcast build.
+
+The cartridge's two also need a small program that Sega's library sends to the cabinet's I/O board, which we don't
+include. The build takes it from your `capsnk.zip` in `rom/`, or from Pro's disc if that's what you have there. The
+discs' builds don't need your copy of the game.
+
+In the cartridge's first ROM, `epr-23511c.ic22`, `cvs1.bin` is what starts at 0 and `cvs1test.bin` is what starts at
+0x200000.
+
 ## Things that were learned on the way
 
 - **A file has to be written from its first routine.** The compiler shares constants between routines in the same
@@ -152,18 +184,20 @@ folders set.
     src/test/      the test menu's own code
     src/dc/        the files only the Dreamcast version has (src/dc/lib: its builds of Sega's and the
                    network libraries' modules)
+    src/cvs1/      the files only the original has (src/cvs1/dc: those only its discs have)
     include/       headers (pl_work.h has PLAYER_WORK, system.h has SYSTEM_WORK)
     data/          the fighters' data, a file for each part of each fighter's pack
     docs/          HOW_THE_GAME_WORKS.md: a tour of the game's code
-    cvs.sub        link order and section addresses (cvstest.sub for the test menu, cvsdc.sub for the Dreamcast)
+    cvs.sub        link order and section addresses (cvstest.sub for the test menu, cvsdc.sub for the Dreamcast,
+                   and cvs1.sub, cvs1test.sub, cvs1dc.sub, cvs1us.sub and cvs1eu.sub for the original)
     functions.tsv  every routine of the game program: address, size, name, file (functions_test.tsv: the test
-                   menu's; functions_dc.tsv: the Dreamcast's)
+                   menu's; functions_dc.tsv: the Dreamcast's; functions_cvs1*.tsv: the original's)
     tools/         cvsrom.py (with chd.py): reads your disc; chrpack.py: packs the fighters' data
-    rom/           your disc and PIC go here
+    rom/           your disc and PIC, or the original's cartridge, go here
     symbols.txt    every named address of the arcade's game program (symbols_test.txt: the test menu's,
-                   symbols_dc.txt: the Dreamcast's)
+                   symbols_dc.txt: the Dreamcast's; symbols_cvs1*.txt: the original's)
     pointers.tsv   the words of the arcade's program that hold addresses, and those addresses
-                   (pointers_test.tsv, pointers_dc.tsv: the others')
+                   (pointers_test.tsv, pointers_dc.tsv, pointers_cvs1*.tsv: the others')
 
 Each fighter's code is in `src/plNN.c`, where NN is its number in hex (`pl00.c` is Ryu, `pl0c.c` is Cammy). Its shots
 are in `pshlNN.c` and its other effects in `plsNN.c` and `shlNN_*.c`. Code all the fighters share is in `pl_*.c`.
@@ -224,7 +258,7 @@ folder per library. Each library has its own compiler options, in its `options` 
 ## Contributing
 
 Everything has to keep matching exactly. After a change, build and check that the SHA-1 lines still match. If you
-change a file the Dreamcast shares, check `build.bat dc` too.
+change a file the Dreamcast or the original shares, check `build.bat dc` and the original's five too.
 
 Good changes make the code easier to read: a better name, a field worked out, or a clearer way to write a routine that
 still builds the same bytes.

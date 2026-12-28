@@ -26,25 +26,26 @@
 #include "adx.h"
 #include "net.h"
 #include "vms.h"
+#include "disc_check.h"
+#ifdef CVS1_DC
+#include "ngp_link.h"
+#endif
 #endif
 
 /* what is read to main RAM at the start */
 #define SND_DRIVER_ADRS	( ( void * )0x0c600000 )	/* the sound driver, then the packs */
-#define FILE_FONT	1	/* FONT.BIN on the Dreamcast's disc: the system's font */
-#define FILE_DEBUG	2	/* DEBUG.BIN */
 #define SYS_SPR_ADRS	( ( void * )0x0c5da000 )	/* and its sprites */
 #ifdef TARGET_DC
 #define HEAP_ADRS	( ( void * )0x8c5ac020 )	/* syMalloc's heap */
 #define CFG_WORK_ADRS	( ( void * )0x0c5a8000 )	/* the console's settings' work */
-/* the files kept in memory, by their names on the disc */
-#define FILE_DC22POL	0x242
-#define FILE_DC22TEX	0x243
-#define FILE_SPR_LEV	0x2b7
-#define FILE_SPR_NLD	0x2b9
 #else
-#define COUNTRY_DATA0_ADRS	( ( void * )0x0dd40000 )	/* the country's data */
-#define COUNTRY_DATA1_ADRS	( ( void * )0x0dd71000 )
-#define COUNTRY_DATA2_ADRS	( ( void * )0x0dd72000 )
+#define FILE_FONT	1	/* FONT.BIN on the Dreamcast's disc: the system's font */
+#define FILE_DEBUG	2	/* DEBUG.BIN */
+#define COUNTRY_DATA0_ADRS	( ( void * )VER( 0x0dd40000, 0x0dd10000 ) )	/* the country's data */
+#define COUNTRY_DATA1_ADRS	( ( void * )VER( 0x0dd71000, 0x0dd3c000 ) )
+#define COUNTRY_DATA2_ADRS	( ( void * )VER( 0x0dd72000, 0x0dd3d000 ) )
+#define COUNTRY_DATA3_ADRS	( ( void * )0x0dd3e000 )	/* the original's: every country's */
+#define CRYPT_ADRS	( ( void * )0x0df80000 )	/* where the original reads its encrypted and packed files */
 #define LOAD_TEST_ADRS	( ( void * )0x0c600000 )	/* where load_speed_set reads and copies */
 #define LOAD_TEST_SRC_ADRS	( ( void * )0x0d000000 )
 #endif
@@ -111,10 +112,13 @@ static Uint16 key_conf_tbl[10] = {	/* the keys each choice of the key config giv
 	KEY_LP, KEY_HP, KEY_LK, KEY_HK, KEY_LP | KEY_HP, KEY_LK | KEY_HK, KEY_LP | KEY_LK, KEY_HP | KEY_HK,
 	KEY_START | KEY_LK, 0
 } ;
-char *chr_name_tbl[35] = {	/* each character's name in three letters */
+char *chr_name_tbl[PL_MAX] = {	/* each character's name in three letters */
 	"RYU", "KEN", "CHU", "GUI", "ZAN", "DHA", "HON", "BLA", "BAL", "SAG", "VEG", "SAK", "CAM", "GOU", "MOR", "RY2",
 	"KYO", "IOR", "TER", "RYO", "MAI", "KIM", "GEE", "YAM", "RAI", "RUG", "VIC", "BEN", "YUR", "KIN", "NAK", "IO2",
-	"BIS", "DAN", "JOE"
+	"BIS",
+#ifndef CVS1
+	"DAN", "JOE"
+#endif
 } ;
 #else
 /* the peripheral library's receive and send buffers */
@@ -130,6 +134,14 @@ static int backup_init( void ) ;
 static void sys_set_init( void ) ;
 static void country_data_load( void ) ;
 static void load_speed_set( void ) ;
+
+#ifdef CVS1
+/* the cartridge's chip that undoes its files' encryption: take a file in, give it out by its key */
+#define CRYPT_CHIP_ADRS	0x02000000
+extern void nlaPFSBAccessBank( int mode ) ;
+extern int nlaPFSBDecodeRequest( Uint32 chip, const void *src, Uint32 size ) ;
+extern void nlaPFSBDecodeRead( Uint32 chip, void *dst, Uint32 size, Uint32 key ) ;
+#endif
 #endif
 
 static Uint16 lever_tbl[8] = {
@@ -409,14 +421,18 @@ void key_repeat( SW_WORK *kw )
 /****************************************************************/
 void exit_wait( void )
 {
-	int i ;
+	NOT_CVS_WEST( int i ; )
 
 	if( Sys->cs_mode_flag == HOME_NETWORK ){
+#ifndef CVS1_WEST
 		i = 1800 ;
 		while( -- i ){
 			if( net_exit_ck() ) i = 1 ;
 			nlWaitVSync() ;
 		}
+#else
+		nlWaitVSync() ;
+#endif
 	}
 }
 
@@ -631,6 +647,7 @@ Sint32 VBlankInIrq( void )
 	Sys->system_timer ++ ;
 	OverIntFlag ++ ;
 	if( SystemSleep ) SystemSleep -- ;
+	CVS( nlaPutLED( Sys->system_timer ) ; )
 	if( !rom_dma_flag ) pdExecPeripheralServer() ;
 	jamma_read() ;
 	pl_sw_set() ;
@@ -665,7 +682,7 @@ void system_init( void )
 		nlInitLibraryDC( 9, 0x80, 1 ) ;
 		break ;
 	case SYE_CBL_PAL :
-		nlInitLibraryDC( 19, 0x80, 1 ) ;
+		nlInitLibraryDC( VER_JPDC( 19, 9 ), 0x80, 1 ) ;
 		break ;
 	}
 	nlSysSetTextureSize( 0x100000 ) ;
@@ -732,6 +749,7 @@ void system_init( void )
 	com_sound_load( 0 ) ;
 	sound_init() ;
 	vms_init() ;
+	CVS_DC( ngp_link_init() ; )
 	option_conf_set( 0 ) ;
 	quick_msg_init() ;
 	adxt[0] = NULL ;
@@ -743,14 +761,15 @@ void system_init( void )
 	if( adxt[2] = ADXT_Create( 2, adxt_work2, 0x458c4 ) ) ADXT_SetAutoRcvr( adxt[2], 1 ) ;
 	file_load_reloc( FILE_FONT, SYS_FONT_ADRS ) ;
 	file_load_reloc( FILE_DEBUG, SYS_SPR_ADRS ) ;
-	file_load( FILE_SPR_LEV, LEV_SPR_ADRS, 1 ) ;
+	file_load( VER_WEST( FILE_SPR_LEV, FILE_SPR_LVU ), LEV_SPR_ADRS, 1 ) ;
 	file_load( FILE_DC22TEX, JOIN_TEX_ADRS, 1 ) ;
 	file_load( FILE_DC22POL, JOIN_OBJ_ADRS, 1 ) ;
 	obj_file_reloc( JOIN_OBJ_ADRS, JOIN_TEX_ADRS ) ;
 	file_load_reloc( FILE_SPR_NLD, JOIN_SPR_ADRS ) ;
-	net_info_init() ;
+	NOT_CVS_WEST( net_info_init() ; )
 	com_data_init() ;
 	memset( &load_w, 0, sizeof( LOAD_CTRL ) ) ;
+	CVS_DC( disc_err0 = 1 ; disc_err1 = 1 ; disc_err2 = 1 ; disc_err3 = 1 ; )	/* until System_Init checks the disc */
 }
 
 /****************************************************************/
@@ -762,23 +781,27 @@ void system_init( void )
 int CS_SoftResetCheck( int game )
 {
 	int ret ;
-	int i ;
+	NOT_CVS_WEST( int i ; )
 	int side ;
 
 	ret = 0 ;
 	if( net_exit_flag ) goto end ;
 	if( vms_work.task_flag == 1 ) goto end ;
+	CVS_DC( if( ngp_busy ) goto end ; )
 	for( side = 0 ; side < 2 ; side ++ ){
 		if( Sys->cs_mode_flag == HOME_NETWORK && net_play_flag ){
 			if( Sys->cs_player_flag != 1 << side ) continue ;
 		}
-		if( ( ( Psw[side].new & KEY_ATCK ) == KEY_ATCK && ( Psw[side].on & KEY_START ) ) || kbd_reset_ck() ){
+		if( ( ( Psw[side].new & KEY_ATCK ) == KEY_ATCK && ( Psw[side].on & KEY_START ) ) NOT_CVS_DC( || kbd_reset_ck() ) ){
 			ret = 1 ;
 			switch( game ){
 			case 0 :
 				CS_ResetReq = 1 ;
 				break ;
 			case 1 :
+#ifdef CVS1_WEST
+				CS_SoftReset( 1 ) ;
+#else
 				if( Sys->cs_mode_flag != HOME_NETWORK ) CS_SoftReset( 1 ) ;
 				else {
 					CS_SoftReset( 1 ) ;
@@ -794,6 +817,7 @@ int CS_SoftResetCheck( int game )
 					}
 					system_exit() ;
 				}
+#endif
 				break ;
 			}
 		}
@@ -820,8 +844,8 @@ void CS_SoftReset( int trans )
 	Sys->r_no_6 = 0 ;
 	Sys->r_no_7 = 0 ;
 	Sys->attract_step = 6 ;
-	Sys->cs_mode_flag = 0 ;
-	net_kbd.key = 0 ;
+	PRO( Sys->cs_mode_flag = 0 ; )
+	PRO( net_kbd.key = 0 ; )
 	vms_work.add_points[0] = 0 ;
 	SysTransReset() ;
 	work_init() ;
@@ -836,8 +860,8 @@ void CS_SoftReset( int trans )
 	sound_all_off() ;
 	sound_unlock() ;
 	Vib_stop() ;
-	msg_step = 0 ;
-	vms_work.save_step = 0 ;
+	NOT_CVS_JP( msg_step = 0 ; )
+	PRO( vms_work.save_step = 0 ; )
 }
 
 /****************************************************************/
@@ -853,7 +877,7 @@ void option_conf_set( int mode )
 	conf_timer_type = 3 - CS_Option_Work.timer_level ;
 	conf_damage_level = CS_Option_Work.damage_level ;
 	conf_speed_fix = CS_Option_Work.turbo_mode ;
-	conf_turbo_level = CS_Option_Work.turbo_level ;
+	PRO( conf_turbo_level = CS_Option_Work.turbo_level ; )
 	if( !mode ){
 		syCfgGetSoundMode( &snd ) ;
 		CS_Option_Work.sound_type = snd ^ 1 ;
@@ -879,7 +903,7 @@ void CS_ConfigSet( void )
 	Sys->vms_mode = 0 ;
 	Sys->vm_write = 0 ;
 	Sys->speed_fix = conf_speed_fix ;
-	Sys->turbo_level = conf_turbo_level ;
+	PRO( Sys->turbo_level = conf_turbo_level ; )
 	Sys->event_flag = 0 ;
 	Sys->no_challenge_flag = 0 ;
 	Sys->round_time_no = conf_timer_type ;
@@ -1233,10 +1257,17 @@ void system_init( int test )
 	else {
 		jamma_err = 0 ;
 		nlaJAMMASetPrimaryNode( 1 ) ;
+#ifdef CVS1
+		if( nlaJAMMAInfo[1].Switch[0] < 2 || nlaJAMMAInfo[1].Switch[1] < 10 || nlaJAMMAInfo[1].Coin < 2 ) jamma_err = 2 ;
+		if( jamma_cnt == 2 ){
+			if( nlaJAMMAInfo[2].Switch[0] < 2 || nlaJAMMAInfo[2].Switch[1] < 10 || nlaJAMMAInfo[2].Coin < 2 ) jamma_err = 2 ;
+		}
+#else
 		if( jamma_cnt >= 2 ){
 			if( nlaJAMMAInfo[1].Switch[0] < 1 || nlaJAMMAInfo[1].Switch[1] < 10 || nlaJAMMAInfo[1].Coin < 2 ) jamma_err = 2 ;
 			if( nlaJAMMAInfo[2].Switch[0] < 2 || nlaJAMMAInfo[2].Switch[1] < 10 || nlaJAMMAInfo[2].Coin < 2 ) jamma_err = 2 ;
 		} else if( nlaJAMMAInfo[1].Switch[0] < 2 || nlaJAMMAInfo[1].Switch[1] < 10 || nlaJAMMAInfo[1].Coin < 2 ) jamma_err = 2 ;
+#endif
 	}
 	set_imask( 0 ) ;
 	if( test ) nlaInTestMode() ;
@@ -1267,20 +1298,22 @@ void system_init( int test )
 		while( i -- ) ;
 		while( 1 ) ;
 	}
+#ifndef CVS1
 	nlDispStripInit() ;
 	nlInitInterrupt() ;
 	nlSetIntrFunction( 1, VBlankInIrq ) ;
 	nlSetIntrFunction( 0, vblank_func ) ;
 	i = 2000000 ;
 	while( i -- ) ;
+#endif
 	file_load( 0, SND_DRIVER_ADRS, 1 ) ;
 	sound_dummy( SND_DRIVER_ADRS ) ;
-	set_imask( 14 ) ;
+	PRO( set_imask( 14 ) ; )
 	nlsndInit( SND_DRIVER_ADRS, 0x200 ) ;
-	set_imask( 0 ) ;
-	rom_dma_flag = 1 ;
+	PRO( set_imask( 0 ) ; )
+	PRO( rom_dma_flag = 1 ; )
 	com_sound_load( 0 ) ;
-	rom_dma_flag = 0 ;
+	PRO( rom_dma_flag = 0 ; )
 	sound_init() ;
 	if( conf_stereo ) stereo_set() ;
 	else mono_set() ;
@@ -1290,21 +1323,27 @@ void system_init( int test )
 	nlObjPutInitTexture() ;
 	nlObjPutMvSetIntensity( 0xff ) ;
 	nlObjPutMvSetMode( 2 ) ;
+	CVS( nlDispStripInit() ; )
 	nlLightInit() ;
 	nlLightMode( 0 ) ;
 	nlLightSwitch( 0, 1 ) ;
 	nlObjPutMvInit( 0x80 ) ;
 	nlObjPutMvSetMode( 1 ) ;
 	rom_dma_flag = 1 ;
-	cache_inv( CHAR_LZ_ADRS, 0x90000 ) ;
-	nlaReadROMDMA( 0x240000, ( char * )CHAR_LZ_ADRS, 0x90000, 0 ) ;
-	cache_purge( CHAR_LZ_ADRS, 0x90000 ) ;
+	cache_inv( CHAR_LZ_ADRS, CHAR_LZ_SIZE ) ;
+	nlaReadROMDMA( 0x240000, ( char * )CHAR_LZ_ADRS, CHAR_LZ_SIZE, 0 ) ;
+	cache_purge( CHAR_LZ_ADRS, CHAR_LZ_SIZE ) ;
 	country_data_load() ;
 	file_load_reloc( FILE_FONT, SYS_FONT_ADRS ) ;
 	file_load_reloc( FILE_DEBUG, SYS_SPR_ADRS ) ;
 	file_set( SCENE_COMMON ) ;
 	com_data_init() ;
 	rom_dma_flag = 0 ;
+#ifdef CVS1
+	nlInitInterrupt() ;
+	nlSetIntrFunction( 1, VBlankInIrq ) ;
+	nlSetIntrFunction( 0, vblank_func ) ;
+#endif
 	load_speed_set() ;
 }
 
@@ -1550,33 +1589,33 @@ static void msg_disp( const MES_WORK *msg )
 }
 
 static const MES_WORK title_jpn[] = {
-	{ 11, 8, 0, "    CAPCOM VS SNK PRO" },
+	{ 11, 8, 0, VER( "    CAPCOM VS SNK PRO", "      CAPCOM VS SNK" ) },
 	{ 11, 10, 0, "  MILLENNIUM FIGHT 2000" },
-	{ 11, 12, 0, "       0 1 0 5 0 2" },
+	{ 11, 12, 0, VER( "       0 1 0 5 0 2", "       0 0 0 9 0 4" ) },
 	{ 11, 14, 0, "        J A P A N" },
 	{ 0xff }
 } ;
 
 static const MES_WORK title_usa[] = {
-	{ 11, 8, 1, "    CAPCOM VS SNK PRO" },
+	{ 11, 8, 1, VER( "    CAPCOM VS SNK PRO", "      CAPCOM VS SNK" ) },
 	{ 11, 10, 1, "  MILLENNIUM FIGHT 2000" },
-	{ 11, 12, 1, "       0 1 0 5 0 2" },
+	{ 11, 12, 1, VER( "       0 1 0 5 0 2", "       0 0 0 9 0 4" ) },
 	{ 11, 14, 1, "          U S A" },
 	{ 0xff }
 } ;
 
 static const MES_WORK title_asia[] = {
-	{ 11, 8, 4, "    CAPCOM VS SNK PRO" },
+	{ 11, 8, 4, VER( "    CAPCOM VS SNK PRO", "      CAPCOM VS SNK" ) },
 	{ 11, 10, 4, "  MILLENNIUM FIGHT 2000" },
-	{ 11, 12, 4, "       0 1 0 5 0 2" },
+	{ 11, 12, 4, VER( "       0 1 0 5 0 2", "       0 0 0 9 0 4" ) },
 	{ 11, 14, 4, "         A S I A" },
 	{ 0xff }
 } ;
 
 static const MES_WORK title_euro[] = {
-	{ 11, 8, 5, "    CAPCOM VS SNK PRO" },
+	{ 11, 8, 5, VER( "    CAPCOM VS SNK PRO", "      CAPCOM VS SNK" ) },
 	{ 11, 10, 5, "  MILLENNIUM FIGHT 2000" },
-	{ 11, 12, 5, "       0 1 0 5 0 2" },
+	{ 11, 12, 5, VER( "       0 1 0 5 0 2", "       0 0 0 9 0 4" ) },
 	{ 11, 14, 5, "         E U R O" },
 	{ 0xff }
 } ;
@@ -1816,36 +1855,43 @@ void credit_str_set( void )
 	}
 }
 
-/* lists of three words each, ended by -1, that no routine left in the program reads */
-static const Uint32 unused_list0[] = {
+/* the keys of the cartridge's coded files, three words each, ended by -1. The original's loader looks them
+   up; nothing in Pro reads them */
+static const Uint32 crypt_key0[] = {
 	0x0ead, 0xe480, 0xe47c, 0x0492, 0x78a8, 0x78a4, -1
 } ;
-static const Uint32 unused_list1[] = {
+static const Uint32 crypt_key1[] = {
 	0xad8c, 0xeca0, 0xec9c, 0x923d, 0x9520, 0x951c, 0x4a65, 0x9f40, 0x9f3c, 0x9958, 0xdbe0, 0xdbdc,
 	0x8216, 0xcb40, 0xcb3c, 0xaa91, 0xe920, 0xe91c, 0xd007, 0x5e94, 0x5e90, -1
 } ;
-static const Uint32 unused_list2[] = {
+static const Uint32 crypt_key2[] = {
 	0x8c2a, 0x8760, 0x875c, 0x3d3e, 0x8260, 0x825c, 0x65b7, 0xa0c0, 0xa0bc, 0x5896, 0xd7e0, 0xd7dc,
 	0x16d2, 0xa8e0, 0xa8dc, 0x9147, 0x8460, 0x845c, 0x07ac, 0xb500, 0xb4fc, 0xee67, 0xcec0, 0xcebc,
 	0xeb63, 0x4cfc, 0x4cf8, -1
 } ;
-static const Uint32 unused_list3[] = {
+static const Uint32 crypt_key3[] = {
 	0x2a04, 0xd6e0, 0xd6dc, 0x3e41, 0xc920, 0xc91c, 0xb7af, 0xa540, 0xa53c, 0x9651, 0xccc0, 0xccbc,
 	0xd208, 0xc120, 0xc11c, 0x4769, 0x97a8, 0x97a4, -1
 } ;
 
 /* the minutes the game must have run for each level of the opening */
+#define OPEN_TIME1	20160
+#define OPEN_TIME2	30240
+#define OPEN_TIME3	40320
+#define OPEN_TIME4	50400
+#define OPEN_TIME5	60480
+#define OPEN_TIME6	70560
 static Uint32 open_time_tbl[8] = {
-	0, 20160, 30240, 40320, 50400, 60480, 70560, 70560
+	0, OPEN_TIME1, OPEN_TIME2, OPEN_TIME3, OPEN_TIME4, OPEN_TIME5, OPEN_TIME6, OPEN_TIME6
 } ;
 
-static const Uint32 *unused_list_tbl[4] = {
-	unused_list0, unused_list1, unused_list2, unused_list3
+static const Uint32 *crypt_key_tbl[4] = {
+	crypt_key0, crypt_key1, crypt_key2, crypt_key3
 } ;
 
 /* the build date as a number: never called, so the compiler leaves it out and only its data is left */
 static const char month_str[] = "JanFebMarAprMayJunJulAugSepOctNovDec" ;
-static const char date_str[] = "May 02 2001" ;
+static const char date_str[] = VER( "May 02 2001", "Sep 08 2000" ) ;
 static Uint32 tmr_now ;	/* the timer's count this frame */
 static char ver_str[12] ;
 
@@ -1883,6 +1929,72 @@ void play_time_ck( void )
 /*			Everything open, and the play time the opening's	*/
 /*			level gives at least								*/
 /****************************************************************/
+#ifdef CVS1
+void sys_open_init( void )
+{
+	int i ;
+	int level ;
+	const Uint32 *time ;
+
+	level = 0 ;
+	Sys->open_player[0] = 0x3fff1fff ;
+	Sys->open_player[1] = 1 ;
+	Sys->open_player[2] = 0 ;
+	Sys->open_player[3] = 0 ;
+	Sys->open_player[4] = 0 ;
+	Sys->open_player[5] = 0 ;
+	Sys->open_flag[5] = 0 ;
+	Sys->open_flag[6] = 0 ;
+	Sys->open_flag[3] = 0 ;
+	Sys->open_flag[0] = 0 ;
+	Sys->open_flag[1] = 0 ;
+	Sys->open_flag[2] = 0 ;
+	Sys->open_flag[4] = 0 ;
+	Sys->open_flag[7] = 0 ;
+	for( i = 0 ; i < 8 ; i ++ ){
+		if( Sys->open_lv >= i ){
+			time = &open_time_tbl[i] ;
+			if( book.play_time < *time ) book.play_time = *time ;
+		}
+	}
+	if( 0 ) level += i ;	/* no code: turns the choice of registers */
+	if( book.play_time >= OPEN_TIME1 ){
+		level = 1 ;
+		Sys->open_flag[0] = 1 ;
+	}
+	if( book.play_time >= OPEN_TIME2 ){
+		level = 2 ;
+		Sys->open_player[4] = -1 ;
+		Sys->open_player[5] = -1 ;
+		Sys->open_flag[1] = 1 ;
+		Sys->open_flag[2] = 1 ;
+	}
+	if( book.play_time >= OPEN_TIME3 ){
+		level = 3 ;
+		Sys->open_player[2] |= 0x11800870 ;
+	}
+	if( book.play_time >= OPEN_TIME4 ){
+		level = 4 ;
+		Sys->open_player[2] |= 0x28280180 ;
+		Sys->open_player[3] |= 1 ;
+		Sys->open_flag[4] = 1 ;
+	}
+	if( book.play_time >= OPEN_TIME5 ){
+		level = 5 ;
+		Sys->open_player[2] |= 0x0411100e ;
+	}
+	if( book.play_time >= OPEN_TIME6 ){
+		level = 6 ;
+		Sys->open_player[2] |= 0x82468601 ;
+		Sys->open_player[0] |= 0x80008000 ;
+	}
+	if( Sys->open_lv == 7 ){
+		level = 7 ;
+		Sys->open_player[0] |= 0x40006000 ;
+	}
+	Sys->open_level = level ;
+}
+#else
 void sys_open_init( void )
 {
 	int i ;
@@ -1908,6 +2020,7 @@ void sys_open_init( void )
 	}
 	Sys->open_level = 7 ;
 }
+#endif
 
 /****************************************************************/
 /*			Read every file kept in memory to its place			*/
@@ -1963,15 +2076,111 @@ Uint32 file_load( Sint32 no, void *adrs, Sint32 a )
 	int i ;
 	Sint32 ret ;
 
-	i = 0 ;
+	PRO( i = 0 ; )
 	file = &stream_tbl[no] ;
 	cache_inv( adrs, file->size ) ;
+#ifndef CVS1_DC
 	do {		/* a read that fails is tried five times more */
 		ret = file_read( file, adrs ) ;
 		if( ret != -1 || i >= 5 ) break ;
 		i ++ ;
 	} while( 1 ) ;
+#else
+	file_read( file, adrs ) ;
+#endif
 	if( a ) cache_purge( adrs, file->size ) ;
+	return file->size ;
+}
+#else
+#ifdef CVS1
+/* an encrypted file's keys: 1 if it has none */
+static int crypt_key_get( int no, const Uint32 **key )
+{
+	int ret ;
+
+	ret = 0 ;
+	switch( no ){
+	case 0x152 :
+		*key = crypt_key_tbl[0] ;
+		break ;
+	case 0x108 :
+		*key = crypt_key_tbl[1] ;
+		break ;
+	case 0x104 :
+		*key = crypt_key_tbl[2] ;
+		break ;
+	case 0x107 :
+		*key = crypt_key_tbl[3] ;
+		break ;
+	default :
+		ret = 1 ;
+		break ;
+	}
+	return ret ;
+}
+
+/****************************************************************/
+/*			Read a file to adrs, and with a, make the cache		*/
+/*			see it; returns its size							*/
+/****************************************************************/
+Uint32 file_load( Sint32 no, void *adrs, Sint32 a )
+{
+	const FILE_DATA *file ;
+	const Uint32 *key, *k ;	/* the file's keys, three words a block: the seed, the size read and the size it unpacks to */
+	Uint8 *dst, *src ;
+	int size ;
+	int err ;
+	Uint32 seed ;
+	Uint32 *ram ;
+
+	rom_dma_flag = 1 ;
+	file = &stream_tbl[no] ;
+	ram = file_ram_tbl ;
+	err = 0 ;
+	if( ram[0] && a != 2 ){
+		memcpy( adrs, ( void * )ram[0], file->size ) ;
+	} else {
+		if( file->adrs & ( 0x7fffffff + 1 ) ){
+			dst = adrs ;
+			if( !( err = crypt_key_get( no, &key ) ) ){
+				if( 0 ) file ++ ;	/* no code: turns the choice of registers */
+				src = CRYPT_ADRS ;
+				cache_inv( adrs, file->size ) ;
+				nlaReadROMDMA( file->adrs & 0x7fffffff, ( char * )src, file->size, 0 ) ;
+				nlaPFSBAccessBank( 0 ) ;
+				size = 0 ;
+				while( key[0] != -1 ){
+					nlaPFSBDecodeRequest( CRYPT_CHIP_ADRS, src, key[1] ) ;
+					seed = ( k = key )[0] ;
+					nlaPFSBDecodeRead( CRYPT_CHIP_ADRS, dst, k[2], seed ) ;
+					dst += ( k = key )[2] ;
+					src += k[1] ;
+					size += k[2] ;
+					key += 3 ;
+				}
+				cache_purge( dst, ( size & -32 ) + 32 ) ;
+				rom_dma_flag = 0 ;
+				return size ;
+			}
+		}
+		if( err < 0 ){
+			if( 0 ) k = 0 ;	/* no code, as in the other arm: turns the choice of registers */
+			dst = CRYPT_ADRS ;
+			cache_inv( dst, file->size ) ;
+			nlaReadROMDMA( file->adrs & 0x7fffffff, ( char * )dst, file->size, 0 ) ;
+			if( a ) cache_purge( dst, file->size ) ;
+			lz_unpack16( dst, adrs ) ;
+			rom_dma_flag = 0 ;
+			return file->size ;
+			if( 0 ) k = 0 ;	/* no code */
+		} else {
+			if( 0 ) k = 0 ;	/* no code */
+			cache_inv( adrs, file->size ) ;
+			nlaReadROMDMA( file->adrs & 0x7fffffff, adrs, file->size, 0 ) ;
+		}
+	}
+	if( a ) cache_purge( adrs, file->size ) ;
+	rom_dma_flag = 0 ;
 	return file->size ;
 }
 #else
@@ -1996,6 +2205,7 @@ Uint32 file_load( Sint32 no, void *adrs, Sint32 a )
 	rom_dma_flag = 0 ;
 	return file->size ;
 }
+#endif
 
 #endif
 
@@ -2160,7 +2370,7 @@ void Replay_record( void )
 		ReplayWork.pl_mode[side][0] = player_work[side].groove ;
 	}
 	ReplayWork.turbo_mode = Sys->speed_fix ;
-	ReplayWork.turbo_level = Sys->turbo_level ;
+	ReplayWork.turbo_level = VER( Sys->turbo_level, Sys->turbo_speed ) ;
 	ReplayWork.damage_level = Sys->damage_level ;
 	ReplayWork.time_speed = Sys->time_speed ;
 	ReplayWork.timer_level = Sys->round_time_no ;
@@ -2221,7 +2431,7 @@ void Replay_record_pause( void )
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( rec_cnt[i] >= REPLAY_KEY_MAX ) continue ;
+		NOT_CVS_JP( if( rec_cnt[i] >= REPLAY_KEY_MAX ) continue ; )
 		Replay_record_sub( i ) ;
 	}
 	Sys->replay_status = REPLAY_END ;
@@ -2305,9 +2515,9 @@ void Replay_play_set( void )
 	play_now[0] = 0 ;
 	play_now[1] = 0 ;
 	stage_type = ReplayWork.stage_type ;
-	Sys->turbo_speed = 3 ;
+	PRO( Sys->turbo_speed = 3 ; )
 	Sys->speed_fix = ReplayWork.turbo_mode ;
-	Sys->turbo_level = ReplayWork.turbo_level ;
+	VER( Sys->turbo_level, Sys->turbo_speed ) = ReplayWork.turbo_level ;
 	Sys->damage_level = ReplayWork.damage_level ;
 	Sys->time_speed = ReplayWork.time_speed ;
 	Sys->round_time_no = ReplayWork.timer_level ;
@@ -2562,6 +2772,35 @@ void load_main( void )
 /*			The country's data, read from the ROM to where it	*/
 /*			is kept: Japan's, or the rest's						*/
 /*==============================================================*/
+#ifdef CVS1
+static void country_data_load( void )
+{
+	if( !conf_country ){
+		cache_inv( COUNTRY_DATA0_ADRS, 0x2c000 ) ;
+		nlaReadROMDMA( 0x380000, ( char * )COUNTRY_DATA0_ADRS, 0x2c000, 0 ) ;
+		cache_purge( COUNTRY_DATA0_ADRS, 0x2c000 ) ;
+		cache_inv( COUNTRY_DATA1_ADRS, 0x1000 ) ;
+		nlaReadROMDMA( 0x3c0000, ( char * )COUNTRY_DATA1_ADRS, 0x1000, 0 ) ;
+		cache_purge( COUNTRY_DATA1_ADRS, 0x1000 ) ;
+		cache_inv( COUNTRY_DATA2_ADRS, 0x1000 ) ;
+		nlaReadROMDMA( 0x3c2000, ( char * )COUNTRY_DATA2_ADRS, 0x1000, 0 ) ;
+		cache_purge( COUNTRY_DATA2_ADRS, 0x1000 ) ;
+	} else {
+		cache_inv( COUNTRY_DATA0_ADRS, 0x2c000 ) ;
+		nlaReadROMDMA( 0x3b0000, ( char * )COUNTRY_DATA0_ADRS, 0x2c000, 0 ) ;
+		cache_purge( COUNTRY_DATA0_ADRS, 0x2c000 ) ;
+		cache_inv( COUNTRY_DATA1_ADRS, 0x1000 ) ;
+		nlaReadROMDMA( 0x3c1000, ( char * )COUNTRY_DATA1_ADRS, 0x1000, 0 ) ;
+		cache_purge( COUNTRY_DATA1_ADRS, 0x1000 ) ;
+		cache_inv( COUNTRY_DATA2_ADRS, 0x1000 ) ;
+		nlaReadROMDMA( 0x3c3000, ( char * )COUNTRY_DATA2_ADRS, 0x1000, 0 ) ;
+		cache_purge( COUNTRY_DATA2_ADRS, 0x1000 ) ;
+	}
+	cache_inv( COUNTRY_DATA3_ADRS, 0xa000 ) ;
+	nlaReadROMDMA( 0x3c4000, ( char * )COUNTRY_DATA3_ADRS, 0xa000, 0 ) ;
+	cache_purge( COUNTRY_DATA3_ADRS, 0xa000 ) ;
+}
+#else
 static void country_data_load( void )
 {
 	if( !conf_country ){
@@ -2586,4 +2825,10 @@ static void country_data_load( void )
 		cache_purge( COUNTRY_DATA2_ADRS, 0x2000 ) ;
 	}
 }
+#endif
+#endif
+
+#ifdef CVS1_DC
+#define DISC_WORD_CK	disc_word_ck0
+#include "disc_word_ck.h"
 #endif

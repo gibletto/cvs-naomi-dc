@@ -9,15 +9,15 @@
 #include "pl02_def.h"
 
 static void pls02_move( PLAYER_WORK *ew ) ;
-static void type00_move( PLAYER_WORK *ew ) ;
-static void type00_int( PLAYER_WORK *ew ) ;
-static void type00_mov( PLAYER_WORK *ew ) ;
-static void ty00_m00( PLAYER_WORK *ew ) ;
-static void ty00_m01( PLAYER_WORK *ew ) ;
-static void ty00_m02( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void ty00_m00( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void ty00_m01( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void ty00_m02( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void ty00_m03( PLAYER_WORK *ew ) ;
-static void pls02_die( PLAYER_WORK *ew ) ;
-static void pls02_ers( PLAYER_WORK *ew ) ;
+static void pls02_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pls02_ers( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 
 /****************************************************************/
 /*			An effect of hers, by its type, drawn behind her	*/
@@ -49,42 +49,42 @@ PLAYER_WORK *pls02_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
 /*==============================================================*/
 static void pls02_move( PLAYER_WORK *ew )
 {
-	static void ( *pls02_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pls02_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_move
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
-		pls02_ers( ew ) ;
+		pls02_ers( ew OWNER( w ) ) ;
 		return ;
 	}
 	ew->tile.attr = w->tile.attr ;
-	pls02_jmp_tbl[ew->type]( ew ) ;
+	pls02_jmp_tbl[ew->type]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /*==============================================================*/
 /*			Type 0: the thing of her entrance, by its step		*/
 /*==============================================================*/
-static void type00_move( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_int,
 		type00_mov,
 		pls02_die,
 		pls02_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 }
 
 /*==============================================================*/
 /*			The first step: picture 45, drawn as she is, set	*/
 /*			out from her hand, thrown up and away				*/
 /*==============================================================*/
-static void type00_int( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
@@ -113,15 +113,22 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
 	ew->disp_flag = 1 ;
+#ifdef CVS1
+	ew->xyz.z = w->xyz.z + -4 ;
+	if( ew->chr_dir ) ew->xyz.x = w->xyz.x - 128 ;
+	else ew->xyz.x = w->xyz.x + 128 ;
+	ew->xyz.y = w->xyz.y + 64 ;
+#else
 	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
-	if( ew->chr_dir ) ew->xyz.x.w.h -= 128 ;
-	else ew->xyz.x.w.h += 128 ;
-	ew->xyz.y.w.h += 64 ;
-	ew->rate_x = -0x70000 ;
-	ew->rate_gx = 0x1000 ;
-	ew->rate_y = 0x30000 ;
-	ew->rate_gy = -0x5000 ;
+	PIX( ew->xyz.z ) -= 4 ;
+	if( ew->chr_dir ) PIX( ew->xyz.x ) -= 128 ;
+	else PIX( ew->xyz.x ) += 128 ;
+	PIX( ew->xyz.y ) += 64 ;
+#endif
+	ew->rate_x = SPD( -7 ) ;
+	ew->rate_gx = SPD( 0.0625 ) ;
+	ew->rate_y = SPD( 3 ) ;
+	ew->rate_gy = SPD( -0.3125 ) ;
 	if( ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
@@ -135,7 +142,7 @@ static void type00_int( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Its moves, by its second step						*/
 /*==============================================================*/
-static void type00_mov( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	static void ( *type00_mov_tbl[] )( PLAYER_WORK *ew ) = {
 		ty00_m00,
@@ -148,16 +155,16 @@ static void type00_mov( PLAYER_WORK *ew )
 }
 
 /* falling to the floor; picture 46 and her landing's sound there */
-static void ty00_m00( PLAYER_WORK *ew )
+static void ty00_m00( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
 
 	ef_char_move( ew ) ;
 	pl_rate_add( ew ) ;
-	if( ew->xyz.y.w.h < w->land_pos ){
+	if( PIX( ew->xyz.y ) < w->land_pos ){
 		ew->routine_1 ++ ;
 		top = w->pl_data.bin_tbl ;
 		hd = ( PL_CHAR_HEAD * )top ;
@@ -169,9 +176,9 @@ static void ty00_m00( PLAYER_WORK *ew )
 }
 
 /* on the floor until her timer1 is set; picture 48 then */
-static void ty00_m01( register PLAYER_WORK *ew )
+static void ty00_m01( register PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
@@ -188,9 +195,9 @@ static void ty00_m01( register PLAYER_WORK *ew )
 }
 
 /* kicked once her prop_kick_flag is 1: picture 47, a hit's spark and sound, sent away fast */
-static void ty00_m02( PLAYER_WORK *ew )
+static void ty00_m02( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
@@ -205,10 +212,10 @@ static void ty00_m02( PLAYER_WORK *ew )
 		ef_char_set( ew, tbl, 47 ) ;
 		ef_phit_set( ew, 0, 48 ) ;
 		pl_punch1_sd( w ) ;
-		ew->rate_x = 0x40000 ;
-		ew->rate_gx = 0 ;
+		ew->rate_x = SPD( 4 ) ;
+		ew->rate_gx = VER( 0, -0.0f ) ;
 		ew->rate_y = 0 ;
-		ew->rate_gy = 0 ;
+		ew->rate_gy = VER( 0, -0.0f ) ;
 		if( ew->chr_dir ){
 			ew->rate_x = -ew->rate_x ;
 			ew->rate_gx = -ew->rate_gx ;
@@ -230,12 +237,12 @@ static void ty00_m03( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The end												*/
 /*==============================================================*/
-static void pls02_die( PLAYER_WORK *ew )
+static void pls02_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	ew->routine_0 ++ ;
-	pls02_ers( ew ) ;
+	pls02_ers( ew OWNER( w ) ) ;
 }
-static void pls02_ers( PLAYER_WORK *ew )
+static void pls02_ers( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	Push_work( ew ) ;
 }

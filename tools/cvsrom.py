@@ -2,6 +2,7 @@
 
 usage: cvsrom.py ROMDIR BUILDDIR
        cvsrom.py --encrypt ROMDIR IMAGE OUT
+       cvsrom.py --io ROMDIR BUILDDIR
 
 ROMDIR holds the disc and its PIC, from the MAME set cvsgd: gdl-0004.chd (or SNKGD_SL.BIN as the
 GD-ROM has it) and cvsgd.zip (or 317-5076-jpn.pic). The game image, SNKGD_SL.BIN, is DES-encrypted
@@ -13,6 +14,9 @@ with the PIC's key (an SNKGD_SL.BIN decrypted already needs no PIC). Written to 
 
 With --encrypt, IMAGE (the build's decrypted SNKGD_SL.BIN) is encrypted again with the PIC's key and
 written to OUT, which is then the GD-ROM's file, and checked against it.
+
+With --io, only orig/nla6149.h is written, which is all the original Capcom vs. SNK's arcade program needs: from
+capsnk.zip (MAME's set of its cartridge) if ROMDIR has it, else from Pro's disc.
 """
 import hashlib
 import struct
@@ -34,6 +38,9 @@ DISC_SHA1 = "d07271d964bf6421ea9f13e10ecec57c6e995b2e"  # the image as the GD-RO
 HIGH = 45000  # the high-density area's first LBA: track 3, with the file system
 DATA = 0x2D0000  # the game's data after the fighters', to the image's end (the build makes the rest)
 IO6149 = (0x1A6548, 0x1FF0)  # the I/O controller's program in the image (main's D)
+CARTRIDGE, EPROM = "capsnk.zip", "epr-23511c.ic22"  # the original's, and its ROM of programs
+EPROM_SHA1 = "1f7b89ba99e018cc85022fa852d56d4e345e1bd2"
+EPROM_IO6149 = (0x1A60B0, 0x1FF0)
 
 
 def iso_files(disc, track):
@@ -119,9 +126,20 @@ def read_image(folder):
     return decrypt(read_pic(folder), game)
 
 
-def io6149(image):
+def read_eprom(path):
+    """the original's cartridge's programs, from MAME's set"""
+    with zipfile.ZipFile(path) as z:
+        if EPROM not in z.namelist():
+            sys.exit(f"{path} has no {EPROM}")
+        data = z.read(EPROM)
+    if hashlib.sha1(data).hexdigest() != EPROM_SHA1:
+        sys.exit(f"{path}'s {EPROM} is not the one this source builds (SHA-1 {EPROM_SHA1})")
+    return data
+
+
+def io6149(image, place=IO6149):
     """the I/O controller's program, as C initialisers"""
-    at, size = IO6149
+    at, size = place
     data = image[at:at + size]
     return ",\n".join(", ".join(f"0x{b:02x}" for b in data[i:i + 16]) for i in range(0, size, 16)) + "\n"
 
@@ -137,6 +155,14 @@ def main():
         if sha != DISC_SHA1:
             sys.exit(f"{args[3]} is not the GD-ROM's {GAME}")
         print(f"{args[3]} is the GD-ROM's {GAME}: SHA-1 {sha}")
+        return
+    if args[:1] == ["--io"] and len(args) == 3:
+        folder, out = Path(args[1]), Path(args[2]) / "orig"
+        cartridge = folder / CARTRIDGE
+        text = io6149(read_eprom(cartridge), EPROM_IO6149) if cartridge.is_file() else io6149(read_image(folder))
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "nla6149.h").write_text(text, newline="\n")
+        print(f"the I/O controller's program written to {args[2]}/orig")
         return
     if len(args) != 2:
         sys.exit(__doc__)

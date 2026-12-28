@@ -138,8 +138,8 @@ static void pshl13_part2_int( PLAYER_WORK *w )
 	lw->key = pshl13_part2_tbl[w->id].key ;
 	w->chr_dir = ew->chr_dir ;
 	x = ( w->chr_dir == 0 ) ? pshl13_part2_tbl[w->id].x : -pshl13_part2_tbl[w->id].x ;
-	w->xyz.x.w.h = ew->xyz.x.w.h + x * pshl13_part2_type[w->type].dist ;
-	w->xyz.y.w.h = ew->xyz.y.w.h ;
+	PIX( w->xyz.x ) = PIX( ew->xyz.x ) + x * pshl13_part2_type[w->type].dist ;
+	PIX( w->xyz.y ) = PIX( ew->xyz.y ) ;
 	w->rate_x = ( w->chr_dir == 0 ) ? ( Float )pshl13_part2_tbl[w->id].speed : -( Float )pshl13_part2_tbl[w->id].speed ;
 	w->spd.x = 0.0f ;
 	w->tile.ang = ( w->chr_dir == 0 ) ? pshl13_part2_type[w->type].ang : ( Uint16 )-pshl13_part2_type[w->type].ang ;
@@ -170,11 +170,11 @@ static void pshl13_part2_mov( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		return ;
 	}
-	lw->pos.x = ew->xyz.x.w.h ;
-	lw->pos.y = ew->xyz.y.w.h ;
+	lw->pos.x = PIX( ew->xyz.x ) ;
+	lw->pos.y = PIX( ew->xyz.y ) ;
 	if( ew->routine_0 >= 2 ){
 		w->routine_0 ++ ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( -- w->timer0 == 0 ){
 		w->routine_1 ++ ;
@@ -219,11 +219,12 @@ static void pshl13_part2_pos( PLAYER_WORK *w )
 	PSHL13_PART2_LOCAL *lw ;
 	int x ;
 
-	w->spd.x += w->rate_x ;
+	PRO( w->spd.x += w->rate_x ; )
 	lw = PSHL13_PART2_LW( w ) ;
+	CVS( w->spd.x += w->rate_x ; )
 	x = ( w->chr_dir == 0 ) ? pshl13_part2_tbl[w->id].x : -pshl13_part2_tbl[w->id].x ;
-	w->xyz.x.w.h = lw->pos.x + x * pshl13_part2_type[w->type].dist + w->spd.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	PIX( w->xyz.x ) = lw->pos.x + x * pshl13_part2_type[w->type].dist + w->spd.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	w->acc.scale.x += lw->add_scale.x ;
 	w->acc.scale.y += lw->add_scale.y ;
 	if( w->acc.scale.x <= 0.0f || w->acc.scale.y <= 0.0f ){

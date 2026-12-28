@@ -151,8 +151,8 @@ static void ef_jmp_int( PLAYER_WORK *w )
 	w->src_mode = 4 ;
 	w->dst_mode = 5 ;
 	ef_jmp_pos_set( w ) ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->tile.attr = 0x200a ;
 	w->col.r = ( ( stage_smoke_col[stage_type] >> 16 ) & 0xff ) / 255.0f ;
 	w->col.g = ( ( stage_smoke_col[stage_type] >> 8 ) & 0xff ) / 255.0f ;
@@ -171,8 +171,8 @@ static void ef_jmp_mov( PLAYER_WORK *w )
 	lw = EF_JMP_LW( w ) ;
 	lw->x += w->spd.x ;
 	lw->y += w->spd.y ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->tile.trnsl -= 1.0f / 16.0f ;
 	if( screen_lr_ck( w ) == 0 ){
 		w->routine_0 ++ ;
@@ -200,13 +200,13 @@ static void ef_jmp_pos_set( PLAYER_WORK *w )
 		if( w->chr_dir == 0 ) w->spd.x = vx ;
 		else w->spd.x = -vx ;
 		w->spd.y = vy ;
-		lw->x = mw->xyz.x.w.h + vx ;
-		lw->y = mw->xyz.y.w.h + vy ;
+		lw->x = PIX( mw->xyz.x ) + vx ;
+		lw->y = PIX( mw->xyz.y ) + vy ;
 		lw->scale.x = lw->scale.y = ef_jmp_tbl[w->type0][w->id].scale * 1.0f ;
 	}
 	else {
-		lw->x = mw->xyz.x.w.h ;
-		lw->y = mw->xyz.y.w.h ;
+		lw->x = PIX( mw->xyz.x ) ;
+		lw->y = PIX( mw->xyz.y ) ;
 		lw->scale.x = lw->scale.y = ( 16 - cw->timer0 ) / 16.0f * 1.0f ;
 		w->spd.x = 0.0f ;
 		w->spd.y = 0.0f ;

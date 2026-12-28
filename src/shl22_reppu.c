@@ -11,23 +11,23 @@
 #include "pl16_def.h"
 
 static void pshl16_move( PLAYER_WORK *ew ) ;
-static void type00_move( PLAYER_WORK *ew ) ;
-static void type00_int( PLAYER_WORK *ew ) ;
-static void type00_mov( PLAYER_WORK *ew ) ;
-static void type01_move( PLAYER_WORK *ew ) ;
-static void type01_int( PLAYER_WORK *ew ) ;
-static void type01_mov( PLAYER_WORK *ew ) ;
-static void type02_move( PLAYER_WORK *ew ) ;
-static void type02_int( PLAYER_WORK *ew ) ;
-static void type02_mov( PLAYER_WORK *ew ) ;
-static void type03_move( PLAYER_WORK *ew ) ;
-static void type03_int( PLAYER_WORK *ew ) ;
-static void type03_mov( PLAYER_WORK *ew ) ;
-static void type04_move( PLAYER_WORK *ew ) ;
-static void type04_int( PLAYER_WORK *ew ) ;
-static void type04_mov( PLAYER_WORK *ew ) ;
-static void pshl16_die( PLAYER_WORK *ew ) ;
-static void pshl16_ers( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type02_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type02_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type02_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type03_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type03_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type03_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type04_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type04_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type04_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pshl16_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pshl16_ers( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 
 /****************************************************************/
 /*			A shot of Geese's set, by type						*/
@@ -61,7 +61,7 @@ PLAYER_WORK *pshl16_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
 /*==============================================================*/
 static void pshl16_move( PLAYER_WORK *ew )
 {
-	static void ( *pshl16_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pshl16_move_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_move,
 		type01_move,
 		type02_move,
@@ -72,38 +72,38 @@ static void pshl16_move( PLAYER_WORK *ew )
 
 	w = ew->master_add ;
 	if( ew->pl_type != w->pl_type ){
-		pshl16_ers( ew ) ;
+		pshl16_ers( ew OWNER( w ) ) ;
 		return ;
 	}
-	pshl16_move_jmp_tbl[ew->type]( ew ) ;
+	pshl16_move_jmp_tbl[ew->type]( ew OWNER( w ) ) ;
 }
 
 /*==============================================================*/
 /*			The Shippuken, by step								*/
 /*==============================================================*/
-static void type00_move( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *type00_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type00_move_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_int,
 		type00_mov,
 		pshl16_die,
 		pshl16_ers
 	} ;
 
-	type00_move_jmp_tbl[ew->routine_0]( ew ) ;
+	type00_move_jmp_tbl[ew->routine_0]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Before him, down at a slant by strength				*/
 /*--------------------------------------------------------------*/
-static void type00_int( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static Sint32 spd_tbl[4] = {
+	static SPEED spd_tbl[4] = {
 		-0x30000, -0x20000,
 		-0x40000, -0x30000
 	} ;
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
@@ -132,18 +132,19 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
 	ew->tile.ang = 0x1800 ;
-	ew->rate_x = spd_tbl[ew->atck_level * 2] ;
+	CVS( if( 0 ) ew->rate_x /= 65536.0f ; )	/* never run: it orders the constants */
+	ew->rate_x = FROM16( spd_tbl[ew->atck_level * 2] ) ;
 	ew->rate_gx = 0 ;
-	ew->rate_y = spd_tbl[ew->atck_level * 2 + 1] ;
+	ew->rate_y = FROM16( spd_tbl[ew->atck_level * 2 + 1] ) ;
 	ew->rate_gy = 0 ;
 	if( ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 	}
-	if( !w->chr_dir ) ew->xyz.x.w.h = w->xyz.x.w.h - 89 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 89 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 54 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h ;
+	if( !w->chr_dir ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 89 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 89 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 54 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) ;
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 16 ;
@@ -155,15 +156,15 @@ static void type00_int( PLAYER_WORK *ew )
 /*			Its flight, till it leaves the screen or reaches	*/
 /*			the floor											*/
 /*--------------------------------------------------------------*/
-static void type00_mov( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	pl_rate_add( ew ) ;
 	shell_char_move( ew ) ;
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 	else {
-		if( ew->xyz.y.w.h > w->land_pos ) return ;
+		if( PIX( ew->xyz.y ) > w->land_pos ) return ;
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
 	}
@@ -173,26 +174,26 @@ static void type00_mov( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The Reppuken, by step								*/
 /*==============================================================*/
-static void type01_move( PLAYER_WORK *ew )
+static void type01_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *type01_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type01_move_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type01_int,
 		type01_mov,
 		pshl16_die,
 		pshl16_ers
 	} ;
 
-	type01_move_jmp_tbl[ew->routine_0]( ew ) ;
+	type01_move_jmp_tbl[ew->routine_0]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Before him on the floor, its speed by strength		*/
 /*--------------------------------------------------------------*/
-static void type01_int( PLAYER_WORK *ew )
+static void type01_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static Sint32 ty01_rate_t[2] = { -0x40000, -0x50000 } ;
-	PLAYER_WORK *w = ew->master_add ;
+	static SPEED ty01_rate_t[2] = { -0x40000, -0x50000 } ;
+	OWNER_OF( w, ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
@@ -220,16 +221,16 @@ static void type01_int( PLAYER_WORK *ew )
 	ew->scale.x = 1.0f ;
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
-	ew->rate_x = ty01_rate_t[ew->atck_level] ;
+	ew->rate_x = FROM16( ty01_rate_t[ew->atck_level] ) ;
 	ew->rate_gx = 0 ;
 	if( ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 	}
-	if( !ew->chr_dir ) ew->xyz.x.w.h = w->xyz.x.w.h - 56 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 56 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h ;
+	if( !ew->chr_dir ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 56 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 56 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) ;
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 16 ;
@@ -242,9 +243,9 @@ static void type01_int( PLAYER_WORK *ew )
 /*			Its run, till it leaves the screen; in his			*/
 /*			entrance, till it passes the opponent's place		*/
 /*--------------------------------------------------------------*/
-static void type01_mov( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PLAYER_WORK *em = w->vs_player ;
 	Uint8 past ;
 
@@ -257,9 +258,9 @@ static void type01_mov( PLAYER_WORK *ew )
 	else if( ew->type0 == 1 ){
 		past = 0 ;
 		if( !w->pl_id ){
-			if( pl_init_pos_tbl[em->pl_id].x.l + 0x1a0000 < ew->xyz.x.l ) past = 1 ;
+			if( FIX( pl_init_pos_tbl[em->pl_id].x ) + SPD( 26 ) < FIX( ew->xyz.x ) ) past = 1 ;
 		}
-		else if( pl_init_pos_tbl[em->pl_id].x.l - 0x1a0000 > ew->xyz.x.l ) past = 1 ;
+		else if( FIX( pl_init_pos_tbl[em->pl_id].x ) - SPD( 26 ) > FIX( ew->xyz.x ) ) past = 1 ;
 		if( past ){
 			ew->routine_0 ++ ;
 			cam_shake_set( 3 ) ;
@@ -272,23 +273,23 @@ static void type01_mov( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The gust at his hand, by step						*/
 /*==============================================================*/
-static void type02_move( PLAYER_WORK *ew )
+static void type02_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *type02_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type02_move_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type02_int,
 		type02_mov,
 		pshl16_die,
 		pshl16_ers
 	} ;
 
-	type02_move_jmp_tbl[ew->routine_0]( ew ) ;
+	type02_move_jmp_tbl[ew->routine_0]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
-static void type02_int( PLAYER_WORK *ew )
+static void type02_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
@@ -316,10 +317,10 @@ static void type02_int( PLAYER_WORK *ew )
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
 	ew->tile.ang = 0x1800 ;
-	if( !ew->chr_dir ) ew->xyz.x.w.h = w->xyz.x.w.h - 56 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 56 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h ;
+	if( !ew->chr_dir ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 56 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 56 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) ;
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 16 ;
@@ -331,9 +332,9 @@ static void type02_int( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			Till the Reppuken is thrown or his move is past		*/
 /*--------------------------------------------------------------*/
-static void type02_mov( PLAYER_WORK *ew )
+static void type02_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	shell_char_move( ew ) ;
 	if( PL16_LW( w )->reppu_flag ){
@@ -351,25 +352,25 @@ static void type02_mov( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The Raging Storm's blasts, by step					*/
 /*==============================================================*/
-static void type03_move( PLAYER_WORK *ew )
+static void type03_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *type03_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type03_move_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type03_int,
 		type03_mov,
 		pshl16_die,
 		pshl16_ers
 	} ;
 
-	type03_move_jmp_tbl[ew->routine_0]( ew ) ;
+	type03_move_jmp_tbl[ew->routine_0]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			At him, its picture by type0						*/
 /*--------------------------------------------------------------*/
-static void type03_int( PLAYER_WORK *ew )
+static void type03_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
@@ -406,9 +407,9 @@ static void type03_int( PLAYER_WORK *ew )
 	ew->scale.x = 1.0f ;
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) ;
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 16 ;
@@ -420,9 +421,9 @@ static void type03_int( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			Till its time is up or his move (special 7) is past	*/
 /*--------------------------------------------------------------*/
-static void type03_mov( PLAYER_WORK *ew )
+static void type03_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	if( ew->timer0 -- == 0 || w->routine_0 != PL_FIGHT || w->routine_1 || w->routine_2 != PL_MV_SPECIAL ){
 		ew->routine_0 ++ ;
@@ -433,16 +434,16 @@ static void type03_mov( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			A blast no move throws, by step						*/
 /*==============================================================*/
-static void type04_move( PLAYER_WORK *ew )
+static void type04_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *type04_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type04_move_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type04_int,
 		type04_mov,
 		pshl16_die,
 		pshl16_ers
 	} ;
 
-	type04_move_jmp_tbl[ew->routine_0]( ew ) ;
+	type04_move_jmp_tbl[ew->routine_0]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
@@ -450,9 +451,9 @@ static void type04_move( PLAYER_WORK *ew )
 /*			At him for 4 steps, its picture by type0 and		*/
 /*			strength											*/
 /*--------------------------------------------------------------*/
-static void type04_int( PLAYER_WORK *ew )
+static void type04_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 
@@ -480,10 +481,10 @@ static void type04_int( PLAYER_WORK *ew )
 	ew->scale.x = 1.0f ;
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - 12 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 12 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 12 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 12 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) ;
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 16 ;
@@ -495,9 +496,9 @@ static void type04_int( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			Till its time is up or his move (special 8) is past	*/
 /*--------------------------------------------------------------*/
-static void type04_mov( PLAYER_WORK *ew )
+static void type04_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	if( PL16_LW( w )->storm_end_flag ){
 		ew->routine_0 ++ ;
@@ -521,9 +522,9 @@ static void type04_mov( PLAYER_WORK *ew )
 /*			Its hit: its burst by type, and its shot no longer	*/
 /*			out													*/
 /*--------------------------------------------------------------*/
-static void pshl16_die( PLAYER_WORK *ew )
+static void pshl16_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	PLAYER_WORK *em = w->vs_player ;
 
 	ew->routine_0 ++ ;
@@ -543,7 +544,7 @@ static void pshl16_die( PLAYER_WORK *ew )
 }
 
 /*--------------------------------------------------------------*/
-static void pshl16_ers( PLAYER_WORK *ew )
+static void pshl16_ers( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	ew->disp_flag = 0 ;
 	Push_work( ew ) ;

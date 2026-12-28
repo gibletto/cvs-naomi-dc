@@ -26,14 +26,17 @@ static void pshl14_04_move( PLAYER_WORK *ew ) ;
 static void pshl14_04_int( PLAYER_WORK *ew ) ;
 static void pshl14_04_mov( PLAYER_WORK *ew ) ;
 static void pshl14_04_die( PLAYER_WORK *ew ) ;
+CVS( static void pshl14_04_ers( PLAYER_WORK *ew ) ; )
 static void pshl14_06_move( PLAYER_WORK *ew ) ;
-static void pshl14_06_int( PLAYER_WORK *ew ) ;
+static void pshl14_06_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void pshl14_06_mov( PLAYER_WORK *ew ) ;
 static void pshl14_06_die( PLAYER_WORK *ew ) ;
+CVS( static void pshl14_06_ers( PLAYER_WORK *ew ) ; )
 static void pshl14_0a_move( PLAYER_WORK *ew ) ;
 static void pshl14_0a_int( PLAYER_WORK *ew ) ;
 static void pshl14_0a_mov( PLAYER_WORK *ew ) ;
 static void pshl14_0a_die( PLAYER_WORK *ew ) ;
+CVS( static void pshl14_0a_ers( PLAYER_WORK *ew ) ; )
 
 /* by type: all unturned */
 static const PSHL14_DATA pshl14_data[16] = {
@@ -143,9 +146,9 @@ static void pshl14_00_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -163,21 +166,21 @@ static void pshl14_00_int( PLAYER_WORK *ew )
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
 	if( ew->atck_level == 0 ){
-		ew->rate_x = 0x30000 ;
+		ew->rate_x = SPD( 3 ) ;
 		ew->rate_gx = 0 ;
 	}
 	else {
-		ew->rate_x = 0x50000 ;
+		ew->rate_x = SPD( 5 ) ;
 		ew->rate_gx = 0 ;
 	}
 	ew->rate_y = 0 ;
 	ew->rate_gy = 0 ;
-	if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 98 ;
+	if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 98 ;
 	else {
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 98 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 98 ;
 	}
-	ew->xyz.y.w.h = w->xyz.y.w.h + 62 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 62 ;
 	ew->tile.attr = w->tile.attr ;
 }
 
@@ -189,10 +192,10 @@ static void pshl14_00_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 	ew->rate_y += ew->rate_gy ;
-	ew->xyz.y.l += ew->rate_y ;
-	if( ew->xyz.y.w.h < w->land_pos ) ew->routine_0 ++ ;
+	FIX( ew->xyz.y ) += ew->rate_y ;
+	if( PIX( ew->xyz.y ) < w->land_pos ) ew->routine_0 ++ ;
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 	else if( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ){
 		ew->routine_0 ++ ;
@@ -219,10 +222,10 @@ static void pshl14_00_die( PLAYER_WORK *ew )
 		hd = ( PL_CHAR_HEAD * )top ;
 		top += hd->shot_tbl ;
 		shell_char_set( ew, ( Sint32 * )top, 3 ) ;
-		ew->rate_x = -0x20000 ;
+		ew->rate_x = SPD( -2 ) ;
 		ew->rate_gx = 0 ;
-		ew->rate_y = 0x20000 ;
-		ew->rate_gy = -0x8000 ;
+		ew->rate_y = SPD( 2 ) ;
+		ew->rate_gy = SPD( -0.5 ) ;
 		if( !ew->chr_dir ) ew->rate_x = -ew->rate_x ;
 	}
 	else {
@@ -253,7 +256,7 @@ static void pshl14_04_move( PLAYER_WORK *ew )
 		pshl14_04_int,
 		pshl14_04_mov,
 		pshl14_04_die,
-		pshl14_ers
+		VER( pshl14_ers, pshl14_04_ers )
 	} ;
 
 	pshl14_04_jmp_tbl[ew->routine_0]( ew ) ;
@@ -280,9 +283,9 @@ static void pshl14_04_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -298,8 +301,13 @@ static void pshl14_04_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 16 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
+#ifdef CVS1
+	if( ew->chr_dir == 1 ) ew->xyz.x = w->xyz.x ;
+	else ew->xyz.x = w->xyz.x ;
+#else
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+#endif
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -316,7 +324,7 @@ static void pshl14_04_mov( PLAYER_WORK *ew )
 		ew->disp_flag = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -330,6 +338,14 @@ static void pshl14_04_die( PLAYER_WORK *ew )
 	w->pl_shl_cnt -- ;
 }
 
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pshl14_04_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			A Kagerou no Mai flame, by step						*/
 /*==============================================================*/
@@ -339,7 +355,7 @@ static void pshl14_06_move( PLAYER_WORK *ew )
 		pshl14_06_int,
 		pshl14_06_mov,
 		pshl14_06_die,
-		pshl14_ers
+		VER( pshl14_ers, pshl14_06_ers )
 	} ;
 
 	pshl14_06_jmp_tbl[ew->routine_0]( ew ) ;
@@ -350,7 +366,7 @@ static void pshl14_06_move( PLAYER_WORK *ew )
 /*			Its place and speed by which of her flames it is	*/
 /*			(shot_no); a trail that follows it					*/
 /*--------------------------------------------------------------*/
-static void pshl14_06_int( PLAYER_WORK *ew )
+static void pshl14_06_int( PLAYER_WORK *ew OWNER_ARG( own ) )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL14_LOCAL *lw = PL14_LW( w ) ;
@@ -374,9 +390,9 @@ static void pshl14_06_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -388,30 +404,31 @@ static void pshl14_06_int( PLAYER_WORK *ew )
 	ew->chr_dir = w->chr_dir ;
 	ew->tile.ang = pshl14_data[ew->type].ang ;
 	ew->disp_flag = 1 ;
-	ew->hit_flag = 0 ;
+	ew->hit_flag = VER( 0, +0 ) ;
 	ew->timer0 = 180 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 16 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
 	if( lw->shot_no == 1 ){
-		if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 98 ;
-		else ew->xyz.x.w.h = w->xyz.x.w.h - 98 ;
-		ew->rate_x = 0x60000 ;
-		ew->xyz.y.w.h = w->xyz.y.w.h + 62 ;
+		if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 98 ;
+		else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 98 ;
+		PRO( ew->rate_x = SPD( 6 ) ; )
+		PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 62 ;
 	}
 	else if( lw->shot_no == 2 ){
-		if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 98 ;
-		else ew->xyz.x.w.h = w->xyz.x.w.h - 98 ;
-		ew->rate_x = 0x80000 ;
-		ew->xyz.y.w.h = w->xyz.y.w.h + 52 ;
+		if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 98 ;
+		else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 98 ;
+		PRO( ew->rate_x = SPD( 8 ) ; )
+		PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 52 ;
 	}
 	else {
-		if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + 98 ;
-		else ew->xyz.x.w.h = w->xyz.x.w.h - 98 ;
-		ew->rate_x = 0xa0000 ;
-		ew->xyz.y.w.h = w->xyz.y.w.h + 24 ;
+		if( ew->chr_dir == 1 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 98 ;
+		else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 98 ;
+		PRO( ew->rate_x = SPD( 10 ) ; )
+		PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 24 ;
 	}
+	CVS( ew->rate_x = SPD( 6 ) ; )
 	ew->rate_gx = 0 ;
 	ew->rate_y = 0 ;
 	ew->rate_gy = 0 ;
@@ -447,10 +464,10 @@ static void pshl14_06_mov( PLAYER_WORK *ew )
 		}
 	}
 	else {
-		ew->xyz.x.l += ew->rate_x ;
+		FIX( ew->xyz.x ) += ew->rate_x ;
 		ew->rate_y += ew->rate_gy ;
-		ew->xyz.y.l += ew->rate_y ;
-		if( ew->xyz.y.w.h < w->land_pos ) ew->routine_0 ++ ;
+		FIX( ew->xyz.y ) += ew->rate_y ;
+		if( PIX( ew->xyz.y ) < w->land_pos ) ew->routine_0 ++ ;
 		if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 		else if( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ){
 			ew->routine_0 ++ ;
@@ -478,10 +495,10 @@ static void pshl14_06_die( PLAYER_WORK *ew )
 		hd = ( PL_CHAR_HEAD * )top ;
 		top += hd->shot_tbl ;
 		shell_char_set( ew, ( Sint32 * )top, 3 ) ;
-		ew->rate_x = -0x20000 ;
+		ew->rate_x = SPD( -2 ) ;
 		ew->rate_gx = 0 ;
-		ew->rate_y = 0x20000 ;
-		ew->rate_gy = -0x8000 ;
+		ew->rate_y = SPD( 2 ) ;
+		ew->rate_gy = SPD( -0.5 ) ;
 		if( !ew->chr_dir ) ew->rate_x = -ew->rate_x ;
 	}
 	else {
@@ -497,6 +514,14 @@ static void pshl14_06_die( PLAYER_WORK *ew )
 	}
 }
 
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pshl14_06_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif
+
 /*==============================================================*/
 /*			The flame that stays with her, by step				*/
 /*==============================================================*/
@@ -506,7 +531,7 @@ static void pshl14_0a_move( PLAYER_WORK *ew )
 		pshl14_0a_int,
 		pshl14_0a_mov,
 		pshl14_0a_die,
-		pshl14_ers
+		VER( pshl14_ers, pshl14_0a_ers )
 	} ;
 
 	pshl14_0a_jmp_tbl[ew->routine_0]( ew ) ;
@@ -533,9 +558,9 @@ static void pshl14_0a_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -561,8 +586,8 @@ static void pshl14_0a_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
 	if( !screen_lr_ck( ew ) ) ew->routine_0 ++ ;
 	else if( ( w->routine_0 != PL_FIGHT && w->routine_1 != PL_ACT_DAMAGE ) || w->routine_2 != PL_MV_SUPER || w->pl_sp_kind != 5 || ew->cg_end_flag < 0 ){
 		ew->routine_0 ++ ;
@@ -581,3 +606,11 @@ static void pshl14_0a_die( PLAYER_WORK *ew )
 	ew->routine_0 ++ ;
 	w->pl_shl_cnt -- ;
 }
+
+#ifdef CVS1
+/*--------------------------------------------------------------*/
+static void pshl14_0a_ers( PLAYER_WORK *ew )
+{
+	Push_work( ew ) ;
+}
+#endif

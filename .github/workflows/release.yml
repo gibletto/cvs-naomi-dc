@@ -97,8 +97,8 @@ jobs:
           dir="../dist/$name"
           cmake --install build --prefix "$dir"
           mkdir -p "$dir/roms/cvs" "$dir/disc"
-          touch "$dir/roms/cvs/PUT gdl-0004.chd AND cvsgd.zip HERE.txt"
-          touch "$dir/disc/PUT THE JAPANESE DISC HERE (AN IMAGE OR ITS FILES).txt"
+          touch "$dir/roms/cvs/PUT gdl-0004.chd AND cvsgd.zip OR capsnk.zip HERE.txt"
+          touch "$dir/disc/PUT THE DISCS HERE (AN IMAGE OR ITS FILES).txt"
           cp ../LICENSE "$dir/LICENSE.txt"
           cp NOTICE.md "$dir/NOTICE.md"
           (cd ../dist && find "$name" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} + &&

@@ -26,6 +26,8 @@ extern void ADXT_SetAutoRcvr( ADXT adxt, Sint32 rmode ) ;
 extern void ADXF_Finish( void ) ;
 extern ADXF ADXF_Open( const char *fname, void *atr ) ;
 extern void ADXF_Close( ADXF adxf ) ;
+extern Sint32 ADXF_GetFsizeSct( ADXF adxf ) ;	/* in sectors */
+extern Sint32 ADXF_Seek( ADXF adxf, Sint32 pos, Sint32 type ) ;	/* from the file's start: type 0 */
 extern Sint32 ADXF_ReadNw32( ADXF adxf, Sint32 nsct, void *buf ) ;	/* asks for the sectors, to a buffer on a 32-byte boundary */
 extern void ADXF_Stop( ADXF adxf ) ;
 extern Sint32 ADXF_GetStat( ADXF adxf ) ;

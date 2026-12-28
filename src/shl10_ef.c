@@ -6,16 +6,16 @@
 #include "hit_work.h"
 
 static void pls0a_move( PLAYER_WORK *ew ) ;
-static void type00_move( PLAYER_WORK *ew ) ;
-static void type00_int( PLAYER_WORK *ew ) ;
-static void type00_mov( PLAYER_WORK *ew ) ;
-static void ty00_m00( PLAYER_WORK *ew ) ;
-static void type01_move( PLAYER_WORK *ew ) ;
-static void type01_int( PLAYER_WORK *ew ) ;
-static void type01_mov( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void ty00_m00( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_move( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_int( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void type01_mov( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 static void ty01_m00( PLAYER_WORK *ew ) ;
-static void pls0a_die( PLAYER_WORK *ew ) ;
-static void pls0a_ers( PLAYER_WORK *ew ) ;
+static void pls0a_die( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
+static void pls0a_ers( PLAYER_WORK *ew OWNER_ARG( w ) ) ;
 
 /****************************************************************/
 /*			An effect of his, by its type, drawn behind his own	*/
@@ -56,41 +56,41 @@ PLAYER_WORK *pls0a_set( PLAYER_WORK *w, Uint8 type, Uint8 type0 )
 /*==============================================================*/
 static void pls0a_move( PLAYER_WORK *ew )
 {
-	static void ( *pls0a_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pls0a_jmp_tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_move,
 		type01_move
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
-		pls0a_ers( ew ) ;
+		pls0a_ers( ew OWNER( w ) ) ;
 		return ;
 	}
 	ew->tile.attr = w->tile.attr ;
-	pls0a_jmp_tbl[ew->type]( ew ) ;
+	pls0a_jmp_tbl[ew->type]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /*==============================================================*/
 /*			Type 0: the glow, by its step						*/
 /*==============================================================*/
-static void type00_move( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type00_int,
 		type00_mov,
 		pls0a_die,
 		pls0a_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /* the first step: picture 56, drawn as he is; run at once */
-static void type00_int( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
@@ -121,26 +121,26 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->disp_flag = 1 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
-	type00_mov( ew ) ;
+	type00_mov( ew OWNER( w ) ) ;
 }
 
 /* its moves, by its second step */
-static void type00_mov( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		ty00_m00
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	tbl[ew->routine_1]( ew OWNER( w ) ) ;
 }
 
 /* at his place while his frame's cg_prm is set in his move 1, 0, 7; hidden after */
-static void ty00_m00( PLAYER_WORK *ew )
+static void ty00_m00( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 
 	ef_char_move( ew ) ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 	if( w->cg_prm == 0 || w->routine_0 != PL_FIGHT || w->routine_1 != PL_ACT_FREE || w->routine_2 != PL_MV_SPECIAL ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
@@ -150,24 +150,24 @@ static void ty00_m00( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Type 1: the cape, by its step						*/
 /*==============================================================*/
-static void type01_move( PLAYER_WORK *ew )
+static void type01_move( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		type01_int,
 		type01_mov,
 		pls0a_die,
 		pls0a_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	tbl[ew->routine_0]( ew OWNER( w ) ) ;
 	xyz_pos_set( ew ) ;
 }
 
 /* the first step: picture 1 just in front of him by his side, off his shoulders, thrown back
    and up for 30 steps; run at once */
-static void type01_int( PLAYER_WORK *ew )
+static void type01_int( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	PLAYER_WORK *w = ew->master_add ;
+	OWNER_OF( w, ew )
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
@@ -204,14 +204,21 @@ static void type01_int( PLAYER_WORK *ew )
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
+#ifdef CVS1
+	if( !ew->chr_dir ) ew->xyz.x = w->xyz.x + 25 ;
+	else ew->xyz.x = w->xyz.x - 25 ;
+	ew->xyz.y = w->xyz.y + 92 ;
+	ew->xyz.z = w->xyz.z ;
+#else
 	ew->xyz = w->xyz ;
-	if( !ew->chr_dir ) ew->xyz.x.w.h += 25 ;
-	else ew->xyz.x.w.h -= 25 ;
-	ew->xyz.y.w.h += 92 ;
-	ew->rate_x = 0x30000 ;
+	if( !ew->chr_dir ) PIX( ew->xyz.x ) += 25 ;
+	else PIX( ew->xyz.x ) -= 25 ;
+	PIX( ew->xyz.y ) += 92 ;
+#endif
+	ew->rate_x = SPD16( 3 ) ;
 	ew->rate_gx = 0 ;
 	ew->rate_y = 0 ;
-	ew->rate_gy = -0x2000 ;
+	ew->rate_gy = SPD( -0.125 ) ;
 	if( ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
@@ -220,17 +227,17 @@ static void type01_int( PLAYER_WORK *ew )
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
 	ew->timer0 = 30 ;
-	type01_mov( ew ) ;
+	type01_mov( ew OWNER( w ) ) ;
 }
 
 /* its moves, by its second step */
-static void type01_mov( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *tbl[] )( PLAYER_WORK *ew OWNER_ARG( w ) ) = {
 		ty01_m00
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	tbl[ew->routine_1]( ew OWNER( w ) ) ;
 }
 
 /* flying off and fading out by its see-through; hidden at the end */
@@ -247,12 +254,12 @@ static void ty01_m00( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The end												*/
 /*==============================================================*/
-static void pls0a_die( PLAYER_WORK *ew )
+static void pls0a_die( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	ew->disp_flag = 0 ;
 	ew->routine_0 ++ ;
 }
-static void pls0a_ers( PLAYER_WORK *ew )
+static void pls0a_ers( PLAYER_WORK *ew OWNER_ARG( w ) )
 {
 	Push_work( ew ) ;
 }

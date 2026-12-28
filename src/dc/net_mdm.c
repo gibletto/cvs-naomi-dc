@@ -141,9 +141,15 @@ void ret_lobby_init( Sint32 flag ) ;
 
 void dummy_00( void )
 {
-	net_no_outside = 0 ;
-	if( !Net_mode_state || Net_mode_state == 2 ) COM_R_No_0 = 6 ;
-	else COM_R_No_0 = 1 ;
+	PRO( net_no_outside = 0 ; )
+	if( !Net_mode_state || Net_mode_state == 2 ){
+		COM_R_No_0 = 6 ;
+		CVS( net_no_outside = 0 ; )
+	}
+	else {
+		COM_R_No_0 = 1 ;
+		CVS( net_no_outside = 0 ; )
+	}
 }
 
 void modem_connect_end( void )
@@ -283,7 +289,7 @@ void modem_connect_20( void )
 	modem_state_get() ;
 	if( COM_R_No_1 == 0 ){
 		if( strncmp( net_script_p, "s ", 2 ) == 0 ){
-			Sint32 sent[1] ;	/* set and never read */
+			PRO( Sint32 sent[1] ; )	/* set and never read */
 			Sint32 i, len, n ;
 			char *p ;
 
@@ -297,9 +303,16 @@ void modem_connect_20( void )
 			buf[i] = 0 ;
 			strcpy( net_cmd_echo, buf ) ;
 			strcat( buf, "\r\n" ) ;
-			sent[0] = 0 ;
+			PRO( sent[0] = 0 ; )
 			len = strlen( buf ) ;
 			p = buf ;
+#ifdef CVS1
+			while( n != len ){
+				n = mdmWrite( net_hn, p, len ) ;
+				len -= n ;
+				p += n ;
+			}
+#else
 			if( len ){
 				do {
 					n = mdmWrite( net_hn, p, len ) ;
@@ -307,12 +320,13 @@ void modem_connect_20( void )
 					p += n ;
 				} while( n != len ) ;
 			}
-			if( 0 ) COM_R_No_1 = 0 ;	/* makes no code: one more use of COM_R_No_1, for its register */
+#endif
+			PRO( if( 0 ) COM_R_No_1 = 0 ; )	/* makes no code: one more use of COM_R_No_1, for its register */
 			COM_R_No_1 = 1 ;
 			timeout_ctr = 300 ;
 		} else if( strncmp( net_script_p, "xx", 2 ) == 0 ){
 			if( SEL_PLAYER == 1 ){
-				Sint32 sent[1] ;	/* set and never read */
+				PRO( Sint32 sent[1] ; )	/* set and never read */
 				Sint32 len, n ;
 				char *p ;
 
@@ -324,9 +338,16 @@ void modem_connect_20( void )
 				}
 				strcat( buf, net_dial_no ) ;
 				strcat( buf, "\r\n" ) ;
-				sent[0] = 0 ;
+				PRO( sent[0] = 0 ; )
 				len = strlen( buf ) ;
 				p = buf ;
+#ifdef CVS1
+				while( n != len ){
+					n = mdmWrite( net_hn, p, len ) ;
+					len -= n ;
+					p += n ;
+				}
+#else
 				if( len ){
 					do {
 						n = mdmWrite( net_hn, p, len ) ;
@@ -334,7 +355,8 @@ void modem_connect_20( void )
 						p += n ;
 					} while( n != len ) ;
 				}
-				if( 0 ) buf[0] = 0 ;	/* makes no code: one more use of buf, for its register */
+#endif
+				PRO( if( 0 ) buf[0] = 0 ; )	/* makes no code: one more use of buf, for its register */
 			}
 			COM_R_No_0 ++ ;
 			COM_R_No_1 = 0 ;
@@ -456,7 +478,7 @@ void modem_connect_40( void )
 			for( i = 0 ; i < 8 ; i ++ ) net_ping_time[i] = 0 ;
 			COM_R_No_0 ++ ;
 		} else {
-			net_ping_time[0] = 2400 ;
+			NOT_CVS_JP( net_ping_time[0] = 2400 ; )
 			COM_R_No_0 += 2 ;
 		}
 	}
@@ -519,8 +541,8 @@ void modem_connect_60( void )
 
 	net_exit_flag = 1 ;
 	mdmGetCommState2( net_hn, &net_dcb ) ;
-	if( net_ping_time[0] ) net_ping_time[0] -- ;
-	if( !net_dcb.Dcd || !net_ping_time[0] ){
+	NOT_CVS_JP( if( net_ping_time[0] ) net_ping_time[0] -- ; )
+	if( !net_dcb.Dcd NOT_CVS_JP( || !net_ping_time[0] ) ){
 		COM_R_No_0 = 16 ;
 		COM_RET = -6 ;
 		return ;
@@ -529,7 +551,7 @@ void modem_connect_60( void )
 		n = mdmRead( net_hn, &c, 1 ) ;
 		if( n == 0 ){
 			COM_RET = 0 ;
-			return ;
+			VER_JP( return, break ) ;
 		}
 		if( isprint( c ) || c == '\n' || c == '\r' ){
 			if( c == '\n' || c == '\r' ){
@@ -542,7 +564,7 @@ void modem_connect_60( void )
 						mdmWrite( net_hn, buf, strlen( buf ) ) ;
 						com_ping_ctr ++ ;
 						COM_RET = 0 ;
-						return ;
+						VER_JP( return, break ) ;
 					} else if( strncmp( net_rx_line, "START", 5 ) == 0 ){
 						COM_R_No_0 = 7 ;
 						COM_RET = 3 ;
@@ -554,7 +576,7 @@ void modem_connect_60( void )
 						mdmWrite( net_hn, buf, strlen( buf ) ) ;
 						com_ping_ctr ++ ;
 						COM_RET = 0 ;
-						return ;
+						VER_JP( return, break ) ;
 					}
 				}
 			} else net_rx_line[net_rx_len ++] = c ;
@@ -831,6 +853,7 @@ Sint32 rebattle_check( void )
 	net_cont_ret = 0 ;
 	tk_sw_set() ;
 	net_cont_tbl[COM_R_No_8]() ;
+	CVS( if( net_cont_ret != 3 ) font_tex_send() ; )
 	return net_cont_ret ;
 }
 
@@ -957,7 +980,7 @@ void rebattle_check01( void )
 		}
 	}
 	if( net_cont_ans[0] == 1 && net_cont_ans[1] == 1 ){
-		rebattle_timer = 0 ;
+		PRO( rebattle_timer = 0 ; )
 		if( -- Vs_Cnt_0 == 0 ){
 			Replay_stop() ;
 			COM_R_No_0 = COM_R_No_1 = COM_R_No_2 = COM_R_No_3 = COM_R_No_8 = COM_R_No_9 = 0 ;
@@ -968,7 +991,7 @@ void rebattle_check01( void )
 			screen_fade_set( -1, 16, SCREEN_FADE_OUT ) ;
 		}
 	} else if( net_cont_ans[0] == 2 || net_cont_ans[1] == 2 ){
-		rebattle_timer = 0 ;
+		PRO( rebattle_timer = 0 ; )
 		net_cont_cur[0] = net_cont_cur[1] = 1 ;
 		net_cont_ans[0] = net_cont_ans[1] = 2 ;
 		if( -- Vs_Cnt_0 == 0 ){
@@ -1447,6 +1470,8 @@ void ReBattle_Max_Set( void )
 	else MAX_REBATTLE = 10 ;
 }
 
+#ifndef CVS1_JP
 void match_IO_dummy( void )
 {
 }
+#endif

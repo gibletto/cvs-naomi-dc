@@ -744,7 +744,7 @@ static void grv_cap_move( PLAYER_WORK *w )
 		break ;
 	case 4 :
 		Push_work( w ) ;
-		return ;
+		VER_JPDC( return, break ) ;
 	}
 	if( w->be_flag ){
 		if( Sys->groove_cur[w->pl_no] == 0 ){
@@ -820,7 +820,7 @@ static void grv_cap_move2( PLAYER_WORK *w )
 		break ;
 	case 4 :
 		Push_work( w ) ;
-		return ;
+		VER_JPDC( return, break ) ;
 	}
 	if( w->be_flag ){
 		if( Sys->groove_cur[w->pl_no] == 0 ){
@@ -890,7 +890,7 @@ static void grv_snk_move( PLAYER_WORK *w )
 		break ;
 	case 4 :
 		Push_work( w ) ;
-		return ;
+		VER_JPDC( return, break ) ;
 	}
 	if( w->be_flag ){
 		if( Sys->groove_cur[w->pl_no] == 1 ){
@@ -966,7 +966,7 @@ static void grv_snk_move2( PLAYER_WORK *w )
 		break ;
 	case 4 :
 		Push_work( w ) ;
-		return ;
+		VER_JPDC( return, break ) ;
 	}
 	if( w->be_flag ){
 		if( Sys->groove_cur[w->pl_no] == 1 ){
@@ -1036,7 +1036,7 @@ static void grv_cap_blink_move( PLAYER_WORK *w )
 			break ;
 		case 4 :
 			Push_work( w ) ;
-			return ;
+			VER_JPDC( return, break ) ;
 		}
 		if( w->be_flag ){
 			if( Sys->groove_cur[w->pl_no] == 0 ){
@@ -1109,7 +1109,7 @@ static void grv_cap_blink_move2( PLAYER_WORK *w )
 			break ;
 		case 4 :
 			Push_work( w ) ;
-			return ;
+			VER_JPDC( return, break ) ;
 		}
 		if( w->be_flag ){
 			if( Sys->groove_cur[w->pl_no] == 0 ){
@@ -1176,7 +1176,7 @@ static void grv_snk_blink_move( PLAYER_WORK *w )
 			break ;
 		case 4 :
 			Push_work( w ) ;
-			return ;
+			VER_JPDC( return, break ) ;
 		}
 		if( w->be_flag ){
 			if( Sys->groove_cur[w->pl_no] == 1 ){
@@ -1249,7 +1249,7 @@ static void grv_snk_blink_move2( PLAYER_WORK *w )
 			break ;
 		case 4 :
 			Push_work( w ) ;
-			return ;
+			VER_JPDC( return, break ) ;
 		}
 		if( w->be_flag ){
 			if( Sys->groove_cur[w->pl_no] == 1 ){
@@ -1315,7 +1315,7 @@ static void grv_cursor_move( PLAYER_WORK *w )
 			break ;
 		case 4 :
 			Push_work( w ) ;
-			return ;
+			VER_JPDC( return, break ) ;
 		}
 		if( w->be_flag ){
 			if( Sys->groove_cur[w->pl_no] == 0 ) w->pos.y = grv_pos1[w->pl_no].y ;
@@ -1381,7 +1381,7 @@ static void grv_cursor_move2( PLAYER_WORK *w )
 			break ;
 		case 4 :
 			Push_work( w ) ;
-			return ;
+			VER_JPDC( return, break ) ;
 		}
 		if( w->be_flag ){
 			if( Sys->groove_cur[w->pl_no] == 0 ) w->pos.y = grv_pos1[w->pl_no].y ;
@@ -1443,7 +1443,7 @@ static void grv_mess_move( PLAYER_WORK *w )
 			break ;
 		case 4 :
 			Push_work( w ) ;
-			return ;
+			VER_JPDC( return, break ) ;
 		}
 		if( w->be_flag ){
 			if( Sys->groove_cur[w->pl_no] == 0 ) w->pos.y = grv_pos1[w->pl_no].y ;

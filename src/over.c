@@ -186,7 +186,9 @@ void gameover_save( void )
 {
 	if( Sys->r_no_4 == 0 ){
 		Sys->r_no_4 ++ ;
+#ifndef CVS1_DC
 		vms_work.add_points[0] = 0 ;
+#endif
 		nfInit( 0 ) ;
 	}
 	else if( AutoSave() ) Sys->r_no_3 ++ ;

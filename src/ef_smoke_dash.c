@@ -38,7 +38,7 @@ const PART_ANM ef_smoke_dash_anm = { &ef_smoke_dash_cel[0], 8 } ;
 /****************************************************************/
 /*			The dust of a dash at the fighter, facing dir		*/
 /****************************************************************/
-void ef_smoke_dash_set( PLAYER_WORK *w, Uint8 dir )
+void ef_smoke_dash_set( PLAYER_WORK *w, EF_KIND dir )
 {
 	PLAYER_WORK *ew ;
 
@@ -85,10 +85,10 @@ static void ef_smoke_dash_int( PLAYER_WORK *w )
 	w->src_mode = 4 ;
 	w->dst_mode = 5 ;
 	lw->anm = &ef_smoke_dash_anm ;
-	lw->x = mw->xyz.x.w.h ;
-	lw->y = mw->xyz.y.w.h ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	lw->x = PIX( mw->xyz.x ) ;
+	lw->y = PIX( mw->xyz.y ) ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = 1.0f ;
 	lw->scale.y = 2.0f ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 13 : 15 ;
@@ -108,8 +108,8 @@ static void ef_smoke_dash_mov( PLAYER_WORK *w )
 	EF_SMOKE_DASH_LOCAL *lw ;
 
 	lw = EF_SMOKE_DASH_LW( w ) ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->tile.trnsl -= 1.0f / 16.0f ;
 	if( part_anm_move( w, lw->anm, &lw->scale ) == -1 ){
 		w->disp_flag = 0 ;

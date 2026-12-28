@@ -27,7 +27,7 @@ static void pls1d_ers( PLAYER_WORK *ew ) ;
 static void pls1d_pos_set( PLAYER_WORK *ew ) ;
 
 /* where each place puts a work from her, x and y */
-static const Sint16 pos_tbl[6] = {
+static const SDOT pos_tbl[6] = {
 	-40, 56, -84, 80, 0, 0,
 } ;
 
@@ -99,7 +99,7 @@ static void pls1d_int( PLAYER_WORK *ew )
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
 	pls1d_pos_set( ew ) ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -163,10 +163,10 @@ static void pls1d_mv0_00( PLAYER_WORK *ew )
 	ef_char_move( ew ) ;
 	if( ew->cg_prm ){
 		ew->routine_1 ++ ;
-		ew->rate_x = ew->chr_dir ? 0x4400 : -0x4400 ;
+		ew->rate_x = ew->chr_dir ? SPD( 0.265625 ) : SPD( -0.265625 ) ;
 		ew->rate_gx = 0 ;
-		ew->rate_y = -0x2c00 ;
-		ew->rate_gy = -0x580 ;
+		ew->rate_y = VER( SPD( -0.171875 ), -0.36830357f ) ;
+		ew->rate_gy = VER( SPD( -0.021484375 ), -0.046037946f ) ;
 	}
 }
 
@@ -174,19 +174,28 @@ static void pls1d_mv0_00( PLAYER_WORK *ew )
 static void pls1d_mv0_01( register PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
+#ifdef CVS1
+	Sint32 adr, *tbl ;
+#else
 	register PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
 	Sint32 *tbl ;
+#endif
 
 	ef_char_move( ew ) ;
 	pl_rate_add( ew ) ;
-	if( ew->xyz.y.w.h <= w->land_pos ){
-		ew->xyz.y.w.h = w->land_pos ;
+	if( PIX( ew->xyz.y ) <= w->land_pos ){
+		PIX( ew->xyz.y ) = w->land_pos ;
 		ew->routine_1 ++ ;
+#ifdef CVS1
+		adr = ( Sint32 )w->pl_data.bin_tbl ;
+		tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->ef_tbl + w->pl_data.bin_tbl ) ;
+#else
 		top = w->pl_data.bin_tbl ;
 		hd = ( PL_CHAR_HEAD * )top ;
 		top += hd->ef_tbl ;
 		tbl = ( Sint32 * )top ;
+#endif
 		ef_char_set( ew, tbl, 8 ) ;
 	}
 }
@@ -225,10 +234,10 @@ static void pls1d_int1( PLAYER_WORK *ew )
 
 	if( w->cg_prm ){
 		pls1d_int( ew ) ;
-		ew->rate_x = w->chr_dir ? -0x6c000 : 0x6c000 ;
-		ew->rate_gx = 0 ;
-		ew->rate_y = 0x3c000 ;
-		ew->rate_gy = -0x3800 ;
+		ew->rate_x = w->chr_dir ? VER( SPD( -6.75 ), -11.25f ) : VER( SPD( 6.75 ), 11.25f ) ;
+		PRO( ew->rate_gx = 0 ; )
+		ew->rate_y = VER( SPD( 3.75 ), 8.035714f ) ;
+		ew->rate_gy = VER( SPD( -0.21875 ), -0.46875f ) ;
 		ew->tile.attr = w->tile.attr ;
 		ew->tile.offset_color = w->tile.offset_color ;
 		ew->tile.base_color = w->tile.base_color ;
@@ -309,12 +318,18 @@ static void pls1d_ers( PLAYER_WORK *ew )
 static void pls1d_pos_set( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
-	Sint16 x ;
+	SDOT x ;
+	CVS( SDOT y ; )
 
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
 	x = pos_tbl[ew->type0 * 2] ;
-	ew->xyz.y.w.h = pos_tbl[ew->type0 * 2 + 1] ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h += x ;
-	else ew->xyz.x.w.h -= x ;
+#ifdef CVS1
+	y = pos_tbl[ew->type0 * 2 + 1] ;
+	ew->xyz.y += y ;
+#else
+	PIX( ew->xyz.y ) = pos_tbl[ew->type0 * 2 + 1] ;
+#endif
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) += x ;
+	else PIX( ew->xyz.x ) -= x ;
 }

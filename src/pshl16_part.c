@@ -140,15 +140,17 @@ static void pshl16_part_int( PLAYER_WORK *w )
 	lw = PSHL16_PART_LW( w ) ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
+#ifndef CVS1
 	if( ew->routine_0 >= 2 ){
 		w->disp_flag = 0 ;
 		w->routine_0 = 3 ;
 		return ;
 	}
+#endif
 	lw->cel = &pshl16_part_cel[w->id] ;
 	lw->key = pshl16_part_tbl[w->id].key ;
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	lw->scale.x = lw->key[w->routine_1].scale_x * pshl16_part_scale[w->type].x ;
 	lw->scale.y = lw->key[w->routine_1].scale_y * pshl16_part_scale[w->type].y ;
 	w->rot[2] = w->tile.ang = lw->key[w->routine_1].ang ;
@@ -191,8 +193,8 @@ static void pshl16_part_mov0( PLAYER_WORK *w )
 		pshl16_part_step( w ) ;
 	}
 	w->chr_dir = ew->chr_dir ;
-	w->xyz.x.w.h = ew->xyz.x.w.h + ( ( ew->chr_dir == 0 ) ? -12 : 12 ) ;
-	w->xyz.y.w.h = ew->xyz.y.w.h ;
+	PIX( w->xyz.x ) = PIX( ew->xyz.x ) + ( ( ew->chr_dir == 0 ) ? -12 : 12 ) ;
+	PIX( w->xyz.y ) = PIX( ew->xyz.y ) ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? pshl16_part_tbl[w->id].attr : ( ( pshl16_part_tbl[w->id].attr & 3 ) == 2 ) ? pshl16_part_tbl[w->id].attr : 2 ^ pshl16_part_tbl[w->id].attr ;
 	pshl16_part_pos( w ) ;
 }
@@ -224,8 +226,8 @@ static void pshl16_part_mov1( PLAYER_WORK *w )
 		}
 		pshl16_part_step( w ) ;
 	}
-	w->xyz.x.w.h += ( w->chr_dir == 0 ) ? pshl16_part_scale[w->type].x * 2.0f : -( pshl16_part_scale[w->type].x * 2.0f ) ;
-	w->xyz.y.w.h += pshl16_part_scale[w->type].y * 2.0f ;
+	PIX( w->xyz.x ) += ( w->chr_dir == 0 ) ? pshl16_part_scale[w->type].x * 2.0f : -( pshl16_part_scale[w->type].x * 2.0f ) ;
+	PIX( w->xyz.y ) += pshl16_part_scale[w->type].y * 2.0f ;
 	pshl16_part_pos( w ) ;
 }
 

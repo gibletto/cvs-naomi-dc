@@ -66,8 +66,7 @@ static void free14_int( PLAYER_WORK *ew )
 	free14_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -96,13 +95,13 @@ static void free14_mov( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
 	}
-	else if( ew->pl_type != w->pl_type ){
+	NOT_CVS_JPDC( else ) if( ew->pl_type != w->pl_type ){
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
 	}
 	else free14_char_set( ew ) ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 }
 
 /*==============================================================*/

@@ -71,7 +71,7 @@ void cmd_list_move( PAUSE_WORK *w, TRAINING_WORK *tw ) ;
 void cmd_list_disp( void ) ;
 void cmd_spr( Float x, Float y, Uint16 no, NLsprarg spr ) ;
 void cmd_mes( Uint8 no, Uint8 num, Float x, Float y ) ;
-void cmd_name_disp( Uint8 list, Uint8 no, Uint8 kind, Float y ) ;
+void cmd_name_disp( Uint8 list, Uint8 no, Float y, Uint8 kind ) ;
 void cmd_max_disp( Uint8 list, Float y ) ;
 void cmd_head_disp( Uint8 list ) ;
 void cmd_scroll_disp( void ) ;
@@ -99,10 +99,12 @@ static TR_ITEM_DATA tr_item_tbl[42] = {
 	{ 37, 3 }, { 38, 0 }, { 39, 1 }, { 23, 4 }, { 24, 4 }, { 40, 4 }, { 41, 0 }, { 42, 1 },
 	{ 43, 2 }, { 44, 0 },
 } ;
+#define CMD_SHOWN	VER_WEST( 2, 1 )	/* the commands the list shows at a time */
 static VEC3 tr_top_pos[2] = { { -5.0f, 5.5f, 0.0f }, { 5.0f, 5.5f, 0.0f } } ;	/* the two items at the top */
 static Float tr_row_y[TR_ITEM_MAX] = { 3.0f, 1.0f, -1.3f, -3.6f, -5.6f } ;
 
-static Float cmd_width[79] = {	/* how far each sign of a command moves the next */
+#ifndef CVS1_WEST
+static Float cmd_width[] = {	/* how far each sign of a command moves the next */
 	32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f,
 	32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f,
 	32.0f, 33.0f, 33.0f, 28.0f, 22.0f, 22.0f, 144.0f, 33.0f, 33.0f, 48.0f,
@@ -110,9 +112,25 @@ static Float cmd_width[79] = {	/* how far each sign of a command moves the next 
 	168.0f, 120.0f, 168.0f, 72.0f, 144.0f, 192.0f, 192.0f, 96.0f, 144.0f, 32.0f,
 	32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f,
 	32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 34.0f, 32.0f,
-	48.0f, 32.0f, 48.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f,
+	48.0f, 32.0f, 48.0f, 32.0f, 32.0f, 32.0f, 32.0f,
+#ifndef CVS1
+	32.0f, 32.0f,
+#endif
 } ;
+#else
+static Float cmd_width[] = {	/* how far each sign of a command moves the next */
+	32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f,
+	32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 96.0f, 53.333332f, 106.666664f, 32.0f, 28.0f,
+	26.666666f, 33.0f, 33.0f, 28.0f, 16.0f, 22.0f, 144.0f, 33.0f, 33.0f, 80.0f,
+	66.666664f, 66.666664f, 173.33333f, 28.0f, 173.33333f, 14.0f, 146.66666f, 66.666664f, 66.666664f, 240.0f,
+	53.333332f, 93.33333f, 80.0f, 93.33333f, 146.66666f, 106.666664f, 146.66666f, 173.33333f, 133.33333f, 32.0f,
+	32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f,
+	32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f, 34.0f, 32.0f,
+	48.0f, 32.0f, 48.0f, 32.0f, 32.0f, 32.0f, 32.0f, 32.0f,
+} ;
+#endif
 
+#ifndef CVS1_WEST
 static char *cmd_mes_00[1] = { "（" } ;
 static char *cmd_mes_01[1] = { "）" } ;
 static char *cmd_mes_02[1] = { "空中" } ;
@@ -156,8 +174,66 @@ static char *cmd_mes_39[1] = { "Ｘ２" } ;
 static char *cmd_mes_40[1] = { "後" } ;
 static char *cmd_mes_41[1] = { "ボタン連続押し" } ;
 static char *cmd_mes_42[1] = { "HC(フーリガンコンビネーション)後" } ;
+#ifndef CVS1
 static char *cmd_mes_43[1] = { "スタートボタン" } ;
-static char **cmd_mes_tbl[44] = {	/* the words among a command's signs */
+#endif
+static char **cmd_mes_tbl[] = {	/* the words among a command's signs */
+	cmd_mes_00, cmd_mes_01, cmd_mes_02, cmd_mes_03, cmd_mes_04, cmd_mes_05, cmd_mes_06, cmd_mes_07,
+	cmd_mes_08, cmd_mes_09, cmd_mes_10, cmd_mes_11, cmd_mes_12, cmd_mes_13, cmd_mes_14, cmd_mes_15,
+	cmd_mes_16, cmd_mes_17, cmd_mes_18, cmd_mes_19, cmd_mes_20, cmd_mes_21, cmd_mes_22, cmd_mes_23,
+	cmd_mes_24, cmd_mes_25, cmd_mes_26, cmd_mes_27, cmd_mes_28, cmd_mes_29, cmd_mes_30, cmd_mes_31,
+	cmd_mes_32, cmd_mes_33, cmd_mes_34, cmd_mes_35, cmd_mes_36, cmd_mes_37, cmd_mes_38, cmd_mes_39,
+	cmd_mes_40, cmd_mes_41, cmd_mes_42,
+#ifndef CVS1
+	cmd_mes_43,
+#endif
+} ;
+#else
+static char *cmd_mes_00[1] = { "（" } ;
+static char *cmd_mes_01[1] = { "）" } ;
+static char *cmd_mes_02[1] = { "IN AIR" } ;
+static char *cmd_mes_03[1] = { "THEN" } ;
+static char *cmd_mes_04[1] = { "CHARGING" } ;
+static char *cmd_mes_05[1] = { "BY" } ;
+static char *cmd_mes_06[1] = { "PRESS" } ;
+static char *cmd_mes_07[1] = { "HEAVY" } ;
+static char *cmd_mes_08[1] = { "RAPIDLY" } ;
+static char *cmd_mes_09[1] = { "NEAR THE OPPONENT" } ;
+static char *cmd_mes_10[1] = { "AND RELEASE" } ;
+static char *cmd_mes_11[1] = { "AFTER" } ;
+static char *cmd_mes_12[1] = { "WHILE" } ;
+static char *cmd_mes_13[1] = { "OTHER DIRECTION THAN" } ;
+static char *cmd_mes_14[1] = { "HEAD" } ;
+static char *cmd_mes_15[1] = { "JUMPING" } ;
+static char *cmd_mes_16[1] = { "ATTACK" } ;
+static char *cmd_mes_17[1] = { "YOU CAN" } ;
+static char *cmd_mes_18[1] = { "SERPENT SLASH" } ;
+static char *cmd_mes_19[1] = { "BODYBLOW" } ;
+static char *cmd_mes_20[1] = { "UP TO 3 LEVELS" } ;
+static char *cmd_mes_21[1] = { "YURI SUPER UPPER" } ;
+static char *cmd_mes_22[1] = { "MAMAHAHA GRAB" } ;
+static char *cmd_mes_23[1] = { "CANCEL" } ;
+static char *cmd_mes_24[1] = { "HC" } ;
+static char *cmd_mes_25[1] = { "FROM THE WALL" } ;
+static char *cmd_mes_26[1] = { "NATAOTOSHI KICK" } ;
+static char *cmd_mes_27[1] = { "KAMABARAI KICK" } ;
+static char *cmd_mes_28[1] = { "OOSOTOMAWASHI KICK" } ;
+static char *cmd_mes_29[1] = { "KEEP" } ;
+static char *cmd_mes_30[1] = { "RELEASE" } ;
+static char *cmd_mes_31[1] = { "ATTACK CHANGES BY" } ;
+static char *cmd_mes_32[1] = { "NO ADDITIONAL INPUT AFTER" } ;
+static char *cmd_mes_33[1] = { "HOOLIGAN COMBINATION" } ;
+static char *cmd_mes_34[1] = { "S" } ;
+static char *cmd_mes_35[1] = { "BODY" } ;
+static char *cmd_mes_36[1] = { "Lv3＆MAX" } ;
+static char *cmd_mes_37[1] = { "Ｘ３" } ;
+static char *cmd_mes_38[1] = { "・" } ;
+static char *cmd_mes_39[1] = { "Ｘ２" } ;
+static char *cmd_mes_40[1] = { "WICKED CHEW" } ;
+static char *cmd_mes_41[1] = { "NINE SCARS MAKER" } ;
+static char *cmd_mes_42[1] = { "RUSTING EIGHT COMBOS" } ;
+static char *cmd_mes_43[1] = { "A" } ;
+static char **cmd_mes_tbl[] = {	/* the words among a command's signs */
 	cmd_mes_00, cmd_mes_01, cmd_mes_02, cmd_mes_03, cmd_mes_04, cmd_mes_05, cmd_mes_06, cmd_mes_07,
 	cmd_mes_08, cmd_mes_09, cmd_mes_10, cmd_mes_11, cmd_mes_12, cmd_mes_13, cmd_mes_14, cmd_mes_15,
 	cmd_mes_16, cmd_mes_17, cmd_mes_18, cmd_mes_19, cmd_mes_20, cmd_mes_21, cmd_mes_22, cmd_mes_23,
@@ -165,6 +241,7 @@ static char **cmd_mes_tbl[44] = {	/* the words among a command's signs */
 	cmd_mes_32, cmd_mes_33, cmd_mes_34, cmd_mes_35, cmd_mes_36, cmd_mes_37, cmd_mes_38, cmd_mes_39,
 	cmd_mes_40, cmd_mes_41, cmd_mes_42, cmd_mes_43,
 } ;
+#endif
 
 static CMD_UV cmd_uv[29] = {
 	{ 0.0f, 0.0f, 0.1875f, 0.1875f }, { 0.1875f, 0.0f, 0.375f, 0.1875f },
@@ -174,23 +251,36 @@ static CMD_UV cmd_uv[29] = {
 	{ 0.5625f, 0.1875f, 0.75f, 0.375f }, { 0.75f, 0.1875f, 0.9375f, 0.375f },
 	{ 0.0f, 0.375f, 0.1875f, 0.5625f }, { 0.1875f, 0.375f, 0.375f, 0.5625f },
 	{ 0.375f, 0.375f, 0.5625f, 0.5625f }, { 0.5625f, 0.375f, 0.75f, 0.5625f },
-	{ 0.75f, 0.375f, 0.9375f, 0.5625f }, { 0.0f, 0.5625f, 0.1875f, 0.75f },
-	{ 0.1875f, 0.5625f, 0.375f, 0.75f }, { 0.375f, 0.5625f, 0.5625f, 0.75f },
-	{ 0.5625f, 0.5625f, 0.75f, 0.75f }, { 0.75f, 0.5625f, 0.9375f, 0.75f },
+	{ 0.75f, 0.375f, 0.9375f, 0.5625f },
+#ifndef CVS1_WEST
+	{ 0.0f, 0.5625f, 0.1875f, 0.75f }, { 0.1875f, 0.5625f, 0.375f, 0.75f },
+	{ 0.375f, 0.5625f, 0.5625f, 0.75f }, { 0.5625f, 0.5625f, 0.75f, 0.75f },
+	{ 0.75f, 0.5625f, 0.9375f, 0.75f },
+#else
+	{ 0.0f, 0.5625f, 0.5f, 0.6875f }, { 0.125f, 0.9375f, 0.1875f, 1.0f },
+	{ 0.0625f, 0.9375f, 0.125f, 1.0f }, { 0.5625f, 0.5625f, 0.75f, 0.75f },
+	{ 0.0625f, 0.9375f, 0.125f, 1.0f },
+#endif
 	{ 0.0f, 0.75f, 0.1875f, 0.9375f }, { 0.1875f, 0.75f, 0.375f, 0.9375f },
 	{ 0.375f, 0.75f, 0.5625f, 0.9375f }, { 0.5625f, 0.75f, 0.75f, 0.9375f },
 	{ 0.75f, 0.75f, 0.875f, 0.875f }, { 0.875f, 0.75f, 0.9375f, 0.9375f },
 	{ 0.9375f, 0.75f, 1.0f, 0.9375f }, { 0.75f, 0.875f, 0.875f, 1.0f },
-	{ 0.0f, 0.9375f, 0.0675f, 1.0f },
+	{ 0.0f, 0.9375f, VER( 0.0675f, VER_WEST( 0.1875f, 0.0625f ) ), 1.0f },
 } ;
-static Sint8 cmd_list_no[2][35] = {	/* each fighter's list, by its strength */
+static Sint8 cmd_list_no[2][VER( 35, 33 )] = {	/* each fighter's list, by its strength */
 	{
 		0, 2, 4, 6, 8, 10, 12, 14, 18, 20, 22, 24, 26, 29, 28, 1, 30, 32,
-		34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 33, 16, 59, 60,
+		34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 33, 16,
+#ifndef CVS1
+		59, 60,
+#endif
 	},
 	{
 		0, 3, 5, 7, 9, 11, 13, 15, 19, 21, 23, 25, 27, 29, 28, 1, 31, 32,
-		35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 58, 33, 17, 59, 60,
+		35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 58, 33, 17,
+#ifndef CVS1
+		59, 60,
+#endif
 	},
 } ;
 static NLVERTEX00 cmd_up_vtx[3] = {
@@ -204,7 +294,8 @@ static void ( *tr_menu_tbl[6] )( void ) = {
 	tr_menu_init, tr_menu_sel, tr_menu_out, tr_menu_wait, tr_menu_end, tr_menu_dummy,
 } ;
 static void ( *tr_move_tbl[4] )( PLAYER_WORK * ) = { tr_obj_move00, tr_obj_move01, tr_obj_move02, obj_flash_move } ;
-static Float cmd_line_pos[4][2] = { { 0.0f, 0.0f }, { 504.0f, 0.0f }, { 0.0f, 20.0f }, { 504.0f, 20.0f } } ;
+#define CMD_LINE_H	VER_WEST( 20.0f, 44.0f )	/* the height of a command's name */
+static Float cmd_line_pos[4][2] = { { 0.0f, 0.0f }, { 504.0f, 0.0f }, { 0.0f, CMD_LINE_H }, { 504.0f, CMD_LINE_H } } ;
 
 /* the menu each frame */
 void TrainingMenuMain( void )
@@ -290,7 +381,7 @@ void tr_menu_sel( void )
 					else cs_snd_sel( 0 ) ;
 					if( sw & KEY_UP ) CS_Train_Work.cursor = 3 ;
 					if( sw & KEY_DOWN ) CS_Train_Work.cursor = 2 ;
-					if( sw & KEY_RIGHT ) CS_Train_Work.cursor = 1 ;
+					if( sw & KEY_RIGHT ) CS_Train_Work.cursor VER( = 1, ++ ) ;
 				}
 				break ;
 			case 1:
@@ -416,13 +507,13 @@ void tr_item_move( Uint16 sw )
 		case 0:
 			if( sw & KEY_LEFT ){
 				CS_Train_Work.dummy_type -- ;
-				CS_Train_Work.dummy_type = ( CS_Train_Work.dummy_type + 3 ) % 3 ;
-				if( CS_Train_Work.dummy_type == 2 && ( !port_peri[0]->info->type || !port_peri[1]->info->type ) ) CS_Train_Work.dummy_type -- ;
+				NOT_CVS_JP( CS_Train_Work.dummy_type = ( CS_Train_Work.dummy_type + 3 ) % 3 ; )
+				NOT_CVS_JP( if( CS_Train_Work.dummy_type == 2 && ( !port_peri[0]->info->type || !port_peri[1]->info->type ) ) CS_Train_Work.dummy_type -- ; )
 			}
 			if( sw & KEY_RIGHT ){
 				CS_Train_Work.dummy_type ++ ;
-				CS_Train_Work.dummy_type = ( CS_Train_Work.dummy_type + 3 ) % 3 ;
-				if( CS_Train_Work.dummy_type == 2 && ( !port_peri[0]->info->type || !port_peri[1]->info->type ) ) CS_Train_Work.dummy_type ++ ;
+				NOT_CVS_JP( CS_Train_Work.dummy_type = ( CS_Train_Work.dummy_type + 3 ) % 3 ; )
+				NOT_CVS_JP( if( CS_Train_Work.dummy_type == 2 && ( !port_peri[0]->info->type || !port_peri[1]->info->type ) ) CS_Train_Work.dummy_type ++ ; )
 			}
 			CS_Train_Work.dummy_type = ( CS_Train_Work.dummy_type + 3 ) % 3 ;
 			break ;
@@ -447,7 +538,8 @@ void tr_item_move( Uint16 sw )
 			CS_Train_Work.gauge_recover &= 1 ;
 			break ;
 		}
-	}else if( CS_Train_Work.dummy_type == 2 && ( !port_peri[0]->info->type || !port_peri[1]->info->type ) ) CS_Train_Work.dummy_type = 0 ;
+	}
+	NOT_CVS_JP( else if( CS_Train_Work.dummy_type == 2 && ( !port_peri[0]->info->type || !port_peri[1]->info->type ) ) CS_Train_Work.dummy_type = 0 ; )
 	if( shot_ng_ck() ) CS_Train_Work.cursor = 3 ;
 }
 
@@ -832,7 +924,7 @@ void cmd_list_move( PAUSE_WORK *w, TRAINING_WORK *tw )
 					cmd_top ++ ;
 					pl = &player_work[( w->pause_flag - 1 ) & 1] ;
 					no = cmd_list_no[pl->ex_flag][pl->pl_type] ;
-					if( cmd_top + 1 >= cmd_num_tbl[no] ) cmd_top = cmd_num_tbl[no] - 2 ;
+					if( cmd_top + CMD_SHOWN - 1 >= cmd_num_tbl[no] ) cmd_top = cmd_num_tbl[no] - CMD_SHOWN ;
 					else cs_snd_sel( 0 ) ;
 				}
 			}
@@ -856,6 +948,7 @@ void cmd_list_move( PAUSE_WORK *w, TRAINING_WORK *tw )
 	}
 }
 
+#ifndef CVS1_WEST
 /* two of the list's commands drawn, each its name and its signs */
 void cmd_list_disp( void )
 {
@@ -863,6 +956,7 @@ void cmd_list_disp( void )
 	Uint8 *p ;
 	Float x, y ;
 	int c ;
+	PLAYER_WORK *pl ;
 	Uint8 kind, list ;
 	Uint8 i ;
 
@@ -875,7 +969,8 @@ void cmd_list_disp( void )
 	spr.listType = -1 ;
 	spr.attr = 0x3805 ;
 	nlObjPutSetFadeColor( 1.0f, 1.0f, 1.0f ) ;
-	list = cmd_list_no[player_work[( CS_Pause_Work.pause_flag - 1 ) & 1].ex_flag][player_work[( CS_Pause_Work.pause_flag - 1 ) & 1].pl_type] ;
+	pl = &player_work[( CS_Pause_Work.pause_flag - 1 ) & 1] ;
+	list = cmd_list_no[pl->ex_flag][pl->pl_type] ;
 	cmd_head_disp( list ) ;
 	cmd_scroll_disp() ;
 	y = 180.0f ;
@@ -883,7 +978,7 @@ void cmd_list_disp( void )
 		x = 110.0f ;
 		p = cmd_data_tbl[list][cmd_top + i] ;
 		kind = *p ++ ;
-		cmd_name_disp( list, cmd_top + i, kind, y ) ;
+		cmd_name_disp( list, cmd_top + i, y, kind ) ;
 		if( kind == 2 ) cmd_max_disp( list, y ) ;
 		y += 30.0f ;
 		while( *p != 0xff ){
@@ -1013,6 +1108,14 @@ void cmd_list_disp( void )
 				x += 33.0f ;
 				cmd_mes( 9, 1, x, y ) ;
 				x += 24.0f ;
+#ifdef CVS1
+				cmd_spr( x, y, 22, spr ) ;
+				x += 33.0f ;
+				cmd_spr( x, y, 27, spr ) ;
+				x += 32.0f ;
+				cmd_spr( x, y, 23, spr ) ;
+				x += 33.0f ;
+#endif
 				cmd_mes( 41, 1, x, y ) ;
 				break ;
 			case 12:
@@ -1519,7 +1622,17 @@ void cmd_list_disp( void )
 				x += 33.0f ;
 				cmd_mes( 9, 1, x, y ) ;
 				x += 24.0f ;
+#ifdef CVS1
+				cmd_spr( x, y, 22, spr ) ;
+				x += 33.0f ;
+				cmd_spr( x, y, 27, spr ) ;
+				x += 32.0f ;
+				cmd_spr( x, y, 23, spr ) ;
+				x += 33.0f ;
+				cmd_mes( 5, 1, x, y ) ;
+#else
 				cmd_mes( 41, 1, x, y ) ;
+#endif
 				break ;
 			case 72:
 				cmd_mes( 39, 1, x, y ) ;
@@ -1537,6 +1650,14 @@ void cmd_list_disp( void )
 				x += 33.0f ;
 				cmd_mes( 40, 1, x, y ) ;
 				x += 28.0f ;
+#ifdef CVS1
+				cmd_spr( x, y, 22, spr ) ;
+				x += 33.0f ;
+				cmd_spr( x, y, 27, spr ) ;
+				x += 32.0f ;
+				cmd_spr( x, y, 23, spr ) ;
+				x += 33.0f ;
+#endif
 				cmd_mes( 41, 1, x, y ) ;
 				y -= 32.0f ;
 				break ;
@@ -1619,10 +1740,12 @@ void cmd_list_disp( void )
 				cmd_spr( x, y, 26, spr ) ;
 				y -= 32.0f ;
 				break ;
+#ifndef CVS1
 			case 78:
 				cmd_mes( 43, 1, x, y ) ;
 				x += 140.0f ;
 				break ;
+#endif
 			}
 			x += cmd_width[c] ;
 		}
@@ -1631,6 +1754,1126 @@ void cmd_list_disp( void )
 	nlSetTrnslMode( 4, 5 ) ;
 	font_tex_send() ;
 }
+#else
+/* one of the list's commands drawn, its name and its signs, on up to three lines */
+void cmd_list_disp( void )
+{
+	NLsprarg spr ;
+	int c ;
+	Float x, y ;
+	Uint8 *p ;
+	Uint8 i, kind, list ;
+	PLAYER_WORK *pl ;
+
+	rp_from_net = 0 ;
+	CS_PauseDraw() ;
+	if( !CS_Pause_Work.cmd_r_no ) return ;
+	scr_matrix_set() ;
+	spr.ang = 0 ;
+	spr.trnsl = 1.0f ;
+	spr.listType = -1 ;
+	spr.attr = 0x3805 ;
+	nlObjPutSetFadeColor( 1.0f, 1.0f, 1.0f ) ;
+	pl = &player_work[( CS_Pause_Work.pause_flag - 1 ) & 1] ;
+	list = cmd_list_no[pl->ex_flag][pl->pl_type] ;
+	cmd_head_disp( list ) ;
+	cmd_scroll_disp() ;
+	y = 180.0f ;
+	x = 110.0f ;
+	p = cmd_data_tbl[list][cmd_top] ;
+	kind = *p ++ ;
+	cmd_name_disp( list, cmd_top, y, kind ) ;
+	if( kind == 2 ) cmd_max_disp( list, y ) ;
+	y += 60.0f ;
+	while( *p != 0xff ){
+		c = *p ++ ;
+		switch( c ){
+		case 0:
+			cmd_spr( x, y, 4, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 4, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 22.0f ;
+			cmd_mes( 17, 1, x, y ) ;
+			x += 93.33333f ;
+			cmd_mes( 23, 1, x, y ) ;
+			x += 80.0f ;
+			cmd_mes( 5, 1, x, y ) ;
+			x += 26.666666f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			break ;
+		case 1:
+			cmd_spr( x, y, 0, spr ) ;
+			break ;
+		case 2:
+			cmd_spr( x, y, 1, spr ) ;
+			break ;
+		case 3:
+			cmd_spr( x, y, 2, spr ) ;
+			break ;
+		case 4:
+			cmd_spr( x, y, 0, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 12, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 2, 1, x, y ) ;
+			break ;
+		case 5:
+			cmd_spr( x, y, 4, spr ) ;
+			break ;
+		case 6:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 4, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 0, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 2, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_mes( 6, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 8, 1, x, y ) ;
+			break ;
+		case 7:
+			cmd_spr( x, y, 12, spr ) ;
+			break ;
+		case 8:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 24, 1, x, y ) ;
+			x += 26.666666f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			break ;
+		case 9:
+			cmd_spr( x, y, 9, spr ) ;
+			break ;
+		case 10:
+			cmd_spr( x, y, 6, spr ) ;
+			break ;
+		case 11:
+			cmd_spr( x, y, 10, spr ) ;
+			x += 34.0f ;
+			cmd_spr( x, y, 10, spr ) ;
+			x += 34.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_mes( 6, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 8, 1, x, y ) ;
+			break ;
+		case 12:
+			cmd_spr( x, y, 7, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 2, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 7, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 14, spr ) ;
+			x += 32.0f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 15, 1, x, y ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 25, 1, x, y ) ;
+			x += 160.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			break ;
+		case 13:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 4, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 6, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 8, 1, x, y ) ;
+			break ;
+		case 14:
+			cmd_spr( x, y, 11, spr ) ;
+			break ;
+		case 15:
+			cmd_spr( x, y, 15, spr ) ;
+			break ;
+		case 16:
+			cmd_mes( 3, 1, x, y ) ;
+			break ;
+		case 17:
+			cmd_mes( 4, 1, x, y ) ;
+			break ;
+		case 18:
+			cmd_spr( x, y, 3, spr ) ;
+			break ;
+		case 19:
+			cmd_spr( x, y, 19, spr ) ;
+			break ;
+		case 20:
+			cmd_mes( 5, 1, x, y ) ;
+			break ;
+		case 21:
+			cmd_spr( x, y, 22, spr ) ;
+			break ;
+		case 22:
+			cmd_spr( x, y, 23, spr ) ;
+			break ;
+		case 23:
+			cmd_spr( x, y, 24, spr ) ;
+			break ;
+		case 24:
+			cmd_spr( x, y, 25, spr ) ;
+			break ;
+		case 25:
+			cmd_spr( x, y, 26, spr ) ;
+			break ;
+		case 26:
+			cmd_spr( x, y, 0, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 15, 1, x, y ) ;
+			x += 93.33333f ;
+			cmd_mes( 25, 1, x, y ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			break ;
+		case 27:
+			cmd_spr( x, y, 20, spr ) ;
+			break ;
+		case 28:
+			cmd_spr( x, y, 21, spr ) ;
+			break ;
+		case 29:
+			cmd_mes( 2, 1, x, y ) ;
+			break ;
+		case 30:
+			cmd_mes( 6, 1, x, y ) ;
+			break ;
+		case 31:
+			cmd_mes( 7, 1, x, y ) ;
+			break ;
+		case 32:
+			cmd_mes( 8, 1, x, y ) ;
+			break ;
+		case 33:
+			cmd_spr( x, y, 27, spr ) ;
+			break ;
+		case 34:
+			cmd_mes( 9, 1, x, y ) ;
+			break ;
+		case 35:
+			cmd_spr( x, y, 16, spr ) ;
+			break ;
+		case 36:
+			cmd_mes( 10, 1, x, y ) ;
+			break ;
+		case 37:
+			cmd_mes( 11, 1, x, y ) ;
+			break ;
+		case 38:
+			cmd_mes( 12, 1, x, y ) ;
+			break ;
+		case 39:
+			cmd_mes( 13, 1, x, y ) ;
+			break ;
+		case 40:
+			cmd_mes( 14, 1, x, y ) ;
+			break ;
+		case 41:
+			cmd_mes( 15, 1, x, y ) ;
+			break ;
+		case 42:
+			cmd_mes( 16, 1, x, y ) ;
+			break ;
+		case 43:
+			cmd_mes( 17, 1, x, y ) ;
+			break ;
+		case 44:
+			cmd_mes( 18, 1, x, y ) ;
+			break ;
+		case 45:
+			cmd_mes( 19, 1, x, y ) ;
+			break ;
+		case 46:
+			cmd_mes( 20, 1, x, y ) ;
+			break ;
+		case 47:
+			cmd_mes( 21, 1, x, y ) ;
+			break ;
+		case 48:
+			cmd_mes( 22, 1, x, y ) ;
+			break ;
+		case 49:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 26, 1, x, y ) ;
+			x += 160.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 27, 1, x, y ) ;
+			x += 146.66666f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 28, 1, x, y ) ;
+			x += 186.66666f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 29, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			break ;
+		case 50:
+			cmd_mes( 29, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 33.0f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_mes( 30, 1, x, y ) ;
+			break ;
+		case 51:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 5, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 1, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 9, spr ) ;
+			x += 32.0f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 33.0f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_mes( 31, 1, x, y ) ;
+			x += 200.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			break ;
+		case 52:
+			cmd_spr( x, y, 0, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 15, 1, x, y ) ;
+			x += 93.33333f ;
+			cmd_mes( 25, 1, x, y ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			break ;
+		case 53:
+			cmd_spr( x, y, 0, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 15, 1, x, y ) ;
+			x += 93.33333f ;
+			cmd_mes( 25, 1, x, y ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 13, 1, x, y ) ;
+			x += 213.33333f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 9, 1, x, y ) ;
+			break ;
+		case 54:
+			cmd_spr( x, y, 7, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 2, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 7, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 14, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 15, 1, x, y ) ;
+			x += 93.33333f ;
+			cmd_mes( 25, 1, x, y ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 13, 1, x, y ) ;
+			x += 213.33333f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 9, 1, x, y ) ;
+			break ;
+		case 55:
+			cmd_mes( 32, 1, x, y ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 33, 1, x, y ) ;
+			x += 213.33333f ;
+			cmd_spr( x, y, 16, spr ) ;
+			break ;
+		case 56:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 24, 1, x, y ) ;
+			x += 26.666666f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 13, 1, x, y ) ;
+			x += 213.33333f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 9, 1, x, y ) ;
+			x += 173.33333f ;
+			cmd_spr( x, y, 17, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 34, 1, x, y ) ;
+			x += 26.666666f ;
+			cmd_mes( 14, 1, x, y ) ;
+			break ;
+		case 57:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 24, 1, x, y ) ;
+			x += 26.666666f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 13, 1, x, y ) ;
+			x += 213.33333f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 9, 1, x, y ) ;
+			x += 173.33333f ;
+			cmd_spr( x, y, 17, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 34, 1, x, y ) ;
+			x += 26.666666f ;
+			cmd_mes( 35, 1, x, y ) ;
+			break ;
+		case 58:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 40, 1, x, y ) ;
+			x += 120.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 4, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			break ;
+		case 59:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 40, 1, x, y ) ;
+			x += 120.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 10, spr ) ;
+			x += 34.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 40, 1, x, y ) ;
+			x += 120.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 41, 1, x, y ) ;
+			x += 173.33333f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_mes( 6, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			break ;
+		case 60:
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 40, 1, x, y ) ;
+			x += 120.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 42, 1, x, y ) ;
+			x += 213.33333f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 32.0f ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 41, 1, x, y ) ;
+			x += 173.33333f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_mes( 6, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			break ;
+		case 61:
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 40, 1, x, y ) ;
+			x += 120.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_mes( 42, 1, x, y ) ;
+			x += 213.33333f ;
+			cmd_spr( x, y, 16, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 142.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_mes( 6, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			break ;
+		case 62:
+			cmd_spr( x, y, 0, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 143.0f ;
+			y += 32.0f ;
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 43, 1, x, y ) ;
+			x += 26.666666f ;
+			cmd_mes( 7, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 16, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 0, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			break ;
+		case 63:
+			cmd_spr( x, y, 10, spr ) ;
+			x += 34.0f ;
+			cmd_spr( x, y, 1, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x = 143.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 28, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 8, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			break ;
+		case 64:
+			cmd_spr( x, y, 7, spr ) ;
+			break ;
+		case 65:
+			cmd_spr( x, y, 14, spr ) ;
+			break ;
+		case 66:
+			cmd_spr( x, y, 8, spr ) ;
+			break ;
+		case 67:
+			cmd_spr( x, y, 13, spr ) ;
+			break ;
+		case 68:
+			cmd_spr( x, y, 10, spr ) ;
+			break ;
+		case 69:
+			cmd_spr( x, y, 5, spr ) ;
+			break ;
+		case 70:
+			cmd_mes( 37, 1, x, y ) ;
+			break ;
+		case 71:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 7, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 2, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 7, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 14, spr ) ;
+			x = 143.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x = 143.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_mes( 6, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 8, 1, x, y ) ;
+			break ;
+		case 72:
+			cmd_mes( 39, 1, x, y ) ;
+			break ;
+		case 73:
+			cmd_spr( x, y, 11, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x = 143.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_mes( 6, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 8, 1, x, y ) ;
+			break ;
+		case 74:
+			cmd_spr( x, y, 0, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 15, spr ) ;
+			x += 96.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			x += 14.0f ;
+			cmd_spr( x, y, 3, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 143.0f ;
+			y += 32.0f ;
+			cmd_mes( 3, 1, x, y ) ;
+			x += 53.333332f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 12, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 2, 1, x, y ) ;
+			break ;
+		case 75:
+			cmd_mes( 11, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_spr( x, y, 8, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 19, spr ) ;
+			x = 143.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 32.0f ;
+			cmd_mes( 12, 1, x, y ) ;
+			x += 66.666664f ;
+			cmd_mes( 2, 1, x, y ) ;
+			break ;
+		case 76:
+			cmd_spr( x, y, 10, spr ) ;
+			x += 34.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 27, spr ) ;
+			x += 32.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x = 143.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 25, spr ) ;
+			x += 28.0f ;
+			cmd_mes( 17, 1, x, y ) ;
+			x += 93.33333f ;
+			cmd_mes( 23, 1, x, y ) ;
+			x += 80.0f ;
+			cmd_mes( 5, 1, x, y ) ;
+			x += 26.666666f ;
+			x = 176.0f ;
+			y += 32.0f ;
+			cmd_spr( x, y, 22, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 23, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 20, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 24, spr ) ;
+			x += 28.0f ;
+			cmd_spr( x, y, 21, spr ) ;
+			x += 33.0f ;
+			cmd_spr( x, y, 26, spr ) ;
+			break ;
+		case 77:
+			x = 143.0f - cmd_width[c] ;
+			y += 32.0f ;
+			break ;
+		}
+		x += cmd_width[c] ;
+	}
+	y += 78.0f ;
+	nlSetTrnslMode( 4, 5 ) ;
+	font_tex_send() ;
+}
+#endif
 
 /* a sign: a turn of the stick or a button */
 void cmd_spr( Float x, Float y, Uint16 no, NLsprarg spr )
@@ -1643,6 +2886,10 @@ void cmd_spr( Float x, Float y, Uint16 no, NLsprarg spr )
 		x += 3.0f ;
 		y += 4.0f ;
 	}else if( no == 28 ) y += 11.0f ;
+#ifdef CVS1_WEST
+	if( no == 15 ) y += 6.0f ;
+	else if( no == 19 ) y += 18.0f ;
+#endif
 	spr.sprno = 12 ;
 	spr.x = x + CS_Option_Work.adjust_x ;
 	spr.y = y + CS_Option_Work.adjust_y ;
@@ -1680,36 +2927,92 @@ void cmd_mes( Uint8 no, Uint8 num, Float x, Float y )
 	}
 }
 
+#ifdef CVS1_WEST
+/* a name's second line */
+#define NAME_LINE2	{ strcpy( str, p[1] ) ; gfDisp_yu( 100.0f, y + 24.0f, 0, str ) ; }
+#endif
+
 /* a command's name on its band */
-void cmd_name_disp( Uint8 list, Uint8 no, Uint8 kind, Float y )
+void cmd_name_disp( Uint8 list, Uint8 no, Float y, Uint8 kind )
 {
-	NLVERTEX00 *v, *top ;
+	NLVERTEX00 *v ;
+	NOT_CVS_WEST( NLVERTEX00 *top ; )
 	char str[80] ;
 	NLVERTEX00 vt[4] ;
 	char **p ;
 	Uint32 col ;
+	CVS_WEST( PLAYER_WORK *pl ; )
 	Sint8 i ;
 
 	if( !CS_Pause_Work.cmd_r_no ) return ;
 	p = cmd_mes_tbl[38] ;
 	strcpy( str, *p ) ;
 	gfDisp_yu( 72.0f, y, 0, str ) ;
+	CVS_WEST( pl = &player_work[( CS_Pause_Work.pause_flag - 1 ) & 1] ; )
 	p = cmd_name_tbl[list][no] ;
 	strcpy( str, *p ) ;
 	gfDisp_yu( 100.0f, y, 0, str ) ;
+#ifdef CVS1_WEST
+	/* the names of two lines */
+	switch( pl->pl_type ){
+	case PL_RYU :
+		if( no == 3 || no == 5 ) NAME_LINE2 ;
+		break ;
+	case PL_EVIL_RYU :
+		if( no == 3 ) NAME_LINE2 ;
+		break ;
+	case PL_KEN :
+		if( no == 2 ) NAME_LINE2 ;
+		break ;
+	case PL_CHUN_LI :
+		if( pl->ex_flag && no == 1 ) NAME_LINE2 ;
+		break ;
+	case PL_SAKURA :
+		if( pl->ex_flag ){
+			if( no == 2 ) NAME_LINE2 ;
+		}
+		break ;
+	case PL_AKUMA :
+		if( no == 4 ) NAME_LINE2 ;
+		break ;
+	case PL_MORRIGAN :
+		if( no == 5 ) NAME_LINE2 ;
+		break ;
+	case PL_RYO :
+		if( pl->ex_flag ){
+			if( no == 3 || no == 4 ) NAME_LINE2 ;
+		}
+		else if( !no || no == 2 ) NAME_LINE2 ;
+		break ;
+	case PL_RAIDEN :
+		if( !pl->ex_flag && no == 4 ) NAME_LINE2 ;
+		break ;
+	case PL_KING :
+		if( pl->ex_flag && no == 2 ) NAME_LINE2 ;
+	}
+#endif
+#ifndef CVS1_WEST
 	col = kind ? 0xffcc1100 : 0xff0000cf ;
 	i = 0 ;
 	v = top = vt ;
+#else
+	if( kind ) col = 0xffcc1100 ;
+	else col = 0xff0000cf ;
+	i = 0 ;
+	v = vt ;
+#endif
 	for( ; i < 4 ; i ++ ){
 		if( 0 ) no = cmd_line_pos[i][1] ;	/* makes no code: one more use of no, for its register */
 		v->x = cmd_line_pos[i][0] + CS_Option_Work.adjust_x + 72.0f ;
 		v->y = y + cmd_line_pos[i][1] + CS_Option_Work.adjust_y ;
 		v->z = 0.96f ;
 		v->col = col ;
+#ifndef CVS1_WEST
 		if( 0 ) col = v->col ;	/* makes no code: one more use of col, for its register */
+#endif
 		v ++ ;
 	}
-	nlDispStripTrnsl( 4, top ) ;
+	nlDispStripTrnsl( 4, VER_WEST( top, vt ) ) ;
 }
 
 /* that it takes a full gauge */
@@ -1760,7 +3063,7 @@ void cmd_scroll_disp( void )
 			}
 			nlDispStripTrnsl( 3, vt ) ;
 		}
-		if( cmd_top + 2 < cmd_num_tbl[list] ){
+		if( cmd_top + CMD_SHOWN < cmd_num_tbl[list] ){
 			for( i = 0 ; i < 3 ; i ++ ){
 				vt[i] = cmd_down_vtx[i] ;
 				vt[i].x += CS_Option_Work.adjust_x ;

@@ -6,7 +6,7 @@
 #include "scr.h"
 #include "system.h"
 
-static void wall_back_set( PLAYER_WORK *w, PLAYER_WORK *vs, int n ) ;
+static void wall_back_set( PLAYER_WORK *w, PLAYER_WORK *vs, VER( int, Float ) n ) ;
 
 static Uint16 Krnd0 ;
 static Uint16 Krnd1 ;
@@ -86,30 +86,38 @@ void get_2d_pos( VEC3 *pos, SCR_POS *scr )
 void pl_screen_ck( PLAYER_WORK *w )
 {
 	PLAYER_WORK *vs = w->vs_player ;
-	Sint16 dif ;
+	SDOT dif ;
 
 	w->kabe_flag = 0 ;
-	if( w->xyz.x.w.h <= -640 ){
-		wall_back_set( w, vs, -640 - w->xyz.x.w.h ) ;
-		w->xyz.x.w.h = -640 ;
+	if( PIX( w->xyz.x ) <= -640 ){
+		wall_back_set( w, vs, VER( -640 - PIX( w->xyz.x ), -w->xyz.x - 640 ) ) ;
+		PIX( w->xyz.x ) = -640 ;
 		w->kabe_flag = 1 ;
 	}
-	if( w->xyz.x.w.h >= 640 ){
-		wall_back_set( w, vs, w->xyz.x.w.h - 640 ) ;
-		w->xyz.x.w.h = 640 ;
+	if( PIX( w->xyz.x ) >= 640 ){
+		wall_back_set( w, vs, PIX( w->xyz.x ) - 640 ) ;
+		PIX( w->xyz.x ) = 640 ;
 		w->kabe_flag = 2 ;
 	}
 	if( scr_work.scr_type == 0 ){
-		dif = w->xyz.x.w.h ;
+#ifdef CVS1
+		dif = w->xyz.x - scr_work.eye[0].x + 630.0f ;
+#else
+		dif = PIX( w->xyz.x ) ;
 		dif = dif - 10 - scr_work.eye[0].x + 640.0f ;
+#endif
 		if( dif <= 0 ){
-			w->xyz.x.w.h -= dif ;
+			PIX( w->xyz.x ) -= dif ;
 			w->kabe_flag = 1 ;
 		}
-		dif = w->xyz.x.w.h ;
+#ifdef CVS1
+		dif = w->xyz.x - scr_work.eye[0].x - 630.0f ;
+#else
+		dif = PIX( w->xyz.x ) ;
 		dif = dif + 10 - scr_work.eye[0].x - 640.0f ;
+#endif
 		if( dif >= 0 ){
-			w->xyz.x.w.h -= dif ;
+			PIX( w->xyz.x ) -= dif ;
 			w->kabe_flag = 2 ;
 		}
 		if( 0 ) scr_work.scr_type = 0 ;	/* makes no code: it turns the compiler's choice of registers */
@@ -120,9 +128,9 @@ void pl_screen_ck( PLAYER_WORK *w )
 /*			Push the opponent back by as far as the wall held	*/
 /*			the fighter											*/
 /****************************************************************/
-static void wall_back_set( PLAYER_WORK *w, PLAYER_WORK *vs, int n )
+static void wall_back_set( PLAYER_WORK *w, PLAYER_WORK *vs, VER( int, Float ) n )
 {
-	int spd ;
+	VER( int, Float ) spd ;
 
 	if( w->routine_0 == PL_FIGHT && w->routine_1 == PL_ACT_DAMAGE ){
 		if( w->jump_flag != 0 ){
@@ -132,7 +140,7 @@ static void wall_back_set( PLAYER_WORK *w, PLAYER_WORK *vs, int n )
 		}
 		if( vs->no_hit_back == 0 && w->shl_hit_flag == 0 ){
 			if( vs->chr_dir == 0 ) n = -n ;
-			vs->xyz.x.w.h -= n ;
+			PIX( vs->xyz.x ) -= n ;
 		}
 	}
 }
@@ -195,7 +203,7 @@ int scr_in_y_ck( PLAYER_WORK *w )
 /****************************************************************/
 Uint8 caldir_xyz( XYZ *from, XYZ *to )
 {
-	return ( 64 - nlAtan256( to->y.w.h - from->y.w.h, to->x.w.h - from->x.w.h ) ) & 0xff ;
+	return ( 64 - nlAtan256( PIX( to->y ) - PIX( from->y ), PIX( to->x ) - PIX( from->x ) ) ) & 0xff ;
 }
 
 /****************************************************************/
@@ -208,8 +216,13 @@ void dir_move( PLAYER_WORK *w, Sint16 spd )
 
 	s = spd * 256.0f ;
 	rad = ( ( 40 - w->dir ) & 31 ) << 11 ;
-	w->xyz.x.l = w->xyz.x.l + nlCeil( s * nlCos( rad ) * 1000.0f / 100000.0f * 426.66666f ) ;
-	w->xyz.y.l = w->xyz.y.l + nlCeil( s * nlSin( rad ) * 1000.0f / 125000.0f * 548.5714f ) ;
+#ifdef CVS1
+	w->xyz.x = w->xyz.x + s * nlCos( rad ) * 1000.0f / 100000.0f / 256.0f * 1.6666666f ;
+	w->xyz.y = w->xyz.y + s * nlSin( rad ) * 1000.0f / 125000.0f / 256.0f * 2.142857f ;
+#else
+	FIX( w->xyz.x ) = FIX( w->xyz.x ) + nlCeil( s * nlCos( rad ) * 1000.0f / 100000.0f * 426.66666f ) ;
+	FIX( w->xyz.y ) = FIX( w->xyz.y ) + nlCeil( s * nlSin( rad ) * 1000.0f / 125000.0f * 548.5714f ) ;
+#endif
 }
 
 /****************************************************************/

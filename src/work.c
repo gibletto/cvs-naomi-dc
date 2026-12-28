@@ -22,6 +22,9 @@
 #endif
 
 #ifdef TARGET_DC
+#ifdef CVS1_DC
+Uint8 peri_unused[8] ;
+#endif
 Uint8 peri_recv_buff[0xc020] ;
 Uint8 peri_send_buff[0xc020] ;
 Sint32 CS_ResetStop ;
@@ -119,7 +122,7 @@ SCENE_HEAD *common_head, *join_head, *cont_head, *fade_head ;
 SCENE_HEAD *scene_head1, *scene_head2, *scene_head3 ;
 Float prio_z[32] ;
 Sint16 spr_set_tex_no[2][128] ;
-Uint8 tex_no_unused[0x18] ;
+Uint8 tex_no_unused[VER( 0x18, 0x28 )] ;
 
 WORK_BUFF Global_work[WORK_MAX] ;
 PLAYER_WORK *Work_free_top ;
@@ -131,7 +134,13 @@ Sint16 Work_free_ctr ;
 Uint8 list_unused[0x22] ;
 LOAD_CTRL load_w ;
 LOAD_REQ ld_req[32] ;
+#ifdef CVS1
+Uint8 load_unused0[3] ;
+Sint8 nando_over_flag ;	/* only read: the computer's level was to follow a time over, but nothing sets it */
+Uint8 load_unused[0x2c] ;
+#else
 Uint8 load_unused[0x30] ;
+#endif
 
 Uint8 demo_unused0 ;
 Uint8 score_wait ;
@@ -150,7 +159,12 @@ Sint8 light_no ;
 Sint32 rank_sway_x, rank_sway_y, rank_sway_roll ;
 Sint8 mode_file_flag ;
 Uint32 tmr_last ;
+#ifdef CVS1_DC
+Sint8 disc_err0, disc_err1, disc_err2, disc_err3 ;
+Uint8 tmr_unused[0x840] ;
+#else
 Uint8 tmr_unused[0x844] ;
+#endif
 PL_LIGHT pl_light[2][6] ;
 RANK_DATA RankingWork[4][6] ;
 RANK_DATA RankingWin[4][6] ;
@@ -158,7 +172,9 @@ VMS_WORK vms_work ;
 VMS_SIDE vms_side[2] ;
 VIB_WORK vib_w[2] ;
 MATRIX work_mtx[2] ;
+#ifndef CVS1_JPDC
 Sint8 Pal_timer, Pal_flag, Pal_turbo ;
+#endif
 
 /*==============================================================*/
 /*	End of File.												*/

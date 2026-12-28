@@ -160,7 +160,7 @@ static void pshl0b_part4_int( PLAYER_WORK *w )
 	} else {
 		w->tile.ang = w->rot[2] ;
 	}
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	lw->cel = &pshl0b_part4_cel[w->id] ;
 	lw->scale.x = lw->tbl[w->id].key[w->routine_1].scale_x ;
 	lw->scale.y = lw->tbl[w->id].key[w->routine_1].scale_y ;
@@ -207,10 +207,11 @@ static void pshl0b_part4_step( PLAYER_WORK *w )
 	const PSHL0B_PART4_TBL *tbl ;
 	const PSHL0B_PART4_KEY *now, *old ;
 
+	CVS( ew = w->ef_w ; )
 	lw = PSHL0B_PART4_LW( w ) ;
 	tbl = &lw->tbl[w->id] ;
-	ew = w->ef_w ;
-	w->xyz = ew->xyz ;
+	PRO( ew = w->ef_w ; )
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->chr_dir = ew->chr_dir ;
 	old = &tbl->key[w->routine_1 - 1] ;
 	now = &tbl->key[w->routine_1] ;

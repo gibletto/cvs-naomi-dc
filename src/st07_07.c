@@ -20,7 +20,7 @@ static void st07_07_move( PLAYER_WORK *w )
 
 	if( sw->step == 17 ){
 		st07_07_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( w->type0 > sw->step ) return ;
 	if( w->routine_0 != 0 ) return ;

@@ -17,7 +17,7 @@ static void st04_15_pos_set( PLAYER_WORK *w ) ;
 static void st04_15_disp_set( PLAYER_WORK *w ) ;
 static int st04_15_pl_ck( PLAYER_WORK *w ) ;
 
-void st04_15_set( void )
+void st04_15_set( VER_DC( void, PLAYER_WORK *owner ) )
 {
 	ST04_WORK *sw = &stage_work.ex.st04 ;
 	PLAYER_WORK *pl = sw->pl ;
@@ -31,6 +31,7 @@ void st04_15_set( void )
 		w->master_add = pl ;
 		w->pl_type = pl->pl_type ;
 		w->pl_no = pl->pl_id ;
+		CVS_JPDC( w->ef_w = owner ; )
 		w->obj = stage_head->obj[i + 79] ;
 		w->trans_type = 2 ;
 		w->draw_type = 113 ;

@@ -35,7 +35,7 @@ void st01_demo_init( void )
 	scr_work.eye[1].z = 270.78577f ;
 	st01_anm_set() ;
 	dw->se_timer = 80 ;
-	if( player_work[1].pl_type == PL_NAKORURU ) player_work[1].tile.trnsl = 0.0f ;
+	PRO( if( player_work[1].pl_type == PL_NAKORURU ) player_work[1].tile.trnsl = 0.0f ; )
 }
 
 /****************************************************************/
@@ -61,7 +61,7 @@ void st01_demo_move( void )
 			return ;
 		}
 		dw->timer = st01_demo_tbl[dw->step].time ;
-		if( player_work[1].pl_type == PL_NAKORURU ) player_work[1].tile.trnsl = 1.0f ;
+		PRO( if( player_work[1].pl_type == PL_NAKORURU ) player_work[1].tile.trnsl = 1.0f ; )
 	}
 	if( -- dw->se_timer == 0 ) CpSnd_st_vo_Req( 0 ) ;
 	if( st01_demo_tbl[dw->step].move == 0 ) return ;
@@ -73,7 +73,7 @@ void st01_demo_move( void )
 /* the intro's end: the fighter shown, the camera at its last place */
 static void st01_demo_end( void )
 {
-	if( player_work[1].pl_type == PL_NAKORURU ) player_work[1].tile.trnsl = 1.0f ;
+	PRO( if( player_work[1].pl_type == PL_NAKORURU ) player_work[1].tile.trnsl = 1.0f ; )
 	scr_work.eye[0].x = 0.0f ;
 	scr_work.eye[0].y = 95.0f ;
 	scr_work.eye[0].z = 812.3573f ;

@@ -4,7 +4,7 @@ same in every game frame, but for pointers into each program. A PC and a MiSTer 
 here is a desync there: a shot off the screen's left end stayed out on the ARM (port/data/arm_u32.tsv).
 
 FCR_BUILD: the PC's build (its rounding the MiSTer's: CVSPRO_FMAC on); FCR_ARM: the MiSTer's (build-mister: cvspro
-unstripped, arc.o); FCR_ARMNM: an nm that reads it. The docker image cvspro-mister-qemu and the stub libGL
+unstripped, arc.o or the game's own); FCR_ARMNM: an nm that reads it. The docker image cvspro-mister-qemu and the stub libGL
 (OUTDIR/libpndstub.so, made here) are tools/maint/mister_qemu_gates.sh's.
 """
 import os, subprocess, sys
@@ -44,7 +44,7 @@ def run_arm(text, out, symbols):
         # timeout in the container: qemu's other threads outlive a crash of the game's
         return docker(["-v", ARM + ":/exe:ro", "-v", os.path.dirname(rom) + ":/rom:ro", "-v", os.path.dirname(out) + ":/stub:ro",
                        "-v", out + ":/w", "-w", "/w"] + args + [IMAGE, "timeout", "-s", "KILL", "900", "qemu-arm", "/exe/cvspro",
-                       "--arcade", "/rom/" + os.path.basename(rom)], stdout=log, stderr=subprocess.STDOUT).returncode
+                       fcstat.game.GAME["flag"], "/rom/" + os.path.basename(rom)], stdout=log, stderr=subprocess.STDOUT).returncode
 
 
 def compare(a, b, pa, pb):
@@ -73,7 +73,7 @@ def main():
     fcstat.set_up(exe)
     pc = fcstat.SYMS
     syms.NM = ARM_NM
-    arm = syms.Symbols(fcstat.DECOMP, ARM + "/cvspro", ARM + "/arc.o")
+    arm = syms.Symbols(fcstat.DECOMP, ARM + "/cvspro", ARM + "/" + fcstat.game.GAME["obj"])
     docker(["-v", PORT + "/tools/maint:/src:ro", "-v", out + ":/out", IMAGE, "arm-linux-gnueabihf-gcc", "-O1", "-shared", "-fPIC",
             "-o", "/out/libpndstub.so", "/src/pndstub.c"], check=True)
     matches = fcstat.read_matches(args[0], int(opts["match"]) if "match" in opts else None)

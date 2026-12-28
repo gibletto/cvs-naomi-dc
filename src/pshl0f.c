@@ -16,7 +16,7 @@ static void pshl0f_00_die1( PLAYER_WORK *ew ) ;
 static void pshl0f_00_ers( PLAYER_WORK *ew ) ;
 
 /* the Hadouken's and the Shakunetsu's speeds by strength */
-static const Sint32 pshl0f_00_spd_tbl[2] = { 0x30000, 0x50000 } ;
+static const SPEED pshl0f_00_spd_tbl[2] = { SPD( 3 ), SPD( 5 ) } ;
 
 /****************************************************************/
 /*			A shot of Evil Ryu's set, by type					*/
@@ -83,7 +83,7 @@ static void pshl0f_00_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pshl0f_02_int( PLAYER_WORK *ew )
 {
-	static const Sint32 spd_tbl[3] = { 0x50000, 0x50000, 0x50000 } ;
+	static const SPEED spd_tbl[3] = { SPD( 5 ), SPD( 5 ), SPD( 5 ) } ;
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Uint8 *top ;
@@ -107,11 +107,11 @@ static void pshl0f_02_int( PLAYER_WORK *ew )
 	ew->rate_y = 0 ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 87 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 87 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 87 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 64 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 87 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 64 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -158,11 +158,11 @@ static void pshl0f_00_int( PLAYER_WORK *ew )
 	ew->rate_y = 0 ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 87 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 87 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 87 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 64 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 87 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 64 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -217,7 +217,7 @@ static void pshl0f_00_mov( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/

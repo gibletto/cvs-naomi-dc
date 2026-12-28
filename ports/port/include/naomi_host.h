@@ -88,14 +88,24 @@ typedef struct HOST_PROGRAM {
                                            its character, or -1 (port/dc/dc_team.c); NULL in the others */
     const HOST_PLACE* place;        /* ended by a 0 address */
     void (*fight)(HOST_FIGHT* f);   /* the fight's state (port/game/fight.c), or NULL: the test program, or no OSC and no netplay */
+    int game;                       /* a HOST_PRO or HOST_CVS */
 } HOST_PROGRAM;
+
+/* which game a program is of: Capcom vs. SNK Pro, or the original Capcom vs. SNK */
+enum { HOST_PRO, HOST_CVS };
 
 extern const HOST_PROGRAM arc_program;
 extern const HOST_PROGRAM test_program;
 extern const HOST_PROGRAM dc_program;
+extern const HOST_PROGRAM cvs1_program;
+extern const HOST_PROGRAM cvs1test_program;
+extern const HOST_PROGRAM cvs1dc_program;       /* the original's discs: Japan's, the USA's and Europe's */
+extern const HOST_PROGRAM cvs1us_program;
+extern const HOST_PROGRAM cvs1eu_program;
 
-/* the arcade disc, known by the date in the image's header (0x130): GDL-0004 (2001-05-02) */
-enum { NAOMI_AUTO, NAOMI_0004 };
+/* the arcade image, known by the date in its header (0x130): GDL-0004 (2001-05-02), or the original's cartridge,
+   Rev C (2000-08-04) */
+enum { NAOMI_AUTO, NAOMI_0004, NAOMI_CAPSNK };
 /* country = auto, usa, japan, export, korea or australia */
 enum { HOST_COUNTRY_AUTO, HOST_COUNTRY_USA, HOST_COUNTRY_JAPAN, HOST_COUNTRY_EXPORT, HOST_COUNTRY_KOREA,
        HOST_COUNTRY_AUSTRALIA, HOST_COUNTRIES };
@@ -116,6 +126,7 @@ const char* naomi_version_name(int version);    /* "GDL-0004" */
 /* the game's image, SNKGD_SL.BIN decrypted, which the DIMM board serves as a cartridge's ROM (naomi_gd.c): from
    the GD-ROM's CHD and the PIC's zip in a folder, or the decrypted file */
 int naomi_rom_open(const char* path);
+extern int naomi_rom_game;                  /* which game's image a path is looked in for: HOST_PRO or HOST_CVS */
 extern uint32_t naomi_rom_cache_bytes;      /* the most the ROM cache holds (the 3DS front end sets it) */
 extern int (*naomi_rom_short)(void);        /* 1 when the heap is short (the 3DS front end sets it) */
 void* naomi_rom_room(size_t bytes);         /* memory had by letting the ROM cache's blocks go, or NULL */
@@ -182,6 +193,7 @@ extern uint32_t host_frame_us;      /* netplay: each frame's length for the game
                                        (0: the sound's, which a front may measure from its display) */
 extern int host_saves_off;          /* netplay: no save read or written; both sides start from the game's defaults */
 extern int host_freeplay;           /* freeplay = on */
+extern int host_unlock;             /* unlock = all: the original's, from the next game on (port/game/open.c) */
 void host_set_freeplay(int on);     /* and switched while the game runs */
 void* host_user_eeprom(void);       /* the game's settings, as the EEPROM keeps them (nl_am.c), or NULL */
 void* host_user_backup(void);       /* and its book-keeping, as the backup memory does */
@@ -189,7 +201,11 @@ void* host_board_backup(size_t* size);  /* the board's credits and coin book-kee
 void nlaUpdateUserEEPROM(void);     /* each saved to its file */
 void nlaUpdateUserBackup(void);
 
-/* the Dreamcast (port/dc), from the disc's files in a folder */
+/* the Dreamcast (port/dc), from the disc's files in a folder. The discs, which may share a folder: Pro's, and the
+   original's for Japan (T-1217M), the USA (T-1218N) and Europe (T-7017D-50) */
+enum { DISC_PRO, DISC_JAPAN, DISC_USA, DISC_EUROPE, DISCS };
+extern int dc_disc;                             /* the one looked for and played, a DISC_ */
+int dc_disc_of(long program_size);              /* whose 1ST_READ.BIN is of this size, or -1 */
 int dc_init(const HOST_PROGRAM* program, const char* disc_path);
 int dc_gd_open(const char* disc_path);
 void dc_gd_stop(void);                          /* when the board stops: the game's files closed, the list freed */
@@ -197,8 +213,8 @@ const char* dc_disc_check(const char* disc_path);  /* a file missing or the wron
 int dc_disc_unread(const char* name);        /* the disc's files the game never reads: padding, and DreamPassport's */
 const char* dc_disc_missing(const char* disc_path);   /* the same, the files alone */
 const char* dc_image_find(const char* disc_path);     /* a disc image's name there (dc_image.c), or NULL */
-/* the disc's files from that image, into disc_path, with progress(done, total) in KB; NULL when done, else why not */
-const char* dc_image_unpack(const char* disc_path, void (*progress)(uint32_t done, uint32_t total));
+/* the disc's files from that image into the folder to, with progress(done, total) in KB; NULL when done, else why not */
+const char* dc_image_unpack(const char* disc_path, const char* to, void (*progress)(uint32_t done, uint32_t total));
 long dc_gd_read_file(const char* name, void* buf, long max);  /* a whole file; its size, or -1 */
 const char* dc_gd_path(const char* name);   /* a file's path on the host */
 void dc_vmu_flush(void);    /* the memory card written now, if CVSPRO_VMU_LATER=1 has held it back */
@@ -235,6 +251,7 @@ void dc_file_close(DC_FILE* f);
 extern int host_english;                /* the program running is the English patch's */
 extern int host_english_found;          /* its .xdelta is there, so the language can be picked */
 /* before dc_init: its files made ready, if they are wanted; progress(done, total) while they are made, the one time */
+void dc_eng_none(void);      /* a disc the patch is not for */
 void dc_eng_start(const char* disc_path, int wanted, void (*progress)(uint32_t done, uint32_t total));
 void dc_eng_program(void);              /* the program read: its text put in the game's */
 const uint8_t* dc_eng_file(const char* name, uint32_t* size);   /* a file of the patch's, or NULL: the disc's own */
@@ -334,6 +351,7 @@ const char* config_get(const char* key);             /* cvspro.cfg's, or NULL */
 double config_rate(void);                            /* the game's frames a second: rate (dc_rate), or CVSPRO_FPS; 0 unpaced */
 const char* config_rate_word(void);                  /* cvspro.cfg's rate for this version, or NULL */
 void config_rate_set(const char* value);             /* kept as rate, or the Dreamcast's as dc_rate */
+int config_unlock(void);                             /* cvspro.cfg's unlock: 1 all, 0 earned */
 int config_on(const char* key);                      /* cvspro.cfg's key: 1 on, 0 off, -1 auto or not set */
 void config_read(void);                              /* cvspro.cfg read now, before pick_game reads it */
 int config_log_off(void);                            /* log = off (or CVSPRO_LOG=off): no log file */
@@ -341,12 +359,17 @@ const char* host_save_path(const char* name);
 extern FILE* host_log_file;     /* set, host_log writes a copy there too */
 void config_set(const char* key, const char* value); /* and saves cvspro.cfg */
 int start_game(void);
-int switch_game(void);              /* to the other one, when its data was found */
 const char* game_title(void);
 const char* game_path(void);              /* where the running version's data is */
-/* netplay: the game two sides play, the host's choice */
-enum { GAME_0004, GAME_DC, GAMES };
-int game_offer(void);                     /* the host's: the game this side would play */
+/* the versions; in netplay two sides play the host's */
+enum { GAME_0004, GAME_DC, GAME_CVS, GAME_CVS_JAPAN, GAME_CVS_USA, GAME_CVS_EUROPE, GAMES };
+int game_offer(void);                     /* this side's: the one picked, else the one it plays */
+int game_found(int game);                 /* its data is here */
+const char* game_name(int game);          /* as the menus have it: PRO ARCADE, CVS DC USA */
+int game_next(int game, int way);         /* the next found, or the one before (way -1) */
+void game_choose(int game);               /* from the next start_game on, and at the next start of the program */
+void game_settle(void);                   /* the one picked is this side's now: start_game does it */
+int game_waiting(void);                   /* one was picked that isn't running yet */
 int game_take(int game);                  /* the joining side's: 0 when its data isn't here */
 void game_put_back(void);                 /* after the match: this side's own again */
 uint64_t game_data_id(void);              /* the running game's data, the same where the data is the same */

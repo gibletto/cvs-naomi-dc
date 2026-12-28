@@ -34,8 +34,8 @@ void part_cel_set( PLAYER_WORK *w, const PART_CEL *cel, const VEC2 *scale )
 		u0 = cel->u0 ;
 		u1 = cel->u1 ;
 	}
-	w->xyz.x.w.h += x ;
-	w->xyz.y.w.h += y ;
+	PIX( w->xyz.x ) += x ;
+	PIX( w->xyz.y ) += y ;
 	w->tile.u0 = u0 ;
 	w->tile.u1 = u1 ;
 	w->tile.v0 = cel->v0 ;
@@ -65,8 +65,8 @@ void part_cel_set2( PLAYER_WORK *w, const PART_CEL *cel, VEC2 *scale )
 		u0 = cel->u0 ;
 		u1 = cel->u1 ;
 	}
-	w->xyz.x.w.h += x ;
-	w->xyz.y.w.h += y ;
+	PIX( w->xyz.x ) += x ;
+	PIX( w->xyz.y ) += y ;
 	w->tile.u0 = u0 ;
 	w->tile.u1 = u1 ;
 	w->tile.v0 = cel->v0 ;
@@ -118,8 +118,8 @@ int part_anm_move2( PLAYER_WORK *w, const PART_ANM *anm, VEC2 *scale )
 		u0 = cel[w->cg_ctr].u0 ;
 		u1 = cel[w->cg_ctr].u1 ;
 	}
-	w->xyz.x.w.h += x ;
-	w->xyz.y.w.h += y ;
+	PIX( w->xyz.x ) += x ;
+	PIX( w->xyz.y ) += y ;
 	w->tile.u0 = u0 ;
 	w->tile.u1 = u1 ;
 	w->tile.v0 = cel[w->cg_ctr].v0 ;
@@ -181,8 +181,8 @@ int part_anm_move( PLAYER_WORK *w, const PART_ANM *anm, VEC2 *scale )
 		u0 = cel[w->cg_ctr].u0 ;
 		u1 = cel[w->cg_ctr].u1 ;
 	}
-	w->xyz.x.w.h += x ;
-	w->xyz.y.w.h += y ;
+	PIX( w->xyz.x ) += x ;
+	PIX( w->xyz.y ) += y ;
 	w->tile.u0 = u0 ;
 	w->tile.u1 = u1 ;
 	w->tile.v0 = cel[w->cg_ctr].v0 ;

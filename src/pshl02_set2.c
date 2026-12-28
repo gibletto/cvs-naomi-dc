@@ -156,10 +156,10 @@ static void pshl02_set2_int1( PLAYER_WORK *ew )
 	lw->key = pshl02_set2_key_tbl[ew->id] ;
 	lw->cel = &lw->pos->cel[ew->id] ;
 	ew->chr_dir = w->chr_dir ;
-	lw->x = ( ew->chr_dir == 0 ) ? w->xyz.x.w.h + lw->pos->x : w->xyz.x.w.h - lw->pos->x ;
-	lw->y = w->xyz.y.w.h + lw->pos->y ;
-	ew->xyz.x.w.h = lw->x ;
-	ew->xyz.y.w.h = lw->y ;
+	lw->x = ( ew->chr_dir == 0 ) ? PIX( w->xyz.x ) + lw->pos->x : PIX( w->xyz.x ) - lw->pos->x ;
+	lw->y = PIX( w->xyz.y ) + lw->pos->y ;
+	PIX( ew->xyz.x ) = lw->x ;
+	PIX( ew->xyz.y ) = lw->y ;
 	ew->tile.attr = ( ew->chr_dir == 1 ) ? 11 : 9 ;
 	lw->scale.x = lw->key[ew->routine_1].scale_x ;
 	lw->scale.y = lw->key[ew->routine_1].scale_y ;
@@ -208,8 +208,8 @@ static void pshl02_set2_mov1( PLAYER_WORK *ew )
 		pshl02_set2_step( ew ) ;
 	}
 	pshl02_set2_drift( ew ) ;
-	ew->xyz.x.w.h = lw->x + lw->ofs_x ;
-	ew->xyz.y.w.h = lw->y + lw->ofs_y ;
+	PIX( ew->xyz.x ) = lw->x + VER( lw->ofs_x, ew->spd.x ) ;
+	PIX( ew->xyz.y ) = lw->y + VER( lw->ofs_y, ew->spd.y ) ;
 	lw->scale.x += lw->add_scale[0] ;
 	lw->scale.y += lw->add_scale[1] ;
 	ew->tile.trnsl += lw->add_trnsl ;
@@ -234,8 +234,8 @@ static void pshl02_set2_drift( PLAYER_WORK *ew )
 		x *= -1.0f ;
 		y *= -1.0f ;
 	}
-	lw->ofs_x += x ;
-	lw->ofs_y += y ;
+	VER( lw->ofs_x, ew->spd.x ) += x ;
+	VER( lw->ofs_y, ew->spd.y ) += y ;
 }
 
 /* what each step adds, from the last key to this one */

@@ -11,6 +11,7 @@
 #include "pl12_def.h"
 #include "pl_nml.h"
 #include "pl_sub.h"
+#include "disc_check.h"
 
 static void pl12_win0( PLAYER_WORK *w ) ;
 static void pl12_win1( PLAYER_WORK *w ) ;
@@ -100,6 +101,7 @@ static void pl12_jnage0( PLAYER_WORK *w ) ;
 static void pl12_jnage1( PLAYER_WORK *w ) ;
 static void pl12_sp80( PLAYER_WORK *w ) ;
 static void pl12_sp81( PLAYER_WORK *w ) ;
+CVS( static void rate_add_xy( PLAYER_WORK *w ) ; )
 
 void pl12_init( PLAYER_WORK *w )
 {
@@ -144,11 +146,12 @@ static void pl12_win2( PLAYER_WORK *w )
 
 static void pl12_win3( PLAYER_WORK *w )
 {
+	CVS( SCORE_WAIT( w ) )
 	if( w->cg_type == 5 ){
 		w->cg_type = 0 ;
 		pls12_set( w, 0 ) ;
 	}
-	score_wait_wait( w ) ;
+	VER( score_wait_wait( w ), pl_char_move( w ) ) ;
 }
 
 /****************************************************************/
@@ -427,7 +430,10 @@ static void pl12_sit_k00( PLAYER_WORK *w )
 	w->pl_atck_flag = 1 ;
 	w->hit_flag = 0 ;
 	if( w->atck_level == 0 ) pl_char_set( w, 2, 10 ) ;
-	else pl_char_set( w, 2, 11 ) ;
+	else {
+		pl_char_set( w, 2, 11 ) ;
+		CVS( w->cancel_cnt = 4 ; w->sp_cancel_cnt = 4 ; )
+	}
 }
 
 static void pl12_sit_k01( PLAYER_WORK *w )
@@ -473,24 +479,28 @@ void pl12_special_ck( PLAYER_WORK *w )
 		if( cmd_powerg_ck( w ) ) return ;
 		if( cmd_bwolf_ck( w ) ) return ;
 		if( cmd_pwave_ck( w ) ) return ;
+		if( cmd_barn_ck( w ) ) return ;
+		if( cmd_cshoot_ck( w ) ) return ;
+		if( cmd_provoke_ck( w ) ) return ;
 	}
 	else {
 		if( cmd_powerg_ck( w ) ) return ;
 		if( cmd_bwolf_ck( w ) ) return ;
 		if( cmd_pdunk_ck( w ) ) return ;
 		if( cmd_pwave2_ck( w ) ) return ;
+		if( cmd_barn_ck( w ) ) return ;
+		if( cmd_cshoot_ck( w ) ) return ;
+		if( cmd_provoke_ck( w ) ) return ;
 	}
-	if( cmd_barn_ck( w ) ) return ;
-	if( cmd_cshoot_ck( w ) ) return ;
-	if( cmd_provoke_ck( w ) ) return ;
+	DISC_STOP ;
 }
 
 /* Rising Tackle */
 static int cmd_rtackle_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[2] ;
+	COMMAND( 2 )
 
-	if( chg_28p_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( chg_28p_check( w, CW( 2 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 2 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -504,9 +514,9 @@ static int cmd_rtackle_ck( PLAYER_WORK *w )
 /* Power Geyser */
 static int cmd_powerg_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[5] ;
+	COMMAND( 5 )
 
-	if( cmd_21416p_check( w, cw ) == 1 && !w->pl_shl_cnt && super_ck( w ) == 1 && super_ok_ck( w ) == 1 ){
+	if( cmd_21416p_check( w, CW( 5 ) ) == 1 && !w->pl_shl_cnt && super_ck( w ) == 1 && super_ok_ck( w ) == 1 ){
 		pl_super_set( w ) ;
 		w->pl_sp_kind = 5 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -520,9 +530,9 @@ static int cmd_powerg_ck( PLAYER_WORK *w )
 /* Buster Wolf */
 static int cmd_bwolf_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[6] ;
+	COMMAND( 6 )
 
-	if( cmd_236236k_check( w, cw ) == 1 && !w->pl_shl_cnt && super_ck( w ) == 1 && super_ok_ck( w ) == 1 ){
+	if( cmd_236236k_check( w, CW( 6 ) ) == 1 && !w->pl_shl_cnt && super_ck( w ) == 1 && super_ok_ck( w ) == 1 ){
 		pl_super_set( w ) ;
 		w->pl_sp_kind = 6 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -536,9 +546,9 @@ static int cmd_bwolf_ck( PLAYER_WORK *w )
 /* Power Dunk */
 static int cmd_pdunk_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[7] ;
+	COMMAND( 7 )
 
-	if( cmd_623k_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( cmd_623k_check( w, CW( 7 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 7 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -552,9 +562,9 @@ static int cmd_pdunk_ck( PLAYER_WORK *w )
 /* Power Wave, one at a time */
 static int cmd_pwave_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[0] ;
+	COMMAND( 0 )
 
-	if( cmd_236p_check( w, cw ) == 1 && !w->pl_shl_cnt && pl_sp_ok_ck( w ) == 1 ){
+	if( cmd_236p_check( w, CW( 0 ) ) == 1 && !w->pl_shl_cnt && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 0 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -568,9 +578,9 @@ static int cmd_pwave_ck( PLAYER_WORK *w )
 /* Power Wave of the other fighting style */
 static int cmd_pwave2_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[0] ;
+	COMMAND( 0 )
 
-	if( cmd_236p_check( w, cw ) == 1 && !w->pl_shl_cnt && pl_sp_ok_ck( w ) == 1 ){
+	if( cmd_236p_check( w, CW( 0 ) ) == 1 && !w->pl_shl_cnt && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 8 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -584,9 +594,9 @@ static int cmd_pwave2_ck( PLAYER_WORK *w )
 /* Burn Knuckle */
 static int cmd_barn_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[1] ;
+	COMMAND( 1 )
 
-	if( cmd_214p_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( cmd_214p_check( w, CW( 1 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 1 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -600,9 +610,9 @@ static int cmd_barn_ck( PLAYER_WORK *w )
 /* Crack Shoot */
 static int cmd_cshoot_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[3] ;
+	COMMAND( 3 )
 
-	if( cmd_214k_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( cmd_214k_check( w, CW( 3 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 3 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -705,7 +715,7 @@ static void pl12_sp01( PLAYER_WORK *w )
 	pl_char_move( w ) ;
 	if( w->cg_type ){
 		w->routine_3 ++ ;
-		pshl12_00_set( w, w->atck_level + 8 ) ;
+		pshl12_00_set( w, ATCK_LEVEL( w ) + 8 ) ;
 	}
 }
 
@@ -731,17 +741,17 @@ static void pl12_sp10( PLAYER_WORK *w )
 	w->routine_3 ++ ;
 	w->hit_flag = 1 ;
 	if( w->atck_level == 0 ){
-		w->rate_x = -0xc0000 ;
-		w->rate_y = 0x5000 ;
+		w->rate_x = SPD( -12 ) ;
+		w->rate_y = SPD16( 0.3125 ) ;
 		no = 4 ;
 	}
 	else {
-		w->rate_x = -0xc0000 ;
-		w->rate_y = 0xa000 ;
+		w->rate_x = SPD( -12 ) ;
+		w->rate_y = SPD16( 0.625 ) ;
 		no = 5 ;
 	}
 	w->rate_gx = 0 ;
-	w->rate_gy = -0x1000 ;
+	w->rate_gy = SPD( -0.0625 ) ;
 	if( w->chr_dir != 0 ){
 		w->rate_x = -w->rate_x ;
 		w->rate_gx = -w->rate_gx ;
@@ -768,7 +778,7 @@ static void pl12_sp12( PLAYER_WORK *w )
 		cam_shake_set( 2 ) ;
 		w->hit_flag = 0 ;
 	}
-	if( land_pos_ck( w ) == 1 ){
+	if( LANDED_GT( w ) ){
 		w->routine_3 ++ ;
 		w->jump_flag = 0 ;
 		land_pos_set( w ) ;
@@ -801,18 +811,18 @@ static void pl12_sp20( PLAYER_WORK *w )
 	w->routine_3 ++ ;
 	w->hit_flag = 0 ;
 	if( w->atck_level == 0 ){
-		w->rate_x = 0 ;
-		w->rate_y = 0x50000 ;
+		w->rate_x = SPD16( 0 ) ;
+		w->rate_y = SPD16( 5 ) ;
 		no = 8 ;
 	}
 	else {
-		w->rate_x = 0x10000 ;
-		w->rate_y = 0x90000 ;
+		w->rate_x = SPD16( 1 ) ;
+		w->rate_y = SPD16( 9 ) ;
 		no = 9 ;
 	}
 	w->rate_gx = 0 ;
-	w->rate_gy = -0x6000 ;
-	rate_x_dir( w ) ;
+	w->rate_gy = SPD( -0.375 ) ;
+	PRO( rate_x_dir( w ) ; )
 	if( w->pl_ism_flag == 0 ) super_add( w, 4 ) ;
 	pl_char_set( w, 3, no ) ;
 }
@@ -821,8 +831,8 @@ static void pl12_sp21( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	if( w->cg_prm != 0 ){
-		if( w->chr_dir == 0 ) w->xyz.x.w.h -= w->cg_prm ;
-		else w->xyz.x.w.h += w->cg_prm ;
+		if( w->chr_dir == 0 ) PIX( w->xyz.x ) -= w->cg_prm ;
+		else PIX( w->xyz.x ) += w->cg_prm ;
 		w->cg_prm = 0 ;
 	}
 	if( w->cg_type == 0 ){
@@ -835,11 +845,11 @@ static void pl12_sp22( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	if( w->cg_prm != 0 ){
-		if( w->chr_dir == 0 ) w->xyz.x.w.h -= w->cg_prm ;
-		else w->xyz.x.w.h += w->cg_prm ;
+		if( w->chr_dir == 0 ) PIX( w->xyz.x ) -= w->cg_prm ;
+		else PIX( w->xyz.x ) += w->cg_prm ;
 		w->cg_prm = 0 ;
 	}
-	pl_rate_add( w ) ;
+	VER( pl_rate_add, rate_add_xy )( w ) ;
 	if( w->rate_y <= 0 ){
 		w->routine_3 ++ ;
 		pl_char_set( w, 3, 10 ) ;
@@ -854,7 +864,7 @@ static void pl12_sp23( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	pl_rate_add_y( w ) ;
-	if( land_pos_ck( w ) == 1 ){
+	if( LANDED_GT( w ) ){
 		w->routine_3 ++ ;
 		w->jump_flag = 0 ;
 		land_pos_set( w ) ;
@@ -885,17 +895,17 @@ static void pl12_sp30( PLAYER_WORK *w )
 	w->routine_3 ++ ;
 	w->hit_flag = 0 ;
 	if( w->atck_level == 0 ){
-		w->rate_x = -0x40000 ;
-		w->rate_y = 0x60000 ;
+		w->rate_x = SPD( -4 ) ;
+		w->rate_y = SPD16( 6 ) ;
 		no = 12 ;
 	}
 	else {
-		w->rate_x = -0x40000 ;
-		w->rate_y = 0x80000 ;
+		w->rate_x = SPD( -4 ) ;
+		w->rate_y = SPD16( 8 ) ;
 		no = 13 ;
 	}
 	w->rate_gx = 0 ;
-	w->rate_gy = -0x8000 ;
+	w->rate_gy = SPD( -0.5 ) ;
 	if( w->chr_dir != 0 ){
 		w->rate_x = -w->rate_x ;
 		w->rate_gx = -w->rate_gx ;
@@ -917,7 +927,7 @@ static void pl12_sp32( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	pl_jump_sub( w ) ;
-	if( land_pos_ck( w ) == 1 ){
+	if( LANDED_GT( w ) ){
 		w->routine_3 ++ ;
 		w->jump_flag = 0 ;
 		land_pos_set( w ) ;
@@ -1010,7 +1020,7 @@ static void pl12_sp53( PLAYER_WORK *w )
 	pl_char_move( w ) ;
 	if( w->cg_type != 0 ){
 		w->cg_type = 0 ;
-		pshl12_00_set( w, w->atck_level ) ;
+		pshl12_00_set( w, ATCK_LEVEL( w ) ) ;
 		if( lw->geyser_cnt == 1 ) ef_bomb_set( w, -16, 0 ) ;
 		else ef_bomb_set( w, -80, 0 ) ;
 		cam_shake_set( 1 ) ;
@@ -1040,32 +1050,32 @@ static void pl12_sp6( PLAYER_WORK *w )
 
 static void pl12_sp60( PLAYER_WORK *w )
 {
-	int no = w->atck_level + 29 ;
+	PRO( int no = w->atck_level + 29 ; )
 	PL12_LOCAL *lw = PL12_LW( w ) ;
 
 	w->routine_3 ++ ;
 	combo_calc( w ) ;
 	w->hit_flag = 0 ;
 	if( w->atck_level == 0 ){
-		w->rate_x = -0xc0000 ;
-		w->rate_y = 0x5000 ;
+		w->rate_x = SPD( -12 ) ;
+		w->rate_y = SPD16( 0.3125 ) ;
 	}
 	else if( w->atck_level == 1 ){
-		w->rate_x = -0xc0000 ;
-		w->rate_y = 0x8000 ;
+		w->rate_x = SPD( -12 ) ;
+		w->rate_y = SPD16( 0.5 ) ;
 	}
 	else {
-		w->rate_x = -0xc0000 ;
-		w->rate_y = 0xa000 ;
+		w->rate_x = SPD( -12 ) ;
+		w->rate_y = SPD16( 0.625 ) ;
 	}
 	w->rate_gx = 0 ;
-	w->rate_gy = -0x1000 ;
+	w->rate_gy = SPD( -0.0625 ) ;
 	if( w->chr_dir != 0 ){
 		w->rate_x = -w->rate_x ;
 		w->rate_gx = -w->rate_gx ;
 	}
 	lw->wolf_cnt = 0 ;
-	pl_char_set( w, 3, no ) ;
+	pl_char_set( w, 3, VER( no, w->atck_level + 29 ) ) ;
 }
 
 static void pl12_sp61( PLAYER_WORK *w )
@@ -1107,8 +1117,8 @@ static void pl12_sp64( PLAYER_WORK *w )
 		w->routine_3 = 6 ;
 		w->hit_flag = 0 ;
 		w->jump_flag = 0 ;
-		w->rate_x = 0x20000 ;
-		w->rate_gx = -0x1000 ;
+		w->rate_x = SPD( 2 ) ;
+		w->rate_gx = SPD( -0.0625 ) ;
 		w->rate_y = 0 ;
 		w->rate_gy = 0 ;
 		if( w->chr_dir == 0 ){
@@ -1119,7 +1129,7 @@ static void pl12_sp64( PLAYER_WORK *w )
 		cam_shake_set( 2 ) ;
 		pl_char_set( w, 3, w->atck_level + 32 ) ;
 	}
-	if( land_pos_ck( w ) == 1 ){
+	if( LANDED_GT( w ) ){
 		w->routine_3 ++ ;
 		w->jump_flag = 0 ;
 		land_pos_set( w ) ;
@@ -1138,7 +1148,7 @@ static void pl12_sp66( PLAYER_WORK *w )
 		w->cg_type = 0 ;
 		w->rate_x = 0 ;
 		w->rate_gx = 0 ;
-		pshl12_00_set( w, w->atck_level + 3 ) ;
+		pshl12_00_set( w, ATCK_LEVEL( w ) + 3 ) ;
 		cam_shake_set( 1 ) ;
 		lw->wolf_cnt ++ ;
 	}
@@ -1193,15 +1203,15 @@ static void pl12_sp71( PLAYER_WORK *w )
 	if( w->cg_end_flag < 0 ){
 		w->routine_3 ++ ;
 		w->jump_flag = 1 ;
-		w->rate_x = 0x40000 ;
+		w->rate_x = SPD( 4 ) ;
 		w->rate_gx = 0 ;
 		if( w->atck_level == 0 ){
-			w->rate_y = 0x60000 ;
-			w->rate_gy = -0x4000 ;
+			w->rate_y = SPD16( 6 ) ;
+			w->rate_gy = SPD( -0.25 ) ;
 		}
 		else {
-			w->rate_y = 0x78000 ;
-			w->rate_gy = -0x4000 ;
+			w->rate_y = SPD16( 7.5 ) ;
+			w->rate_gy = SPD( -0.25 ) ;
 		}
 		if( w->chr_dir == 0 ){
 			w->rate_x = -w->rate_x ;
@@ -1214,7 +1224,7 @@ static void pl12_sp71( PLAYER_WORK *w )
 static void pl12_sp72( PLAYER_WORK *w )
 {
 	pl_jump_sub( w ) ;
-	if( w->rate_y < 0x5a000 ){
+	if( w->rate_y < SPD( 5.625 ) ){
 		w->routine_3 ++ ;
 		pl_char_set( w, 3, w->atck_level + 25 ) ;
 	}
@@ -1224,12 +1234,12 @@ static void pl12_sp72( PLAYER_WORK *w )
 static void pl12_sp73( PLAYER_WORK *w )
 {
 	pl_jump_sub( w ) ;
-	if( w->rate_y < 0x24000 ){
+	if( w->rate_y < SPD( 2.25 ) ){
 		w->routine_3 ++ ;
-		w->rate_x = 0x50000 ;
+		w->rate_x = SPD( 5 ) ;
 		w->rate_gx = 0 ;
-		w->rate_y = 0x18000 ;
-		w->rate_gy = -0x8000 ;
+		w->rate_y = SPD( 1.5 ) ;
+		w->rate_gy = SPD( -0.5 ) ;
 		if( w->chr_dir == 0 ){
 			w->rate_x = -w->rate_x ;
 			w->rate_gx = -w->rate_gx ;
@@ -1241,7 +1251,7 @@ static void pl12_sp73( PLAYER_WORK *w )
 static void pl12_sp74( PLAYER_WORK *w )
 {
 	pl_jump_sub( w ) ;
-	if( land_pos_ck( w ) == 1 ){
+	if( LANDED_GT( w ) ){
 		w->routine_3 ++ ;
 		w->jump_flag = 0 ;
 		land_pos_set( w ) ;
@@ -1281,9 +1291,27 @@ static void pl12_sp81( PLAYER_WORK *w )
 	pl_char_move( w ) ;
 	if( w->cg_type ){
 		w->routine_3 ++ ;
-		pshl12_00_set( w, w->atck_level + 6 ) ;
+		pshl12_00_set( w, ATCK_LEVEL( w ) + 6 ) ;
 	}
 }
+
+/* his speeds, forward the way he faces, and his place */
+#ifdef CVS1
+static void rate_add_xy( PLAYER_WORK *w )
+{
+	if( w->chr_dir == 0 ){
+		w->rate_x += w->rate_gx ;
+		w->pos.x -= w->rate_x ;
+	}
+	else {
+		w->rate_x += w->rate_gx ;
+		w->pos.x += w->rate_x ;
+	}
+	ADD_GY( w ) ;
+	ADD_Y( w ) ;
+}
+#endif
+
 
 /*==============================================================*/
 /*			The step dash and the roll							*/
@@ -1332,7 +1360,7 @@ static void pl12_sp90( PLAYER_WORK *w )
 static void pl12_sp91( PLAYER_WORK *w )
 {
 	pl_jump_sub( w ) ;
-	if( land_pos_ck( w ) == 1 && w->rate_y < 0 ){
+	if( LANDED( w ) ) if( w->rate_y < 0 ){
 		land_pos_set( w ) ;
 		w->jump_flag = 0 ;
 		pl_to_normal( w ) ;
@@ -1477,12 +1505,12 @@ static void pl12_spb1( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	if( w->cg_prm != 0 ){
-		if( w->chr_dir == 0 ) w->xyz.x.w.h -= w->cg_prm ;
-		else w->xyz.x.w.h += w->cg_prm ;
+		if( w->chr_dir == 0 ) PIX( w->xyz.x ) -= w->cg_prm ;
+		else PIX( w->xyz.x ) += w->cg_prm ;
 		w->cg_type = 0 ;
 	}
-	pl_rate_add( w ) ;
-	if( w->cg_end_flag < 0 || land_pos_ck( w ) == 1 ){
+	VER( pl_rate_add( w ), ADD_GX( w ) ; ADD_X( w ) ; ADD_GY( w ) ; ADD_Y( w ) ) ;
+	if( w->cg_end_flag < 0 || LANDED_LE( w ) ){
 		land_pos_set( w ) ;
 		w->jump_flag = 0 ;
 		pl_to_normal( w ) ;
@@ -1619,7 +1647,7 @@ static void pl12_jnage0( PLAYER_WORK *w )
 static void pl12_jnage1( PLAYER_WORK *w )
 {
 	pl_jump_sub( w ) ;
-	if( land_pos_ck( w ) == 1 ){
+	if( LANDED( w ) ){
 		land_pos_set( w ) ;
 		w->jump_flag = 0 ;
 		pl_to_normal( w ) ;

@@ -100,8 +100,7 @@ static void pls07_int( PLAYER_WORK *ew )
 	ef_char_set( ew, tbl, ew->type ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->scale.x = 1.0f ;
@@ -129,8 +128,8 @@ static void pls07_mov( PLAYER_WORK *ew )
 	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->type != 78 ){
-		if( ew->type != 72 ) ew->xyz.y.w.h = w->xyz.y.w.h + 32 ;
-		if( ew->type != 73 ) ew->xyz.y.w.h = w->xyz.y.w.h + 56 ;
+		if( ew->type != 72 ) PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 32 ;
+		if( ew->type != 73 ) PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 56 ;
 		if( ew->cg_end_flag < 0 || ew->pl_type != w->pl_type ){
 			ew->routine_0 ++ ;
 			ew->disp_flag = 0 ;
@@ -138,8 +137,13 @@ static void pls07_mov( PLAYER_WORK *ew )
 		else ef_char_move( ew ) ;
 	}
 	else {
+#ifdef CVS1
+		ew->xyz.x = w->xyz.x ;
+		ew->xyz.y = w->xyz.y + 16 ;
+#else
 		ew->xyz = w->xyz ;
-		ew->xyz.y.w.h += 16 ;
+		PIX( ew->xyz.y ) += 16 ;
+#endif
 		if( w->routine_0 != PL_FIGHT || w->routine_1 != PL_ACT_FREE || w->routine_3 > 4 ){
 			ew->routine_0 ++ ;
 			ew->disp_flag = 0 ;

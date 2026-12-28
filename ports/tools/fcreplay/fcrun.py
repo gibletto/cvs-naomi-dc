@@ -5,19 +5,20 @@ in SCRD archives, OUTDIR/game_N.scrd.
   python -I tools/fcreplay/fcrun.py STREAM OUTDIR [--fc=DIR] [--timeout=3600] [--set=cvsgd] [--pics=N]
 STREAM may instead be a .flyreplay (mkreplay.py's, with --set=cvsgd), played in Dojo 7's replay mode.
 DIR (FCR_FC) holds Dojo 6's flycast.exe built with core/dojo/scrd_dump.cpp, data/cvsgd.state.net (the net state
-the stream names) and ROMs/ with cvsgd.zip, cvsgd/ (its GD-ROM image) and naomi.zip. FCR_MINGW: the MinGW runtime's
+the stream names) and ROMs/ with cvsgd.zip, cvsgd/ (its GD-ROM image) and naomi.zip. FCR_GAME=capsnk: the original Capcom vs.
+SNK, whose set is capsnk.zip. FCR_MINGW: the MinGW runtime's
 folder. --pics=N: also the pictures of 4 frames in a row of every N, in OUTDIR/pics (fcpics.py; a Dojo with FC_SHOTS).
 """
 import os, shutil, socket, struct, subprocess, sys, threading, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scrd  # noqa: E402
+from game import GAME, SET  # noqa: E402
 from flyreplay import strings, string, SPECTATE_START, PLAYER_INFO  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FC = os.environ.get("FCR_FC", os.path.join(ROOT, "build", "fcrun"))
+FC = os.environ.get("FCR_FC", os.path.join(ROOT, "build", GAME["run"]))
 MINGW = os.environ.get("FCR_MINGW", "C:/msys64/mingw64/bin")
-SET = "cvsgd"
 CONFIG = {
     "dojo:Enable": "yes", "dojo:Receiving": "yes", "dojo:ActAsServer": "no", "dojo:SpectatorIP": "127.0.0.1",
     "dojo:NetBeacon": "no", "dojo:AutoLoadNetState": "yes", "dojo:ShowReplayInputDisplay": "no",
@@ -26,9 +27,8 @@ CONFIG = {
 }
 
 
-# the net state Fightcade's replays of the set start from (Dojo's netplay save states, by commit): the stream names
-# none, and Dojo would look one up by the quark's date; DIR/data holds it as cvsgd.state.net and cvsgd.state.net.COMMIT
-COMMIT = "fd8f087bc24f4793e2fe176a6164a309c1eb969b"
+# the net state a stream that names none starts from; DIR/data holds it as cvsgd.state.net and cvsgd.state.net.COMMIT
+COMMIT = GAME["commit"]
 
 
 def stream6(data):

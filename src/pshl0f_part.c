@@ -109,8 +109,13 @@ static void pshl0f_part_int( PLAYER_WORK *w )
 	w->routine_0 ++ ;
 	lw->anm = pshl0f_part_tbl[w->type].anm ;
 	w->chr_dir = ew->chr_dir ;
+#ifdef CVS1
+	w->xyz.x = ew->xyz.x + ( ( w->chr_dir == 0 ) ? pshl0f_part_pos[w->id].x : -pshl0f_part_pos[w->id].x ) ;
+	w->xyz.y = ew->xyz.y ;
+#else
 	w->xyz = ew->xyz ;
-	w->xyz.x.w.h += ( w->chr_dir == 0 ) ? pshl0f_part_pos[w->id].x : -pshl0f_part_pos[w->id].x ;
+	PIX( w->xyz.x ) += ( w->chr_dir == 0 ) ? pshl0f_part_pos[w->id].x : -pshl0f_part_pos[w->id].x ;
+#endif
 	lw->scale.x = pshl0f_part_tbl[w->type].scale_x * pshl0f_part_pos[w->id].scale_x ;
 	lw->scale.y = pshl0f_part_tbl[w->type].scale_y * pshl0f_part_pos[w->id].scale_y ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 9 : 11 ;
@@ -138,8 +143,13 @@ static void pshl0f_part_mov( PLAYER_WORK *w )
 		return ;
 	}
 	w->chr_dir = ew->chr_dir ;
+#ifdef CVS1
+	w->xyz.x = ew->xyz.x + ( ( w->chr_dir == 0 ) ? pshl0f_part_pos[w->id].x : -pshl0f_part_pos[w->id].x ) ;
+	w->xyz.y = ew->xyz.y ;
+#else
 	w->xyz = ew->xyz ;
-	w->xyz.x.w.h += ( w->chr_dir == 0 ) ? pshl0f_part_pos[w->id].x : -pshl0f_part_pos[w->id].x ;
+	PIX( w->xyz.x ) += ( w->chr_dir == 0 ) ? pshl0f_part_pos[w->id].x : -pshl0f_part_pos[w->id].x ;
+#endif
 	w->tile.attr = ( w->chr_dir == 0 ) ? 9 : 11 ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
 }

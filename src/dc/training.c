@@ -129,7 +129,7 @@ static void train_restart( void )
 		pl = &player_work[i] ;
 		pl_data_keep = pl->pl_data ;
 		col_keep = pl->obj_color ;
-		memset( pl, 0, 0x49c ) ;	/* up to pl_r_no_0 */
+		memset( pl, 0, VER( 0x49c, 0x494 ) ) ;	/* up to pl_r_no_0 */
 		pl->pl_id = i ;
 		pl->pl_data = pl_data_keep ;
 		pl->obj_color = col_keep ;

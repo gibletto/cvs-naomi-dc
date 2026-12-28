@@ -6,7 +6,8 @@ disp	pl_light_disp	len = alpha * w->tile.trnsl ;	len = sh_u32( alpha * w->tile.t
 fog	fog_table_set	r = bright_work.rate[1] * FOG_COL( 0 ) ;	r = sh_u32( bright_work.rate[1] * FOG_COL( 0 ) ) ;	1
 fog	fog_table_set	g = bright_work.rate[2] * FOG_COL( 1 ) ;	g = sh_u32( bright_work.rate[2] * FOG_COL( 1 ) ) ;	1
 fog	fog_table_set	b = bright_work.rate[3] * FOG_COL( 2 ) ;	b = sh_u32( bright_work.rate[3] * FOG_COL( 2 ) ) ;	1
-hit	piyo_calc	w->stun_point = at_tbl->piyo_pnt * 0.5f + w->stun_point ;	w->stun_point = sh_u32( at_tbl->piyo_pnt * 0.5f + w->stun_point ) ;	1
+hit	piyo_calc	w->stun_point = at_tbl->piyo_pnt * 0.5f + w->stun_point ;	w->stun_point = sh_u32( at_tbl->piyo_pnt * 0.5f + w->stun_point ) ;	1,cvs1*=-
+hit	piyo_calc	w->stun_point += at_tbl->piyo_pnt * 0.5f ;	w->stun_point = sh_u32( w->stun_point + at_tbl->piyo_pnt * 0.5f ) ;	-,cvs1*=1
 o_sub1	screen_in_ck	if( ( Uint16 )( scr.x + side ) > ( Uint16 )( range[0] + range[1] + 640.0f ) )	if( ( Uint16 )sh_u32( scr.x + side ) > ( Uint16 )sh_u32( range[0] + range[1] + 640.0f ) )	1
 o_sub1	screen_in_ck	if( ( Uint16 )( scr.y + range[1] ) > ( Uint16 )( range[0] + range[1] + 480.0f ) )	if( ( Uint16 )sh_u32( scr.y + range[1] ) > ( Uint16 )sh_u32( range[0] + range[1] + 480.0f ) )	1
 o_sub1	screen_lr_ck	if( ( Uint16 )( scr.x + side ) > ( Uint16 )( range[0] + range[1] + 640.0f ) )	if( ( Uint16 )sh_u32( scr.x + side ) > ( Uint16 )sh_u32( range[0] + range[1] + 640.0f ) )	1
@@ -24,3 +25,5 @@ st13_anm2	st13_anm2_fade	rgb[i].b = nlRoundOff( lw->col[i].z ) ;	rgb[i].b = sh_u
 sound	s3l_fade_move	s3l_now[S3L_SONG] = vol ;	s3l_now[S3L_SONG] = sh_u32( vol ) ;	1
 sound	voice_fade_move	s3l_now[no] = vol ;	s3l_now[no] = sh_u32( vol ) ;	1
 sound	se_fade_move	pack_w[pack].vol_now = vol ;	pack_w[pack].vol_now = sh_u32( vol ) ;	1
+cpu	em_jatck_ck	dy = PIX( w->xyz.y ) - PIX( em->xyz.y ) ;	dy = sh_u32( PIX( w->xyz.y ) - PIX( em->xyz.y ) ) ;	-,cvs1*=2
+st04_14	st04_14_move2	num = -( pl->walk_spd_tbl[0] * 32 ) ;	num = sh_u32( -( pl->walk_spd_tbl[0] * 32 ) ) ;	-,cvs1*=1

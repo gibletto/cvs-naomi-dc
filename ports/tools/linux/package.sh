@@ -34,7 +34,7 @@ env -u SOURCE_DATE_EPOCH mksquashfs "$app" "$stage/app.squashfs" -root-owned -no
 cat /opt/runtime-i686 "$stage/app.squashfs" > "$s/CvSPro-i686.AppImage"
 chmod 755 "$s/CvSPro-i686.AppImage"
 mkdir -p "$s/roms/cvs" "$s/disc"
-touch "$s/roms/cvs/PUT gdl-0004.chd AND cvsgd.zip HERE.txt" "$s/disc/PUT THE JAPANESE DISC HERE (AN IMAGE OR ITS FILES).txt"
+touch "$s/roms/cvs/PUT gdl-0004.chd AND cvsgd.zip OR capsnk.zip HERE.txt" "$s/disc/PUT THE DISCS HERE (AN IMAGE OR ITS FILES).txt"
 lic=$port/LICENSE; [ -f "$lic" ] || lic=${CVSPRO_DECOMP:-$port/..}/LICENSE    # the public tree has it at its root
 cp "$lic" "$s/LICENSE.txt"
 cp "$port/NOTICE.md" "$s/NOTICE.md"

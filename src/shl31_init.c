@@ -25,7 +25,7 @@ void efct1f_set( PLAYER_WORK *w )
 {
 	free_set( w ) ;
 	efct_set( w ) ;
-	return ;
+	PRO( return ; )
 }
 
 /*==============================================================*/
@@ -114,8 +114,7 @@ static void free1f_int( PLAYER_WORK *ew )
 	free1f_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -145,8 +144,7 @@ static void efct1f_int( PLAYER_WORK *ew )
 	efct1f_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -176,7 +174,7 @@ static void free1f_mov( PLAYER_WORK *ew )
 	}
 	else free1f_char_set( ew ) ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 }
 
 static void efct1f_mov( PLAYER_WORK *ew )
@@ -189,7 +187,7 @@ static void efct1f_mov( PLAYER_WORK *ew )
 	}
 	else efct1f_char_set( ew ) ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 }
 
 /*==============================================================*/

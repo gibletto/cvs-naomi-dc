@@ -1,6 +1,7 @@
 # Capcom vs. SNK Pro on the MiSTer
 
-This runs the arcade game and the Dreamcast version on the MiSTer's ARM CPU, with the Pinedra GPU core drawing the
+This runs Capcom vs. SNK Pro (the arcade game and the Dreamcast version) and the original Capcom vs. SNK (the arcade
+game and its three discs) on the MiSTer's ARM CPU, with the Pinedra GPU core drawing the
 picture. Install Pinedra GPU first (release 20261123 or later, or 20261124 or later for `rate`). It isn't part of
 this package, and you don't need any other core.
 
@@ -22,11 +23,10 @@ section to MiSTer.ini and tells you which game data it found. It saves a dated c
 Apart from MiSTer.ini, it only writes these:
 
     /media/fat/MiSTer_CVSPRO                  the MiSTer main that starts the game on Pinedra's core
-    /media/fat/_Other/CVSPRO Arcade (Pinedra).mgl      the menu entries
-    /media/fat/_Other/CVSPRO Dreamcast (Pinedra).mgl
+    /media/fat/_Other/Capcom vs. SNK (Pinedra).mgl     the menu entry
     /media/fat/Scripts/cvspro_setup.sh
     /media/fat/Scripts/cvspro_update.sh
-    /media/fat/games/cvspro/                  the game (cvspro-pinedra, bin/), this README, licenses/, logs/
+    /media/fat/games/cvspro/                  the game (cvspro-pinedra, bin/), this README, shortcuts/, licenses/, logs/
 
 ## The game's data
 
@@ -38,6 +38,9 @@ No game data comes with it. You need at least one of these:
   its `.bin`s, an `.iso` of track 3, or its files (`1ST_READ.BIN` and the rest). Once the game is running, it reads
   the disc into memory in the background (under a minute for a CHD), so loads stay smooth.
 
+- The original Capcom vs. SNK: MAME's `capsnk.zip` in `games/cvspro/roms/cvs`, and its Japanese, USA or European disc in
+  `games/cvspro/disc`, in the same forms. They can share the folder with Pro's.
+
 The Dreamcast version plays in English with
 [Justin Gibbins's translation patch](https://romhackplaza.org/translations/capcom-vs-snk-millennium-fight-2000-pro-english-translation-sega-dreamcast): put its `.xdelta` in `games/cvspro/disc`
 next to your disc's image, or use a disc that's already patched. The first start makes the English files, which
@@ -48,11 +51,15 @@ The arcade's first start turns the CHD into a plain image next to it, so later l
 two and 126 MB of space. After that you can delete the CHD and the zip.
 
 The data can also go on a USB drive or a network share, in the same folders. The game itself and your saves stay on
-the SD card. To use some other folder, set `CVSPRO_ROM=` or `CVSPRO_DC_DISC=` in `games/cvspro/env.txt`.
+the SD card. To use some other folder, set `CVSPRO_ROM=` or `CVSPRO_DC_DISC=` in `games/cvspro/env.txt`
+(for the original, `CVSPRO_CVS_ROM=`, `CVSPRO_CVS_JAPAN_DISC=`, `CVSPRO_CVS_USA_DISC=` and `CVSPRO_CVS_EUROPE_DISC=`).
 
-In the menu, under _Other, "CVSPRO Arcade (Pinedra)" starts the arcade game and "CVSPRO Dreamcast (Pinedra)" the
-Dreamcast version. If something's missing, the game says so and goes back to the
-menu, and `games/cvspro/logs/last-run.log` has the details.
+In the menu, under _Other, "Capcom vs. SNK (Pinedra)" starts the version you played last. **Change game** in the OSD
+has the others (see [The OSD](#the-osd)). If there's no data at all, the game says so and goes back to the menu, and
+`games/cvspro/logs/last-run.log` has the details.
+
+If you'd like a menu entry that always starts one version, copy it from `games/cvspro/shortcuts` to `_Other`. There's
+one for each of the six.
 
 The board plays as Japan's, like Fightcade's. `country =` in `games/cvspro/cvspro.cfg` sets another: `usa`, `export`,
 `korea` or `australia`. It's also **Region** on the Game settings page below. Changing it resets the arcade's settings
@@ -114,6 +121,9 @@ The game adds these lines at the end of the OSD's page:
 
 - **Pause** stops the game, with PAUSED on screen and the sound off, until you pick **Resume** (same line) or press
   the Pause button. Not in netplay, while a replay plays, or in the test program.
+- **Change game** lists the versions whose data you have. Pick one and it starts right away, and it's the one the menu
+  entry starts next time. The game you were in ends. The line isn't there with only one version, and it's off in
+  netplay, while a replay plays, and in the test program.
 - **Game settings** has the arcade test program's settings, on two pages. They're saved the same way the test
   program saves them.
   - Page 1, the game rules: difficulty, damage, timer speed, game speed, free play, continue and event.
@@ -126,6 +136,9 @@ The game adds these lines at the end of the OSD's page:
   the page. Settings you can't change right now are greyed out: in netplay, while a replay plays, or in the test
   program. The Dreamcast version keeps its game settings in its own Options, so its page has just the volume,
   palettes and crop.
+
+  With the original Capcom vs. SNK there's also **Unlock all**, which opens everything its secrets do. It starts with
+  the next game, and your own progress isn't changed. Turn it off and it's as you left it.
 - **Netplay**, below.
 - **Restart the game** starts just the game again, not the MiSTer. In netplay it leaves the session first.
 
@@ -163,7 +176,7 @@ plugged in. So on a CRT you'd drop a frame now and then. To fix that, pick one:
 
 If you start the game from Pinedra Collection (release 20261128 or later), its Frame rate setting picks the rate
 instead and overwrites the `rate` line each time. The cfg's own `rate` only counts when you start from the menu
-entries under _Other.
+entry under _Other.
 
 To play it like the arcade, put this in `games/cvspro/cvspro.cfg`:
 
@@ -198,6 +211,7 @@ the Netplay page:
   If the relay is ever off, it asks you both before playing directly. Finished games are listed on the lobby's website,
   with your name only if you chose that when you signed up.
   To leave a match, hold Start and Coin, or use this page.
+  **Your game**, at the top, is the version you host. When you join someone, you play theirs.
 - **On screen:** what a match from the lobby shows at the top: nothing, names, names and ping, or all.
 - **Host a game:** the game restarts and waits (UDP port 7004), and the page shows a code to give the other player.
 - **Join on this network:** joins the first game hosted on your network.

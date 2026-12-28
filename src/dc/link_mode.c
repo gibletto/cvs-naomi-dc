@@ -231,6 +231,7 @@ void LinkModeMain( void )
 	Work_move( 4 ) ;
 	SysTransSet( scene_disp ) ;
 	SysTransSet( wipe_move_disp ) ;
+	CVS_DC( font_tex_send() ; )
 }
 
 /****************************************************************/

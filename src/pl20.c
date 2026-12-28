@@ -12,6 +12,7 @@
 #include "pl20_def.h"
 #include "pl_nml.h"
 #include "pl_sub.h"
+#include "disc_check.h"
 
 static void pl20_win0( PLAYER_WORK *w ) ;
 static void pl20_win1( PLAYER_WORK *w ) ;
@@ -80,6 +81,9 @@ static void pl20_spd0( PLAYER_WORK *w ) ;
 static void pl20_spd1( PLAYER_WORK *w ) ;
 static void pl20_nage0( PLAYER_WORK *w ) ;
 static void pl20_nage1( PLAYER_WORK *w ) ;
+#ifdef CVS1_DC
+void pl20_nage( PLAYER_WORK *w ) ;
+#endif
 static void pl20_catch0_2( PLAYER_WORK *w ) ;
 static void pl20_catch0_3( PLAYER_WORK *w ) ;
 static void pl20_catch0_4( PLAYER_WORK *w ) ;
@@ -137,7 +141,7 @@ static void pl20_win3( PLAYER_WORK *w )
 {
 	if( w->cg_end_flag < 0 ){
 		if( w->timer0 ){
-			if( -- w->timer0 == 0 ) score_wait_set( w ) ;
+			if( -- w->timer0 == 0 ) VER( score_wait_set( w ) ;, { if( w->pl_id == 0 ) score_wait = score_wait | 1 ; else score_wait = score_wait | 2 ; } )
 		}
 	}
 	else if( w->cg_type == 9 ){
@@ -361,20 +365,20 @@ static void pl20_jatck00( PLAYER_WORK *w )
 	pl_char_move( w ) ;
 	if( w->cg_prm ){
 		if( w->atck_lever & KEY_FORWARD ){
-			if( w->sjump_flag ) w->rate_x = -0x28000 ;
-			else w->rate_x = -0x18000 ;
+			if( w->sjump_flag ) w->rate_x = SPD( -2.5 ) ;
+			else w->rate_x = SPD( -1.5 ) ;
 			if( w->chr_dir ) w->rate_x = -w->rate_x ;
 		}
 		else if( w->atck_lever & KEY_BACK ){
-			if( w->sjump_flag ) w->rate_x = 0x28000 ;
-			else w->rate_x = 0x18000 ;
+			if( w->sjump_flag ) w->rate_x = SPD( 2.5 ) ;
+			else w->rate_x = SPD( 1.5 ) ;
 			if( w->chr_dir ) w->rate_x = -w->rate_x ;
 		}
 		else w->rate_x = 0 ;
 	}
 	else w->rate_x = 0 ;
 	pl_jump_sub( w ) ;
-	if( land_pos_ck( w ) == 1 ){
+	if( LANDED( w ) ){
 		land_pos_set( w ) ;
 		w->jump_flag = 0 ;
 		pl_land_sd( w ) ;
@@ -425,9 +429,9 @@ static int com_ex_turn_ck( PLAYER_WORK *w )
 /* the Crazy Buffalo: back held, forward, back, forward and a punch */
 static int cmd_crzyb_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[8] ;
+	COMMAND( 8 )
 
-	if( chg_4646p_check( w, cw ) == 1 && super_ck( w ) == 1 && super_ok_ck( w ) == 1 ){
+	if( chg_4646p_check( w, CW( 8 ) ) == 1 && super_ck( w ) == 1 && super_ok_ck( w ) == 1 ){
 		pl_super_set( w ) ;
 		w->pl_sp_kind = 8 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -441,9 +445,9 @@ static int cmd_crzyb_ck( PLAYER_WORK *w )
 /* the Dash Straight: back held, then forward and a punch */
 static int cmd_dshs_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[0] ;
+	COMMAND( 0 )
 
-	if( chg_46p_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( chg_46p_check( w, CW( 0 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 0 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -457,9 +461,9 @@ static int cmd_dshs_ck( PLAYER_WORK *w )
 /* the Dash Upper: back held, then forward and a kick */
 static int cmd_dshu_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[1] ;
+	COMMAND( 1 )
 
-	if( chg_46k_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( chg_46k_check( w, CW( 1 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 1 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -473,9 +477,9 @@ static int cmd_dshu_ck( PLAYER_WORK *w )
 /* the Dash Ground Straight: back held, then down-forward and a punch */
 static int cmd_gdss_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[2] ;
+	COMMAND( 2 )
 
-	if( chg_43p_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( chg_43p_check( w, CW( 2 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 2 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -489,9 +493,9 @@ static int cmd_gdss_ck( PLAYER_WORK *w )
 /* the Dash Ground Upper: back held, then down-forward and a kick */
 static int cmd_gdsu_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[3] ;
+	COMMAND( 3 )
 
-	if( chg_43k_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( chg_43k_check( w, CW( 3 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 3 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -505,9 +509,9 @@ static int cmd_gdsu_ck( PLAYER_WORK *w )
 /* the Buffalo Headbutt: down held, then up and a punch */
 static int cmd_head_ck( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[4] ;
+	COMMAND( 4 )
 
-	if( chg_28p_check( w, cw ) == 1 && pl_sp_ok_ck( w ) == 1 ){
+	if( chg_28p_check( w, CW( 4 ) ) == 1 && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 4 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -521,17 +525,17 @@ static int cmd_head_ck( PLAYER_WORK *w )
 /* the Turn Punch: a button held and let go, its level by the time held */
 static int cmd_trnp_lp( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[5] ;
+	COMMAND( 5 )
 	int lv ;
 
-	lv = schg_LP_check( w, cw ) ;
+	lv = schg_LP_check( w, CW( 5 ) ) ;
 	if( lv && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 5 ;
 		w->chr_dir = w->pl_chr_dir ;
 		w->pl_atck_flag = 1 ;
 		w->atck_level = lv - 1 ;
-		pl_com_clr( cw ) ;
+		pl_com_clr( CW( 5 ) ) ;
 		return 1 ;
 	}
 	return 0 ;
@@ -540,10 +544,10 @@ static int cmd_trnp_lp( PLAYER_WORK *w )
 /* the heavy punch's, not when the heavy kick was just let go too */
 static int cmd_trnp_hp( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[9] ;
+	COMMAND( 9 )
 	int lv ;
 
-	lv = schg_HP_check( w, cw ) ;
+	lv = schg_HP_check( w, CW( 9 ) ) ;
 	if( lv && pl_sp_ok_ck( w ) == 1 ){
 		if( ( w->atck_sp_sw.old & KEY_HK ) && !( w->atck_sp_sw.new & KEY_HK ) ) return 0 ;
 		pl_special_set( w ) ;
@@ -551,7 +555,7 @@ static int cmd_trnp_hp( PLAYER_WORK *w )
 		w->chr_dir = w->pl_chr_dir ;
 		w->pl_atck_flag = 1 ;
 		w->atck_level = lv - 1 ;
-		pl_com_clr( cw ) ;
+		pl_com_clr( CW( 9 ) ) ;
 		return 1 ;
 	}
 	return 0 ;
@@ -559,17 +563,17 @@ static int cmd_trnp_hp( PLAYER_WORK *w )
 
 static int cmd_trnp_lk( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[10] ;
+	COMMAND( 10 )
 	int lv ;
 
-	lv = schg_LK_check( w, cw ) ;
+	lv = schg_LK_check( w, CW( 10 ) ) ;
 	if( lv && pl_sp_ok_ck( w ) == 1 ){
 		pl_special_set( w ) ;
 		w->pl_sp_kind = 10 ;
 		w->chr_dir = w->pl_chr_dir ;
 		w->pl_atck_flag = 1 ;
 		w->atck_level = lv - 1 ;
-		pl_com_clr( cw ) ;
+		pl_com_clr( CW( 10 ) ) ;
 		return 1 ;
 	}
 	return 0 ;
@@ -578,10 +582,10 @@ static int cmd_trnp_lk( PLAYER_WORK *w )
 /* the heavy kick's, not when the heavy punch was just let go too */
 static int cmd_trnp_hk( PLAYER_WORK *w )
 {
-	COM_WORK *cw = &w->com_w[11] ;
+	COMMAND( 11 )
 	int lv ;
 
-	lv = schg_HK_check( w, cw ) ;
+	lv = schg_HK_check( w, CW( 11 ) ) ;
 	if( lv && pl_sp_ok_ck( w ) == 1 ){
 		if( ( w->atck_sp_sw.old & KEY_HP ) && !( w->atck_sp_sw.new & KEY_HP ) ) return 0 ;
 		pl_special_set( w ) ;
@@ -589,7 +593,7 @@ static int cmd_trnp_hk( PLAYER_WORK *w )
 		w->chr_dir = w->pl_chr_dir ;
 		w->pl_atck_flag = 1 ;
 		w->atck_level = lv - 1 ;
-		pl_com_clr( cw ) ;
+		pl_com_clr( CW( 11 ) ) ;
 		return 1 ;
 	}
 	return 0 ;
@@ -712,16 +716,17 @@ static void pl20_sp00( PLAYER_WORK *w )
 
 	w->routine_3 ++ ;
 	w->sit_grd_req = 1 ;
-	if( w->atck_level ) w->rate_y = 0xc00000 ;
-	else w->rate_y = 0x400000 ;
+	if( w->atck_level ) w->rate_y = SPD( 192 ) ;
+	else w->rate_y = SPD( 64 ) ;
 	if( w->pl_ism_flag == 0 ) super_add( w, 4 ) ;
 	w->rate_gy = 64 ;
-	w->rate_x = 0x80000 ;
+	w->rate_x = SPD( 8 ) ;
 	w->rate_gx = 0 ;
+	CVS( PL20_LW( w )->start_x = w->pos.x ; )
 	w->timer0 = 255 ;
 	if( w->pl_sp_kind >= 2 ) w->pl_stand_flag = 1 ;
 	else w->pl_stand_flag = 0 ;
-	w->rate_x = 0x80000 ;
+	w->rate_x = SPD( 8 ) ;
 	switch( w->pl_sp_kind ){
 	case 0 :
 		if( w->ex_flag ) pl_char_set( w, 3, w->atck_level + 74 ) ;
@@ -744,12 +749,13 @@ static void pl20_sp01( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em = w->vs_player ;
 	Sint8 end = 0 ;
-	Sint16 len ;
+	VER( Sint16, Float ) len ;
 
 	w->rate_y -= w->rate_x ;
-	if( w->rate_y < 0 || w->pl_oshi_flag ) end = 1 ;
+	if( w->rate_y < 0 ) end = 1 ;
+	else if( w->pl_oshi_flag ) end = 1 ;
 	else {
-		len = w->xyz.x.w.h - em->xyz.x.w.h ;
+		len = PIX( w->xyz.x ) - PIX( em->xyz.x ) ;
 		if( len < 0 ) len = -len ;
 		if( w->rate_gy > len ) end = 1 ;
 		else if( w->kabe_flag & ( 1 << w->chr_dir ) ) end = 1 ;
@@ -762,7 +768,7 @@ static void pl20_sp01( PLAYER_WORK *w )
 	if( end ){
 		w->routine_3 ++ ;
 		w->cg_ctr = 1 ;
-		w->rate_gx = -0xa0000 ;
+		w->rate_gx = SPD( -10 ) ;
 		pl_char_move( w ) ;
 	}
 }
@@ -808,15 +814,15 @@ static void pl20_sp40( PLAYER_WORK *w )
 	w->routine_3 ++ ;
 	w->sit_grd_req = 1 ;
 	if( w->atck_level == 0 ){
-		w->rate_x = 0x68000 ;
-		w->rate_gx = -0x5800 ;
+		w->rate_x = SPD( 6.5 ) ;
+		w->rate_gx = SPD( -0.34375 ) ;
 	}
 	else {
-		w->rate_x = 0xa8000 ;
+		w->rate_x = SPD( 10.5 ) ;
 		w->rate_gx = 0 ;
 	}
-	w->rate_y = 0xc0000 ;
-	w->rate_gy = -0x12000 ;
+	w->rate_y = SPD( 12 ) ;
+	w->rate_gy = SPD( -1.125 ) ;
 	if( w->pl_ism_flag == 0 ) super_add( w, 4 ) ;
 	pl_char_set( w, 3, w->atck_level + 34 ) ;
 }
@@ -842,7 +848,7 @@ static void pl20_sp42( PLAYER_WORK *w )
 		w->rate_gx = 0 ;
 		w->rate_x = 0 ;
 		w->rate_y = 0 ;
-		w->rate_gy = -0x7000 ;
+		w->rate_gy = SPD( -0.4375 ) ;
 	}
 	if( !w->cg_type ) pl_char_move( w ) ;
 }
@@ -850,7 +856,7 @@ static void pl20_sp42( PLAYER_WORK *w )
 static void pl20_sp43( PLAYER_WORK *w )
 {
 	pl_rate_dir( w ) ;
-	if( land_pos_ck( w ) == 1 ){
+	if( LANDED_LE( w ) ){
 		w->routine_3 ++ ;
 		land_pos_set( w ) ;
 		w->jump_flag = 0 ;
@@ -889,14 +895,14 @@ static void pl20_sp50( PLAYER_WORK *w )
 static void pl20_sp51( PLAYER_WORK *w )
 {
 	static Sint32 sp51_tbl[] = {
-		0x70000, 0x80000, 0x90000, 0xa0000, 0xb0000,
-		0xc0000, 0xd0000, 0xe0000, 0xf0000, 0x100000,
+		TBL16( 7 ), TBL16( 8 ), TBL16( 9 ), TBL16( 10 ), TBL16( 11 ),
+		TBL16( 12 ), TBL16( 13 ), TBL16( 14 ), TBL16( 15 ), TBL16( 16 ),
 	} ;
 
 	if( !w->cg_type ){
 		w->routine_3 ++ ;
-		w->rate_x = sp51_tbl[w->atck_level] ;
-		w->rate_gx = -0x6000 ;
+		w->rate_x = FROM16( sp51_tbl[w->atck_level] ) ;
+		w->rate_gx = SPD( -0.375 ) ;
 		CpSnd_cm_vo_Req( w, 61 ) ;
 		ef_smoke_attack_set( w, 16 ) ;
 	}
@@ -1021,14 +1027,14 @@ static void pl20_sp72( PLAYER_WORK *w )
 static void pl20_sp73( PLAYER_WORK *w )
 {
 	static Sint32 sp73_tbl[] = {
-		0xd0000, 0xe0000, 0xf0000,
+		TBL16( 13 ), TBL16( 14 ), TBL16( 15 ),
 	} ;
 
 	if( !w->cg_type ){
 		w->routine_3 ++ ;
 		pshl20_00_set( w, 0 ) ;
-		w->rate_x = sp73_tbl[w->atck_level] ;
-		w->rate_gx = -0x6000 ;
+		w->rate_x = FROM16( sp73_tbl[w->atck_level] ) ;
+		w->rate_gx = SPD( -0.375 ) ;
 		CpSnd_cm_vo_Req( w, 61 ) ;
 		CpSnd_pl_vo_Req( w, 22 ) ;
 		CpSnd_pl_vo_Req( w, 41 ) ;
@@ -1096,9 +1102,9 @@ static void pl20_sp82( PLAYER_WORK *w )
 		w->routine_3 ++ ;
 		w->pl_special_req = 0 ;
 		super_time_set( w ) ;
-		w->rate_gy = 0x400000 ;
-		w->rate_x = 0x80000 ;
-		w->rate_gx = -0xa000 ;
+		w->rate_gy = SPD( 64 ) ;
+		w->rate_x = SPD( 8 ) ;
+		w->rate_gx = SPD( -0.625 ) ;
 		w->timer0 = 12 ;
 		if( w->atck_sp_sw.new & ( KEY_LK | KEY_HK ) ) pl_char_set( w, 3, w->atck_level + 43 ) ;
 		else pl_char_set( w, 3, w->atck_level + 40 ) ;
@@ -1113,14 +1119,14 @@ static void pl20_sp83( PLAYER_WORK *w )
 	int no ;
 
 	if( !w->cg_type ){
-		if( w->rate_x ){
+		if( w->rate_x != 0 ){
 			smoke_sub( w ) ;
 			pl20_ratex_sub( w ) ;
 			if( w->rate_x < 0 ) w->rate_x = 0 ;
 		}
 		if( w->cg_end_flag < 0 ){
-			w->rate_x = 0x80000 ;
-			w->rate_gx = -0xa000 ;
+			w->rate_x = SPD( 8 ) ;
+			w->rate_gx = SPD( -0.625 ) ;
 			w->timer0 = 12 ;
 			if( !w->pl_enemy_flag ){
 				if( w->atck_sp_sw.new & ( KEY_LK | KEY_HK ) ) no = 43 ;
@@ -1161,8 +1167,8 @@ static void pl20_sp85( PLAYER_WORK *w )
 /* pl_rate_dir_x's own copy */
 static void pl20_ratex_sub( PLAYER_WORK *w )
 {
-	if( w->chr_dir ) w->xyz.x.l += w->rate_x ;
-	else w->xyz.x.l -= w->rate_x ;
+	if( w->chr_dir ) FIX( w->xyz.x ) += w->rate_x ;
+	else FIX( w->xyz.x ) -= w->rate_x ;
 	w->rate_x += w->rate_gx ;
 }
 
@@ -1207,13 +1213,13 @@ static void pl20_catch1( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	if( w->cg_prm != 0 ){
-		if( w->chr_dir == 0 ) w->xyz.x.w.h -= w->cg_prm ;
-		else w->xyz.x.w.h += w->cg_prm ;
+		if( w->chr_dir == 0 ) PIX( w->xyz.x ) -= w->cg_prm ;
+		else PIX( w->xyz.x ) += w->cg_prm ;
 		w->cg_type = 0 ;
 	}
 	if( w->cg_type == 0 ){
 		pl_jump_sub( w ) ;
-		if( land_pos_ck( w ) == 1 && w->rate_y < 0 ){
+		if( LANDED( w ) ) if( w->rate_y < 0 ){
 			land_pos_set( w ) ;
 			w->jump_flag = 0 ;
 			pl_to_normal( w ) ;
@@ -1287,6 +1293,15 @@ static void pl20_spd1( PLAYER_WORK *w )
 /****************************************************************/
 /*			The throws											*/
 /****************************************************************/
+#ifdef CVS1_DC
+/* the computer's, with a look at the disc's words */
+void pl20_cpu_catch( PLAYER_WORK *w )
+{
+	pl20_nage( w ) ;
+	DISC_STOP ;
+}
+#endif
+
 void pl20_nage( PLAYER_WORK *w )
 {
 	static void ( *pl20_nage_tbl[] )( PLAYER_WORK *w ) = {
@@ -1402,7 +1417,7 @@ static void pl20_nage11( PLAYER_WORK *w )
 		cam_shake_set( 0 ) ;
 	}
 	if( w->cg_end_flag < 0 ){
-		w->chr_dir = w->pl_chr_dir ;
+		VER( w->chr_dir = w->pl_chr_dir, w->chr_dir = ( w->chr_dir + 1 ) & 1 ; w->pl_chr_dir = ( w->pl_chr_dir + 1 ) & 1 ) ;
 		pl_to_normal( w ) ;
 	}
 	else pl_char_move( w ) ;

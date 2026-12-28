@@ -61,14 +61,28 @@ static struct GDS_FS_HANDLE sys_handle = { NULL, 0, 0, GDD_STAT_COMPLETE };
 /* each game handle's file, as the game's state has it and as the host has it open (they differ after a load) */
 static char state_name[GD_MAX_OPEN][32], host_name[GD_MAX_OPEN][32];
 
-/* the Japanese disc (T-1247M, 1.001) is told by its program's size and a few of its other files */
+int dc_disc = DISC_PRO;
+
+/* a disc is told by its program's size and a few of its other files: Pro's (T-1247M, 1.001), and the original's
+   (T-1217M, T-1218N and T-7017D-50), which differ in little but the program */
+#define DISC_FILES 5
 static const struct {
     const char* name;
-    long size;
-} disc_files[] = {
-    { "1ST_READ.BIN", 2359937 }, { "SND_COMN.BIN", 654844 }, { "DM05TEX.BIN", 413114 }, { "ASK.BIN", 637876 },
-    { "ADX_0701.BIN", 6733824 },
+    long size[DISCS];
+} disc_files[DISC_FILES] = {
+    { "1ST_READ.BIN", { 2359937, 2388577, 2403425, 2405153 } },
+    { "SND_COMN.BIN", { 654844, 641588, 641588, 641588 } },
+    { "DM05TEX.BIN", { 413114, 407106, 407106, 407106 } },
+    { "ASK.BIN", { 637876, 637876, 637876, 637876 } },
+    { "ADX_0701.BIN", { 6733824, 6733824, 6733824, 6733824 } },
 };
+
+int dc_disc_of(long program_size) {
+    int d;
+    for (d = 0; d < DISCS && disc_files[0].size[d] != program_size; d++) {
+    }
+    return d < DISCS ? d : -1;
+}
 
 /* the first of those files that is missing from dir or the wrong size, or NULL when all are there, or when
    there is an image of the disc to unpack them from, or their pack */
@@ -82,17 +96,17 @@ const char* dc_disc_missing(const char* dir) {
     struct stat st;
     size_t i;
     if (dc_image_mounted()) {
-        for (i = 0; i < sizeof disc_files / sizeof disc_files[0]; i++) {
+        for (i = 0; i < DISC_FILES; i++) {
             uint32_t lba, bytes;
-            if (!dc_image_file(disc_files[i].name, &lba, &bytes) || (long)bytes != disc_files[i].size) {
+            if (!dc_image_file(disc_files[i].name, &lba, &bytes) || (long)bytes != disc_files[i].size[dc_disc]) {
                 return disc_files[i].name;
             }
         }
         return NULL;
     }
-    for (i = 0; i < sizeof disc_files / sizeof disc_files[0]; i++) {
+    for (i = 0; i < DISC_FILES; i++) {
         snprintf(path, sizeof path, "%s/%s", dir, disc_files[i].name);
-        if (stat(path, &st) != 0 || st.st_size != disc_files[i].size) {
+        if (stat(path, &st) != 0 || st.st_size != disc_files[i].size[dc_disc]) {
             return disc_files[i].name;
         }
     }
@@ -545,7 +559,7 @@ static int team_wanted(char (*want)[16], int n, const char* name) {
 
 /* side's member's pack (snd 0) or sounds (1), after places on, into name; 0 when there is none */
 static int team_file(int side, int after, int snd, char* name) {
-    int c = dc_program.team(side, after);
+    int c = naomi_program()->team(side, after);
     if (c < 0 || c > 0xFF) {
         return 0;
     }
@@ -645,7 +659,7 @@ static int team_side(const char* name, char (*got)[16], int snd) {
 static void team_after_read(const char* name, Sint32 nsct) {
     int k;
     if (team_on < 0) {
-        team_on = dc_program.team != NULL && getenv("CVSPRO_GD_TEAM") != NULL && atoi(getenv("CVSPRO_GD_TEAM")) != 0;
+        team_on = naomi_program()->team != NULL && getenv("CVSPRO_GD_TEAM") != NULL && atoi(getenv("CVSPRO_GD_TEAM")) != 0;
         if (team_on) {
             host_log("gd: the fighters' packs and sounds read ahead in the team's order (CVSPRO_GD_TEAM)");
         }

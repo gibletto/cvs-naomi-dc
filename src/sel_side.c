@@ -15,7 +15,7 @@
 
 extern void work_uv_copy( PLAYER_WORK *w, Sint32 no ) ;	/* a work's model takes the UVs of the scene's model no */
 extern Sint16 sel_list_cnt[2][4] ;	/* the characters left on each side's lists, by ratio */
-extern Uint8 sel_use_tbl[2][35] ;	/* the characters each side has taken */
+extern Uint8 sel_use_tbl[2][PL_MAX] ;	/* the characters each side has taken */
 extern void sel_cursor_set( Uint8 side ) ;
 
 static void sel_list_init( PLAYER_WORK *w ) ;
@@ -37,11 +37,11 @@ static int sel_list_ck( int chr, int bit, int no, int side )
 	if( !Sys->pair_mode ){
 		if( ( bit & 3 ) != no ) return 0 ;
 	}
-	if( chr == PL_AKUMA && !( vms_side[side].open_player[0] & ( 1 << chr ) ) ) return 0 ;
-	if( chr == PL_MORRIGAN && !( vms_side[side].open_player[0] & ( 1 << chr ) ) ) return 0 ;
-	if( chr == PL_NAKORURU && !( vms_side[side].open_player[0] & ( 1 << chr ) ) ) return 0 ;
-	if( chr == PL_EVIL_RYU && !( vms_side[side].open_player[2] & 1 ) ) return 0 ;
-	if( chr == PL_OROCHI_IORI && !( vms_side[side].open_player[2] & 0x20000 ) ) return 0 ;
+	if( chr == PL_AKUMA && !( vms_side[side].use_player[0] & ( 1 << chr ) ) ) return 0 ;
+	if( chr == PL_MORRIGAN && !( vms_side[side].use_player[0] & ( 1 << chr ) ) ) return 0 ;
+	if( chr == PL_NAKORURU && !( vms_side[side].use_player[0] & ( 1 << chr ) ) ) return 0 ;
+	if( chr == PL_EVIL_RYU && !( vms_side[side].ex_player[0] & 1 ) ) return 0 ;
+	if( chr == PL_OROCHI_IORI && !( vms_side[side].ex_player[0] & 0x20000 ) ) return 0 ;
 	return -1 ;
 }
 
@@ -52,9 +52,9 @@ static int sel_list_ck( int chr, int bit, int no, int side )
 int sel_chr_open_ck( int chr, int no, int side )
 {
 	if( chr == PL_AKUMA || chr == PL_MORRIGAN || chr == PL_NAKORURU || chr == PL_RYU || chr == PL_EVIL_RYU
-			|| chr == PL_IORI || chr == PL_OROCHI_IORI || chr == PL_DAN || chr == PL_JOE ) return 0 ;
-	if( !( ( 1 << chr ) & vms_side[side].open_player[2] ) && chr < 32 ) return 0 ;
-	if( !( ( 1 << ( chr - 32 ) ) & vms_side[side].open_player[3] ) && chr >= 32 ) return 0 ;
+			|| chr == PL_IORI || chr == PL_OROCHI_IORI PRO( || chr == PL_DAN || chr == PL_JOE ) ) return 0 ;
+	if( !( ( 1 << chr ) & vms_side[side].ex_player[0] ) && chr < 32 ) return 0 ;
+	if( VER( !( ( 1 << ( chr - 32 ) ) & vms_side[side].ex_player[1] ) && chr >= 32, !( 1 & vms_side[side].ex_player[1] ) && chr == 32 ) ) return 0 ;
 	return -1 ;
 }
 
@@ -68,14 +68,14 @@ int vms_char_open_ck( int pl_type, int side, int ex )
 		int no = pl_type ;	/* this side of the test has its own copy */
 
 		if( !( vms_work.card_open[side][0] & ( 1 << no ) ) && no < 32 ) return 0 ;
-		if( !( vms_work.card_open[side][1] & ( 1 << ( no - 32 ) ) ) ){
-			if( no >= 32 ) return 0 ;
+		if( !( vms_work.card_open[side][1] & VER( ( 1 << ( no - 32 ) ), 1 ) ) ){
+			if( no VER( >=, == ) 32 ) return 0 ;
 			return -1 ;
 		}
 	}
 	else {
 		if( !( vms_work.card_ex[side][0] & ( 1 << pl_type ) ) && pl_type < 32 ) return 0 ;
-		if( !( vms_work.card_ex[side][1] & ( 1 << ( pl_type - 32 ) ) ) && pl_type >= 32 ) return 0 ;
+		if( !( vms_work.card_ex[side][1] & VER( ( 1 << ( pl_type - 32 ) ), 1 ) ) && pl_type VER( >=, == ) 32 ) return 0 ;
 	}
 	return -1 ;
 }
@@ -86,8 +86,8 @@ int vms_char_open_ck( int pl_type, int side, int ex )
 /*==============================================================*/
 int sel_col_open_ck( int chr, int side )
 {
-	if( !( ( 1 << chr ) & vms_side[side].open_player[4] ) && chr < 32 ) return 0 ;
-	if( !( ( 1 << ( chr - 32 ) ) & vms_side[side].open_player[5] ) && chr >= 32 ) return 0 ;
+	if( !( ( 1 << chr ) & vms_side[side].col_player[0] ) && chr < 32 ) return 0 ;
+	if( VER( !( ( 1 << ( chr - 32 ) ) & vms_side[side].col_player[1] ) && chr >= 32, !( 1 & vms_side[side].col_player[1] ) && chr == 32 ) ) return 0 ;
 	return -1 ;
 }
 
@@ -105,13 +105,13 @@ void sel_chr_list_set( int groove, int list, int side, int cnt )
 	if( Sys->pair_mode && list != 1 ) return ;
 	if( side == 0 ){
 		n = 0 ;
-		for( i = 0 ; i < 35 ; i ++ ){
+		for( i = 0 ; i < PL_MAX ; i ++ ){
 			if( sel_list_ck( tbl[i * 2], tbl[i * 2 + 1], list, side ) == 0 ) continue ;
 			n ++ ;
 		}
 		sel_list_cnt[side][list] = n ;
 		n = 0 ;
-		for( i = 0 ; i < 35 ; i ++ ){
+		for( i = 0 ; i < PL_MAX ; i ++ ){
 			if( sel_list_ck( tbl[i * 2], tbl[i * 2 + 1], list, side ) == 0 ) continue ;
 			if( ( w = Pull_work( NULL, 4, 0 ) ) == NULL ) return ;
 			lw = SEL_LIST( w ) ;
@@ -135,13 +135,13 @@ void sel_chr_list_set( int groove, int list, int side, int cnt )
 	}
 	else {
 		n = 0 ;
-		for( i = 34 ; i >= 0 ; i -- ){
+		for( i = PL_MAX - 1 ; i >= 0 ; i -- ){
 			if( sel_list_ck( tbl[i * 2], tbl[i * 2 + 1], list, side ) == 0 ) continue ;
 			n ++ ;
 		}
 		sel_list_cnt[side][list] = n ;
 		n = 0 ;
-		for( i = 34 ; i >= 0 ; i -- ){
+		for( i = PL_MAX - 1 ; i >= 0 ; i -- ){
 			if( sel_list_ck( tbl[i * 2], tbl[i * 2 + 1], list, side ) == 0 ) continue ;
 			if( ( w = Pull_work( NULL, 4, 0 ) ) == NULL ) return ;
 			lw = SEL_LIST( w ) ;
@@ -253,14 +253,14 @@ static void sel_list_move( PLAYER_WORK *w )
 			tbl = sel_list_tbl[lw->groove] ;
 			if( lw->side == 0 ){
 				n = 0 ;
-				for( i = 0 ; i < 35 ; i ++ ){
+				for( i = 0 ; i < PL_MAX ; i ++ ){
 					if( sel_use_tbl[lw->side][tbl[i * 2]] ) continue ;
 					if( sel_list_ck( tbl[i * 2], tbl[i * 2 + 1], lw->list, lw->side ) == 0 ) continue ;
 					n ++ ;
 				}
 				w->timer1 = n ;
 				n = 0 ;
-				for( i = 0 ; i < 35 ; i ++ ){
+				for( i = 0 ; i < PL_MAX ; i ++ ){
 					if( sel_use_tbl[lw->side][tbl[i * 2]] ) continue ;
 					if( sel_list_ck( tbl[i * 2], tbl[i * 2 + 1], lw->list, lw->side ) == 0 ) continue ;
 					if( lw->chr == tbl[i * 2] ){
@@ -272,14 +272,14 @@ static void sel_list_move( PLAYER_WORK *w )
 			}
 			else {
 				n = 0 ;
-				for( i = 34 ; i >= 0 ; i -- ){
+				for( i = PL_MAX - 1 ; i >= 0 ; i -- ){
 					if( sel_use_tbl[lw->side][tbl[i * 2]] ) continue ;
 					if( sel_list_ck( tbl[i * 2], tbl[i * 2 + 1], lw->list, lw->side ) == 0 ) continue ;
 					n ++ ;
 				}
 				w->timer1 = n ;
 				n = 0 ;
-				for( i = 34 ; i >= 0 ; i -- ){
+				for( i = PL_MAX - 1 ; i >= 0 ; i -- ){
 					if( sel_use_tbl[lw->side][tbl[i * 2]] ) continue ;
 					if( sel_list_ck( tbl[i * 2], tbl[i * 2 + 1], lw->list, lw->side ) == 0 ) continue ;
 					if( lw->chr == tbl[i * 2] ){
@@ -645,7 +645,11 @@ static Float sel_chr_uv_tbl[] = {
 	0.5f, 0.46875f, 0.4375f, 0.40625f, 0.96875f, 0.9375f, 1.0f, 0.90625f, 0.84375f, 0.21875f,
 	0.25f, 0.8125f, 0.78125f, 0.125f, 0.09375f, 0.5f, 0.28125f, 0.3125f, 0.375f, 0.53125f,
 	0.34375f, 0.65625f, 0.15625f, 0.59375f, 0.5625f, 0.1875f, 0.75f, 0.6875f, 0.71875f, 0.625f,
-	0.0625f, 0.3125f, 0.875f, 1.0f, 0.96875f, 0.0f, -0.125f, -0.25f, -0.375f,
+	0.0625f, 0.3125f, 0.875f,
+#ifndef CVS1
+	1.0f, 0.96875f,
+#endif
+	0.0f, -0.125f, -0.25f, -0.375f,
 } ;
 
 /****************************************************************/
@@ -933,7 +937,7 @@ static void sel_bar_main( PLAYER_WORK *w )
 {
 	SEL_SIDE_LW *lw = SEL_LW( w ) ;
 
-	w->obj = scene_head->obj[( Sys->sel_pl_type[lw->side][Sys->sel_member[lw->side]] < 33 ? 84 : 101 ) + lw->side] ;
+	PRO( w->obj = scene_head->obj[( Sys->sel_pl_type[lw->side][Sys->sel_member[lw->side]] < 33 ? 84 : 101 ) + lw->side] ; )
 	switch( w->routine_1 ){
 	case 0 :
 		if( Sys->sel_step[lw->side] >= 0x30 ){
@@ -956,7 +960,7 @@ static void sel_bar_main( PLAYER_WORK *w )
 		w->timer1 = 2 ;
 		w->spd.x = 0.125f ;
 		w->routine_1 = 3 ;
-		work_uv_copy( w, ( Sys->sel_pl_type[lw->side][Sys->sel_member[lw->side]] < 33 ? 84 : 101 ) + lw->side ) ;
+		work_uv_copy( w, ( VER( Sys->sel_pl_type[lw->side][Sys->sel_member[lw->side]] < 33, Sys->country_flag == 0 ) ? 84 : 101 ) + lw->side ) ;
 		obj_uv_scroll( w->obj, 0.0f, sel_chr_uv_tbl[Sys->sel_pl_type[lw->side][Sys->sel_member[lw->side]]] ) ;
 		if( lw->ratio != Sys->sel_place[lw->side][lw->cur] ) lw->ratio = Sys->sel_place[lw->side][lw->cur] ;
 		if( lw->chr != Sys->sel_pl_type[lw->side][Sys->sel_member[lw->side]] ) lw->chr = Sys->sel_pl_type[lw->side][Sys->sel_member[lw->side]] ;
@@ -1095,7 +1099,7 @@ static void sel_bar_set( Uint8 side )
 		lw->ratio = Sys->sel_place[lw->side][Sys->sel_member[lw->side]] ;
 		lw->place = Sys->sel_member[lw->side] ;
 		w->jmp_addr = sel_bar_jmp ;
-		w->obj = scene_head->obj[( Sys->sel_pl_type[side][Sys->sel_member[side]] < 33 ? 84 : 101 ) + side] ;
+		w->obj = scene_head->obj[( VER( Sys->sel_pl_type[side][Sys->sel_member[side]] < 33, Sys->country_flag == 0 ) ? 84 : 101 ) + side] ;
 		w->draw_type = 0xc01 ;
 		w->trans_type = 0x309 ;
 		lw->chr = Sys->sel_pl_type[lw->side][Sys->sel_member[lw->side]] ;

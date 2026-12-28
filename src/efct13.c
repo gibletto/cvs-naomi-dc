@@ -74,8 +74,7 @@ static void efct13_int( PLAYER_WORK *ew )
 	wk->tbl = ( Sint32 * )( ( ( PL_CHAR_HEAD * )adr )->ef_tbl + w->pl_data.bin_tbl ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -133,7 +132,7 @@ static void type_0000( PLAYER_WORK *ew )
 				ef_char_set( ew, wk->tbl, w->code_ptr->free_no ) ;
 			}
 			ew->chr_dir = w->chr_dir ;
-			ew->xyz = w->xyz ;
+			XY_COPY( ew->xyz, w->xyz ) ;
 		}
 		else {
 			ew->disp_flag = 0 ;

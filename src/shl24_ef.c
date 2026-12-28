@@ -84,8 +84,7 @@ static void ef24_init( PLAYER_WORK *ew )
 	ef_char_set( ew, tbl, ew->type ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->scale.x = 1.0f ;
@@ -114,7 +113,7 @@ static void ef24_move( PLAYER_WORK *ew )
 		ew->disp_flag = 0 ;
 	}
 	else {
-		ew->xyz = w->xyz ;
+		XY_COPY( ew->xyz, w->xyz ) ;
 		ef_char_move( ew ) ;
 	}
 }

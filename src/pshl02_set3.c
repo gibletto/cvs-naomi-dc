@@ -210,18 +210,20 @@ static void pshl02_set3_int( PLAYER_WORK *ew )
 	lw = PSHL02_LW( ew ) ;
 	ew->routine_0 ++ ;
 	ew->routine_1 = 0 ;
+#ifndef CVS1
 	if( w->pl_sp_kind != 9 || w->cg_end_flag < 0 || w->routine_0 != PL_FIGHT || w->routine_1 != PL_ACT_FREE || w->routine_2 != PL_MV_SUPER || w->routine_3 > 4 ){
 		ew->routine_0 = 3 ;
 		ew->disp_flag = 0 ;
 	}
+#endif
 	lw->ef = &pshl02_set3_tbl[ew->type] ;
 	lw->cel = lw->ef->cel ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = lw->ef->dst_mode ;
 	ew->chr_dir = w->chr_dir ;
 	ew->tile.attr = ( ew->chr_dir == 1 && ( lw->ef->attr & 3 ) != 2 ) ? 2 ^ lw->ef->attr : lw->ef->attr ;
-	ew->xyz.x.w.h = ( ew->chr_dir == 0 ) ? w->xyz.x.w.h - 64 : w->xyz.x.w.h + 64 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 72 ;
+	PIX( ew->xyz.x ) = ( ew->chr_dir == 0 ) ? PIX( w->xyz.x ) - 64 : PIX( w->xyz.x ) + 64 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 72 ;
 	lw->scale.x = lw->ef->key[ew->routine_1].scale_x ;
 	lw->scale.y = lw->ef->key[ew->routine_1].scale_y ;
 	ew->tile.trnsl = lw->ef->key[ew->routine_1].trnsl ;
@@ -251,7 +253,7 @@ static void pshl02_set3_mov2( PLAYER_WORK *ew )
 {
 	Sint8 add[2] = { 2, -2 } ;
 
-	ew->dir += add[ew->chr_dir] ;
+	VER( ew->dir, ew->spd.x ) += add[ew->chr_dir] ;
 	pshl02_set3_mov( ew ) ;
 }
 
@@ -259,7 +261,7 @@ static void pshl02_set3_mov3( PLAYER_WORK *ew )
 {
 	Sint8 add[2] = { -2, 2 } ;
 
-	ew->dir += add[ew->chr_dir] ;
+	VER( ew->dir, ew->spd.x ) += add[ew->chr_dir] ;
 	pshl02_set3_mov( ew ) ;
 }
 
@@ -286,8 +288,8 @@ static void pshl02_set3_mov( PLAYER_WORK *ew )
 		pshl02_set3_step( ew ) ;
 	}
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz.x.w.h = ( ( ew->chr_dir == 0 ) ? w->xyz.x.w.h - 64 : w->xyz.x.w.h + 64 ) + ew->dir ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 72 ;
+	PIX( ew->xyz.x ) = ( ( ew->chr_dir == 0 ) ? PIX( w->xyz.x ) - 64 : PIX( w->xyz.x ) + 64 ) + VER( ew->dir, ew->spd.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 72 ;
 	lw->scale.x += lw->add_scale[0] ;
 	lw->scale.y += lw->add_scale[1] ;
 	ew->tile.trnsl += lw->add_trnsl ;

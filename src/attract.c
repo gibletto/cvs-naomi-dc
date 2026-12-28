@@ -20,10 +20,13 @@
 #include "fog.h"
 #include "se_req.h"
 #include "o_sub1.h"
+#include "disc_check.h"
 #ifdef TARGET_DC
 #include "dc.h"
 #include "net_work.h"
 #endif
+
+#define COPY_YEAR	VER( "2001", "2000" )
 
 extern int snk_gauge_ck( PLAYER_WORK *w ) ;
 extern void opening_main( void ) ;
@@ -105,12 +108,35 @@ static void demo_save( void ) ;
 static void demo_save00( void ) ;
 static void demo_save01( void ) ;
 static void demo_logo( void ) ;
+#ifndef CVS1_WEST
 static void demo_logo00( void ) ;
 static void demo_logo01( void ) ;
+#endif
 static void demo_logo2( void ) ;
 static void demo_logo200( void ) ;
 static void demo_logo201( void ) ;
 static void demo_boot( void ) ;
+#ifdef CVS1_JP
+static void demo_boot00( void ) ;
+static void demo_boot01( void ) ;
+#endif
+#ifdef CVS1_EU
+static void demo_boot00( void ) ;
+static void demo_boot01( void ) ;
+static void demo_boot02( void ) ;
+static void demo_boot03( void ) ;
+static void demo_boot04( void ) ;
+static void demo_boot05( void ) ;
+static void demo_boot06( void ) ;
+static void demo_boot07( void ) ;
+static void pal_sel_disp( void ) ;
+extern void nlChangeDisplayMode( Sint32 mode, Sint32 flags, Sint32 count ) ;
+#define PAL_ROW_MAX	3
+#define PAL_MODE_VGA	0
+#define PAL_MODE_60	9
+#define PAL_MODE_50	19
+#define PAL_WAIT	2000000	/* turns of an empty loop, while the television follows */
+#endif
 #else
 static void start_ck( void ) ;
 #endif
@@ -150,7 +176,7 @@ void MainDemo( void )
 			if( Sys->r_no_1 == 7 ) return ;	/* not in the card's step or the logos */
 			if( Sys->r_no_1 == 9 ) return ;
 			if( Sys->r_no_1 == 10 ) return ;
-			if( Sys->r_no_1 == 11 ) return ;
+			NOT_CVS_JP( if( Sys->r_no_1 == 11 ) return ; )
 			Sys->r_no_1 = 6 ;
 			Sys->r_no_2 = 0 ;
 			sound_unlock() ;
@@ -196,7 +222,7 @@ static void demo_init( void )
 	Sys->slow_busy_flag = 0 ;
 	Sys->no_attend_flag = 0 ;
 	Sys->cs_mode_flag = 0 ;
-	vms_work.add_points[0] = 0 ;
+	PRO( vms_work.add_points[0] = 0 ; )
 	if( Sys->attract_step ){
 		Sys->r_no_1 = Sys->attract_step ;
 		Sys->attract_step = 0 ;
@@ -219,6 +245,7 @@ static void demo_init( void )
 	fade_init() ;
 	load_init() ;
 	sound_unlock() ;
+	DISC_CHECK ;
 }
 
 /*==============================================================*/
@@ -240,6 +267,7 @@ static void demo_opening00( void )
 	Sys->r_no_2 ++ ;
 	Sys->cnt_0 = 900 ;
 	Sys->r_no_3 = Sys->r_no_4 = Sys->r_no_5 = Sys->r_no_6 = Sys->r_no_7 = 0 ;
+	DISC_CHECK ;
 }
 
 /*==============================================================*/
@@ -410,7 +438,7 @@ static void demo_play00( void )
 	fog_init( stage_type ) ;
 	stage_set_init() ;
 	st_demo_step = ST_DEMO_END ;
-	demo_logo_set() ;
+	PRO( demo_logo_set() ; )
 	for( i = 0 ; i < 2 ; i ++ ){
 		pl_light[i][0].ang_x = 0x3e00 ;
 		pl_light[i][0].ang_y = 0x2000 ;
@@ -438,7 +466,7 @@ static void demo_play00( void )
 		pl_light[i][5].col = 0xe0000000 ;
 	}
 	screen_fade_set( 0xffffffff, 17, SCREEN_FADE_IN ) ;
-	demo_play_main() ;
+	NOT_CVS_JPDC( demo_play_main() ; )
 }
 
 #ifndef TARGET_DC
@@ -537,6 +565,38 @@ static void demo_play_main( void )
 	}
 	Work_trans( 9 ) ;
 	SysTransSet( disp_stage_obj ) ;
+#ifdef CVS1_JP
+	switch( Sys->r_no_3 ){
+	case 0 :
+		player_work[0].routine_2 = 2 ;
+		player_work[1].routine_2 = 2 ;
+		Sys->r_no_3 ++ ;
+		demo_insert_disp() ;
+		demo_credit_disp() ;
+		break ;
+	case 1 :
+		if( Sys->cnt_0 > 1200 ){
+			demo_insert_disp() ;
+			demo_credit_disp() ;
+			break ;
+		}
+		NOT_CVS_DC( if( Sys->vms_mode && !Sys->country_flag ) ) op_mark_set() ;
+		Sys->r_no_3 ++ ;
+		break ;
+	case 2 :
+		if( Sys->cnt_0 <= 20 ){
+			Sys->r_no_3 ++ ;
+			screen_fade_set( 0xffffffff, 17, SCREEN_FADE_OUT ) ;
+			return ;
+		}
+		else NOT_CVS_DC( if( Sys->vms_mode && !Sys->country_flag ) ){
+			if( Sys->cnt_0 > 700 ) break ;	/* the notice about the cards is up */
+		}
+		demo_insert_disp() ;
+		demo_credit_disp() ;
+		break ;
+	}
+#else
 	switch( Sys->r_no_3 ){
 	case 0 :
 		player_work[0].routine_2 = 2 ;
@@ -569,6 +629,7 @@ static void demo_play_main( void )
 	}
 	demo_insert_disp() ;
 	demo_credit_disp() ;
+#endif
 }
 
 /*==============================================================*/
@@ -608,7 +669,7 @@ static void auto_load( void )
 /*==============================================================*/
 static void load_msg_disp( int x, int y )
 {
-	font_print( x, y, 0, "オートロード中です…" ) ;
+	font_print( x, y, 0, VER_WEST( "オートロード中です…", "Now auto-loading..." ) ) ;
 }
 
 /*==============================================================*/
@@ -616,9 +677,15 @@ static void load_msg_disp( int x, int y )
 /*==============================================================*/
 static void block_msg_disp( int x, int y )
 {
+#ifndef CVS1_WEST
 	font_print( x, y, 0, "セーブを行うには　ブロックの" ) ;
 	font_print( x + 160, y, 4, "９" ) ;
 	font_print( x, y + 32, 0, "空きがあるメモリーカードが必要です" ) ;
+#else
+	font_print( x, y, 0, "  blocks of free memory are required on a" ) ;
+	font_print( x, y, 4, "9" ) ;
+	font_print( x, y + 32, 0, "Memory Card to save." ) ;
+#endif
 }
 
 /*==============================================================*/
@@ -626,8 +693,9 @@ static void block_msg_disp( int x, int y )
 /*==============================================================*/
 static void port_msg_disp( int x, int y )
 {
-	char str[24] ;
+	char str[VER_JPDC( 24, 20 )] ;
 
+#ifndef CVS1_WEST
 	switch( vms_work.auto_drive >> 1 ){
 	case 0 :
 		strcpy( str, "Ａ" ) ;
@@ -646,6 +714,28 @@ static void port_msg_disp( int x, int y )
 	else strcat( str, "１" ) ;
 	font_print( x, y, 4, "ポート　　のメモリーカードを使用します" ) ;
 	font_print( x + 60, y, 4, str ) ;
+#else
+	strcpy( str, "Port " ) ;
+	switch( vms_work.auto_drive >> 1 ){
+	case 0 :
+		strcat( str, "A" ) ;
+		break ;
+	case 1 :
+		strcat( str, "B" ) ;
+		break ;
+	case 2 :
+		strcat( str, "C" ) ;
+		break ;
+	case 3 :
+		strcat( str, "D" ) ;
+		break ;
+	}
+	strcat( str, ", Slot " ) ;
+	if( vms_work.auto_drive & 1 ) strcat( str, "2" ) ;
+	else strcat( str, "1" ) ;
+	strcat( str, " used." ) ;
+	font_print( x, y, 4, str ) ;
+#endif
 }
 
 /*==============================================================*/
@@ -752,7 +842,7 @@ static void vms_boot_loading( void )
 /*==============================================================*/
 static void vms_boot_loaded( void )
 {
-	font_print( 220.0f, 230.0f, 0, "オートロードしました" ) ;
+	font_print( 220.0f, 230.0f, 0, VER_WEST( "オートロードしました", "Auto-load complete." ) ) ;
 	Sys->cnt_0 -- ;
 	if( Sys->cnt_0 == 0 ){
 		vms_work.auto_load_ok = 1 ;
@@ -768,10 +858,10 @@ static void vms_boot_loaded( void )
 /*==============================================================*/
 static void vms_boot_load_err( void )
 {
-	font_print( 100.0f, 160.0f, 0, "正しくロードできませんでした" ) ;
+	font_print( 100.0f, 160.0f, 0, VER_WEST( "正しくロードできませんでした", "Load canceled." ) ) ;
 	block_msg_disp( 100, 192 ) ;
-	font_print( 100.0f, 256.0f, 0, "スタートボタンを押すとゲームを開始できますが" ) ;
-	font_print( 100.0f, 288.0f, 0, "ゲームの内容はオートセーブされません" ) ;
+	font_print( 100.0f, 256.0f, 0, VER_WEST( "スタートボタンを押すとゲームを開始できますが", "You can start the game by pressing the Start button," ) ) ;
+	font_print( 100.0f, 288.0f, 0, VER_WEST( "ゲームの内容はオートセーブされません", "but the game will not be saved automatically." ) ) ;
 	demo_insert_disp() ;
 	if( ( Psw[0].on & KEY_START ) || ( Psw[1].on & KEY_START ) || !Sys->cnt_0 ){
 		Sys->r_no_1 = 9 ;
@@ -790,7 +880,7 @@ static void vms_boot_make_ask( void )
 	int bit ;
 
 	block_msg_disp( 110, 174 ) ;
-	font_print( 110.0f, 238.0f, 0, "スタートボタンを押すとファイルを作成します" ) ;
+	font_print( 110.0f, 238.0f, 0, VER_WEST( "スタートボタンを押すとファイルを作成します", "Press the Start button to create a save file." ) ) ;
 	port_msg_disp( 110, 270 ) ;
 	demo_insert_disp() ;
 	if( ( bit = vms_check_unit() ) == -1 ) return ;
@@ -811,10 +901,10 @@ static void vms_boot_no_card( void )
 {
 	int bit ;
 
-	font_print( 100.0f, 160.0f, 0, "メモリーカードがささっていません" ) ;
+	font_print( 100.0f, 160.0f, 0, VER_WEST( "メモリーカードがささっていません", "Memory Card could not be found." ) ) ;
 	block_msg_disp( 100, 192 ) ;
-	font_print( 100.0f, 256.0f, 0, "スタートボタンを押すとゲームを開始できますが" ) ;
-	font_print( 100.0f, 288.0f, 0, "ゲームの内容はオートセーブされません" ) ;
+	font_print( 100.0f, 256.0f, 0, VER_WEST( "スタートボタンを押すとゲームを開始できますが", "You can start the game by pressing the Start button," ) ) ;
+	font_print( 100.0f, 288.0f, 0, VER_WEST( "ゲームの内容はオートセーブされません", "but the game will not be saved automatically." ) ) ;
 	demo_insert_disp() ;
 	if( ( bit = vms_check_unit() ) == -1 ) return ;
 	if( bit ) Sys->r_no_2 = 1 ;
@@ -836,10 +926,10 @@ static void vms_boot_no_room( void )
 {
 	int bit ;
 
-	font_print( 100.0f, 160.0f, 0, "空きブロックが不足しています" ) ;
+	font_print( 100.0f, 160.0f, 0, VER_WEST( "空きブロックが不足しています", "Not enough free blocks to save." ) ) ;
 	block_msg_disp( 100, 192 ) ;
-	font_print( 100.0f, 256.0f, 0, "スタートボタンを押すとゲームを開始できますが" ) ;
-	font_print( 100.0f, 288.0f, 0, "ゲームの内容はオートセーブされません" ) ;
+	font_print( 100.0f, 256.0f, 0, VER_WEST( "スタートボタンを押すとゲームを開始できますが", "You can start the game by pressing the Start button," ) ) ;
+	font_print( 100.0f, 288.0f, 0, VER_WEST( "ゲームの内容はオートセーブされません", "but the game will not be saved automatically." ) ) ;
 	port_msg_disp( 100, 320 ) ;
 	demo_insert_disp() ;
 	if( ( bit = vms_check_unit() ) == -1 ) return ;
@@ -862,8 +952,8 @@ static void vms_boot_making( void )
 {
 	int ret ;
 
-	font_print( 110.0f, 152.0f, 0, "ファイルを作成中です…電源を切ったり" ) ;
-	font_print( 110.0f, 188.0f, 0, "メモリーカードを抜いたりしないでください" ) ;
+	font_print( 110.0f, 152.0f, 0, VER_WEST( "ファイルを作成中です…電源を切ったり", "Now creating a save file. Do not power down" ) ) ;
+	font_print( 110.0f, 188.0f, 0, VER_WEST( "メモリーカードを抜いたりしないでください", "or remove the Memory Card." ) ) ;
 	port_msg_disp( 110, 224 ) ;
 	if( ( ret = vms_data_save( 1, vms_work.auto_drive ) ) == -1 ) return ;
 	if( !ret ){
@@ -880,7 +970,7 @@ static void vms_boot_making( void )
 /*==============================================================*/
 static void vms_boot_made( void )
 {
-	font_print( 220.0f, 230.0f, 0, "ファイルを作成しました" ) ;
+	font_print( 220.0f, 230.0f, 0, VER_WEST( "ファイルを作成しました", "A save file has been created." ) ) ;
 	Sys->cnt_0 -- ;
 	if( Sys->cnt_0 == 0 ){
 		vms_work.auto_load_ok = 1 ;
@@ -895,9 +985,9 @@ static void vms_boot_made( void )
 /*==============================================================*/
 static void vms_boot_make_err( void )
 {
-	font_print( 100.0f, 188.0f, 0, "ファイルの作成に失敗しました" ) ;
-	font_print( 100.0f, 220.0f, 0, "メモリーカードの接続を確認してください" ) ;
-	font_print( 100.0f, 252.0f, 0, "スタートボタンを押すともう一度作成します" ) ;
+	font_print( 100.0f, 188.0f, 0, VER_WEST( "ファイルの作成に失敗しました", "File creation canceled." ) ) ;
+	font_print( 100.0f, 220.0f, 0, VER_WEST( "メモリーカードの接続を確認してください", "Make sure that the Memory Card is inserted." ) ) ;
+	font_print( 100.0f, 252.0f, 0, VER_WEST( "スタートボタンを押すともう一度作成します", "Press the Start button to try again." ) ) ;
 	demo_insert_disp() ;
 	if( ( Psw[0].on & KEY_START ) || ( Psw[1].on & KEY_START ) ){
 		Sys->r_no_2 = 1 ;
@@ -994,8 +1084,11 @@ static void demo_save01( void )
 	}
 }
 
+#ifndef CVS1_JP
 static const Sint8 demo_stage_tbl2[8] = { 0, 1, 3, 4, 6, 7, 8, 9 } ;	/* stages, read by nothing */
+#endif
 
+#ifndef CVS1_WEST
 /*==============================================================*/
 /*			The logos, picture 1 of two							*/
 /*==============================================================*/
@@ -1039,6 +1132,16 @@ static void demo_logo01( void )
 		SysTransSet( scene_disp ) ;
 	}
 }
+#else
+/*==============================================================*/
+/*			The logos: abroad picture 2 alone					*/
+/*==============================================================*/
+static void demo_logo( void )
+{
+	Sys->r_no_1 = 10 ;
+	Sys->r_no_2 = 0 ;
+}
+#endif
 
 /*==============================================================*/
 /*			The logos, picture 2 of two							*/
@@ -1084,6 +1187,256 @@ static void demo_logo201( void )
 	}
 }
 
+#ifdef CVS1_JP
+/*==============================================================*/
+/*			Where the PAL screen's choice of 50 or 60 Hz would	*/
+/*			be; then the memory card's step						*/
+/*==============================================================*/
+static void demo_boot( void )
+{
+	static void ( *demo_boot_jmp[] )( void ) = {
+		demo_boot00,
+		demo_boot01,
+	} ;
+
+	demo_boot_jmp[Sys->r_no_2]() ;
+}
+
+/*==============================================================*/
+static void demo_boot00( void )
+{
+	Sys->r_no_2 ++ ;
+	Sys->cnt_0 = 180 ;
+}
+
+/*==============================================================*/
+static void demo_boot01( void )
+{
+	Sys->cnt_0 -- ;
+	if( Sys->cnt_0 == 0 ){
+		Sys->r_no_1 = 7 ;
+		Sys->r_no_2 = 0 ;
+	}
+	else {
+		GTrPrint( 32, 50, 12, "DISPLAY SELECT FOR PAL" ) ;
+		demo_insert_disp() ;
+		demo_credit_disp() ;
+	}
+}
+#elif defined( CVS1_EU )
+/*==============================================================*/
+/*			The choice of 50 or 60 Hz: r_no_3 is the row, 0 to	*/
+/*			try 60 Hz, 1 for 50 and 2 for 60					*/
+/*==============================================================*/
+static void demo_boot00( void )
+{
+	Sys->r_no_2 ++ ;
+	Sys->r_no_3 = 1 ;
+	Sys->cnt_0 = 3600 ;
+	Sys->cnt_1 = 0 ;
+	Palette_Init() ;
+	Texture_Init() ;
+	file_set( SCENE_PAL ) ;
+	work_init() ;
+	scr_work_init() ;
+	scene_cam_hold() ;
+	fade_init() ;
+	bright_off() ;
+	back_color_tbl_set( 15 ) ;
+	fog_init( 0 ) ;
+	vm_point_work_set( 13 ) ;
+	screen_fade_set( 0xff000000, 60, SCREEN_FADE_IN ) ;
+}
+
+/*==============================================================*/
+static void demo_boot01( void )
+{
+	Sint8 old ;
+
+	Sys->cnt_0 -- ;
+	old = Sys->r_no_3 ;
+	if( Psw[0].on & KEY_UP ) Sys->r_no_3 -- ;
+	if( Psw[0].on & KEY_DOWN ) Sys->r_no_3 ++ ;
+	Sys->r_no_3 = ( Sys->r_no_3 + 3 ) % 3 ;
+	if( old != Sys->r_no_3 ) sys_sound_req( SYS_SE_CURSOR, 8 ) ;
+	if( Psw[0].on & KEY_ATCK ){
+		sys_sound_req( SYS_SE_DECIDE, 8 ) ;
+		if( Sys->r_no_3 ) Sys->cnt_0 = 0 ;
+		else {
+			Sys->r_no_2 ++ ;
+			return ;
+		}
+	}
+	if( !Sys->cnt_0 ){
+		Sys->r_no_2 = 5 ;
+		Pal_flag = 1 ;
+		if( Sys->r_no_3 == 2 ) Pal_flag = 0 ;
+		Pal_timer = 6 ;
+		Pal_turbo = 0 ;
+		screen_fade_set( 0xff000000, 60, SCREEN_FADE_OUT ) ;
+	}
+	pal_sel_disp() ;
+	Work_move( 4 ) ;
+	SysTransSet( scene_disp ) ;
+}
+
+/*==============================================================*/
+/* 60 Hz tried for a while, */
+static void demo_boot02( void )
+{
+	int i ;
+
+	if( !screen_fade_ck() ){
+		Sys->r_no_2 ++ ;
+		Sys->cnt_1 = 300 ;
+		nlFreeCommonTextureAll() ;
+		nlWaitVSync() ;
+		nlWaitVSync() ;
+		i = 0 ;
+		while( i < PAL_WAIT ) i ++ ;
+		nlChangeDisplayMode( PAL_MODE_60, 128, 1 ) ;
+		Palette_Init() ;
+		Texture_Init() ;
+		scene_load( SCENE_PAL ) ;
+		screen_fade_set( 0xff000000, 60, SCREEN_FADE_IN ) ;
+	}
+	else {
+		Work_move( 4 ) ;
+		SysTransSet( scene_disp ) ;
+	}
+}
+
+/*==============================================================*/
+static void demo_boot03( void )
+{
+	Sys->cnt_1 -- ;
+	if( Sys->cnt_1 == 1 ){
+		Sys->r_no_2 ++ ;
+		screen_fade_set( 0xff000000, 60, SCREEN_FADE_OUT ) ;
+	}
+	Work_move( 4 ) ;
+	SysTransSet( scene_disp ) ;
+}
+
+/*==============================================================*/
+/* and back to the choice */
+static void demo_boot04( void )
+{
+	Sint32 mode ;
+
+	if( !screen_fade_ck() ){
+		Sys->r_no_2 = 1 ;
+		if( Sys->cnt_0 < 1800 ) Sys->cnt_0 = 1800 ;
+		Sys->cnt_1 = 0 ;
+		switch( CS_Option_Work.cable ){
+		case 0 :
+			mode = PAL_MODE_VGA ;
+			break ;
+		case 1 :
+			mode = PAL_MODE_60 ;
+			break ;
+		case 2 :
+			mode = PAL_MODE_50 ;
+			break ;
+		}
+		nlChangeDisplayMode( mode, 128, 1 ) ;
+		Palette_Init() ;
+		Texture_Init() ;
+		scene_load( SCENE_PAL ) ;
+		screen_fade_set( 0xff000000, 60, SCREEN_FADE_IN ) ;
+	}
+	else {
+		Work_move( 4 ) ;
+		SysTransSet( scene_disp ) ;
+	}
+}
+
+/*==============================================================*/
+/* the choice made: the display changes, and the warning about the lasting pictures shows */
+static void demo_boot05( void )
+{
+	int i ;
+
+	if( !screen_fade_ck() ){
+		Sys->r_no_2 ++ ;
+		Sys->r_no_3 = 0 ;
+		Sys->cnt_0 = 300 ;
+		nlFreeCommonTextureAll() ;
+		if( !Pal_flag ){
+			nlChangeDisplayMode( PAL_MODE_60, 128, 1 ) ;
+			CS_Option_Work.cable = 1 ;
+		}
+		else {
+			nlChangeDisplayMode( PAL_MODE_50, 128, 1 ) ;
+			CS_Option_Work.cable = 2 ;
+		}
+		nlWaitVSync() ;
+		nlWaitVSync() ;
+		i = 0 ;
+		while( i < PAL_WAIT ) i ++ ;
+		Palette_Init() ;
+		Texture_Init() ;
+		work_init() ;
+		scene_load( SCENE_PAL ) ;
+		for( i = 14 ; i < 19 ; i ++ ) vm_point_work_set( i ) ;
+		back_color_tbl_set( 31 ) ;
+		screen_fade_set( 0xffffffff, 60, SCREEN_FADE_IN ) ;
+	}
+	else {
+		pal_sel_disp() ;
+		Work_move( 4 ) ;
+		SysTransSet( scene_disp ) ;
+	}
+}
+
+/*==============================================================*/
+static void demo_boot06( void )
+{
+	Sys->cnt_0 -- ;
+	if( Sys->cnt_0 == 0 ){
+		Sys->r_no_2 ++ ;
+		screen_fade_set( 0xff000000, 60, SCREEN_FADE_OUT ) ;
+	}
+	Work_move( 4 ) ;
+	SysTransSet( scene_disp ) ;
+}
+
+/*==============================================================*/
+/* on to the memory card's step */
+static void demo_boot07( void )
+{
+	if( !screen_fade_ck() ){
+		Sys->attract_step = 7 ;
+		Sys->r_no_1 = 0 ;
+		Sys->r_no_2 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->cnt_0 = 0 ;
+		Sys->cnt_1 = 0 ;
+		back_color_tbl_set( 15 ) ;
+	}
+	else {
+		Work_move( 4 ) ;
+		SysTransSet( scene_disp ) ;
+	}
+}
+
+/*==============================================================*/
+static void demo_boot( void )
+{
+	static void ( *demo_boot_jmp[] )( void ) = {
+		demo_boot00,
+		demo_boot01,
+		demo_boot02,
+		demo_boot03,
+		demo_boot04,
+		demo_boot05,
+		demo_boot06,
+		demo_boot07,
+	} ;
+
+	demo_boot_jmp[Sys->r_no_2]() ;
+}
+#else
 /*==============================================================*/
 /*			Back to the memory card's step						*/
 /*==============================================================*/
@@ -1092,6 +1445,7 @@ static void demo_boot( void )
 	Sys->r_no_1 = 7 ;
 	Sys->r_no_2 = 0 ;
 }
+#endif
 
 /* the ranking's steps, which nothing takes any more */
 static void ( *demo_rank_jmp[] )( void ) = {
@@ -1110,7 +1464,11 @@ static void demo_rank00( void )
 /*==============================================================*/
 static void demo_rank01( void )
 {
-#ifndef TARGET_DC
+#ifdef CVS1_JPDC
+	Sys->cnt_0 -- ;
+	if( Sys->cnt_0 != 0 ) return ;
+#endif
+#if !defined( TARGET_DC ) || defined( CVS1_JP )
 	Sys->r_no_1 = 0 ;
 	Sys->r_no_2 = 0 ;
 	Sys->r_no_3 = 0 ;
@@ -1161,6 +1519,7 @@ static void demo_title00( void )
 	Sys->sel_scene_step = 0 ;
 	Sys->scene_fade = 0 ;
 	bgm_req( VOICE_TITLE ) ;
+	DISC_STOP ;
 }
 
 /*==============================================================*/
@@ -1212,13 +1571,13 @@ static void demo_title01( void )
 	copyright_disp() ;
 #else
 	if( Sys->country_flag == 1 || Sys->country_flag == 5 || Sys->country_flag == 6 ){
-		GTrPrint( 10, 92, 10, "\\CAPCOM CO., LTD. 2001," ) ;
-		GTrPrint( 10, 96, 10, "\\CAPCOM U.S.A., INC. 2001 ALL RIGHTS RESERVED." ) ;
-		GTrPrint( 10, 100, 10, "\\SNK 2001" ) ;
+		GTrPrint( 10, 92, 10, "\\CAPCOM CO., LTD. " COPY_YEAR "," ) ;
+		GTrPrint( 10, 96, 10, "\\CAPCOM U.S.A., INC. " COPY_YEAR " ALL RIGHTS RESERVED." ) ;
+		GTrPrint( 10, 100, 10, "\\SNK " COPY_YEAR ) ;
 	}
 	else {
-		GTrPrint( 14, 96, 10, "\\CAPCOM CO., LTD. 2001 ALL RIGHTS RESERVED." ) ;
-		GTrPrint( 14, 100, 10, "\\SNK 2001" ) ;
+		GTrPrint( 14, 96, 10, "\\CAPCOM CO., LTD. " COPY_YEAR " ALL RIGHTS RESERVED." ) ;
+		GTrPrint( 14, 100, 10, "\\SNK " COPY_YEAR ) ;
 	}
 #endif
 	back_color_tbl_set( 33 ) ;
@@ -1235,13 +1594,13 @@ static void demo_title01( void )
 void copyright_disp( void )
 {
 	if( Sys->country_flag == 1 || Sys->country_flag == 5 || Sys->country_flag == 6 ){
-		GTrPrint( 10, 100, 10, "\\CAPCOM CO., LTD. 2001," ) ;
-		GTrPrint( 10, 104, 10, "\\CAPCOM U.S.A., INC. 2001 ALL RIGHTS RESERVED." ) ;
-		GTrPrint( 10, 108, 10, "\\SNK 2001" ) ;
+		GTrPrint( 10, 100, 10, "\\CAPCOM CO., LTD. " COPY_YEAR "," ) ;
+		GTrPrint( 10, 104, 10, "\\CAPCOM U.S.A., INC. " COPY_YEAR " ALL RIGHTS RESERVED." ) ;
+		GTrPrint( 10, 108, 10, "\\SNK " COPY_YEAR ) ;
 	}
 	else {
-		GTrPrint( 14, 104, 10, "\\CAPCOM CO., LTD. 2001 ALL RIGHTS RESERVED." ) ;
-		GTrPrint( 14, 108, 10, "\\SNK 2001" ) ;
+		GTrPrint( 14, 104, 10, "\\CAPCOM CO., LTD. " COPY_YEAR " ALL RIGHTS RESERVED." ) ;
+		GTrPrint( 14, 108, 10, "\\SNK " COPY_YEAR ) ;
 	}
 }
 
@@ -1433,6 +1792,42 @@ void demo_sound_off( void )
 	CpSnd_cm_vo_Req( pl1, 95 ) ;
 	sound_unlock() ;
 }
+
+#ifdef CVS1_EU
+/*==============================================================*/
+/*			The rows of the choice of 50 or 60 Hz, the one		*/
+/*			chosen lit											*/
+/*==============================================================*/
+static void pal_sel_disp( void )
+{
+	static NLVERTEX00 pal_sel_vtx[PAL_ROW_MAX * 4] = {
+		{ 0.0f, 0.0f, 300.0f, 0xff32d2ff },
+		{ 640.0f, 0.0f, 300.0f, 0xff32d2ff },
+		{ 0.0f, 230.0f, 300.0f, 0xff32d2ff },
+		{ 640.0f, 230.0f, 300.0f, 0xff32d2ff },
+		{ 0.0f, 230.0f, 300.0f, 0xff32d2ff },
+		{ 640.0f, 230.0f, 300.0f, 0xff32d2ff },
+		{ 0.0f, 330.0f, 300.0f, 0xff32d2ff },
+		{ 640.0f, 330.0f, 300.0f, 0xff32d2ff },
+		{ 0.0f, 330.0f, 300.0f, 0xff32d2ff },
+		{ 640.0f, 330.0f, 300.0f, 0xff32d2ff },
+		{ 0.0f, 480.0f, 300.0f, 0xff32d2ff },
+		{ 640.0f, 480.0f, 300.0f, 0xff32d2ff },
+	} ;
+	NLVERTEX00 *vtx ;
+	int i, j ;
+
+	vtx = pal_sel_vtx ;
+	for( i = 0 ; i < PAL_ROW_MAX ; i ++ ){
+		for( j = 0 ; j < 4 ; j ++ ){
+			vtx->col = 0xff646464 ;
+			if( i == Sys->r_no_3 ) vtx->col = 0xff32d2ff ;
+			vtx ++ ;
+		}
+		nlDispStripTrnsl( 4, &pal_sel_vtx[i * 4] ) ;
+	}
+}
+#endif
 
 /*==============================================================*/
 /*	End of File.												*/

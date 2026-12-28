@@ -54,7 +54,7 @@ static void st03_06_ofs_set( PLAYER_WORK *w )
 {
 	PLAYER_WORK *pl = w->master_add ;
 
-	if( pl->xyz.x.w.h > 64 ) w->spd.x = -1.0f ;
+	if( PIX( pl->xyz.x ) > 64 ) w->spd.x = -1.0f ;
 	else w->spd.x = 1.0f ;
 }
 
@@ -64,8 +64,8 @@ static void st03_06_pos_set( PLAYER_WORK *w )
 	PLAYER_WORK *pl = w->master_add ;
 
 	w->chr_dir = pl->chr_dir ;
-	w->pos.x = w->spd.x + pl->xyz.x.w.h ;
-	w->pos.y = pl->xyz.y.w.h ;
+	w->pos.x = w->spd.x + PIX( pl->xyz.x ) ;
+	w->pos.y = PIX( pl->xyz.y ) ;
 	w->tile.ang = pl->tile.ang ;
 	w->tile.trnsl = pl->tile.trnsl ;
 	w->disp_flag = pl->disp_flag ;

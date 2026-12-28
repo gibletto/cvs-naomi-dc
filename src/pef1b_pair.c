@@ -196,8 +196,8 @@ static void pef1b_pair_key_set( PLAYER_WORK *w )
 			w->disp_flag = 0 ;
 			return ;
 		}
-		w->xyz.x.w.h = mw->xyz.x.w.h + lw->key[no].x * lw->dir ;
-		w->xyz.y.w.h = mw->xyz.y.w.h + lw->key[no].y ;
+		PIX( w->xyz.x ) = PIX( mw->xyz.x ) + lw->key[no].x * lw->dir ;
+		PIX( w->xyz.y ) = PIX( mw->xyz.y ) + lw->key[no].y ;
 		lw->scale.x = lw->key[no].scale_x ;
 		lw->scale.y = lw->key[no].scale_y ;
 		w->disp_flag = 1 ;
@@ -288,7 +288,7 @@ static void pef1b_pair_die( PLAYER_WORK *w )
 	if( -- w->timer0 <= 0 ){
 		w->disp_flag = 0 ;
 		w->routine_0 ++ ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	w->rot[2] += 0x1000 ;
 	w->rot[2] &= 0xffff ;

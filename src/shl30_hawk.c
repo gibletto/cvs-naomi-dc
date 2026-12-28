@@ -73,11 +73,11 @@ static void pet1e_char_set( PLAYER_WORK *ew, Sint16 no ) ;
 static void pet1e_char_set2( PLAYER_WORK *ew, Sint16 no ) ;
 static void action_set( PLAYER_WORK *ew, Sint8 no ) ;
 static int basho_ck( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 no ) ;
-static int basho_ck2( PLAYER_WORK *ew, Sint16 x, Sint16 y ) ;
+static int basho_ck2( PLAYER_WORK *ew, SDOT x, SDOT y ) ;
 static void prio_sub( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 front ) ;
 
 /* the places about her it flies to, by the step that asks: x and y from her feet */
-static Sint16 hawk_pos_tbl[10] = { 8, 58, -4, 31, 0, 144, 8, 68, 3, 60 } ;
+static Sint16 hawk_pos_tbl[10] = { 8, 58, -4, 31, 0, VER( 144, 128 ), 8, 68, 3, 60 } ;
 
 /****************************************************************/
 /*			Mamahaha set up to follow her						*/
@@ -150,8 +150,14 @@ void pet1e_int( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
+#ifdef CVS1
+	ew->xyz.x = w->xyz.x ;
+	ew->xyz.y = w->xyz.y + 128 ;
+	ew->xyz.z = w->xyz.z ;
+#else
 	ew->xyz = w->xyz ;
-	ew->xyz.y.w.h += 128 ;
+	PIX( ew->xyz.y ) += 128 ;
+#endif
 	ew->disp_flag = 1 ;
 	ew->range_u = ew->range_d = 16 ;
 	ew->range_l = ew->range_r = 32 ;
@@ -234,14 +240,14 @@ static void mv00_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	if( pet1e_siri_ck( ew, w ) ) return ;
 	if( pet1e_foot_ck( ew, w ) ) return ;
 	if( basho_ck( ew, w, 4 ) == 0 ){
-		if( w->chr_dir == 0 ) pos.x.w.h = w->xyz.x.w.h + hawk_pos_tbl[4] ;
-		else pos.x.w.h = w->xyz.x.w.h - hawk_pos_tbl[4] ;
-		pos.y.w.h = w->xyz.y.w.h + hawk_pos_tbl[5] ;
-		pos.z.w.h = w->xyz.z.w.h ;
+		if( w->chr_dir == 0 ) PIX( pos.x ) = PIX( w->xyz.x ) + hawk_pos_tbl[4] ;
+		else PIX( pos.x ) = PIX( w->xyz.x ) - hawk_pos_tbl[4] ;
+		PIX( pos.y ) = PIX( w->xyz.y ) + hawk_pos_tbl[5] ;
+		PIX( pos.z ) = PIX( w->xyz.z ) ;
 		ew->dir = caldir_xyz( &ew->xyz, &pos ) >> 3 ;
 		dir_move( ew, 100 ) ;
 	}
-	if( ew->xyz.x.w.h - w->xyz.x.w.h > 96 || ew->xyz.x.w.h - w->xyz.x.w.h < -96 ){
+	if( PIX( ew->xyz.x ) - PIX( w->xyz.x ) > 96 || PIX( ew->xyz.x ) - PIX( w->xyz.x ) < -96 ){
 		action_set( ew, 2 ) ;
 		PL1E_LW( w )->hawk_flag = 0 ;
 	}
@@ -262,7 +268,7 @@ static void pet1e_mv01( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 static void mv01_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	static Sint32 spd_tbl[2 * 2] = {	/* x and y, by the strength */
+	static SPEED spd_tbl[2 * 2] = {	/* x and y, by the strength */
 		-0x40000, -0x40000,
 		-0x60000, -0x30000
 	} ;
@@ -276,8 +282,8 @@ static void mv01_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->rate_y = 0 ;
 	ew->rate_gx = 0 ;
 	ew->rate_gy = 0 ;
-	ew->rate_x = spd_tbl[ew->atck_level * 2] ;
-	ew->rate_y = spd_tbl[ew->atck_level * 2 + 1] ;
+	ew->rate_x = FROM16( spd_tbl[ew->atck_level * 2] ) ;
+	ew->rate_y = FROM16( spd_tbl[ew->atck_level * 2 + 1] ) ;
 	ew->hit_flag = 0 ;
 	if( ew->chr_dir ) ew->rate_x = -ew->rate_x ;
 	mv01_01( ew, w ) ;
@@ -292,8 +298,8 @@ static void mv01_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 		action_set( ew, 2 ) ;
 		return ;
 	}
-	if( w->land_pos >= ew->xyz.y.w.h ){
-		ew->xyz.y.w.h = w->land_pos ;
+	if( w->land_pos >= PIX( ew->xyz.y ) ){
+		PIX( ew->xyz.y ) = w->land_pos ;
 		action_set( ew, 2 ) ;
 	}
 }
@@ -324,15 +330,15 @@ static void mv02_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
-	if( w->chr_dir == 0 ) pos.x.w.h = w->xyz.x.w.h + hawk_pos_tbl[4] ;
-	else pos.x.w.h = w->xyz.x.w.h - hawk_pos_tbl[4] ;
-	pos.y.w.h = w->xyz.y.w.h + hawk_pos_tbl[5] ;
-	pos.z.w.h = w->xyz.z.w.h ;
+	if( w->chr_dir == 0 ) PIX( pos.x ) = PIX( w->xyz.x ) + hawk_pos_tbl[4] ;
+	else PIX( pos.x ) = PIX( w->xyz.x ) - hawk_pos_tbl[4] ;
+	PIX( pos.y ) = PIX( w->xyz.y ) + hawk_pos_tbl[5] ;
+	PIX( pos.z ) = PIX( w->xyz.z ) ;
 	ew->dir = caldir_xyz( &ew->xyz, &pos ) >> 3 ;
 	if( PL1E_LW( w )->hawk_turn_flag == 0 ) dir_move( ew, 100 ) ;
 	else dir_move( ew, 300 ) ;
 	if( PL1E_LW( w )->hawk_turn_flag == 0 ){
-		if( ew->xyz.x.w.h - w->xyz.x.w.h > 80 || ew->xyz.x.w.h - w->xyz.x.w.h < -80 ){
+		if( PIX( ew->xyz.x ) - PIX( w->xyz.x ) > 80 || PIX( ew->xyz.x ) - PIX( w->xyz.x ) < -80 ){
 			PL1E_LW( w )->hawk_turn_flag = 1 ;
 			pet1e_char_set( ew, 6 ) ;
 			if( ew->dir - 16 > 0 ) ew->chr_dir = 0 ;
@@ -359,7 +365,7 @@ static void pet1e_mv03( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 static void mv03_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	static Sint32 spd_tbl[2 * 4] = {	/* x's speed and its change, y's, by the strength */
+	static SPEED spd_tbl[2 * 4] = {	/* x's speed and its change, y's, by the strength */
 		-0x90000, 0x2000, -0x50000, 0x2000,
 		-0x90000, 0x2000, -0x50000, 0x2000
 	} ;
@@ -368,10 +374,10 @@ static void mv03_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->chr_dir = w->chr_dir ;
 	ew->hit_flag = 0 ;
 	pet1e_char_set( ew, 9 ) ;
-	ew->rate_x = spd_tbl[ew->atck_level * 4] ;
-	ew->rate_gx = spd_tbl[ew->atck_level * 4 + 1] ;
-	ew->rate_y = spd_tbl[ew->atck_level * 4 + 2] ;
-	ew->rate_gy = spd_tbl[ew->atck_level * 4 + 3] ;
+	ew->rate_x = FROM16( spd_tbl[ew->atck_level * 4] ) ;
+	ew->rate_gx = FROM16( spd_tbl[ew->atck_level * 4 + 1] ) ;
+	ew->rate_y = FROM16( spd_tbl[ew->atck_level * 4 + 2] ) ;
+	ew->rate_gy = FROM16( spd_tbl[ew->atck_level * 4 + 3] ) ;
 	if( ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
@@ -405,7 +411,7 @@ static void mv03_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 		return ;
 	}
 	if( ew->hit_flag == -1 ) action_set( ew, 2 ) ;
-	if( ew->rate_y >= 0 ) action_set( ew, 2 ) ;
+	if( VER( ew->rate_y >= 0, ew->rate_y * ew->rate_gy > 0 ) ) action_set( ew, 2 ) ;
 }
 
 static void mv03_02( PLAYER_WORK *ew, PLAYER_WORK *w )
@@ -418,8 +424,14 @@ static void mv03_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ef_char_move( ew ) ;
 	if( ew->timer1 -- == 0 ){
 		ew->timer1 = 1 ;
+#ifdef CVS1
+		pos.x = em->xyz.x ;
+		pos.y = em->xyz.y + 64 ;
+		pos.z = em->xyz.z ;
+#else
 		pos = em->xyz ;
-		pos.y.w.h += 64 ;
+		PIX( pos.y ) += 64 ;
+#endif
 		dir = caldir_xyz( &ew->xyz, &pos ) >> 3 ;
 		d = ( dir - ew->dir ) & 31 ;
 		if( d - 16 < 0 ) ew->dir ++ ;
@@ -481,11 +493,11 @@ static void mv04_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
-	if( !basho_ck2( ew, w->xyz.x.w.h + hawk_pos_tbl[4], w->land_pos + hawk_pos_tbl[5] ) ){
-		if( w->chr_dir == 0 ) pos.x.w.h = w->xyz.x.w.h + hawk_pos_tbl[4] ;
-		else pos.x.w.h = w->xyz.x.w.h - hawk_pos_tbl[4] ;
-		pos.y.w.h = w->land_pos + hawk_pos_tbl[5] ;
-		pos.z.w.h = w->xyz.z.w.h ;
+	if( !basho_ck2( ew, PIX( w->xyz.x ) + hawk_pos_tbl[4], w->land_pos + hawk_pos_tbl[5] ) ){
+		if( w->chr_dir == 0 ) PIX( pos.x ) = PIX( w->xyz.x ) + hawk_pos_tbl[4] ;
+		else PIX( pos.x ) = PIX( w->xyz.x ) - hawk_pos_tbl[4] ;
+		PIX( pos.y ) = w->land_pos + hawk_pos_tbl[5] ;
+		PIX( pos.z ) = PIX( w->xyz.z ) ;
 		ew->dir = caldir_xyz( &ew->xyz, &pos ) >> 3 ;
 		dir_move( ew, 380 ) ;
 	}
@@ -505,8 +517,8 @@ static void mv04_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 		action_set( ew, 2 ) ;
 		return ;
 	}
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 88 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 88 ;
 }
 
 /*==============================================================*/
@@ -530,11 +542,11 @@ static void mv05_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 	prio_sub( ew, w, 0 ) ;
 	ew->chr_dir = w->chr_dir ;
 	ew->atck_level = w->atck_level ;
-	ew->rate_x = 0xc0000 ;
-	ew->rate_gx = -0x20000 ;
-	ew->rate_y = -0x48000 ;
+	ew->rate_x = SPD( 12 ) ;
+	ew->rate_gx = SPD( -2 ) ;
+	ew->rate_y = SPD( -4.5 ) ;
 	ew->rate_gy = 0 ;
-	ew->rate_y = -( ( ( ew->xyz.y.w.h - w->land_pos - 64 ) / 10 ) << 16 ) ;
+	ew->rate_y = FROM16( -( ( PIX( ew->xyz.y ) - w->land_pos - 64 ) / 10 * 65536 ) ) ;
 	if( ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
@@ -544,21 +556,21 @@ static void mv05_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 static void mv05_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	static Sint32 spd_tbl[3] = { -0x60000, -0x60000, -0x60000 } ;	/* along the floor, by the strength */
+	static SPEED spd_tbl[3] = { TBL16( -6 ), TBL16( -6 ), TBL16( -6 ) } ;	/* along the floor, by the strength */
 	static Sint16 time_tbl[4] = { 30, 30, 30, 0 } ;	/* and for how long */
 	static Uint8 shot_tbl[3] = { 2, 3, 4 } ;	/* and the shots it may make */
 
 	ef_char_move( ew ) ;
 	pl_rate_add( ew ) ;
-	if( ew->xyz.y.w.h <= w->land_pos + 64 ){
-		ew->xyz.y.w.h = w->land_pos + 48 ;
+	if( PIX( ew->xyz.y ) <= w->land_pos + 64 ){
+		PIX( ew->xyz.y ) = w->land_pos + 48 ;
 		ew->routine_2 ++ ;
 		pet1e_char_set( ew, 15 ) ;
 		w->rate_x = 0 ;
 		w->rate_y = 0 ;
 		w->rate_gx = 0 ;
 		w->rate_gy = 0 ;
-		ew->rate_x = spd_tbl[ew->atck_level] ;
+		ew->rate_x = FROM16( spd_tbl[ew->atck_level] ) ;
 		if( ew->chr_dir ) ew->rate_x = -ew->rate_x ;
 		ew->timer0 = time_tbl[ew->atck_level] ;
 		pshl1e_set( ew, 2, 0 ) ;
@@ -621,7 +633,7 @@ static void mv06_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->rate_y = 0 ;
 	ew->rate_gx = 0 ;
 	ew->rate_gy = 0 ;
-	ew->rate_y = 0x60000 ;
+	ew->rate_y = SPD( 6 ) ;
 	mv06_01( ew, w ) ;
 }
 
@@ -629,8 +641,8 @@ static void mv06_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
 	pl_rate_add_y( ew ) ;
-	if( w->land_pos + 192 <= ew->xyz.y.w.h ){
-		ew->xyz.y.w.h = w->land_pos + 208 ;
+	if( w->land_pos + 192 <= PIX( ew->xyz.y ) ){
+		PIX( ew->xyz.y ) = w->land_pos + 208 ;
 		ew->routine_2 ++ ;
 		ew->disp_flag = 0 ;
 	}
@@ -673,10 +685,10 @@ static void mv07_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
-	if( w->chr_dir == 0 ) pos.x.w.h = w->xyz.x.w.h + hawk_pos_tbl[0] ;
-	else pos.x.w.h = w->xyz.x.w.h - hawk_pos_tbl[0] ;
-	pos.y.w.h = w->xyz.y.w.h + hawk_pos_tbl[1] ;
-	pos.z.w.h = w->xyz.z.w.h ;
+	if( w->chr_dir == 0 ) PIX( pos.x ) = PIX( w->xyz.x ) + hawk_pos_tbl[0] ;
+	else PIX( pos.x ) = PIX( w->xyz.x ) - hawk_pos_tbl[0] ;
+	PIX( pos.y ) = PIX( w->xyz.y ) + hawk_pos_tbl[1] ;
+	PIX( pos.z ) = PIX( w->xyz.z ) ;
 	ew->dir = caldir_xyz( &ew->xyz, &pos ) >> 3 ;
 	dir_move( ew, 100 ) ;
 	if( basho_ck( ew, w, 0 ) ){
@@ -727,10 +739,10 @@ static void mv08_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
-	if( w->chr_dir == 0 ) pos.x.w.h = w->xyz.x.w.h + hawk_pos_tbl[2] ;
-	else pos.x.w.h = w->xyz.x.w.h - hawk_pos_tbl[2] ;
-	pos.y.w.h = w->xyz.y.w.h + hawk_pos_tbl[3] ;
-	pos.z.w.h = w->xyz.z.w.h ;
+	if( w->chr_dir == 0 ) PIX( pos.x ) = PIX( w->xyz.x ) + hawk_pos_tbl[2] ;
+	else PIX( pos.x ) = PIX( w->xyz.x ) - hawk_pos_tbl[2] ;
+	PIX( pos.y ) = PIX( w->xyz.y ) + hawk_pos_tbl[3] ;
+	PIX( pos.z ) = PIX( w->xyz.z ) ;
 	ew->dir = caldir_xyz( &ew->xyz, &pos ) >> 3 ;
 	dir_move( ew, 100 ) ;
 	if( basho_ck( ew, w, 2 ) ){
@@ -773,10 +785,10 @@ static void mv09_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->chr_dir = w->chr_dir ;
 	pet1e_char_set( ew, 14 ) ;
 	prio_sub( ew, w, 1 ) ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h + hawk_pos_tbl[6] ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - hawk_pos_tbl[6] ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + hawk_pos_tbl[7] ;
-	ew->xyz.z.w.h = w->xyz.z.w.h ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + hawk_pos_tbl[6] ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - hawk_pos_tbl[6] ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + hawk_pos_tbl[7] ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) ;
 	mv09_01( ew, w ) ;
 }
 
@@ -829,10 +841,10 @@ static void mv0a_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
-	if( w->chr_dir == 0 ) pos.x.w.h = w->xyz.x.w.h + hawk_pos_tbl[8] ;
-	else pos.x.w.h = w->xyz.x.w.h - hawk_pos_tbl[8] ;
-	pos.y.w.h = w->xyz.y.w.h + hawk_pos_tbl[9] ;
-	pos.z.w.h = w->xyz.z.w.h ;
+	if( w->chr_dir == 0 ) PIX( pos.x ) = PIX( w->xyz.x ) + hawk_pos_tbl[8] ;
+	else PIX( pos.x ) = PIX( w->xyz.x ) - hawk_pos_tbl[8] ;
+	PIX( pos.y ) = PIX( w->xyz.y ) + hawk_pos_tbl[9] ;
+	PIX( pos.z ) = PIX( w->xyz.z ) ;
 	ew->dir = caldir_xyz( &ew->xyz, &pos ) >> 3 ;
 	dir_move( ew, 80 ) ;
 	if( basho_ck( ew, w, 8 ) ){
@@ -849,9 +861,9 @@ static Sint8 hawk_arm_tbl[7 * 2] = {
 static void mv0a_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
-	if( ew->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h + hawk_arm_tbl[w->cg_prm * 2] ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - hawk_arm_tbl[w->cg_prm * 2] ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + hawk_arm_tbl[w->cg_prm * 2 + 1] ;
+	if( ew->chr_dir == 0 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + hawk_arm_tbl[w->cg_prm * 2] ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - hawk_arm_tbl[w->cg_prm * 2] ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + hawk_arm_tbl[w->cg_prm * 2 + 1] ;
 	if( ew->cg_end_flag < 0 ){
 		ew->routine_2 ++ ;
 		pet1e_char_set( ew, 8 ) ;
@@ -867,9 +879,9 @@ static void mv0a_03( PLAYER_WORK *ew, PLAYER_WORK *w )
 	Uint8 i ;
 
 	ef_char_move( ew ) ;
-	if( ew->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h + hawk_arm_tbl[w->cg_prm * 2] ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - hawk_arm_tbl[w->cg_prm * 2] ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + hawk_arm_tbl[w->cg_prm * 2 + 1] ;
+	if( ew->chr_dir == 0 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) + hawk_arm_tbl[w->cg_prm * 2] ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) - hawk_arm_tbl[w->cg_prm * 2] ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + hawk_arm_tbl[w->cg_prm * 2 + 1] ;
 	if( ew->cg_end_flag < 0 ){
 		i = Rnd() & 31 ;
 		switch( rnd_tbl[i] ){
@@ -1072,20 +1084,20 @@ static int basho_ck( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 no )
 {
 	FIXED x, y ;
 
-	if( !w->chr_dir ) x.w.h = w->xyz.x.w.h + hawk_pos_tbl[no] ;
-	else x.w.h = w->xyz.x.w.h - hawk_pos_tbl[no] ;
-	y.w.h = w->xyz.y.w.h + hawk_pos_tbl[no + 1] ;
-	if( ew->xyz.x.w.h - x.w.h < 3 && ew->xyz.x.w.h - x.w.h > -3 ){
-		if( ew->xyz.y.w.h - y.w.h < 3 && ew->xyz.y.w.h - y.w.h > -3 ) return 1 ;
+	if( !w->chr_dir ) PIX( x ) = PIX( w->xyz.x ) + hawk_pos_tbl[no] ;
+	else PIX( x ) = PIX( w->xyz.x ) - hawk_pos_tbl[no] ;
+	PIX( y ) = PIX( w->xyz.y ) + hawk_pos_tbl[no + 1] ;
+	if( PIX( ew->xyz.x ) - PIX( x ) < 3 && PIX( ew->xyz.x ) - PIX( x ) > -3 ){
+		if( PIX( ew->xyz.y ) - PIX( y ) < 3 && PIX( ew->xyz.y ) - PIX( y ) > -3 ) return 1 ;
 	}
 	return 0 ;
 }
 
 /* and at x, y */
-static int basho_ck2( PLAYER_WORK *ew, Sint16 x, Sint16 y )
+static int basho_ck2( PLAYER_WORK *ew, SDOT x, SDOT y )
 {
-	if( ew->xyz.x.w.h - x < 3 && ew->xyz.x.w.h - x > -3 ){
-		if( ew->xyz.y.w.h - y < 3 && ew->xyz.y.w.h - y > -3 ) return 1 ;
+	if( PIX( ew->xyz.x ) - x < 3 && PIX( ew->xyz.x ) - x > -3 ){
+		if( PIX( ew->xyz.y ) - y < 3 && PIX( ew->xyz.y ) - y > -3 ) return 1 ;
 	}
 	return 0 ;
 }

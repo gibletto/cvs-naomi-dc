@@ -350,6 +350,7 @@ Sint32 VBlankInIrq( void )
 	Sys->system_timer ++ ;
 	OverIntFlag ++ ;
 	if( SystemSleep ) SystemSleep -- ;
+	CVS( nlaPutLED( Sys->system_timer ) ; )
 	if( !rom_dma_flag ) pdExecPeripheralServer() ;
 	jamma_read() ;
 	pl_sw_set() ;
@@ -422,10 +423,17 @@ void system_init( int test )
 	else {
 		jamma_err = 0 ;
 		nlaJAMMASetPrimaryNode( 1 ) ;
+#ifdef CVS1
+		if( nlaJAMMAInfo[1].Switch[0] < 2 || nlaJAMMAInfo[1].Switch[1] < 10 || nlaJAMMAInfo[1].Coin < 2 ) jamma_err = 2 ;
+		if( jamma_cnt == 2 ){
+			if( nlaJAMMAInfo[2].Switch[0] < 2 || nlaJAMMAInfo[2].Switch[1] < 10 || nlaJAMMAInfo[2].Coin < 2 ) jamma_err = 2 ;
+		}
+#else
 		if( jamma_cnt >= 2 ){
 			if( nlaJAMMAInfo[1].Switch[0] < 1 || nlaJAMMAInfo[1].Switch[1] < 10 || nlaJAMMAInfo[1].Coin < 2 ) jamma_err = 2 ;
 			if( nlaJAMMAInfo[2].Switch[0] < 2 || nlaJAMMAInfo[2].Switch[1] < 10 || nlaJAMMAInfo[2].Coin < 2 ) jamma_err = 2 ;
 		} else if( nlaJAMMAInfo[1].Switch[0] < 2 || nlaJAMMAInfo[1].Switch[1] < 10 || nlaJAMMAInfo[1].Coin < 2 ) jamma_err = 2 ;
+#endif
 	}
 	set_imask( 0 ) ;
 	if( test ) nlaInTestMode() ;
@@ -445,12 +453,15 @@ void system_init( int test )
 		while( i -- ) ;
 		while( 1 ) ;
 	}
+	CVS( rom_dma_flag = 0 ; )
 	nlInitInterrupt() ;
 	nlSetIntrFunction( 1, VBlankInIrq ) ;
 	nlSetIntrFunction( 0, vblank_func ) ;
+#ifndef CVS1
 	i = 2000000 ;
 	while( i -- ) ;
 	rom_dma_flag = 0 ;
+#endif
 }
 
 /****************************************************************/

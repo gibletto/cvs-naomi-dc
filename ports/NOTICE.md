@@ -3,7 +3,8 @@
 ## No game data
 
 This repository holds source code only. The game's program, graphics and sound come from the user's own copy,
-read at start-up: the arcade's GD-ROM and PIC from MAME's set, or the Japanese Dreamcast disc.
+read at start-up: for Capcom vs. SNK Pro the arcade's GD-ROM and PIC from MAME's set, or the Japanese Dreamcast disc;
+for the original Capcom vs. SNK its cartridge's ROMs from MAME's set, or its Japanese, USA or European disc.
 
 The English translation of the Dreamcast version is
 [Justin Gibbins's patch](https://romhackplaza.org/translations/capcom-vs-snk-millennium-fight-2000-pro-english-translation-sega-dreamcast), and isn't here either: the player supplies
@@ -19,6 +20,11 @@ and gold ground of the setup screens, is the project's own too.
 ## port/naomi/naomi_gd.c
 
 Where the DIMM board's DES key lies in the PIC is as MAME's `naomigd.cpp` reads it (BSD-3-Clause).
+
+## port/naomi/naomi_crypt.c
+
+The tables of the original's cartridge's security chip are from MAME's `315-5881_crypt.cpp` (BSD-3-Clause;
+`port/ext/mame/LICENSE`).
 
 ## port/render/rd_gpu_shaders.h
 

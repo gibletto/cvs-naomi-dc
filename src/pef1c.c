@@ -159,15 +159,17 @@ static void pef1c_shot_int( PLAYER_WORK *w )
 	ew = w->ef_w ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
+#ifndef CVS1
 	if( ew->routine_0 >= 2 ){
 		w->routine_0 = 3 ;
 		w->disp_flag = 0 ;
 		return ;
 	}
+#endif
 	lw->key = pef1c_shot_tbl[w->id].key ;
 	lw->cel = &pef1c_shot_cel[w->id] ;
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->obj_prio = 3 ;
 	lw->scale.x = lw->key[w->routine_1].scale_x ;
 	lw->scale.y = lw->key[w->routine_1].scale_y ;
@@ -233,7 +235,7 @@ static void pef1c_shot_key( PLAYER_WORK *w )
 		pef1c_shot_add( w ) ;
 	}
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	lw->scale.x += lw->add.x ;
 	lw->scale.y += lw->add.y ;
 	w->tile.trnsl += lw->add_trnsl ;

@@ -6,7 +6,7 @@
 #include "pl_work.h"
 
 #define WORK_MAX	300	/* works in the pool */
-#define WORK_SIZE	0x1cc	/* each one's size: an effect's work is the start of a PLAYER_WORK */
+#define WORK_SIZE	VER( 0x1cc, 0x1c0 )	/* each one's size: an effect's work is the start of a PLAYER_WORK */
 typedef struct { Uint8 buff[WORK_SIZE]; } WORK_BUFF;	/* one work of the pool */
 #define LIST_MAX	10	/* lists of works */
 #define LIST_HITCK	1	/* the list of the shots, that the hit check runs over */

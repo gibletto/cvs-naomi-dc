@@ -308,6 +308,7 @@ void osc_update(void) {
     o_u32(1);   /* the time tag "immediately" */
     send_i("/cvspro/frame", (int32_t)frame);
     send_s("/cvspro/mode", mode);
+    send_s("/cvspro/game", p != NULL && p->game == HOST_CVS ? "cvs" : "pro");
     send_i("/cvspro/active", active);
     if (active) {
         add_player(0, &f.pl[0]);

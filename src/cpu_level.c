@@ -273,7 +273,7 @@ void round_end_nando( void )
 			}
 			nando_calc( work ) ;
 		}
-		if( time_over_flag ){
+		if( VER( time_over_flag, nando_over_flag ) ){
 			work = 2 ;
 			if( player_work[Sys->win_player].pl_enemy_flag ) work = -8 ;
 			nando_calc( work ) ;

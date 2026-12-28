@@ -7,7 +7,7 @@
 /* a picture: its picture and facing, its place, its drift and its turn, each frame */
 typedef struct ST13_KEY {
 	Uint8	cel;	/* 00 */
-	Sint8	dir;	/* 01 */
+	VER( Sint8, Uint8 )	dir;	/* 01 */
 	Sint16	x, y;	/* 02 */
 	Float	vx, vy;	/* 08 */
 	Sint16	dang;	/* 10 */

@@ -85,8 +85,8 @@ static void blade_int( PLAYER_WORK *w )
 	w->tile.attr = 13 ;
 	w->src_mode = 4 ;
 	w->dst_mode = 1 ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	w->obj_prio = 3 ;
 	lw->scale.x = blade_anm[w->routine_1].sx ;
 	lw->scale.y = blade_anm[w->routine_1].sy ;
@@ -107,7 +107,7 @@ static void blade_mov( PLAYER_WORK *w )
 {
 	if( screen_lr_ck( w ) == 0 ){
 		w->routine_0 ++ ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	blade_anm_move( w ) ;
 }
@@ -139,8 +139,8 @@ static void blade_anm_move( PLAYER_WORK *w )
 		}
 		w->timer0 = blade_anm[w->routine_1].time ;
 	}
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	t = ( blade_anm[w->routine_1].sx - blade_anm[w->routine_1 - 1].sx ) / blade_anm[w->routine_1].time ;
 	lw->scale.x += t ;
 	t = ( blade_anm[w->routine_1].sy - blade_anm[w->routine_1 - 1].sy ) / blade_anm[w->routine_1].time ;

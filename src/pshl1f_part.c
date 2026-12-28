@@ -80,7 +80,7 @@ static void pshl1f_part_root_set( PLAYER_WORK *ew, int type )
 	w->routine_0 = 0 ;
 	w->type = type ;
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->obj_prio = 3 ;
 	for( i = 0 ; i < 2 ; i ++ ) pshl1f_part_flame_set( w, i ) ;
 	w->disp_flag = 0 ;
@@ -146,7 +146,7 @@ static void pshl1f_part_root_int( PLAYER_WORK *w )
 	w->routine_0 ++ ;
 	w->chr_dir = ew->chr_dir ;
 	w->tile.trnsl = 1.0f ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->disp_flag = 0 ;
 }
 
@@ -161,15 +161,17 @@ static void pshl1f_part_flame_int( PLAYER_WORK *w )
 	lw = PSHL1F_PART_LW( w ) ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
+#ifndef CVS1
 	if( ew->routine_0 >= 2 ){
 		w->disp_flag = 0 ;
 		w->routine_0 = 3 ;
 		return ;
 	}
+#endif
 	w->tile.attr = 0x100e ;
 	no = ( int )Rnd( ) % 4 ;
 	lw->cel = &pshl1f_part_cel[no] ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	lw->scale.x = pshl1f_part_tbl[0].key[w->routine_1].scale_x ;
 	lw->scale.y = pshl1f_part_tbl[0].key[w->routine_1].scale_y ;
 	lw->ang = pshl1f_part_tbl[0].key[w->routine_1].ang ;
@@ -197,7 +199,7 @@ static void pshl1f_part_root_mov( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		return ;
 	}
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->chr_dir = ew->chr_dir ;
 }
 
@@ -227,7 +229,7 @@ static void pshl1f_part_flame_mov( PLAYER_WORK *w )
 		w->timer1 = 0 ;
 		w->routine_1 ++ ;
 	}
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	/* the key's number, set inside the first index */
 	dx = pshl1f_part_tbl[0].key[no = w->routine_1].scale_x - pshl1f_part_tbl[0].key[no - 1].scale_x ;
 	dy = pshl1f_part_tbl[0].key[no].scale_y - pshl1f_part_tbl[0].key[no - 1].scale_y ;

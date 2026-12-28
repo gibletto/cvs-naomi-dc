@@ -11,6 +11,7 @@ A few things first:
   count of steps isn't a count of 60ths of a second. Where this tour gives a time in seconds, it says at which speed.
 - **One source, two releases.** This tour follows the arcade game, which runs on Sega's NAOMI board. The Dreamcast
   version is the same code with home modes added, and the tour says where it differs.
+- **The original Capcom vs. SNK**, the game Pro was made from, has a section of its own near the end.
 
 ---
 
@@ -483,6 +484,107 @@ Network play runs over the Dreamcast's modem, and both sides swap their inputs d
 is the online lobby.
 
 A replay is just both sides' inputs. Playing it back runs the fight again from them.
+
+---
+
+## The original Capcom vs. SNK
+
+This source also builds the first *Capcom vs. SNK* (2000): the arcade cartridge and its Japanese, American and European
+Dreamcast discs. Pro was made from it, and most of the code is the same. Where they differ, the source has both, as
+`VER( pro, original )` or under `CVS1`. The game speeds, the two grooves' supers, the steps you have for each direction of
+a motion and the ratio each character costs are the same as in Pro. These are the differences you can feel.
+
+### Life and damage
+
+The ratios are closer together:
+
+| Ratio | Life, original | Life, Pro | Damage, original | Damage, Pro |
+|---|---|---|---|---|
+| 1 | x0.88 | x0.8 | x0.9 | x0.8 |
+| 2 | x1 | x1 | x1 | x1 |
+| 3 | x1.12 | x1.2 | x1.12 | x1.2 |
+| 4 | x1.2, or x1.5 against a team of one | x1.4 | x1.2 | x1.4 |
+
+- **Low life**: at 30% or less a fighter takes x0.75 damage, but at 15% or less only x0.9. Pro swaps the two, so
+  that the last sliver is the hardest to take.
+- **The damage setting**: x0.75, x1, x1.25 or x1.5.
+- **Dizzy**: the first limit is 20 for everybody. Pro gives each character its own.
+- **Life back after a round**: up to 3,000 points. Pro cut it to 2,000.
+- **Vega's mask** makes no difference to damage, and the computer's Akuma hits no harder than yours.
+- Before the ratio, Vega and Morrigan have 800 more life than in Pro, and so does Blanka.
+
+### The gauges
+
+| | Original | Pro |
+|---|---|---|
+| Capcom's: a heavy normal, blocked | 8 | 1 |
+| Capcom's: a light normal, blocked | 2 | 1 |
+| Capcom's: a heavy normal that hits | 2 | 6 as a combo's first hit, then 2 |
+| Capcom's: a light normal that hits | 1 | 2 |
+| SNK's: charging from empty | 112 steps | 124 steps |
+| Being taunted | nothing | 18, or 13 in SNK's groove |
+
+So in the original, making the opponent block heavy attacks is the quick way to fill Capcom's gauge. In Pro you have to
+land them.
+
+### The controls
+
+- With several attack buttons pressed at once, the first of light punch, heavy punch, light kick and heavy kick wins.
+  In Pro a heavy beats a light. Specials follow suit: both punches together give the light one, and in Pro the heavy
+  one.
+- 632146 needs a true back between the down-back and the last forward. Pro lets you skip it.
+- 641236 can end at down-forward, where Pro wants the full forward.
+- Hold a button as you win to pick the win pose: one for each button, one for both punches and one for both kicks. In
+  Pro it's always random.
+- A few moves differ. Cammy can go into a Cannon Strike out of her Hooligan Combination, which Pro took out. One of
+  Ken's kicks is on 623 where Pro has it on 421.
+- One kind of hold (`damage9`, `src/pl_main.c`) hurts every 40 steps, and mashing does nothing. In Pro it's every 60, and
+  mashing brings the next hit, and so the end, sooner. The other holds can be mashed out of in both.
+
+### Mashing too hard
+
+The original has a real bug in the guard crush. Mashing takes extra steps off the count until you can block again
+(`grd_disable`), and the game checks whether that took it below zero. But the check reads the number as unsigned, so
+it's never true.
+
+If your mashing lands exactly on zero, you're out early, as intended. If it steps over zero, the count runs on down to
+-128, wraps round to 127 and starts again, and you stay crushed the whole time. In a test in the port of this source, at
+turbo, a new direction and button on every frame got out in 14 frames. The same mashing begun two frames sooner took 194,
+over three seconds. Pro fixed the check.
+
+### Characters and what's hidden
+
+There are 33 characters. Pro added Dan and Joe.
+
+Pro has everything open from the start. The original's arcade game opens up by itself as the machine is left on
+(`sys_open_init`, `src/system.c`), counting real time:
+
+| Weeks powered on | What opens |
+|---|---|
+| 2 | Akuma as the boss |
+| 3 | the extra colours, and the hidden fighter |
+| 4 | the first EX characters |
+| 5 | more EX characters, and two on two |
+| 6 | more EX characters |
+| 7 | the last EX characters, Evil Ryu and Orochi Iori |
+
+Akuma, Morrigan and Nakoruru never open by time. For them the operator has to put a password in at the test menu
+(`pass_tbl`, `src/test/test_mode.c`). There are eight passwords: one for each row above, one that opens everything, and
+one that closes it all again.
+
+The hidden fighter is always Morrigan or Nakoruru, at ratio 2. Pro made that ratio 4, and gave Evil Ryu and Orochi Iori
+their one time in four. The eight routes also have other teams and stages.
+
+### The Dreamcast discs
+
+The discs have no such clock. Instead, the Secret Factor Shop (`src/cvs1/dc/shop.c`) sells the characters, stages, modes
+and other extras for points you earn by playing. The European disc pays ten times as many points.
+
+A Neo Geo Pocket can be linked by its cable, to send points to SNK's Card Fighters' Clash or get some from it
+(`src/cvs1/dc/ngp_link.c`). The European disc leaves it out of the menu.
+
+The European disc also runs on 50 Hz televisions. There every sixth frame runs the whole game a second time, so it
+keeps the same speed.
 
 ---
 

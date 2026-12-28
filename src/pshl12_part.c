@@ -105,15 +105,17 @@ static void pshl12_part_int( PLAYER_WORK *w )
 	lw = PSHL12_PART_LW( w ) ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
+#ifndef CVS1
 	if( ew->routine_0 >= 2 ){
 		w->disp_flag = 0 ;
 		w->routine_0 = 3 ;
 		return ;
 	}
+#endif
 	lw->cel = &pshl12_part_cel[w->id] ;
 	lw->key = pshl12_part_tbl[w->type].key ;
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	lw->scale.x = lw->key[w->routine_1].scale_x ;
 	lw->scale.y = lw->key[w->routine_1].scale_y ;
 	w->tile.trnsl = lw->key[w->routine_1].trnsl ;
@@ -178,7 +180,7 @@ static void pshl12_part_mov2( PLAYER_WORK *w )
 		pshl12_part_step( w ) ;
 	}
 	w->chr_dir = ew->chr_dir ;
-	w->xyz = ew->xyz ;
+	XY_COPY( w->xyz, ew->xyz ) ;
 	w->tile.ang = ( w->chr_dir == 0 ) ? 0x1555 : 0xeaac ;
 	w->tile.attr = ( w->chr_dir == 0 ) ? 9 : 11 ;
 	lw->scale.x += lw->add_scale.x ;

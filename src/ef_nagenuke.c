@@ -36,8 +36,8 @@ void ef_nagenuke_set( PLAYER_WORK *w )
 	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
 	ew->trans_type = 1 ;
-	lw->x = ( w->xyz.x.w.h - em->xyz.x.w.h ) / 2 + em->xyz.x.w.h ;
-	lw->y = w->xyz.y.w.h + 48 ;
+	lw->x = ( PIX( w->xyz.x ) - PIX( em->xyz.x ) ) / 2 + PIX( em->xyz.x ) ;
+	lw->y = PIX( w->xyz.y ) + 48 ;
 	ew->obj_prio = 3 ;
 }
 
@@ -69,8 +69,8 @@ static void ef_nagenuke_int( PLAYER_WORK *w )
 	w->src_mode = 4 ;
 	w->dst_mode = 1 ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = lw->scale.y = 2.5f ;
 	w->tile.listType = -1 ;
 	w->tile.attr = 10 ;
@@ -86,8 +86,8 @@ static void ef_nagenuke_mov( PLAYER_WORK *w )
 	NAGENUKE_LOCAL *lw ;
 
 	lw = NAGENUKE_LW( w ) ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	if( screen_lr_ck( w ) == 0 ){
 		w->routine_0 ++ ;
 		return ;

@@ -89,7 +89,7 @@ static void pshl0b_01_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pshl0b_00_int( PLAYER_WORK *ew )
 {
-	static const Sint32 spd_tbl[4] = { 0x48000, 0x38000, 0x24000, 0x24000 } ;
+	static const SPEED spd_tbl[4] = { SPD( 4.5 ), SPD( 3.5 ), SPD( 2.25 ), SPD( 2.25 ) } ;
 	static const Uint8 time_tbl[4] = { 45, 30, 20, 20 } ;
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -104,7 +104,7 @@ static void pshl0b_00_int( PLAYER_WORK *ew )
 	if( ew->type == 4 ) ew->damage_new = ew->atck_level + 2 ;
 	else ew->damage_new = 0 ;
 	ew->damage_old = ew->damage_new ;
-	pshl_tbl_set( ew, ew->type ) ;
+	pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
@@ -113,11 +113,11 @@ static void pshl0b_00_int( PLAYER_WORK *ew )
 	ew->rate_y = 0 ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 89 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 89 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 89 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 54 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 89 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 54 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -156,21 +156,21 @@ static void pshl0b_01_int( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->damage_new = ew->atck_level + 2 ;
 	ew->damage_old = ew->damage_new ;
-	pshl_tbl_set( ew, ew->type ) ;
+	pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->atck_level + 3 ) ;
 	ew->dir = ew->cg_type ;
-	ew->rate_x = 0x30000 ;
+	ew->rate_x = SPD( 3 ) ;
 	ew->rate_y = 0 ;
 	if( w->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
-		ew->xyz.x.w.h = w->xyz.x.w.h - 89 ;
+		PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 89 ;
 	}
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 89 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 54 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 89 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 54 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -209,7 +209,7 @@ static void pshl0b_00_mov( PLAYER_WORK *ew )
 			ew->routine_1 = 0 ;
 			ew->routine_2 = 0 ;
 			ew->routine_3 = 0 ;
-			pshl_tbl_set( ew, ew->type ) ;
+			pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 		}
 		return ;
 	}
@@ -227,7 +227,7 @@ static void pshl0b_00_mov( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/
@@ -248,7 +248,7 @@ static void pshl0b_01_mov( PLAYER_WORK *ew )
 			ew->routine_1 = 0 ;
 			ew->routine_2 = 0 ;
 			ew->routine_3 = 0 ;
-			pshl_tbl_set( ew, ew->type ) ;
+			pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 		}
 		return ;
 	}
@@ -256,7 +256,7 @@ static void pshl0b_01_mov( PLAYER_WORK *ew )
 		ew->dir = ew->cg_type ;
 		if( ew->damage_new ){
 			ew->damage_new -- ;
-			pshl_tbl_set( ew, ew->type ) ;
+			pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 		}
 	}
 	if( !screen_lr_ck( ew ) ){
@@ -273,7 +273,7 @@ static void pshl0b_01_mov( PLAYER_WORK *ew )
 		ew->routine_3 = 0 ;
 	}
 	shell_char_move( ew ) ;
-	ew->xyz.x.l += ew->rate_x ;
+	FIX( ew->xyz.x ) += ew->rate_x ;
 }
 
 /*==============================================================*/
@@ -310,7 +310,7 @@ static void pshl0b_04_int( PLAYER_WORK *ew )
 	ew->pl_data.col_data = w->pl_data.col_data ;
 	ew->damage_new = ew->atck_level ;
 	ew->damage_old = ew->damage_new ;
-	pshl_tbl_set( ew, ew->type ) ;
+	pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 	top = w->pl_data.bin_tbl ;
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
@@ -319,10 +319,10 @@ static void pshl0b_04_int( PLAYER_WORK *ew )
 	ew->rate_x = 0 ;
 	ew->rate_gy = 0 ;
 	ew->rate_y = 0 ;
-	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - 89 ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h + 89 ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + 54 ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	if( w->chr_dir == 0 ) PIX( ew->xyz.x ) = PIX( w->xyz.x ) - 89 ;
+	else PIX( ew->xyz.x ) = PIX( w->xyz.x ) + 89 ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) + 54 ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -361,7 +361,7 @@ static void pshl0b_04_mov( PLAYER_WORK *ew )
 				ew->routine_1 = 0 ;
 				ew->routine_2 = 0 ;
 				ew->routine_3 = 0 ;
-				pshl_tbl_set( ew, ew->type ) ;
+				pshl_tbl_set( ew, ( Sint8 )ew->type ) ;
 			}
 			return ;
 		}

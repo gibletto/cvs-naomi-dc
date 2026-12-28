@@ -11691,7 +11691,7 @@
 8C1AA618 memory_card_jmp opt_card
 8C1AA630 mc_card_jmp opt_card
 8C1AA680 yes_no_str opt_card
-8C1AAA04 op_unused_tbl
+8C1AAA04 rp_unused_tbl
 8C1AB1E0 tr_item_tbl train_menu
 8C1AB234 tr_top_pos train_menu
 8C1AB24C tr_row_y train_menu

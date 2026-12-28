@@ -663,7 +663,7 @@ void lobby_act_00_02( void )
 	switch( cmd ){
 	case NC_GAME_CODE :
 		Send_GameCode( 8 ) ;
-		Send_SubGameParamater() ;
+		PRO( Send_SubGameParamater() ; )
 		login_progress = 10 ;
 		break ;
 	case NC_USER_ID :
@@ -1913,22 +1913,22 @@ void lobby_act_17_08( void )
 			Acc_TournamentStatus() ;
 			if( kind == 1 && Tournament_status == 0 ){
 				COM_R_No_3 = 2 ;
-				dcon_tk_w.timer[0] = 32 ;
+				dcon_tk_w.timer[0] = VER( 32, 12 ) ;
 				tk_erase_dialog( RoomErrorFlag ) ;
 			} else if( kind == 0 && Tournament_status == 1 ){
 				COM_R_No_3 = 3 ;
-				dcon_tk_w.timer[0] = 32 ;
+				dcon_tk_w.timer[0] = VER( 32, 12 ) ;
 				tk_erase_dialog( RoomErrorFlag ) ;
 			} else if( Tournament_status == 2 ){
 				COM_R_No_3 = 1 ;
-				dcon_tk_w.timer[0] = 32 ;
+				dcon_tk_w.timer[0] = VER( 32, 12 ) ;
 				tk_erase_dialog( RoomErrorFlag ) ;
 			}
 			break ;
 		case NC_GALLERY :
 			Acc_TrStartSignal() ;
 			COM_R_No_3 = 1 ;
-			dcon_tk_w.timer[0] = 32 ;
+			dcon_tk_w.timer[0] = VER( 32, 12 ) ;
 			tk_erase_dialog( RoomErrorFlag ) ;
 			break ;
 		default :
@@ -3811,7 +3811,7 @@ void lobby_act_02_04( void )
 		}
 	}
 	if( Task_bar_ck() ){
-		net_vs_room_obj() ;
+		PRO( net_vs_room_obj() ; )
 		return ;
 	}
 	if( net_sw_OK_ck() && !ROOM_EXIT_FLAG ){
@@ -3902,7 +3902,7 @@ void lobby_act_02_05( void )
 				Send_Req_RoomJoin( RoomInfo[RoomInNo].no ) ;
 				COM_R_No_2 ++ ;
 				COM_R_No_3 = 0 ;
-				CHAT_LOG_VIEW = 0 ;
+				PRO( CHAT_LOG_VIEW = 0 ; )
 				net_cursor = 0 ;
 				chat_msg_clean() ;
 				Dcon_Work_Init() ;
@@ -4609,9 +4609,11 @@ void lobby_act_04_00( void )
 	}
 	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
+#ifndef CVS1
 		case NC_CHAT :
 			Acc_ChatMessage() ;
 			break ;
+#endif
 		case NC_CALL :
 			if( Hear_Come_Enable ){
 				VS_SEARCH_FLAG = 1 ;
@@ -4653,9 +4655,11 @@ void lobby_act_04_01( void )
 	case 0 :
 		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
+#ifndef CVS1
 		case NC_CHAT :
 			Acc_ChatMessage() ;
 			break ;
+#endif
 		case NC_WAIT_ANS :
 			switch( Acc_WaitAnswer() ){
 			case 0 :
@@ -4706,11 +4710,13 @@ void lobby_act_04_01( void )
 			case 4 :
 			case 5 :
 			case 6 :
+				CVS( if( 0 ) search_timer = 600 ; )	/* makes no code: one more use of search_timer, for its register */
 				COM_R_No_3 = 1 ;
-				if( 0 ) search_timer = 600 ;	/* makes no code: one more use of search_timer, for its register */
+				PRO( if( 0 ) search_timer = 600 ; )
 				SearchErrorNo = 5 ;
+				CVS( if( 0 ) break ; )	/* keeps this arm's end apart from the others' */
 				search_timer = 600 ;
-				break ;
+				PRO( break ; )
 			}
 			return ;
 		default :
@@ -4722,6 +4728,12 @@ void lobby_act_04_01( void )
 		break ;
 	case 1 :
 		if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
+				return ;
+			} else recv_data_lost( &cmd ) ;
+#else
 			switch( cmd ){
 			case NC_CHAT :
 				Acc_ChatMessage() ;
@@ -4732,6 +4744,7 @@ void lobby_act_04_01( void )
 					return ;
 				} else recv_data_lost( &cmd ) ;
 			}
+#endif
 		}
 		if( -- search_timer < 0 ){
 			COM_R_No_2 = 2 ;
@@ -4755,6 +4768,12 @@ void lobby_act_04_02( void )
 	Uint16 cmd ;
 
 	if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+		if( VS_USER_FAIL ){
+			To_VsUserLost() ;
+			return ;
+		} else recv_data_lost( &cmd ) ;
+#else
 		switch( cmd ){
 		case NC_CHAT :
 			Acc_ChatMessage() ;
@@ -4765,6 +4784,7 @@ void lobby_act_04_02( void )
 				return ;
 			} else recv_data_lost( &cmd ) ;
 		}
+#endif
 	}
 	switch( COM_R_No_3 ){
 	case 0 :
@@ -4796,6 +4816,12 @@ void lobby_act_04_03( void )
 	Uint16 cmd ;
 
 	if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+		if( VS_USER_FAIL ){
+			To_VsUserLost() ;
+			return ;
+		} else recv_data_lost( &cmd ) ;
+#else
 		switch( cmd ){
 		case NC_CHAT :
 			Acc_ChatMessage() ;
@@ -4807,6 +4833,7 @@ void lobby_act_04_03( void )
 			} else recv_data_lost( &cmd ) ;
 			break ;
 		}
+#endif
 	}
 	Send_Req_RoomJoin( RoomInfo[RoomInNo].no ) ;
 	COM_R_No_1 = 2 ;
@@ -5329,6 +5356,12 @@ void lobby_act_10_01( void )
 
 	HC_input_ok = 1 ;
 	if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+		if( VS_USER_FAIL ){
+			To_VsUserLost() ;
+			return ;
+		} else recv_data_lost( &cmd ) ;
+#else
 		switch( cmd ){
 		case NC_CHAT :
 			Acc_ChatMessage() ;
@@ -5348,6 +5381,7 @@ void lobby_act_10_01( void )
 				return ;
 			} else recv_data_lost( &cmd ) ;
 		}
+#endif
 	}
 	if( tk_ns_lever_ck( &HC_cursor, 2, SEL_LR_STOP ) ){
 		Sound_Heart_SYSTEM( 0, SYS_SE_CURSOR ) ;
@@ -5446,8 +5480,10 @@ void lobby_act_10x_00( void )
 		HC_R_No_0 ++ ;
 		HC_R_No_1 = 0 ;
 		HC_timer = 0 ;
+#ifndef CVS1
 		if( strncmp( net_riv_id, "CAPCOM", 6 ) ) HC_cursor = 0 ;
 		else HC_cursor = 2 ;
+#endif
 		memcpy( SEARCH_ID, &net_riv_id, 6 ) ;
 		break ;
 	}
@@ -5460,6 +5496,12 @@ void lobby_act_10x_01( void )
 
 	HC_input_ok = 1 ;
 	if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+		if( VS_USER_FAIL ){
+			To_VsUserLost() ;
+			return ;
+		} else recv_data_lost( &cmd ) ;
+#else
 		switch( cmd ){
 		case NC_CHAT :
 			Acc_ChatMessage() ;
@@ -5479,8 +5521,13 @@ void lobby_act_10x_01( void )
 				return ;
 			} else recv_data_lost( &cmd ) ;
 		}
+#endif
 	}
+#ifdef CVS1
+	if( tk_ns_lever_ck( &HC_cursor, 2, SEL_LR_STOP ) ){
+#else
 	if( strncmp( net_riv_id, "CAPCOM", 6 ) && tk_ns_lever_ck( &HC_cursor, 2, SEL_LR_STOP ) ){
+#endif
 		Sound_Heart_SYSTEM( 0, SYS_SE_CURSOR ) ;
 	} else if( net_sw_CANCEL_ck2() && ( HC_cursor == 0 || HC_cursor == 1 ) ){
 		HC_cursor = 2 ;
@@ -5511,6 +5558,12 @@ void lobby_act_10x_02( void )
 	Uint16 cmd ;
 
 	if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+		if( VS_USER_FAIL ){
+			To_VsUserLost() ;
+			return ;
+		} else recv_data_lost( &cmd ) ;
+#else
 		switch( cmd ){
 		case NC_CHAT :
 			Acc_ChatMessage() ;
@@ -5530,6 +5583,7 @@ void lobby_act_10x_02( void )
 				return ;
 			} else recv_data_lost( &cmd ) ;
 		}
+#endif
 	}
 	switch( HC_R_No_1 ){
 	case 0 :
@@ -5553,6 +5607,12 @@ void lobby_act_10x_03( void )
 	Uint16 cmd ;
 
 	if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+		if( VS_USER_FAIL ){
+			To_VsUserLost() ;
+			return ;
+		} else recv_data_lost( &cmd ) ;
+#else
 		switch( cmd ){
 		case NC_CHAT :
 			Acc_ChatMessage() ;
@@ -5573,6 +5633,7 @@ void lobby_act_10x_03( void )
 			}
 			else recv_data_lost( &cmd ) ;
 		}
+#endif
 	}
 	message_move() ;
 }
@@ -5613,6 +5674,7 @@ void lobby_act_10x_04( void )
 					break ;
 				}
 				return ;
+#ifndef CVS1
 			case NC_CHAT :
 				Acc_ChatMessage() ;
 				break ;
@@ -5625,6 +5687,7 @@ void lobby_act_10x_04( void )
 			case NC_ROOM_PEOPLE :
 				Acc_RoomJoin() ;
 				break ;
+#endif
 			default :
 				if( VS_USER_FAIL ){
 					To_VsUserLost() ;
@@ -5635,6 +5698,12 @@ void lobby_act_10x_04( void )
 		break ;
 	case 1 :
 		if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
+				return ;
+			} else recv_data_lost( &cmd ) ;
+#else
 			switch( cmd ){
 			case NC_CHAT :
 				Acc_ChatMessage() ;
@@ -5654,6 +5723,7 @@ void lobby_act_10x_04( void )
 					return ;
 				} else recv_data_lost( &cmd ) ;
 			}
+#endif
 		}
 		if( -- search_timer < 0 || search_timer < 240 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
 			HC_R_No_0 ++ ;
@@ -5673,6 +5743,12 @@ void lobby_act_10x_05( void )
 	Uint16 cmd ;
 
 	if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+		if( VS_USER_FAIL ){
+			To_VsUserLost() ;
+			return ;
+		} else recv_data_lost( &cmd ) ;
+#else
 		switch( cmd ){
 		case NC_CHAT :
 			Acc_ChatMessage() ;
@@ -5692,6 +5768,7 @@ void lobby_act_10x_05( void )
 				return ;
 			} else recv_data_lost( &cmd ) ;
 		}
+#endif
 	}
 	switch( HC_R_No_1 ){
 	case 0 :
@@ -5721,6 +5798,9 @@ void lobby_act_10x_06( void )
 	Uint16 cmd ;
 
 	if( Check_RecvData( &cmd ) ){
+#ifdef CVS1
+		recv_data_lost( &cmd ) ;
+#else
 		switch( cmd ){
 		case NC_CHAT :
 			Acc_ChatMessage() ;
@@ -5737,6 +5817,7 @@ void lobby_act_10x_06( void )
 		default :
 			recv_data_lost( &cmd ) ;
 		}
+#endif
 	}
 	switch( HC_R_No_1 ){
 	case 0 :
@@ -6559,6 +6640,11 @@ void lobby_act_15( void )
 	int i ;
 
 	if( Check_RecvData( &cmd ) ) recv_data_lost( &cmd ) ;
+#ifdef CVS1
+	if( -- Vs_Cnt_0 < 0 ){
+		CpSnd_BGM_fade_out2( 30, 0 ) ;
+		net_bgm_on = 0 ;
+#else
 	switch( COM_R_No_3 ){
 	case 0 :
 		if( -- Vs_Cnt_0 >= 0 ) break ;
@@ -6573,10 +6659,15 @@ void lobby_act_15( void )
 			song_req( SONG_MENU ) ;
 			sdStrVolumeSetN( 0 ) ;
 		}
+#endif
 		COM_R_No_0 = 4 ;
+#ifdef CVS1
+		COM_R_No_1 = COM_R_No_2 = COM_R_No_3 = 0 ;
+#else
 		COM_R_No_3 = 0 ;
 		COM_R_No_2 = 0 ;
 		COM_R_No_1 = 0 ;
+#endif
 		VS_SEARCH_FLAG = 0 ;
 		Send_LogOut() ;
 		WIN_CNT = LOSE_CNT = DRAW_CNT = 0 ;
@@ -6587,7 +6678,7 @@ void lobby_act_15( void )
 			BATTLE_DATA2[i] = 0 ;
 		}
 		get_net_vsconf( net_riv_data ) ;
-		break ;
+		PRO( break ; )
 	}
 }
 
@@ -7465,6 +7556,7 @@ void Send_GameParamater( void )
 	strcpy( net_log, "GAME PARAM SEND" ) ;
 }
 
+#ifndef CVS1
 void Send_SubGameParamater( void )
 {
 	SetSendCommand( 0x710e, 5 ) ;
@@ -7473,6 +7565,7 @@ void Send_SubGameParamater( void )
 	Write_Socket() ;
 	strcpy( net_log, "SUB GAME PARAM SEND" ) ;
 }
+#endif
 
 /* a fight's result */
 void Send_BattleResult( void )

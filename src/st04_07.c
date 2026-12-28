@@ -69,13 +69,17 @@ const ST04_07_UV st04_07_uv05[2] = {
 	{ 192, 128, 256, 192 }, { 192, 192, 256, 256 }
 } ;
 
+#ifndef CVS1
 const ST04_07_UV st04_07_uv06[3] = {
 	{ 192, 192, 256, 256 }, { 192, 192, 256, 256 }, { 192, 192, 256, 256 }
 } ;
+#endif
 
+#ifndef CVS1
 const ST04_07_UV st04_07_uv07[3] = {
 	{ 192, 192, 256, 256 }, { 192, 128, 256, 192 }, { 192, 192, 256, 256 }
 } ;
+#endif
 
 const ST04_07_UV st04_07_uv08[2] = {
 	{ 0, 0, 64, 64 }, { 256, 0, 320, 64 }
@@ -221,20 +225,24 @@ const ST04_07_UV st04_07_uv43[2] = {
 	{ 192, 384, 256, 448 }, { 448, 384, 512, 448 }
 } ;
 
+#ifndef CVS1
 const ST04_07_UV st04_07_uv44[2] = {
 	{ 352, 320, 416, 384 }, { 352, 384, 416, 448 }
 } ;
+#endif
 
+#ifndef CVS1
 const ST04_07_UV st04_07_uv45[2] = {
 	{ 288, 320, 352, 384 }, { 288, 384, 352, 448 }
 } ;
+#endif
 
 const ST04_07_UV st04_07_uv46[2] = {
 	{ 64, 0, 128, 64 }, { 448, 384, 512, 448 }
 } ;
 
 /* by the fighter's character */
-const ST04_07_CHR st04_07_chr0[35] = {
+const ST04_07_CHR st04_07_chr0[PL_MAX] = {
 	{ 75, 3, st04_07_uv00 }, { 75, 3, st04_07_uv01 }, { 75, 3, st04_07_uv02 },
 	{ 75, 2, st04_07_uv04 }, { 75, 3, st04_07_uv03 }, { 76, 3, st04_07_uv00 },
 	{ 76, 3, st04_07_uv01 }, { 75, 2, st04_07_uv05 }, { 76, 3, st04_07_uv02 },
@@ -246,15 +254,19 @@ const ST04_07_CHR st04_07_chr0[35] = {
 	{ 79, 3, st04_07_uv01 }, { 79, 3, st04_07_uv02 }, { 79, 3, st04_07_uv03 },
 	{ 79, 3, st04_07_uv04 }, { 80, 3, st04_07_uv00 }, { 80, 3, st04_07_uv01 },
 	{ 80, 3, st04_07_uv02 }, { 77, 3, st04_07_uv04 }, { 80, 3, st04_07_uv03 },
+#ifndef CVS1
 	{ 76, 3, st04_07_uv06 }, { 80, 3, st04_07_uv07 }
+#endif
 } ;
 
 /* the first row's textures for Dan and Joe, by piece */
+#ifndef CVS1
 const Uint8 st04_07_ex_no[2][4] = {
 	{ 76, 77, 78, 0 }, { 79, 80, 80, 0 }
 } ;
+#endif
 
-const ST04_07_CHR st04_07_chr1[35] = {
+const ST04_07_CHR st04_07_chr1[PL_MAX] = {
 	{ 81, 2, st04_07_uv08 }, { 81, 2, st04_07_uv09 }, { 81, 2, st04_07_uv10 },
 	{ 81, 2, st04_07_uv11 }, { 81, 2, st04_07_uv12 }, { 81, 2, st04_07_uv13 },
 	{ 81, 2, st04_07_uv14 }, { 81, 2, st04_07_uv15 }, { 81, 2, st04_07_uv16 },
@@ -266,10 +278,12 @@ const ST04_07_CHR st04_07_chr1[35] = {
 	{ 81, 2, st04_07_uv35 }, { 81, 2, st04_07_uv36 }, { 81, 2, st04_07_uv37 },
 	{ 81, 2, st04_07_uv38 }, { 81, 2, st04_07_uv39 }, { 81, 2, st04_07_uv40 },
 	{ 81, 2, st04_07_uv41 }, { 81, 2, st04_07_uv42 }, { 81, 2, st04_07_uv43 },
+#ifndef CVS1
 	{ 74, 2, st04_07_uv44 }, { 74, 2, st04_07_uv45 }
+#endif
 } ;
 
-const ST04_07_CHR st04_07_chr2[35] = {
+const ST04_07_CHR st04_07_chr2[PL_MAX] = {
 	{ 81, 2, st04_07_uv08 }, { 81, 2, st04_07_uv09 }, { 81, 2, st04_07_uv10 },
 	{ 81, 2, st04_07_uv11 }, { 81, 2, st04_07_uv12 }, { 81, 2, st04_07_uv13 },
 	{ 81, 2, st04_07_uv14 }, { 81, 2, st04_07_uv15 }, { 81, 2, st04_07_uv17 },
@@ -281,7 +295,9 @@ const ST04_07_CHR st04_07_chr2[35] = {
 	{ 81, 2, st04_07_uv35 }, { 81, 2, st04_07_uv36 }, { 81, 2, st04_07_uv37 },
 	{ 81, 2, st04_07_uv38 }, { 81, 2, st04_07_uv39 }, { 81, 2, st04_07_uv40 },
 	{ 81, 2, st04_07_uv41 }, { 81, 2, st04_07_uv42 }, { 81, 2, st04_07_uv46 },
+#ifndef CVS1
 	{ 74, 2, st04_07_uv44 }, { 74, 2, st04_07_uv45 }
+#endif
 } ;
 
 const ST04_07_POS st04_07_pos0[6] = {
@@ -360,12 +376,16 @@ static void st04_07_piece_set( PLAYER_WORK *w )
 
 	for( i = 0 ; i < 3 ; i ++ ){
 		p = st04_07_pull( w ) ;
+#ifndef CVS1_JPDC
 		if( p == NULL ) return ;
+#endif
 		st04_07_piece_init( p, i, 0, k ) ;
 	}
 	for( i = 0 ; i < 2 ; i ++ ){
 		p = st04_07_pull( w ) ;
+#ifndef CVS1_JPDC
 		if( p == NULL ) return ;
+#endif
 		st04_07_piece_init( p, i, 1, k ) ;
 	}
 }
@@ -389,9 +409,11 @@ static void st04_07_piece_init( PLAYER_WORK *w, int id, int type, int k )
 		st04_07_kill( w ) ;
 		return ;
 	}
+#ifndef CVS1
 	if( pl->pl_type > 32 ){
 		if( type == 0 ) lw->chr->tex_no = st04_07_ex_no[pl->pl_type - 33][id] ;
 	}
+#endif
 	lw->uv = &lw->chr->uv[id] ;
 	lw->pos = &lw->set->pos[k] ;
 	no = lw->set->obj_no + w->id ;
@@ -544,7 +566,11 @@ static PLAYER_WORK *st04_07_pull( PLAYER_WORK *w )
 	PLAYER_WORK *p ;
 	ST04_07_LOCAL *lw ;
 
+#ifdef CVS1_JPDC
+	if( ( p = Pull_work( NULL, 6, 0 ) ) ){
+#else
 	if( ( p = Pull_work( NULL, 6, 0 ) ) == NULL ) return NULL ;
+#endif
 	p->jmp_addr = st04_07_piece_move ;
 	p->ef_w = w ;
 	p->master_add = w->master_add ;
@@ -568,6 +594,9 @@ static PLAYER_WORK *st04_07_pull( PLAYER_WORK *w )
 	}
 	p->routine_0 = 0 ;
 	return p ;
+#ifdef CVS1_JPDC
+	}	/* none free: what Pull_work gave, NULL, is left as the answer */
+#endif
 }
 
 static void st04_07_kill( PLAYER_WORK *w )

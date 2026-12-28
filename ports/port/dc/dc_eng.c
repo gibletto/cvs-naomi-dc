@@ -343,6 +343,12 @@ static int patched_disc(void) {
     return yes;
 }
 
+/* a disc the patch isn't for: the original's */
+void dc_eng_none(void) {
+    dc_eng_drop();
+    host_english_found = 0;
+}
+
 void dc_eng_start(const char* disc_path, int wanted, void (*progress)(uint32_t done, uint32_t total)) {
     char path[1200];
     const char* err;

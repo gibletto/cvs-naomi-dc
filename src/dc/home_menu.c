@@ -74,14 +74,21 @@ static const Sint8 menu_obj_tbl[14][2] = {
 } ;
 static const VEC3 menu_obj_pos = { 0.0f, 0.0f, 0.0f } ;
 
-/* the modes on the ring, with two on two and without */
-static const Sint8 mode_tbl_10[10] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 } ;
-static const Sint8 mode_tbl_9[9] = { 0, 1, 3, 4, 5, 6, 7, 8, 9 } ;
+/* the modes on the ring, with two on two and without: the original's western discs have no network */
+#define MODE_ALL	VER_WEST( 10, 9 )
+#ifndef CVS1_WEST
+static const Sint8 mode_tbl_10[MODE_ALL] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 } ;
+static const Sint8 mode_tbl_9[MODE_ALL - 1] = { 0, 1, 3, 4, 5, 6, 7, 8, 9 } ;
+#else
+static const Sint8 mode_tbl_10[MODE_ALL] = { 0, 1, 2, 3, 4, 6, 7, 8, 9 } ;
+static const Sint8 mode_tbl_9[MODE_ALL - 1] = { 0, 1, 3, 4, 6, 7, 8, 9 } ;
+#endif
 
 /* the way each of the four corners stands out from the front mode: x and y, in pairs */
 static const Sint8 corner_dir[8] = { -1, 1, -1, -1, 1, 1, 1, -1 } ;
 
 /* the modes' help, two lines each */
+#ifndef CVS1_WEST
 static char *home_msg[20] = {
 	/* arcade: the same fight with the computer as the arcade's, which may be joined */
 	"\x83\x41\x81\x5b\x83\x50\x81\x5b\x83\x68\x94\xc5\x82\xc6\x93\xaf\x82\xb6\x82\x62\x82\x6f\x82\x74\x91\xce\x90\xed\x82\xaa",
@@ -101,9 +108,15 @@ static char *home_msg[20] = {
 	/* the network and the home page */
 	"\x92\xca\x90\x4d\x91\xce\x90\xed\x81\x41\x83\x7a\x81\x5b\x83\x80\x83\x79\x81\x5b\x83\x57\x82\xc9",
 	"\x88\xda\x93\xae\x82\xb5\x82\xdc\x82\xb7\x81\x42",
+#ifdef CVS1
+	/* the Neo Geo Pocket's link and the Secret Factor Shop */
+	"\x83\x6c\x83\x49\x83\x57\x83\x49\x83\x7c\x83\x50\x83\x62\x83\x67\x82\xc6\x82\xcc\x83\x8a\x83\x93\x83\x4e\x81\x41",
+	"\x83\x56\x81\x5b\x83\x4e\x83\x8c\x83\x62\x83\x67\x83\x74\x83\x40\x83\x4e\x83\x5e\x81\x5b\x82\xcc\x8d\x77\x93\xfc\x81\x42",
+#else
 	/* the link with the first game */
 	"\x91\x4f\x8d\xec\x82\x62\x82\x60\x82\x6f\x82\x62\x82\x6e\x82\x6c\x81\x40\x82\x75\x82\x72\x81\x44\x81\x40\x82\x72\x82\x6d\x82\x6a",
 	"\x82\xc6\x82\xcc\x83\x8a\x83\x93\x83\x4e\x82\xaa\x82\xa8\x82\xb1\x82\xc8\x82\xa6\x82\xdc\x82\xb7\x81\x42",
+#endif
 	/* the colour edit */
 	"\x83\x4c\x83\x83\x83\x89\x83\x4e\x83\x5e\x81\x5b\x82\xcc\x83\x49\x83\x8a\x83\x57\x83\x69\x83\x8b\x83\x4a\x83\x89\x81\x5b\x82\xf0",
 	"\x8d\xec\x90\xac\x81\x45\x93\x6f\x98\x5e\x82\xb5\x82\xdc\x82\xb7\x81\x42",
@@ -114,6 +127,30 @@ static char *home_msg[20] = {
 	"\x83\x51\x81\x5b\x83\x80\x82\xcc\x83\x5a\x81\x5b\x83\x75\x81\x45\x83\x8d\x81\x5b\x83\x68\x82\xf0",
 	"\x8d\x73\x82\xa2\x82\xdc\x82\xb7\x81\x42",
 } ;
+#else
+static char *home_msg[20] = {
+	"Play the Arcade version",
+	"of the game here!",
+	"Play a head-to-head battle",
+	"between two players here!",
+	"Have a versus two",
+	"characters match here!",
+	"Save your gameplay data or",
+	"replay the saved data here!",
+	"Practice your special moves",
+	"and combos here!",
+	" ",
+	" ",
+	"Buy Secret Factors!",
+	" ",
+	"Create and register your",
+	"original colors here!",
+	"Change the game settings",
+	"& button settings here!",
+	"Save or load your game",
+	"file(s) here!",
+} ;
+#endif
 
 static char **home_help[HOME_MAX] = {
 	&home_msg[0], &home_msg[2], &home_msg[4], &home_msg[6], &home_msg[8], &home_msg[10], &home_msg[12],
@@ -136,7 +173,7 @@ void cs_main_menu00( void )
 	Sys->pair_mode = 0 ;
 	lever = 0 ;
 	cursor = 0 ;
-	modemax = Sys->open_flag[4] ? 10 : 9 ;
+	modemax = Sys->open_flag[4] ? MODE_ALL : MODE_ALL - 1 ;
 	modetbl = Sys->open_flag[4] ? mode_tbl_10 : mode_tbl_9 ;
 	for( i = 0 ; i < modemax ; i ++ ){
 		if( modetbl[i] == Sys->cs_mode_flag ) break ;
@@ -852,6 +889,7 @@ void menu_model_set00( void )
 
 	for( i = 0 ; i < HOME_MAX ; i ++ ){
 		if( !Sys->open_flag[4] && i == HOME_TEAM ) continue ;
+		CVS_WEST( if( i == HOME_NETWORK ) continue ; )
 		for( j = 0 ; j < 3 ; j ++ ){
 			if( ( w = Pull_work( 0, 4, LIST_TOP ) ) == 0 ) return ;
 			w->disp_flag = 1 ;

@@ -105,9 +105,9 @@ static void pef19_pair_int( PLAYER_WORK *w )
 	w->tile.ang = 0 ;
 	if( w->id == 0 ) lw->add_ang = 0x1000 ;
 	else lw->add_ang = -0x1000 ;
-	if( mw->chr_dir == 0 ) w->xyz.x.w.h = mw->xyz.x.w.h + pef19_pair_pos_tbl[w->type].x ;
-	else w->xyz.x.w.h = mw->xyz.x.w.h - pef19_pair_pos_tbl[w->type].x ;
-	w->xyz.y.w.h = mw->xyz.y.w.h + pef19_pair_pos_tbl[w->type].y ;
+	if( mw->chr_dir == 0 ) PIX( w->xyz.x ) = PIX( mw->xyz.x ) + pef19_pair_pos_tbl[w->type].x ;
+	else PIX( w->xyz.x ) = PIX( mw->xyz.x ) - pef19_pair_pos_tbl[w->type].x ;
+	PIX( w->xyz.y ) = PIX( mw->xyz.y ) + pef19_pair_pos_tbl[w->type].y ;
 	lw->scale.x = lw->scale.y = 2.0f ;
 	w->tile.trnsl = 1.0f ;
 	w->tile.attr = pef19_pair_attr[w->cg_ctr] | 10 ;

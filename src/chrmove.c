@@ -12,47 +12,62 @@ const JUMP_SPD_TBL *const pl_jump_spd_tbl[PL_MAX] = {
 	&pl0f_jump_spd, &pl10_jump_spd, &pl11_jump_spd, &pl12_jump_spd, &pl13_jump_spd,
 	&pl14_jump_spd, &pl15_jump_spd, &pl16_jump_spd, &pl17_jump_spd, &pl18_jump_spd,
 	&pl19_jump_spd, &pl1a_jump_spd, &pl1b_jump_spd, &pl1c_jump_spd, &pl1d_jump_spd,
-	&pl1e_jump_spd, &pl1f_jump_spd, &pl20_jump_spd, &pl21_jump_spd, &pl22_jump_spd,
+	&pl1e_jump_spd, &pl1f_jump_spd, &pl20_jump_spd,
+#ifndef CVS1
+	&pl21_jump_spd, &pl22_jump_spd,
+#endif
 } ;
-const Sint32 *const pl_walk_spd_tbl[PL_MAX] = {
+const SPEED *const pl_walk_spd_tbl[PL_MAX] = {
 	pl00_walk_spd, pl01_walk_spd, pl02_walk_spd, pl03_walk_spd, pl04_walk_spd,
 	pl05_walk_spd, pl06_walk_spd, pl07_walk_spd, pl08_walk_spd, pl09_walk_spd,
 	pl0a_walk_spd, pl0b_walk_spd, pl0c_walk_spd, pl0d_walk_spd, pl0e_walk_spd,
 	pl0f_walk_spd, pl10_walk_spd, pl11_walk_spd, pl12_walk_spd, pl13_walk_spd,
 	pl14_walk_spd, pl15_walk_spd, pl16_walk_spd, pl17_walk_spd, pl18_walk_spd,
 	pl19_walk_spd, pl1a_walk_spd, pl1b_walk_spd, pl1c_walk_spd, pl1d_walk_spd,
-	pl1e_walk_spd, pl1f_walk_spd, pl20_walk_spd, pl21_walk_spd, pl22_walk_spd,
+	pl1e_walk_spd, pl1f_walk_spd, pl20_walk_spd,
+#ifndef CVS1
+	pl21_walk_spd, pl22_walk_spd,
+#endif
 } ;
-const Sint32 *const pl_dash_spd_tbl[PL_MAX] = {
+const SPEED *const pl_dash_spd_tbl[PL_MAX] = {
 	pl00_dash_spd, pl01_dash_spd, pl02_dash_spd, pl03_dash_spd, pl04_dash_spd,
 	pl05_dash_spd, pl06_dash_spd, pl07_dash_spd, pl08_dash_spd, pl09_dash_spd,
 	pl0a_dash_spd, pl0b_dash_spd, pl0c_dash_spd, pl0d_dash_spd, pl0e_dash_spd,
 	pl0f_dash_spd, pl10_dash_spd, pl11_dash_spd, pl12_dash_spd, pl13_dash_spd,
 	pl14_dash_spd, pl15_dash_spd, pl16_dash_spd, pl17_dash_spd, pl18_dash_spd,
 	pl19_dash_spd, pl1a_dash_spd, pl1b_dash_spd, pl1c_dash_spd, pl1d_dash_spd,
-	pl1e_dash_spd, pl1f_dash_spd, pl20_dash_spd, pl21_dash_spd, pl22_dash_spd,
+	pl1e_dash_spd, pl1f_dash_spd, pl20_dash_spd,
+#ifndef CVS1
+	pl21_dash_spd, pl22_dash_spd,
+#endif
 } ;
-const Sint32 *const pl_roll_spd_tbl[PL_MAX] = {
+const SPEED *const pl_roll_spd_tbl[PL_MAX] = {
 	pl00_roll_spd, pl01_roll_spd, pl02_roll_spd, pl03_roll_spd, pl04_roll_spd,
 	pl05_roll_spd, pl06_roll_spd, pl07_roll_spd, pl08_roll_spd, pl09_roll_spd,
 	pl0a_roll_spd, pl0b_roll_spd, pl0c_roll_spd, pl0d_roll_spd, pl0e_roll_spd,
 	pl0f_roll_spd, pl10_roll_spd, pl11_roll_spd, pl12_roll_spd, pl13_roll_spd,
 	pl14_roll_spd, pl15_roll_spd, pl16_roll_spd, pl17_roll_spd, pl18_roll_spd,
 	pl19_roll_spd, pl1a_roll_spd, pl1b_roll_spd, pl1c_roll_spd, pl1d_roll_spd,
-	pl1e_roll_spd, pl1f_roll_spd, pl20_roll_spd, pl21_roll_spd, pl22_roll_spd,
+	pl1e_roll_spd, pl1f_roll_spd, pl20_roll_spd,
+#ifndef CVS1
+	pl21_roll_spd, pl22_roll_spd,
+#endif
 } ;
-const Sint32 *const pl_escape_spd_tbl[PL_MAX] = {
+const SPEED *const pl_escape_spd_tbl[PL_MAX] = {
 	&pl00_escape_spd, &pl01_escape_spd, &pl02_escape_spd, &pl03_escape_spd, &pl04_escape_spd,
 	&pl05_escape_spd, &pl06_escape_spd, &pl07_escape_spd, &pl08_escape_spd, &pl09_escape_spd,
 	&pl0a_escape_spd, &pl0b_escape_spd, &pl0c_escape_spd, &pl0d_escape_spd, &pl0e_escape_spd,
 	&pl0f_escape_spd, &pl10_escape_spd, &pl11_escape_spd, &pl12_escape_spd, &pl13_escape_spd,
 	&pl14_escape_spd, &pl15_escape_spd, &pl16_escape_spd, &pl17_escape_spd, &pl18_escape_spd,
 	&pl19_escape_spd, &pl1a_escape_spd, &pl1b_escape_spd, &pl1c_escape_spd, &pl1d_escape_spd,
-	&pl1e_escape_spd, &pl1f_escape_spd, &pl20_escape_spd, &pl21_escape_spd, &pl22_escape_spd,
+	&pl1e_escape_spd, &pl1f_escape_spd, &pl20_escape_spd,
+#ifndef CVS1
+	&pl21_escape_spd, &pl22_escape_spd,
+#endif
 } ;
 
 /* the shake by the hit stop's steps left */
-const Sint16 pl_yure_tbl[128] = {
+const SDOT pl_yure_tbl[128] = {
 	0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0, 2, 0, 2, 0, 2,
 	0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2,
 	0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2,
@@ -64,103 +79,114 @@ const Sint16 pl_yure_tbl[128] = {
 } ;
 
 /* by the hit, its push back: on the ground, and guarded */
-const Sint8 dm_back_no_tbl[33 * 2] = {
+const Sint8 dm_back_no_tbl[VER( 33, 32 ) * 2] = {
+#ifdef CVS1
+	0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7,
+	8, 8, 12, 2, 10, 0, 11, 11, 12, 0, 2, 0, 2, 1, 13, 2,
+	0, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21,
+	22, 22, 23, 23, 24, 24, 4, 0, 25, 25, 9, 2, 1, 0, 10, 2,
+#else
 	26, 14, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7,
 	8, 8, 12, 2, 10, 0, 11, 11, 12, 0, 2, 0, 2, 1, 13, 2,
 	0, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21,
 	22, 22, 23, 23, 24, 24, 4, 0, 25, 25, 9, 2, 1, 0, 10, 2,
 	14, 14,
+#endif
 } ;
 
 /* the push backs: the steps each frame, to -1 */
-static const Sint16 dm_back_00[12] = { 6, 5, 4, 4, 3, 2, 2, 1, 1, 1, 1, -1 } ;
-static const Sint16 dm_back_01[18] = { 6, 6, 6, 5, 5, 5, 4, 4, 3, 3, 2, 1, 1, 1, 1, 1, -1, -1 } ;
-static const Sint16 dm_back_02[22] = {
+static const SDOT dm_back_00[12] = { 6, 5, 4, 4, 3, 2, 2, 1, 1, 1, 1, -1 } ;
+static const SDOT dm_back_01[18] = { 6, 6, 6, 5, 5, 5, 4, 4, 3, 3, 2, 1, 1, 1, 1, 1, -1, -1 } ;
+static const SDOT dm_back_02[22] = {
 	8, 8, 8, 7, 7, 7, 6, 5, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, -1, -1,
 } ;
-static const Sint16 dm_back_03[22] = {
+static const SDOT dm_back_03[22] = {
 	4, 4, 4, 4, 3, 3, 3, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_04[42] = {
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1,
+static const SDOT dm_back_04[VER( 42, 22 )] = {
+#ifndef CVS1
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+#endif
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_05[42] = {
+static const SDOT dm_back_05[42] = {
 	8, 8, 8, 7, 7, 7, 6, 5, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_06[34] = {
+static const SDOT dm_back_06[34] = {
 	4, 4, 4, 4, 3, 3, 3, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_07[30] = {
+static const SDOT dm_back_07[30] = {
 	4, 4, 4, 4, 3, 3, 3, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_08[22] = {
+static const SDOT dm_back_08[22] = {
 	16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 2, 1, 1, 1, 1, -1, -1,
 } ;
-static const Sint16 dm_back_09[64] = {
+static const SDOT dm_back_09[64] = {
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1,
 } ;
-static const Sint16 dm_back_10[22] = {
+static const SDOT dm_back_10[22] = {
 	3, 3, 3, 3, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_11[24] = {
+static const SDOT dm_back_11[24] = {
 	8, 8, 8, 7, 7, 7, 6, 5, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_12[26] = {
+static const SDOT dm_back_12[26] = {
 	8, 8, 8, 7, 7, 7, 6, 5, 5, 4, 3, 2, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,
 	-1, -1,
 } ;
-static const Sint16 dm_back_13[10] = { 6, 5, 4, 4, 3, 3, 3, 2, 1, -1 } ;
-static const Sint16 dm_back_14[18] = { 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, -1 } ;
-static const Sint16 dm_back_15[22] = {
+static const SDOT dm_back_13[10] = { 6, 5, 4, 4, 3, 3, 3, 2, VER( 1, -1 ), -1 } ;
+static const SDOT dm_back_14[18] = { 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, -1 } ;
+static const SDOT dm_back_15[22] = {
 	4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_16[24] = {
+static const SDOT dm_back_16[24] = {
 	4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, -1,
 } ;
-static const Sint16 dm_back_17[26] = {
+static const SDOT dm_back_17[26] = {
 	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1,
 	0, -1,
 } ;
-static const Sint16 dm_back_18[30] = {
+static const SDOT dm_back_18[30] = {
 	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1,
 	0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_19[32] = {
+static const SDOT dm_back_19[32] = {
 	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2,
 	1, 1, 1, 1, 0, 0, 0, -1,
 } ;
-static const Sint16 dm_back_20[34] = {
+static const SDOT dm_back_20[34] = {
 	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3,
 	2, 2, 2, 2, 1, 1, 1, 1, 0, -1,
 } ;
-static const Sint16 dm_back_21[38] = {
+static const SDOT dm_back_21[38] = {
 	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3,
 	2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_22[40] = {
+static const SDOT dm_back_22[40] = {
 	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
 	3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0, -1,
 } ;
-static const Sint16 dm_back_23[42] = {
+static const SDOT dm_back_23[42] = {
 	4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
 	4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 0, -1,
 } ;
-static const Sint16 dm_back_24[42] = {
+static const SDOT dm_back_24[42] = {
 	16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 2, 1, 1, 1, 1, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1,
 } ;
-static const Sint16 dm_back_25[10] = { 6, 5, 4, 4, 3, 2, 2, 1, 1, -1 } ;
-const Sint16 *const dm_back_tbl[27] = {
+#ifndef CVS1
+static const SDOT dm_back_25[10] = { 6, 5, 4, 4, 3, 2, 2, 1, 1, -1 } ;
+#endif
+const SDOT *const dm_back_tbl[VER( 27, 26 )] = {
 	dm_back_00, dm_back_01, dm_back_02, dm_back_03, dm_back_04, dm_back_05, dm_back_06, dm_back_07,
 	dm_back_08, dm_back_09, dm_back_10, dm_back_11, dm_back_04, dm_back_12, dm_back_13, dm_back_14,
 	dm_back_15, dm_back_16, dm_back_17, dm_back_18, dm_back_19, dm_back_20, dm_back_21, dm_back_22,
-	dm_back_23, dm_back_24, dm_back_25,
+	dm_back_23, dm_back_24, PRO( dm_back_25 )
 } ;
 
 /* by the hit's way and kind, its pair below */
@@ -225,76 +251,76 @@ const Uint8 dm_spd_no_tbl[138 * 2] = {
 } ;
 
 /* x, gx, y and gy */
-const Sint32 dm_spd_tbl[137][4] = {
-	{ 0x40000, 0, 0x54000, -0x5400 }, { 0x60000, 0, 0x40000, -0x5400 },
-	{ 0x60000, -0x300, 0x40000, -0x4800 }, { 0x50000, 0, 0x4a000, -0x5400 },
-	{ 0x50000, -0x300, 0x4a000, -0x4800 }, { 0x40000, 0, 0x54000, -0x5400 },
-	{ 0x40000, -0x200, 0x54000, -0x4800 }, { 0x30000, 0, 0x5e000, -0x5400 },
-	{ 0x30000, -0x200, 0x5e000, -0x4800 }, { 0x20000, 0, 0x66000, -0x5400 },
-	{ 0x20000, -0x100, 0x66000, -0x4800 }, { 0x10000, 0, 0x70000, -0x5400 },
-	{ 0x10000, -0x100, 0x70000, -0x4800 }, { 0x40000, 0, 0x54000, -0x5400 },
-	{ 0x40000, 0, 0x54000, -0x4800 }, { 0x28000, 0, 0x28000, -0x4800 },
-	{ 0x40000, 0, 0x5c000, -0x5800 }, { 0x10000, 0, 0x68000, -0x5800 },
-	{ 0x40000, 0, 0x68000, -0x5800 }, { 0x10000, 0, 0x10000, -0x800 },
-	{ 0x70000, 0, 0x10000, -0x6000 }, { 0x20000, 0x8000, 0x1000, -0xc800 },
-	{ 0x28000, 0, 0x70000, -0x5800 }, { 0x10000, 0, 0x5c000, -0x6200 },
-	{ 0x28000, 0, 0x24000, -0x5400 }, { 0x70000, 0, 0x5c000, -0x5800 },
-	{ 0x20000, 0, 0x80000, -0x5800 }, { 0xa0000, 0, 0x30000, -0x5800 },
-	{ 0x40000, 0, 0x30000, -0x5800 }, { 0x20000, 0, 0x90000, -0x6000 },
-	{ 0x50000, 0, -0x20000, -0x8000 }, { 0xc0000, 0, -0x30000, -0x8000 },
-	{ 0, 0, 0x50000, -0x5800 }, { 0x20000, 0, 0x70000, -0x5800 },
-	{ 0x14000, 0, 0x48000, -0x5800 }, { 0xe0000, 0, -0x60000, -0x7800 },
-	{ 0x20000, 0, 0x50000, -0x3000 }, { 0x18000, 0, 0x5c000, -0x5800 },
-	{ 0x10000, 0, 0x50000, -0x5400 }, { 0x10000, 0, 0x38000, -0x5800 },
-	{ 0x80000, 0, 0x40000, -0x5800 }, { 0xe0000, 0, 0x20000, -0x5800 },
-	{ 0xa0000, 0, -0x40000, -0x8000 }, { 0x80000, 0, 0x30000, -0x5800 },
-	{ 0x30000, 0, 0x20000, -0x5800 }, { 0x60000, 0, 0x20000, -0x5800 },
-	{ 0, 0, -0x30000, -0x6800 }, { 0x20000, 0x8000, 0x1000, -0xa800 },
-	{ 0x40000, 0, 0x6c000, -0x6800 }, { 0x42000, 0, 0x70000, -0x6800 },
-	{ 0x44000, 0, 0x74000, -0x6800 }, { -0x44000, 0, 0x6c000, -0x6800 },
-	{ 0x60000, 0, 0x60000, -0x5400 }, { 0x20000, 0x8000, 0x1000, -0xc800 },
-	{ 0x20000, 0, 0x88000, -0x5800 }, { 0x10000, 0, 0x8000, -0x800 },
-	{ 0x40000, 0, 0x80000, -0x5800 }, { 0x24000, 0, 0x48000, -0x5800 },
-	{ 0x20000, 0, 0x88000, -0x3000 }, { 0x50000, 0, -0x40000, -0x8000 },
-	{ 0x30000, 0, 0x5e000, -0x4800 }, { 0x80000, 0, 0x20000, -0x5800 },
-	{ 0x28000, 0, 0x28000, -0x5400 }, { 0x10000, 0, 0x40000, -0x5400 },
-	{ 0x60000, 0, -0x40000, -0x5400 }, { 0x10000, 0, 0x40000, -0x5800 },
-	{ 0x4000, 0, 0xb8000, -0x8000 }, { 0x80000, 0, 0x50000, -0x5800 },
-	{ 0x20000, 0, 0x78000, -0x3c00 }, { 0xb8000, 0, 0x58000, -0x4800 },
-	{ 0x30000, 0, 0x50000, -0x4800 }, { 0, 0, 0x48000, -0x4800 },
-	{ 0, 0, 0x30000, -0x2000 }, { 0x8000, 0, 0x40000, -0x4000 },
-	{ 0, 0, 0x40000, -0x4000 }, { 0xa0000, 0, 0, -0x5400 },
-	{ 0x30000, 0, 0x28000, -0x4800 }, { 0, 0, 0xa0000, -0x4800 },
-	{ 0xe0000, 0, 0x50000, -0x4800 }, { 0, 0, -0x50000, -0x4800 },
-	{ 0x58000, 0, 0x18000, -0x4800 }, { 0x10000, 0, 0x10000, -0x4800 },
-	{ 0x80000, 0, 0x28000, -0x8000 }, { 0x60000, 0, 0x28000, -0x4800 },
-	{ 0x40000, 0, 0x50000, -0x8000 }, { 0x38000, 0, 0x18000, -0x4800 },
-	{ -0x28000, 0, 0x28000, -0x4800 }, { 0x18000, 0, 0x7c000, -0x5400 },
-	{ 0x28000, 0, 0x2c000, -0x4800 }, { 0, 0, 0x10000, -0x4800 },
-	{ 0x48000, 0, 0x30000, -0x4800 }, { 0x60000, 0, 0xce000, -0xa800 },
-	{ 0x68000, 0, 0xee000, -0xa800 }, { 0x70000, 0, 0x10e000, -0xa800 },
-	{ 0, 0, 0x68000, -0x5400 }, { 0x60000, 0, 0x20000, -0x5400 },
-	{ 0, 0, 0, 0 }, { 0x8000, 0, 0x12000, -0x4800 },
-	{ 0x8000, 0, 0x40000, -0x4800 }, { 0x68000, 0, 0x75555, -0x4bda },
-	{ 0, 0, 0x40000, -0x5400 }, { 0, 0, 0x48000, -0x3000 },
-	{ 0x8000, 0, 0x1a000, -0x4800 }, { 0x18000, 0, 0x18000, -0x4800 },
-	{ 0x40000, 0, 0x20000, -0x4800 }, { 0x10000, 0, 0x70000, -0x4800 },
-	{ 0x10000, 0, 0x80000, -0x4800 }, { 0x10000, 0, 0x8a000, -0x4800 },
-	{ 0x8000, 0, 0x21000, -0x4800 }, { 0, 0, 0x92492, -0x6f74 },
-	{ 0, 0, -0x92492, -0x6f74 }, { 0x48000, 0, 0x40000, -0x5400 },
-	{ 0x8000, 0, 0x48000, -0x3000 }, { 0x20000, 0, 0x68000, -0x5800 },
-	{ 0x30000, 0, 0xb0000, -0x8000 }, { 0x48000, 0, 0x80000, -0x8000 },
-	{ 0x34000, 0, 0xa8000, -0x8000 }, { 0, 0, 0x48000, -0x3000 },
-	{ 0x8000, 0, 0x68000, -0x4800 }, { 0x2a000, 0, 0x80000, -0x5800 },
-	{ 0x40000, 0, 0x92492, -0x6f74 }, { 0x30000, 0, 0xa8000, -0x8000 },
-	{ 0x72000, 0, 0x42000, -0x6000 }, { 0, 0, 0xf2492, -0x6f74 },
-	{ 0x60000, 0, 0x67000, -0x5400 }, { 0x2c000, 0, 0x5c000, -0x4800 },
-	{ 0x20000, 0, 0x80000, -0x5800 }, { 0x50000, 0, 0x50000, -0x6000 },
-	{ 0x28000, 0, 0x28000, -0x4800 }, { 0x30000, 0, 0x67000, -0x5400 },
-	{ 0x140000, -0x8000, 0x5e000, -0x5400 }, { 0x50000, 0, 0x50000, -0x6000 },
-	{ 0x28000, 0, 0x28000, -0x4800 }, { 0, 0, 0x4b000, -0x3000 },
-	{ 0x2a000, 0, 0x75000, -0x5800 }, { 0x30000, 0, 0x50000, -0x4800 },
-	{ 0x40000, 0, 0x54000, -0x5400 },
+const SPEED dm_spd_tbl[137 * 4] = {
+	SPD( 4 ), 0, SPD( 5.25 ), SPD( -0.328125 ), SPD( 6 ), 0, SPD( 4 ), SPD( -0.328125 ),
+	SPD( 6 ), SPD( -0.01171875 ), SPD( 4 ), SPD( -0.28125 ), SPD( 5 ), 0, SPD( 4.625 ), SPD( -0.328125 ),
+	SPD( 5 ), SPD( -0.01171875 ), SPD( 4.625 ), SPD( -0.28125 ), SPD( 4 ), 0, SPD( 5.25 ), SPD( -0.328125 ),
+	SPD( 4 ), SPD( -0.0078125 ), SPD( 5.25 ), SPD( -0.28125 ), SPD( 3 ), 0, SPD( 5.875 ), SPD( -0.328125 ),
+	SPD( 3 ), SPD( -0.0078125 ), SPD( 5.875 ), SPD( -0.28125 ), SPD( 2 ), 0, SPD( 6.375 ), SPD( -0.328125 ),
+	SPD( 2 ), SPD( -0.00390625 ), SPD( 6.375 ), SPD( -0.28125 ), SPD( 1 ), 0, SPD( 7 ), SPD( -0.328125 ),
+	SPD( 1 ), SPD( -0.00390625 ), SPD( 7 ), SPD( -0.28125 ), SPD( 4 ), 0, SPD( 5.25 ), SPD( -0.328125 ),
+	SPD( 4 ), 0, SPD( 5.25 ), SPD( -0.28125 ), SPD( 2.5 ), 0, SPD( 2.5 ), SPD( -0.28125 ),
+	SPD( 4 ), 0, SPD( 5.75 ), SPD( -0.34375 ), SPD( 1 ), 0, SPD( 6.5 ), SPD( -0.34375 ),
+	SPD( 4 ), 0, SPD( 6.5 ), SPD( -0.34375 ), SPD( 1 ), 0, SPD( 1 ), SPD( -0.03125 ),
+	SPD( 7 ), 0, SPD( 1 ), SPD( -0.375 ), SPD( 2 ), SPD( 0.5 ), SPD( 0.0625 ), SPD( -0.78125 ),
+	SPD( 2.5 ), 0, SPD( 7 ), SPD( -0.34375 ), SPD( 1 ), 0, SPD( 5.75 ), SPD( -0.3828125 ),
+	SPD( 2.5 ), 0, SPD( 2.25 ), SPD( -0.328125 ), SPD( 7 ), 0, SPD( 5.75 ), SPD( -0.34375 ),
+	SPD( 2 ), 0, SPD( 8 ), SPD( -0.34375 ), SPD( 10 ), 0, SPD( 3 ), SPD( -0.34375 ),
+	SPD( 4 ), 0, SPD( 3 ), SPD( -0.34375 ), SPD( 2 ), 0, SPD( 9 ), SPD( -0.375 ),
+	SPD( 5 ), 0, SPD( -2 ), SPD( -0.5 ), SPD( 12 ), 0, SPD( -3 ), SPD( -0.5 ),
+	0, 0, SPD( 5 ), SPD( -0.34375 ), SPD( 2 ), 0, SPD( 7 ), SPD( -0.34375 ),
+	SPD( 1.25 ), 0, SPD( 4.5 ), SPD( -0.34375 ), SPD( 14 ), 0, SPD( -6 ), SPD( -0.46875 ),
+	SPD( 2 ), 0, SPD( 5 ), SPD( -0.1875 ), SPD( 1.5 ), 0, SPD( 5.75 ), SPD( -0.34375 ),
+	SPD( 1 ), 0, SPD( 5 ), SPD( -0.328125 ), SPD( 1 ), 0, SPD( 3.5 ), SPD( -0.34375 ),
+	SPD( 8 ), 0, SPD( 4 ), SPD( -0.34375 ), SPD( 14 ), 0, SPD( 2 ), SPD( -0.34375 ),
+	SPD( 10 ), 0, SPD( -4 ), SPD( -0.5 ), SPD( 8 ), 0, SPD( 3 ), SPD( -0.34375 ),
+	SPD( 3 ), 0, SPD( 2 ), SPD( -0.34375 ), SPD( 6 ), 0, SPD( 2 ), SPD( -0.34375 ),
+	0, 0, SPD( -3 ), SPD( -0.40625 ), SPD( 2 ), SPD( 0.5 ), SPD( 0.0625 ), SPD( -0.65625 ),
+	SPD( 4 ), 0, SPD( 6.75 ), SPD( -0.40625 ), SPD( 4.125 ), 0, SPD( 7 ), SPD( -0.40625 ),
+	SPD( 4.25 ), 0, SPD( 7.25 ), SPD( -0.40625 ), SPD( -4.25 ), 0, SPD( 6.75 ), SPD( -0.40625 ),
+	SPD( 6 ), 0, SPD( 6 ), SPD( -0.328125 ), SPD( 2 ), SPD( 0.5 ), SPD( 0.0625 ), SPD( -0.78125 ),
+	SPD( 2 ), 0, SPD( 8.5 ), SPD( -0.34375 ), SPD( 1 ), 0, SPD( 0.5 ), SPD( -0.03125 ),
+	SPD( 4 ), 0, SPD( 8 ), SPD( -0.34375 ), SPD( 2.25 ), 0, SPD( 4.5 ), SPD( -0.34375 ),
+	SPD( 2 ), 0, SPD( 8.5 ), SPD( -0.1875 ), SPD( 5 ), 0, SPD( -4 ), SPD( -0.5 ),
+	SPD( 3 ), 0, SPD( 5.875 ), SPD( -0.28125 ), SPD( 8 ), 0, SPD( 2 ), SPD( -0.34375 ),
+	SPD( 2.5 ), 0, SPD( 2.5 ), SPD( -0.328125 ), SPD( 1 ), 0, SPD( 4 ), SPD( -0.328125 ),
+	SPD( 6 ), 0, SPD( -4 ), SPD( -0.328125 ), SPD( 1 ), 0, SPD( 4 ), SPD( -0.34375 ),
+	SPD( 0.25 ), 0, SPD( 11.5 ), SPD( -0.5 ), SPD( 8 ), 0, SPD( 5 ), SPD( -0.34375 ),
+	SPD( 2 ), 0, SPD( 7.5 ), SPD( -0.234375 ), SPD( 11.5 ), 0, SPD( 5.5 ), SPD( -0.28125 ),
+	SPD( 3 ), 0, SPD( 5 ), SPD( -0.28125 ), 0, 0, SPD( 4.5 ), SPD( -0.28125 ),
+	0, 0, SPD( 3 ), SPD( -0.125 ), SPD( 0.5 ), 0, SPD( 4 ), SPD( -0.25 ),
+	0, 0, SPD( 4 ), SPD( -0.25 ), SPD( 10 ), 0, 0, SPD( -0.328125 ),
+	SPD( VER( 3, 4 ) ), 0, SPD( 2.5 ), SPD( -0.28125 ), 0, 0, SPD( 10 ), SPD( -0.28125 ),
+	SPD( 14 ), 0, SPD( 5 ), SPD( -0.28125 ), 0, 0, SPD( -5 ), SPD( -0.28125 ),
+	SPD( 5.5 ), 0, SPD( 1.5 ), SPD( -0.28125 ), SPD( 1 ), 0, SPD( 1 ), SPD( -0.28125 ),
+	SPD( 8 ), 0, SPD( 2.5 ), SPD( -0.5 ), SPD( 6 ), 0, SPD( 2.5 ), SPD( -0.28125 ),
+	SPD( 4 ), 0, SPD( 5 ), SPD( -0.5 ), SPD( 3.5 ), 0, SPD( 1.5 ), SPD( -0.28125 ),
+	SPD( -2.5 ), 0, SPD( 2.5 ), SPD( -0.28125 ), SPD( 1.5 ), 0, SPD( 7.75 ), SPD( -0.328125 ),
+	SPD( 2.5 ), 0, SPD( 2.75 ), SPD( -0.28125 ), 0, 0, SPD( 1 ), SPD( -0.28125 ),
+	SPD( 4.5 ), 0, SPD( 3 ), SPD( -0.28125 ), SPD( 6 ), 0, SPD( 12.875 ), SPD( -0.65625 ),
+	SPD( 6.5 ), 0, SPD( 14.875 ), SPD( -0.65625 ), SPD( 7 ), 0, SPD( 16.875 ), SPD( -0.65625 ),
+	0, 0, SPD( 6.5 ), SPD( -0.328125 ), SPD( 6 ), 0, SPD( 2 ), SPD( -0.328125 ),
+	0, 0, 0, 0, SPD( 0.5 ), 0, SPD( 1.125 ), SPD( -0.28125 ),
+	SPD( 0.5 ), 0, SPD( 4 ), SPD( -0.28125 ), SPD( 6.5 ), 0, SPD( 7.33332825 ), SPD( -0.29629517 ),
+	0, 0, SPD( 4 ), SPD( -0.328125 ), 0, 0, SPD( 4.5 ), SPD( -0.1875 ),
+	SPD( 0.5 ), 0, SPD( 1.625 ), SPD( -0.28125 ), SPD( 1.5 ), 0, SPD( 1.5 ), SPD( -0.28125 ),
+	SPD( 4 ), 0, SPD( 2 ), SPD( -0.28125 ), SPD( 1 ), 0, SPD( 7 ), SPD( -0.28125 ),
+	SPD( 1 ), 0, SPD( 8 ), SPD( -0.28125 ), SPD( 1 ), 0, SPD( 8.625 ), SPD( -0.28125 ),
+	SPD( 0.5 ), 0, SPD( 2.0625 ), SPD( -0.28125 ), 0, 0, SPD( 9.142853 ), SPD( -0.43536377 ),
+	0, 0, SPD( -9.142853 ), SPD( -0.43536377 ), SPD( 4.5 ), 0, SPD( 4 ), SPD( -0.328125 ),
+	SPD( 0.5 ), 0, SPD( 4.5 ), SPD( -0.1875 ), SPD( 2 ), 0, SPD( 6.5 ), SPD( -0.34375 ),
+	SPD( 3 ), 0, SPD( 11 ), SPD( -0.5 ), SPD( 4.5 ), 0, SPD( 8 ), SPD( -0.5 ),
+	SPD( 3.25 ), 0, SPD( 10.5 ), SPD( -0.5 ), 0, 0, SPD( 4.5 ), SPD( -0.1875 ),
+	SPD( 0.5 ), 0, SPD( 6.5 ), SPD( -0.28125 ), SPD( 2.625 ), 0, SPD( 8 ), SPD( -0.34375 ),
+	SPD( 4 ), 0, SPD( 9.142853 ), SPD( -0.43536377 ), SPD( 3 ), 0, SPD( 10.5 ), SPD( -0.5 ),
+	SPD( 7.125 ), 0, SPD( 4.125 ), SPD( -0.375 ), 0, 0, SPD( 15.142853 ), SPD( -0.43536377 ),
+	SPD( 6 ), 0, SPD( 6.4375 ), SPD( -0.328125 ), SPD( 2.75 ), 0, SPD( 5.75 ), SPD( -0.28125 ),
+	SPD( 2 ), 0, SPD( 8 ), SPD( -0.34375 ), SPD( 5 ), 0, SPD( 5 ), SPD( -0.375 ),
+	SPD( 2.5 ), 0, SPD( 2.5 ), SPD( -0.28125 ), SPD( 3 ), 0, SPD( 6.4375 ), SPD( -0.328125 ),
+	SPD( 20 ), SPD( -0.5 ), SPD( 5.875 ), SPD( -0.328125 ), SPD( 5 ), 0, SPD( 5 ), SPD( -0.375 ),
+	SPD( 2.5 ), 0, SPD( 2.5 ), SPD( -0.28125 ), 0, 0, SPD( 4.6875 ), SPD( -0.1875 ),
+	SPD( 2.625 ), 0, SPD( 7.3125 ), SPD( -0.34375 ), SPD( 3 ), 0, SPD( 5 ), SPD( -0.28125 ),
+	SPD( 4 ), 0, SPD( 5.25 ), SPD( -0.328125 ),
 } ;
 
 /* an attack's damage by its power and the attacker's ratio; nothing reads it */

@@ -248,7 +248,9 @@ static void order_sel_end( void )
 					player_work[side].team_order[i] = i ;
 					player_work[side].team_pl_type[i] = boss_team_tbl[player_work[side ^ 1].boss_type][i] ;
 					player_work[side].team_ratio[i] = sel_ratio_get( player_work[side].team_pl_type[i] ) ;
+#ifndef CVS1
 					if( player_work[side].team_pl_type[i] == PL_AKUMA ) player_work[side].team_ratio[i] = 3 ;
+#endif
 					player_work[side].team_color[i] = sel_color_set( side, i ) ;
 				} else {
 					player_work[side].team_order[i] = -1 ;

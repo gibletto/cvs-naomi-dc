@@ -197,10 +197,10 @@ static void ef_burn_init( PLAYER_WORK *w )
 	lw->pos = &ef_burn_tbl[w->type].pos[w->id] ;
 	lw->key = lw->pos->key ;
 	w->chr_dir = mw->chr_dir ;
-	w->xyz.x.w.h = mw->xyz.x.w.h + ( ( w->chr_dir == 0 ) ? ef_burn_tbl[w->type].x : -ef_burn_tbl[w->type].x ) ;
-	w->xyz.y.w.h = mw->xyz.y.w.h + ef_burn_tbl[w->type].y ;
-	w->acc.v.x = w->xyz.x.w.h ;
-	w->acc.v.y = w->xyz.y.w.h ;
+	PIX( w->xyz.x ) = PIX( mw->xyz.x ) + ( ( w->chr_dir == 0 ) ? ef_burn_tbl[w->type].x : -ef_burn_tbl[w->type].x ) ;
+	PIX( w->xyz.y ) = PIX( mw->xyz.y ) + ef_burn_tbl[w->type].y ;
+	w->acc.v.x = PIX( w->xyz.x ) ;
+	w->acc.v.y = PIX( w->xyz.y ) ;
 	w->tile.attr = 10 ;
 	w->tile.ang = ( w->chr_dir == 0 ) ? lw->pos->ang : ( Uint16 )-lw->pos->ang ;
 	lw->scale.x = lw->key[w->routine_1].scale_x ;
@@ -273,12 +273,12 @@ static void ef_burn_mov( PLAYER_WORK *w )
 	}
 	if( -- w->timer1 == 0 ) ef_burn_put( mw, w->id, w->type ) ;
 	if( lw->pos->follow == 0 ){
-		w->xyz.x.w.h = w->acc.v.x ;
-		w->xyz.y.w.h = w->acc.v.y ;
+		PIX( w->xyz.x ) = w->acc.v.x ;
+		PIX( w->xyz.y ) = w->acc.v.y ;
 	}
 	else {
-		w->xyz.x.w.h = mw->xyz.x.w.h + ( ( w->chr_dir == 0 ) ? ef_burn_tbl[w->type].x : -ef_burn_tbl[w->type].x ) ;
-		w->xyz.y.w.h = mw->xyz.y.w.h + ef_burn_tbl[w->type].y ;
+		PIX( w->xyz.x ) = PIX( mw->xyz.x ) + ( ( w->chr_dir == 0 ) ? ef_burn_tbl[w->type].x : -ef_burn_tbl[w->type].x ) ;
+		PIX( w->xyz.y ) = PIX( mw->xyz.y ) + ef_burn_tbl[w->type].y ;
 	}
 	lw->scale.x += lw->add_scale.x ;
 	lw->scale.y += lw->add_scale.y ;

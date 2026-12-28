@@ -238,8 +238,11 @@ static void save_file(const char* name, const char* p, int size) {
     host_save_file(name, p, size);
 }
 
-/* a test run keeps them in the current folder */
+/* the original Capcom vs. SNK's are its own files; a test run keeps them in the current folder */
 static const char* save_name(const char* name) {
+    if (naomi_rom_game == HOST_CVS) {
+        name = strcmp(name, "eeprom.bin") == 0 ? "cvs_eeprom.bin" : "cvs_backup.bin";
+    }
     return getenv("CVSPRO_FRAMES") != NULL ? name : host_save_path(name);
 }
 

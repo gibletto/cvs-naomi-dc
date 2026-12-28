@@ -18,7 +18,7 @@ extern void sel_vm_dummy( void ) ;
 extern const Sint32 sel_num_vtx[84] ;	/* the digits' models: the vertices that move, */
 extern const VEC3 sel_num_pos[10][84] ;	/* and where they are for each digit */
 
-extern Uint8 sel_chr_no_tbl[2][35] ;	/* and its place on the groove's list */
+extern Uint8 sel_chr_no_tbl[2][PL_MAX] ;	/* and its place on the groove's list */
 extern Float rt_cell_x_tbl[4][4] ;	/* the ratio cursor's place across, by the cursor and its row's turn */
 extern Float rt_bar_x_tbl[4][4] ;	/* the same for the bars */
 extern Float rt_face_y_tbl[4][4] ;	/* a large face's height, by the members and its place */
@@ -1974,8 +1974,7 @@ static void sel_item_move( PLAYER_WORK *w )
 	case 1 :
 		if( lw->pl_r_no != player_work[( lw->side >> 2 ) & 1].routine_0 ){
 			w->routine_1 ++ ;
-			w->disp_flag = 0 ;
-			break ;
+			PRO( w->disp_flag = 0 ; break ; )
 		}
 		side = ( lw->side >> 2 ) & 1 ;
 		port = lw->side & 1 ;

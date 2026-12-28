@@ -2,6 +2,8 @@
 #ifndef FIGHTER_H
 #define FIGHTER_H
 
+#include "ver.h"
+
 #define	PL_RYU				0
 #define	PL_KEN				1
 #define	PL_CHUN_LI			2
@@ -38,6 +40,6 @@
 #define	PL_DAN				33
 #define	PL_JOE				34	/* Joe Higashi */
 
-#define	PL_MAX				35	/* the characters' count */
+#define	PL_MAX				VER( 35, 33 )	/* the characters' count */
 
 #endif

@@ -165,18 +165,22 @@ static void one_spark_floor_ers( PLAYER_WORK *w )
 }
 
 /* xyz from its place, for drawing */
+#ifndef CVS1
 static void one_spark_xyz_set( PLAYER_WORK *w )
 {
-	w->xyz.x.w.h = w->pos.x ;
-	w->xyz.y.w.h = w->pos.y ;
+	PIX( w->xyz.x ) = w->pos.x ;
+	PIX( w->xyz.y ) = w->pos.y ;
 }
+#endif
 
 /* and its place back from xyz */
+#ifndef CVS1
 static void one_spark_pos_set( PLAYER_WORK *w )
 {
-	w->pos.x = w->xyz.x.w.h ;
-	w->pos.y = w->xyz.y.w.h ;
+	w->pos.x = PIX( w->xyz.x ) ;
+	w->pos.y = PIX( w->xyz.y ) ;
 }
+#endif
 
 /****************************************************************/
 /*			A spark x ahead of the fighter w and y up, of		*/
@@ -202,7 +206,7 @@ void one_spark_set( PLAYER_WORK *w, Sint16 x, Sint16 y, int type, int dir )
 	py = y ;
 	if( w->chr_dir == 0 ) lw->pos.x = w->pos.x + px ;
 	else lw->pos.x = w->pos.x - px ;
-	lw->pos.y = w->land_pos + py ;
+	lw->pos.y = VER( w->land_pos, w->pos.y ) + py ;
 	ew->obj_prio = 3 ;
 }
 
@@ -226,14 +230,14 @@ static void one_spark_int( PLAYER_WORK *w )
 	lw->anm = &one_spark_anm ;
 	w->pos.x = lw->pos.x ;
 	w->pos.y = lw->pos.y ;
-	one_spark_xyz_set( w ) ;
+	PRO( one_spark_xyz_set( w ) ; )
 	lw->scale.x = one_spark_scale[w->type].x ;
 	lw->scale.y = one_spark_scale[w->type].y ;
 	w->tile.attr = w->chr_dir == 0 ? 13 : 15 ;
 	w->tile.trnsl = 1.0f ;
 	part_anm_init( w, lw->anm ) ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
-	one_spark_pos_set( w ) ;
+	PRO( one_spark_pos_set( w ) ; )
 	w->disp_flag = 1 ;
 }
 
@@ -244,12 +248,12 @@ static void one_spark_mov( PLAYER_WORK *w )
 
 	w->pos.x = lw->pos.x ;
 	w->pos.y = lw->pos.y ;
-	one_spark_xyz_set( w ) ;
+	PRO( one_spark_xyz_set( w ) ; )
 	if( part_anm_move( w, lw->anm, &lw->scale ) == -1 ){
 		w->routine_0 ++ ;
 		w->disp_flag = 0 ;
 	}
-	one_spark_pos_set( w ) ;
+	PRO( one_spark_pos_set( w ) ; )
 }
 
 /****************************************************************/
@@ -294,14 +298,14 @@ static void one_spark_shot_int( PLAYER_WORK *w )
 	w->chr_dir = sw->chr_dir ;
 	w->pos.x = sw->pos.x ;
 	w->pos.y = sw->pos.y ;
-	one_spark_xyz_set( w ) ;
+	PRO( one_spark_xyz_set( w ) ; )
 	lw->scale.x = 2.0f ;
 	lw->scale.y = 0.5f ;
 	w->tile.attr = w->chr_dir == 0 ? 13 : 15 ;
 	w->tile.trnsl = 1.0f ;
 	part_anm_init( w, lw->anm ) ;
 	part_anm_move( w, lw->anm, &lw->scale ) ;
-	one_spark_pos_set( w ) ;
+	PRO( one_spark_pos_set( w ) ; )
 	w->disp_flag = 1 ;
 }
 
@@ -324,10 +328,10 @@ static void one_spark_shot_follow( PLAYER_WORK *w )
 	PLAYER_WORK *sw = w->ef_w ;
 
 	w->chr_dir = sw->chr_dir ;
-	w->tile.attr = w->chr_dir == 0 ? 13 : 15 ;
+	PRO( w->tile.attr = w->chr_dir == 0 ? 13 : 15 ; )
 	w->pos.x = sw->pos.x ;
 	w->pos.y = sw->pos.y ;
-	one_spark_xyz_set( w ) ;
+	PRO( one_spark_xyz_set( w ) ; )
 	if( sw->routine_0 >= 2 ){
 		w->routine_1 ++ ;
 		lw->pos.x = w->pos.x ;
@@ -336,7 +340,7 @@ static void one_spark_shot_follow( PLAYER_WORK *w )
 		part_anm_init( w, lw->anm ) ;
 	}
 	part_anm_move( w, lw->anm, &lw->scale ) ;
-	one_spark_pos_set( w ) ;
+	PRO( one_spark_pos_set( w ) ; )
 }
 
 /* plays once where the shot ended */
@@ -346,12 +350,12 @@ static void one_spark_shot_end( PLAYER_WORK *w )
 
 	w->pos.x = lw->pos.x ;
 	w->pos.y = lw->pos.y ;
-	one_spark_xyz_set( w ) ;
+	PRO( one_spark_xyz_set( w ) ; )
 	if( part_anm_move( w, lw->anm, &lw->scale ) == -1 ){
 		w->disp_flag = 0 ;
 		w->routine_0 ++ ;
 	}
-	one_spark_pos_set( w ) ;
+	PRO( one_spark_pos_set( w ) ; )
 }
 
 /****************************************************************/

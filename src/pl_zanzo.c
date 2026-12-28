@@ -65,8 +65,14 @@ static void pl_zanzo_int( PLAYER_WORK *w )
 	w->pl_data.col_data = mw->pl_data.col_data ;
 	w->code_ptr = mw->code_ptr ;
 	w->spr_no = mw->spr_no ;
+#ifdef CVS1
+	w->xyz.x = mw->xyz.x ;
+	w->xyz.y = mw->xyz.y ;
+	w->xyz.z = mw->xyz.z - ( 8 - w->type0 ) ;
+#else
 	w->xyz = mw->xyz ;
-	w->xyz.z.w.h -= 8 - w->type0 ;
+	PIX( w->xyz.z ) -= 8 - w->type0 ;
+#endif
 	w->tile.trnsl = 0.6f ;
 	w->tile.listType = -1 ;
 	w->tile.attr = 0x100a ;
@@ -115,9 +121,15 @@ static void pl_zanzo_mov( PLAYER_WORK *w )
 	if( w->disp_flag == 1 ){
 		if( w->type0 == 0 ) pl_zanzo_sway0( w ) ;
 		else pl_zanzo_sway1( w ) ;
+#ifdef CVS1
+		if( w->chr_dir == 0 ) w->xyz.x = mw->xyz.x + w->spd.y * 6.0f ;
+		else w->xyz.x = mw->xyz.x - w->spd.y * 6.0f ;
+		w->xyz.y = mw->xyz.y ;
+#else
 		w->xyz = mw->xyz ;
-		if( w->chr_dir == 0 ) w->xyz.x.w.h += w->spd.y * 6.0f ;
-		else w->xyz.x.w.h -= w->spd.y * 6.0f ;
+		if( w->chr_dir == 0 ) PIX( w->xyz.x ) += w->spd.y * 6.0f ;
+		else PIX( w->xyz.x ) -= w->spd.y * 6.0f ;
+#endif
 	}
 	if( player_work[0].routine_1 == PL_ACT_WIN || player_work[0].routine_1 == PL_ACT_TIME_OVER || player_work[0].routine_1 == PL_ACT_LOSE ){
 		w->routine_0 ++ ;

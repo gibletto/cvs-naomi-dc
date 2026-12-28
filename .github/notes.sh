@@ -30,11 +30,13 @@ cat <<EOF
 
 ## Install
 
-- **Windows:** unzip \`cvspro-windows-$version.zip\` anywhere and run \`cvspro.exe\`. Put MAME's \`gdl-0004.chd\` and \`cvsgd.zip\` in \`roms/cvs\` beside it, and/or your Japanese Dreamcast disc (a CHD, GDI, CUE/BIN or ISO image, or its files) in \`disc\`. \`PLAYING.md\` has the keys and settings. Upgrading: copy your \`roms\` and \`disc\` folders, \`cvspro.cfg\` and saves (\`backup.bin\`, \`eeprom.bin\`, \`vmu_save_A1.bin\`) into the new folder.
+- **Windows:** unzip \`cvspro-windows-$version.zip\` anywhere and run \`cvspro.exe\`. Put MAME's \`gdl-0004.chd\` and \`cvsgd.zip\` in \`roms/cvs\` beside it, and/or your Japanese Dreamcast disc (a CHD, GDI, CUE/BIN or ISO image, or its files) in \`disc\`. \`PLAYING.md\` has the keys and settings. Upgrading: copy your \`roms\` and \`disc\` folders, \`cvspro.cfg\` and saves (the \`.bin\` files beside \`cvspro.exe\`) into the new folder.
 - **Linux** (32-bit x86, for a Steam Machine or Steam Deck, or any x86-64 system with Steam's 32-bit libraries): unpack \`cvspro-linux-$version.tar.gz\` in your home folder and run \`CvSPro-i686.AppImage\`. Put MAME's \`gdl-0004.chd\` and \`cvsgd.zip\` in \`roms/cvs\` beside it, and/or your Japanese Dreamcast disc in \`disc\`. On a Steam Machine, do this in Desktop Mode, then in Steam choose "Add a Non-Steam Game", Browse, and pick the \`.AppImage\` to play it in Game Mode. \`PLAYING.md\` has the rest.
-- **MiSTer:** $mister the Pinedra GPU core first (release 20261123 or later). Then copy \`cvspro-mister-$version.tar.gz\` and \`cvspro_setup.sh\` into \`/media/fat/Scripts\` and run \`cvspro_setup\` from the Scripts menu, which also adds \`cvspro_update\` for later updates. Put MAME's \`gdl-0004.chd\` and \`cvsgd.zip\` in \`/media/fat/games/cvspro/roms/cvs/\`, and/or your Japanese Dreamcast disc in \`/media/fat/games/cvspro/disc/\`, and start "CVSPRO Arcade (Pinedra)" or "CVSPRO Dreamcast (Pinedra)" under _Other.
+- **MiSTer:** $mister the Pinedra GPU core first (release 20261123 or later). Then copy \`cvspro-mister-$version.tar.gz\` and \`cvspro_setup.sh\` into \`/media/fat/Scripts\` and run \`cvspro_setup\` from the Scripts menu, which also adds \`cvspro_update\` for later updates. Put MAME's \`gdl-0004.chd\` and \`cvsgd.zip\` in \`/media/fat/games/cvspro/roms/cvs/\`, and/or your Japanese Dreamcast disc in \`/media/fat/games/cvspro/disc/\`, and start "Capcom vs. SNK (Pinedra)" under _Other. **Change game** in the OSD switches between the versions you have.
 
 Each package has a \`.sha256\` beside it, and a \`.sig\` that the games' own updates check. Built again from the tag, the Linux and MiSTer games come out the same, byte for byte.
+
+The original Capcom vs. SNK plays from MAME's \`capsnk.zip\` (beside Pro's files, in \`roms/cvs\`) and from its Japanese, USA and European discs (in \`disc\`).
 
 **No game data included.**
 EOF

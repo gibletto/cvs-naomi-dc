@@ -30,6 +30,10 @@ static const char quick_msg_def[6][16] = {
 #include "font.h"
 #include "fade.h"
 #include "net.h"
+#ifdef CVS1_DC
+#include "adx.h"
+#include "disc_check.h"
+#endif
 
 #define NET_RULE_W	( ( NET_RULE * )0x0c5dbe00 )	/* the settings played by, kept */
 #define member_col	( ( Uint16 * )0x0c5dbf00 )	/* each side's four members' colours, fifteen each */
@@ -56,7 +60,7 @@ void net_col_set( int side, int no, int col )
 	if( col < 8 ){
 		for( i = 0 ; i < 15 ; i ++ ) *d ++ = 0x8000 ;
 	} else {
-		s = &EditColor[( side * 2 + col - 8 ) * 560 + pl->pl_type * 16] + 1 ;
+		s = &EditColor[( side * 2 + col - 8 ) * ( PL_MAX * 16 ) + pl->pl_type * 16] + 1 ;
 		for( i = 0 ; i < 15 ; i ++ ) *d ++ = *s ++ ;
 	}
 }
@@ -133,7 +137,12 @@ void net_rule_default( void *data )
 {
 	NET_RULE *rule = data, *p ;
 	int i ;
-	Sint32 last ;	/* the characters past the first 32 */
+#ifdef CVS1_DC
+	Sint16 open, ex ;	/* a side's opened characters: none */
+#else
+	Sint16 all ;	/* the first 32 characters, */
+	Uint32 last ;	/* and those past them */
+#endif
 
 	p = NET_RULE_W ;
 	CS_net_rule = p ;
@@ -156,17 +165,33 @@ void net_rule_default( void *data )
 	rule->net_single = 0 ;
 	rule->net_no_record = 0 ;
 	for( i = 0 ; i < 16 ; i ++ ) rule->sel_chr[i] = esel_def_pl[i] ;
+#ifdef CVS1_DC
 	rule->char_enable[0] = -1 ;
+	rule->char_enable[1] = 1 ;
+	rule->ex_enable[0] = -1 ;
+	rule->ex_enable[1] = 1 ;
+	rule->char_open[0][0] = 0x3fff1fff ;
+	rule->char_open[0][1] = 1 ;
+	open = 0 ;
+	rule->char_open[1][0] = open ;
+	rule->char_open[1][1] = open ;
+	ex = 0 ;
+	rule->ex_open[0] = ex ;
+	rule->ex_open[1] = ex ;
+#else
+	all = -1 ;
+	rule->char_enable[0] = all ;
 	last = 7 ;
 	rule->char_enable[1] = last ;
-	rule->ex_enable[0] = -1 ;
+	rule->ex_enable[0] = all ;
 	rule->ex_enable[1] = last ;
-	rule->char_open[0][0] = -1 ;
+	rule->char_open[0][0] = all ;
 	rule->char_open[0][1] = last ;
-	rule->char_open[1][0] = -1 ;
+	rule->char_open[1][0] = all ;
 	rule->char_open[1][1] = last ;
-	rule->ex_open[0] = -1 ;
+	rule->ex_open[0] = all ;
 	rule->ex_open[1] = last ;
+#endif
 	*p = *rule ;
 }
 
@@ -209,14 +234,14 @@ void net_rule_set( void *data )
 /****************************************************************/
 void net_open_set( NET_RULE *rule, NET_DATA *data )
 {
-	Sys->use_player[0] = ( data->vms.open_player[0] | vms_work.side0.open_player[0] | rule->char_open[0][0] ) & rule->char_enable[0] ;
-	Sys->use_player[1] = ( data->vms.open_player[1] | vms_work.side0.open_player[1] | rule->char_open[0][1] ) & rule->char_enable[1] ;
-	Sys->ex_player[0] = ( data->vms.open_player[2] | vms_work.side0.open_player[2] | rule->char_open[1][0] ) & rule->char_enable[0] ;
-	Sys->ex_player[1] = ( data->vms.open_player[3] | vms_work.side0.open_player[3] | rule->char_open[1][1] ) & rule->char_enable[1] ;
-	Sys->col_player[0] = ( data->vms.open_player[4] | vms_work.side0.open_player[4] | rule->ex_open[0] ) & rule->ex_enable[0] ;
-	Sys->col_player[1] = ( data->vms.open_player[5] | vms_work.side0.open_player[5] | rule->ex_open[1] ) & rule->ex_enable[1] ;
-	if( rule->char_open[0][0] & 1 ) Sys->use_player[1] |= 2 ;
-	if( rule->char_open[0][0] & 0x10000 ) Sys->use_player[1] |= 4 ;
+	Sys->use_player[0] = ( data->vms.use_player[0] | vms_work.side0.use_player[0] | rule->char_open[0][0] ) & rule->char_enable[0] ;
+	Sys->use_player[1] = ( data->vms.use_player[1] | vms_work.side0.use_player[1] | rule->char_open[0][1] ) & rule->char_enable[1] ;
+	Sys->ex_player[0] = ( data->vms.ex_player[0] | vms_work.side0.ex_player[0] | rule->char_open[1][0] ) & rule->char_enable[0] ;
+	Sys->ex_player[1] = ( data->vms.ex_player[1] | vms_work.side0.ex_player[1] | rule->char_open[1][1] ) & rule->char_enable[1] ;
+	Sys->col_player[0] = ( data->vms.col_player[0] | vms_work.side0.col_player[0] | rule->ex_open[0] ) & rule->ex_enable[0] ;
+	Sys->col_player[1] = ( data->vms.col_player[1] | vms_work.side0.col_player[1] | rule->ex_open[1] ) & rule->ex_enable[1] ;
+	NOT_CVS_DC( if( rule->char_open[0][0] & 1 ) Sys->use_player[1] |= 2 ; )
+	NOT_CVS_DC( if( rule->char_open[0][0] & 0x10000 ) Sys->use_player[1] |= 4 ; )
 	Sys->secret_stage = data->vms.secret_stage | vms_work.side0.secret_stage ;
 }
 
@@ -339,6 +364,21 @@ void SerifuMove( void )
 	serifu_move_sub( 1 ) ;
 	font_tex_send() ;
 }
+
+#ifdef CVS1_DC
+/****************************************************************/
+/*			A network game's points: 100 for a win, else 50		*/
+/****************************************************************/
+void net_points_add( void )
+{
+	if( Sys->win_player == USER_PL_ID ) vms_work.add_points[0] += 100 ;
+	else vms_work.add_points[0] += 50 ;
+	if( vms_work.add_points[0] > 999 ) vms_work.add_points[0] = 999 ;
+}
+
+#define DISC_WORD_CK	disc_word_ck1
+#include "disc_word_ck.h"
+#endif
 #else
 /****************************************************************/
 void net_col_set( int side, int no, int col )
@@ -393,6 +433,7 @@ void SerifuMove( void )
 }
 #endif
 
+#ifndef CVS1
 /*==============================================================*/
 /*			It does nothing										*/
 /*==============================================================*/
@@ -420,3 +461,4 @@ void demo_logo_set( void )
 	w->scale.y = 0.01f ;
 	w->scale.z = 0.01f ;
 }
+#endif

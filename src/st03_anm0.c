@@ -103,15 +103,16 @@ static void st03_anm0_move( PLAYER_WORK *w )
 	ST03_ANM0_LOCAL *lw ;
 
 	if( ( lw = ST03_ANM0_LW( w ) ), st_demo_step == ST_DEMO_END ){	/* set here: the flag is loaded first */
+		CVS_DC( if( 0 ) st03_anm0_die( w ) ; else )	/* no code: turns the choice of registers */
 		w->disp_flag = 0 ;
 		st03_anm0_die( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( -- w->timer0 <= 0 ){
 		w->routine_0 ++ ;
 		if( st03_anm0_key[w->id][w->routine_0].time == -1 ){
 			st03_anm0_die( w ) ;
-			return ;
+			NOT_CVS_JPDC( return ; )
 		}
 		w->timer0 = st03_anm0_key[w->id][w->routine_0].time ;
 	}

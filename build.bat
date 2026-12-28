@@ -3,14 +3,16 @@ setlocal
 pushd "%~dp0"
 rem Capcom vs. SNK Pro (NAOMI GD-ROM) - the game image, SNKGD_SL.BIN decrypted (same steps as the
 rem Makefile). Set SHC to the bin folder of Hitachi SHC 5.1 Release 08, SHC_5_0R10 to SHC 5.0 Release
-rem 10's (and for dc SHC_5_0R28 to Release 28's) and SDK_LIBS to the SDK's library folders
+rem 10's (and for the discs SHC_5_0R28 to Release 28's) and SDK_LIBS to the SDK's library folders
 rem (README.md), and put your disc and its PIC in rom\ (or the folder ROM_DIR names).
-rem build.bat dc builds the Dreamcast program, build\1ST_READ.BIN.
+rem build.bat dc builds the Dreamcast program, build\1ST_READ.BIN. The original Capcom vs. SNK's: build.bat cvs1
+rem (its cartridge's game program), cvs1test (its test program), cvs1dc, cvs1us and cvs1eu (its Japanese, USA and
+rem European discs').
 if "%SHC%"=="" echo set SHC to the folder of SHC 5.1 Release 08& goto fail
 if "%SDK_LIBS%"=="" echo set SDK_LIBS to the SDK library folders, separated by ;& goto fail
 if "%PYTHON%"=="" set PYTHON=python
 if "%ROM_DIR%"=="" set ROM_DIR=rom
-if /i "%~1"=="dc" goto dc
+if not "%~1"=="" goto program
 set DATA=build\link\data_2D0000.bin
 rem what the source does not have, taken from your disc (tools\cvsrom.py): the rest of the game's
 rem data (the pictures, the sound and the stages, image 0x2D0000 to its end), and the program Sega's
@@ -121,32 +123,90 @@ call :check build\SNKGD_SL.BIN %SHA1% "the arcade's" || goto fail
 popd
 exit /b 0
 
-:dc
-rem The Dreamcast program, 1ST_READ.BIN of the Japanese disc (build.bat dc). SDK_LIBS has three more
-rem folders (README.md). Each object that cvsdc.sub links is compiled from the first of src\dc,
-rem src, src\dc\lib and src\lib that has it: Capcom's with TARGET_DC defined, Sega's (and the
-rem start-up's, which has its own options) with theirs.
+:program
+rem One program, linked by its own list: the Dreamcast's of Japan's disc (dc), or one of the original's. Each object
+rem the list takes from build\obj\PROGRAM is compiled from the first of the program's folders (DIRS) that has it,
+rem then of Sega's (LIBS): Capcom's with the program's macros defined, Sega's (and the start-up's, which has its own
+rem options) with theirs. The discs' programs need three more folders in SDK_LIBS (README.md).
+set PROG=
+if /i "%~1"=="dc" (
+	set PROG=dc
+	set MACROS=TARGET_DC
+	set DIRS=src\dc src
+	set SHA1=d030cc0acfcba94bb29fa3948d31893b63b90283
+	set IS=the disc's
+)
+if /i "%~1"=="cvs1" (
+	set PROG=cvs1
+	set MACROS=CVS1,CVS1_AC
+	set DIRS=src\cvs1 src
+	set SHA1=782845d8f74c91056aaa122e4e3de66f80580798
+	set IS=the original's cartridge's head and main program
+)
+if /i "%~1"=="cvs1test" (
+	set PROG=cvs1test
+	set MACROS=CVS1,CVS1_AC
+	set DIRS=src\test
+	set SHA1=96783926ac45809bbf4ccf76e1e881c6fd95cd92
+	set IS=the original's cartridge's test program
+)
+if /i "%~1"=="cvs1dc" (
+	set PROG=cvs1dc
+	set MACROS=TARGET_DC,CVS1,CVS1_DC
+	set DIRS=src\cvs1\dc src\dc src\cvs1 src
+	set SHA1=9155ad6087f7148955d5a1dceb383c611c4b426d
+	set IS=the original's Japanese disc's
+)
+if /i "%~1"=="cvs1us" (
+	set PROG=cvs1us
+	set MACROS=TARGET_DC,CVS1,CVS1_DC,CVS1_WEST,CVS1_US
+	set DIRS=src\cvs1\dc src\dc src\cvs1 src
+	set SHA1=11d2d17efdb7a32c69fccbb283b8915510b1a293
+	set IS=the original's USA disc's
+)
+if /i "%~1"=="cvs1eu" (
+	set PROG=cvs1eu
+	set MACROS=TARGET_DC,CVS1,CVS1_DC,CVS1_WEST,CVS1_EU
+	set DIRS=src\cvs1\dc src\dc src\cvs1 src
+	set SHA1=d960a9e5713ce1e05b7b24c51466d973582892cb
+	set IS=the original's European disc's
+)
+if not defined PROG echo no program %1: dc, cvs1, cvs1test, cvs1dc, cvs1us or cvs1eu& goto fail
+set SUBS=%PROG%.sub
+if "%PROG%"=="dc" set SUBS=cvsdc.sub
+for %%f in (%SUBS%) do set LINK=%%~nf
+rem a disc's program: from 8C010000 to the end of DSG, its gaps 0. The cartridge's, from 0C020000, have 0xFF there
+set LIBS=src\dc\lib src\lib
+set BIN=build\%PROG%\1ST_READ.BIN
+if "%PROG%"=="dc" set BIN=build\1ST_READ.BIN
+set FILL=-b 00 -s 8C010000
+if "%MACROS:TARGET_DC=%"=="%MACROS%" (
+	set LIBS=src\lib
+	set BIN=build\%PROG%.bin
+	set FILL=-b ff -s 0C020000
+)
+rem the program Sega's library sends to the I/O controller, from your cartridge or disc (tools\cvsrom.py)
+if "%LIBS%"=="src\lib" if not exist build\orig\nla6149.h %PYTHON% tools\cvsrom.py --io %ROM_DIR% build || goto fail
 set SHC_LIB=%SHC%
 set SHC_TMP=build\tmp
-set COPTS=-cpu=sh4 -endian=little -fpu=single -round=nearest -macsave=0 -pic=0 -optimize=1 -size -string=const -extra=a=400 -define=_STRICT_UNION_,__DEV_TYPE_DC__,TARGET_DC
+set COPTS=-cpu=sh4 -endian=little -fpu=single -round=nearest -macsave=0 -pic=0 -optimize=1 -size -string=const -extra=a=400 -define=_STRICT_UNION_,__DEV_TYPE_DC__,%MACROS%
 set AOPTS=-cpu=sh4 -endian=little
-set SUBS=cvsdc.sub
-set SHA1=d030cc0acfcba94bb29fa3948d31893b63b90283
-for %%d in (build\obj\dc build\tmp) do if not exist %%d mkdir %%d
+rem the folders of headers after include: the program's, but src
+set INCS=include
+for %%d in (%DIRS%) do if not "%%d"=="src" call set INCS=%%INCS%%,%%d
+for %%d in (build\obj\%PROG% build\tmp) do if not exist %%d mkdir %%d
+for %%d in (%BIN%) do if not exist "%%~dpd" mkdir "%%~dpd"
 echo compiling
-for /f "tokens=2" %%i in ('findstr /b /c:"input build\obj\dc" %SUBS%') do call :dcobj %%~ni || goto fail
-del build\obj\dc\shc.log build\obj\dc\asm.log 2>nul
+for /f "tokens=2" %%i in ('findstr /b /c:"input build\obj" %SUBS%') do call :object %%i || goto fail
+del build\obj\%PROG%\shc.log build\obj\%PROG%\asm.log 2>nul
 echo copying the libraries
 set N=0
 for %%d in ("%SDK_LIBS:;=" "%") do call :sdk "%%~d" || goto fail
 echo linking
-"%SHC%\lnk.exe" -subcommand=%SUBS% >build\lnkdc.log || (findstr /b /c:"**" build\lnkdc.log & goto fail)
-if exist build\1ST_READ.BIN del build\1ST_READ.BIN
-rem from 8C010000 to the end of DSG; the Dreamcast's gaps are 0
-pushd build
-"%SHC%\elf2bin.exe" -b 00 -s 8C010000 cvsdc.abs 1ST_READ.BIN >cvsdc.log 2>&1
-popd
-call :check build\1ST_READ.BIN %SHA1% "the disc's" || goto fail
+"%SHC%\lnk.exe" -subcommand=%SUBS% >build\lnk%PROG%.log || (findstr /b /c:"**" build\lnk%PROG%.log & goto fail)
+if exist %BIN% del %BIN%
+"%SHC%\elf2bin.exe" %FILL% build\%LINK%.abs %BIN% >build\%LINK%.log 2>&1
+call :check %BIN% %SHA1% "%IS%" || goto fail
 popd
 exit /b 0
 
@@ -156,31 +216,34 @@ certutil -hashfile %1 SHA1 | findstr /i /c:"%2" >nul || (echo %1 is not %~3& exi
 echo %1 is %~3: SHA-1 %2
 exit /b 0
 
-:dcobj
-rem compile build\obj\dc\%1.obj from the first source that has it; LIBRARY_NAME is a library's
-rem module with the name of one of Capcom's
-set DCOBJ=%1
-for %%d in (src\dc src) do for %%f in (%%d\%1.c %%d\%1.src) do if exist %%f (call :dcone %%f %%d & exit /b)
-for %%l in (src\dc\lib src\lib) do for /d %%d in (%%l\*) do for %%f in (%%d\%1.c %%d\%1.cpp %%d\%1.src) do if exist %%f (call :dcone %%f %%d & exit /b)
-for /f "tokens=1* delims=_" %%a in ("%1") do for %%l in (src\dc\lib src\lib) do if exist %%l\%%a\%%b.c (call :dcone %%l\%%a\%%b.c %%l\%%a & exit /b)
-echo no source for build\obj\dc\%1.obj
+:object
+rem compile the object %1 from the first source that has it; LIBRARY_NAME is a library's module with the name of
+rem one of Capcom's. An object not in the program's own folder is one of Pro's build, made the same way
+set OBJ=%1
+for %%d in (%DIRS%) do for %%f in (%%d\%~n1.c %%d\%~n1.src) do if exist %%f (call :one %%f %%d & exit /b)
+for %%l in (%LIBS%) do for /d %%d in (%%l\*) do for %%f in (%%d\%~n1.c %%d\%~n1.cpp %%d\%~n1.src) do if exist %%f (call :one %%f %%d & exit /b)
+for /f "tokens=1* delims=_" %%a in ("%~n1") do for %%l in (%LIBS%) do if exist %%l\%%a\%%b.c (call :one %%l\%%a\%%b.c %%l\%%a & exit /b)
+rem the test program shares the main one's start-up
+if exist src\%~n1.src (call :one src\%~n1.src src & exit /b)
+if exist src\%~n1.c (call :one src\%~n1.c src & exit /b)
+echo no source for %1
 exit /b 1
-:dcone
+:one
 if /i "%~x1"==".src" (
-	"%SHC%\asmsh.exe" %1 -object=build\obj\dc\%DCOBJ%.obj %AOPTS% >build\obj\dc\asm.log || (type build\obj\dc\asm.log & exit /b 1)
+	"%SHC%\asmsh.exe" %1 -object=%OBJ% %AOPTS% >build\obj\%PROG%\asm.log || (type build\obj\%PROG%\asm.log & exit /b 1)
 	exit /b 0
 )
 set LIB=%2
 for %%l in ("%LIB%") do set LIBNAME=%%~nxl
 for %%l in ("%LIB%\..") do set LIBDIR=%%~nxl
-if exist %~dpn1.options goto dclib
-if /i "%LIBDIR%"=="lib" goto dclib
-set INC=include,src\dc
-if /i "%LIBNAME%"=="dc" set INC=src\dc,include
-"%SHC%\shc.exe" %1 %COPTS% -include=%INC% -object=build\obj\dc\%DCOBJ%.obj >build\obj\dc\shc.log 2>&1 || (type build\obj\dc\shc.log & exit /b 1)
-findstr /c:") : " build\obj\dc\shc.log
+if exist %~dpn1.options goto sega
+if /i "%LIBDIR%"=="lib" goto sega
+set INC=%INCS%
+if not "%LIB%"=="src" set INC=%LIB%,%INCS%
+"%SHC%\shc.exe" %1 %COPTS% -include=%INC% -object=%OBJ% >build\obj\%PROG%\shc.log 2>&1 || (type build\obj\%PROG%\shc.log & exit /b 1)
+findstr /c:") : " build\obj\%PROG%\shc.log
 exit /b 0
-:dclib
+:sega
 rem Sega's (and the start-up's): the module's options, its folder's, or else its library's in src\lib;
 rem one with inline assembler is compiled to assembler source and assembled
 set OPTS=src\lib\%LIBNAME%\options
@@ -188,26 +251,26 @@ if exist %LIB%\options set OPTS=%LIB%\options
 if exist %~dpn1.options set OPTS=%~dpn1.options
 set /p OPTS=<%OPTS%
 call :release %LIB% %~dpn1 || exit /b 1
-findstr /c:"#pragma inline_asm" %1 >nul && goto dclibasm
-if /i "%~x1"==".cpp" goto dccpp
-"%CC%\shc.exe" %1 %OPTS% -include=%LIB%,include -object=build\obj\dc\%DCOBJ%.obj >build\obj\dc\shc.log 2>&1 || (type build\obj\dc\shc.log & exit /b 1)
-findstr /c:") : " build\obj\dc\shc.log
+findstr /c:"#pragma inline_asm" %1 >nul && goto segasm
+if /i "%~x1"==".cpp" goto segacpp
+"%CC%\shc.exe" %1 %OPTS% -include=%LIB%,include,build\orig -object=%OBJ% >build\obj\%PROG%\shc.log 2>&1 || (type build\obj\%PROG%\shc.log & exit /b 1)
+findstr /c:") : " build\obj\%PROG%\shc.log
 set SHC_LIB=%SHC%
 exit /b 0
-:dccpp
+:segacpp
 rem a C++ module (Sega's modem library), by the release's shcpp.exe: its command line is too short
 rem for the options, so they go in a subcommand file
->build\tmp\%DCOBJ%.sub echo %OPTS% -include=%LIB%,include -object=build\obj\dc\%DCOBJ%.obj
+>build\tmp\%~n1.sub echo %OPTS% -include=%LIB%,include,build\orig -object=%OBJ%
 set SHCPP_LIB=%CC%
 set SHCPP_TMP=%SHC_TMP%
-"%CC%\shcpp.exe" %1 -subcommand=build\tmp\%DCOBJ%.sub >build\obj\dc\shc.log 2>&1 || (type build\obj\dc\shc.log & exit /b 1)
-findstr /c:") : " build\obj\dc\shc.log
-del build\tmp\%DCOBJ%.sub
+"%CC%\shcpp.exe" %1 -subcommand=build\tmp\%~n1.sub >build\obj\%PROG%\shc.log 2>&1 || (type build\obj\%PROG%\shc.log & exit /b 1)
+findstr /c:") : " build\obj\%PROG%\shc.log
+del build\tmp\%~n1.sub
 set SHC_LIB=%SHC%
 exit /b 0
-:dclibasm
-"%CC%\shc.exe" %1 %OPTS% -code=asmcode -include=%LIB%,include -object=build\tmp\%DCOBJ%.src >build\obj\dc\shc.log 2>&1 || (type build\obj\dc\shc.log & exit /b 1)
-"%CC%\asmsh.exe" build\tmp\%DCOBJ%.src -object=build\obj\dc\%DCOBJ%.obj %AOPTS% >build\obj\dc\asm.log || (type build\obj\dc\asm.log & exit /b 1)
+:segasm
+"%CC%\shc.exe" %1 %OPTS% -code=asmcode -include=%LIB%,include,build\orig -object=build\tmp\%~n1.src >build\obj\%PROG%\shc.log 2>&1 || (type build\obj\%PROG%\shc.log & exit /b 1)
+"%CC%\asmsh.exe" build\tmp\%~n1.src -object=%OBJ% %AOPTS% >build\obj\%PROG%\asm.log || (type build\obj\%PROG%\asm.log & exit /b 1)
 set SHC_LIB=%SHC%
 exit /b 0
 

@@ -16,15 +16,20 @@ static void ( *ef_reversal_jmp[4] )( PLAYER_WORK *w ) = { ef_reversal_int, ef_re
 /****************************************************************/
 /*			The flash of a reversal								*/
 /****************************************************************/
+#ifdef CVS1
+void ef_reversal_set( PLAYER_WORK *w )
+#else
 void ef_reversal_set( PLAYER_WORK *w, int kind )
+#endif
 {
 	PLAYER_WORK *ew ;
 
+	CVS( if( w->dm_elem ) return ; )
 	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
 	ew->jmp_addr = ef_reversal_move ;
 	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->type = kind ;
+	PRO( ew->type = kind ; )
 	ew->trans_type = 1 ;
 	ew->type0 = 0 ;
 }
@@ -45,11 +50,14 @@ static void ef_reversal_int( PLAYER_WORK *w )
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
 	mw->tile.attr |= ATTR_FLAT ;
+#ifndef CVS1
 	if( w->type == 0 ){
 		mw->tile.base_color = 0xff0000ff ;
 		mw->tile.offset_color = 0xff0000ff ;
 	}
-	else {
+	else
+#endif
+	{
 		mw->tile.base_color = 0xffffffff ;
 		mw->tile.offset_color = 0xffffffff ;
 	}

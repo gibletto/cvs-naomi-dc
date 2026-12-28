@@ -25,7 +25,7 @@ typedef struct PEF1C_SP1_TBL {
 /* special move 1's, by type: its angle, and how far out its place is */
 typedef struct PEF1C_SP1_TYPE {
 	Sint16	ang;	/* 00 */
-	Sint32	dist;	/* 04 */
+	VER( Sint32, Float )	dist;	/* 04 */
 } PEF1C_SP1_TYPE ;
 
 /* a special move 1 picture's local work */
@@ -135,10 +135,15 @@ static void pef1c_sp1_int( PLAYER_WORK *w )
 	lw->key = pef1c_sp1_tbl[w->id].key ;
 	w->chr_dir = mw->chr_dir ;
 	x = ( w->chr_dir == 0 ) ? pef1c_sp1_tbl[w->id].x : -pef1c_sp1_tbl[w->id].x ;
+#ifdef CVS1
+	w->xyz.x = ew->xyz.x + ( x * pef1c_sp1_type[w->type].dist ) ;
+	w->xyz.y = ew->xyz.y ;
+#else
 	w->xyz = ew->xyz ;
-	w->xyz.x.w.h += x * pef1c_sp1_type[w->type].dist ;
-	lw->pos.x = w->xyz.x.w.h ;
-	lw->pos.y = w->xyz.y.w.h ;
+	PIX( w->xyz.x ) += x * pef1c_sp1_type[w->type].dist ;
+#endif
+	lw->pos.x = PIX( w->xyz.x ) ;
+	lw->pos.y = PIX( w->xyz.y ) ;
 	/* through a float */
 	w->rate_x = ( Float )( ( w->chr_dir == 0 ) ? pef1c_sp1_tbl[w->id].speed : -pef1c_sp1_tbl[w->id].speed ) ;
 	w->spd.x = 0.0f ;
@@ -170,11 +175,11 @@ static void pef1c_sp1_mov( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		return ;
 	}
-	lw->pos.x = ew->xyz.x.w.h ;
-	lw->pos.y = ew->xyz.y.w.h ;
+	lw->pos.x = PIX( ew->xyz.x ) ;
+	lw->pos.y = PIX( ew->xyz.y ) ;
 	if( ew->routine_0 >= 2 ){
 		w->routine_0 ++ ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	if( -- w->timer0 == 0 ){
 		w->routine_1 ++ ;
@@ -219,11 +224,11 @@ static void pef1c_sp1_pos( PLAYER_WORK *w )
 	PEF1C_SP1_LOCAL *lw ;
 	int x ;
 
-	w->spd.x += w->rate_x ;
-	lw = PEF1C_SP1_LW( w ) ;
+	VER( w->spd.x += w->rate_x, lw = PEF1C_SP1_LW( w ) ) ;
+	VER( lw = PEF1C_SP1_LW( w ), w->spd.x += w->rate_x ) ;
 	x = ( w->chr_dir == 0 ) ? pef1c_sp1_tbl[w->id].x : -pef1c_sp1_tbl[w->id].x ;
-	w->xyz.x.w.h = lw->pos.x + x * pef1c_sp1_type[w->type].dist + w->spd.x ;
-	w->xyz.y.w.h = lw->pos.y ;
+	PIX( w->xyz.x ) = lw->pos.x + x * pef1c_sp1_type[w->type].dist + w->spd.x ;
+	PIX( w->xyz.y ) = lw->pos.y ;
 	w->acc.scale.x += lw->add.x ;
 	w->acc.scale.y += lw->add.y ;
 	if( w->acc.scale.x <= 0.0f || w->acc.scale.y <= 0.0f ){

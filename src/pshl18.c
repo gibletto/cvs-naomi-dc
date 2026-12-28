@@ -80,9 +80,9 @@ static void pshl18_00_int( PLAYER_WORK *ew )
 	hd = ( PL_CHAR_HEAD * )top ;
 	top += hd->shot_tbl ;
 	shell_char_set( ew, ( Sint32 * )top, ew->atck_level + ew->type ) ;
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	ew->xyz.z.w.h = w->xyz.z.w.h - 4 ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
+	PIX( ew->xyz.y ) = PIX( w->xyz.y ) ;
+	PIX( ew->xyz.z ) = PIX( w->xyz.z ) - 4 ;
 	ew->tile.trnsl = 0.7f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x100a ;
@@ -114,7 +114,7 @@ static void pshl18_00_mov( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->disp_flag = 0 ;
 	}
-	ew->xyz.x.w.h = w->xyz.x.w.h ;
+	PIX( ew->xyz.x ) = PIX( w->xyz.x ) ;
 	shell_char_move( ew ) ;
 }
 
@@ -133,7 +133,7 @@ static void pshl18_00_die( PLAYER_WORK *ew )
 		ew->routine_1 = 0 ;
 		ew->routine_2 = 0 ;
 		ew->routine_3 = 0 ;
-		pshl_tbl_set( ew, w->atck_level ) ;
+		pshl_tbl_set( ew, ( Sint8 )w->atck_level ) ;
 		ew->hit_flag = 0 ;
 	}
 	else {

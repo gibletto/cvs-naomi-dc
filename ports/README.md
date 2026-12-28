@@ -1,7 +1,8 @@
 # Ports
 
 Capcom vs. SNK Pro on Windows, Linux and the MiSTer: the NAOMI arcade game (GDL-0004, *Capcom vs. SNK Millennium Fight
-2000 Pro*) and the Japanese Dreamcast version.
+2000 Pro*) and the Japanese Dreamcast version. It plays the original too, *Capcom vs. SNK: Millennium Fight 2000*: the
+NAOMI cartridge, and the Japanese, USA and European Dreamcast discs. One program holds all six.
 
 It's not an emulator. The decompiled game in the rest of this repository is compiled for each machine, and the port
 does the job of the arcade board, the Dreamcast and Sega's libraries around it. It started out as the Capcom vs. SNK 2
@@ -40,10 +41,19 @@ them in a small file with the saves and leaves the disc alone ([PLAYING.md](port
 The Dreamcast's network menus work, but with no server to call, dialling up ends at the game's own "couldn't
 connect" message. The Neo Geo Pocket link and the disc's web browser aren't there.
 
+The original Capcom vs. SNK takes the same places:
+
+- Its arcade: MAME's `capsnk.zip` in `roms/cvs`, with the cartridge's ROMs and the key (`capsnk`, Rev C). The first start
+  joins them into `CAPSNK.BIN` next to it.
+- Its discs in `disc`, in the forms above: the Japanese (T-1217M), the USA (T-1218N) and the European (T-7017D). They can
+  share the folder with each other and with Capcom vs. SNK Pro's; the game tells them apart. For one already extracted, put its files in
+  `disc/cvs-japan`, `disc/cvs-usa` or `disc/cvs-europe`.
+
 ## How it fits together
 
-- `CMakeLists.txt` compiles the decompilation's C, unchanged, three times: the arcade game, its test program and the
-  Dreamcast program. Each one becomes a single object with one global name, so all three link into one executable. `port/include/port_prefix.h` stands in for the Hitachi compiler's built-ins.
+- `CMakeLists.txt` compiles the decompilation's C, unchanged, once for each program: Capcom vs. SNK Pro's arcade game, its test
+  program and its Dreamcast program, and the original's arcade game, its test program and its three discs' programs.
+  Each one becomes a single object with one global name, so all eight link into one executable. `port/include/port_prefix.h` stands in for the Hitachi compiler's built-ins.
 - `port/tools/gen_host.py` finds what a program uses that nothing defines, and fills the gaps: its data, buffers, and
   a stub for each library routine the port doesn't have yet, which says so in the log.
 - `port/naomi/` is the arcade board. It puts main RAM at its arcade address, reads and decrypts the GD-ROM as the game
@@ -73,7 +83,7 @@ folder from libsdl's `SDL3-devel-VERSION-mingw.tar.gz`, passed as `-DCMAKE_PREFI
 
     cmake -G Ninja -B build -DCMAKE_C_COMPILER=gcc
     ninja -C build
-    build/cvspro [--arcade | --dc] [FOLDER]
+    build/cvspro [--arcade | --dc | --cvs-arcade | --cvs-japan | --cvs-usa | --cvs-europe] [FOLDER]
 
 The game's C and its symbol tables come from the decompilation in the folder above. `build/cvsprodc` is the Dreamcast
 version on its own. `cmake --install build --prefix FOLDER` makes a folder to play from, with the executables, the
@@ -157,7 +167,7 @@ So an arcade stick's top row punches and its bottom row kicks, like on the cabin
 | F2                           | the arcade's test button, which opens its test program            |
 | 9                            | the arcade's service button                                       |
 | F3                           | game and drawing time per frame, and the frame rate               |
-| F9                           | switch to the other version                                       |
+| F9                           | switch to the next version whose data is there                    |
 | F10                          | scaling: `integer` (whole multiples), `fit` (4:3) or `stretch`    |
 | F4                           | custom colours: everyone's, only yours, or none                   |
 | F11, Alt+Enter               | full screen, `desktop` or `exclusive` (F1's FULL SCREEN)          |
@@ -221,9 +231,10 @@ player's guide. `sh tools/mister/build.sh VERSION OUTDIR` (on Linux, or Git Bash
 package the same way the releases are made: the game, the `MiSTer_CVSPRO` wrapper, and `cvspro-mister-VERSION.tar.gz`
 with its setup script.
 
-- Each version has its own menu entry under `_Other`. They all load Pinedra's core under one name, "CVSPRO Pinedra",
-  so they share one MiSTer.ini section and one button map. That section has the wrapper start the game in the
-  entry's version. If the game's data is missing, the wrapper says so on the OSD.
+- One menu entry under `_Other`, "Capcom vs. SNK (Pinedra)", starts the version played last, and the OSD's Change game
+  page switches to another. It loads Pinedra's core under the name "CVSPRO Pinedra", which gives it one MiSTer.ini
+  section and one button map. `games/cvspro/shortcuts` has an entry for each version, to copy to `_Other`. If the
+  game's data is missing, the wrapper says so on the OSD.
 - The picture is drawn with the OpenGL renderer, like the PC's fallback. It sorts see-through things a triangle at a
   time where the real hardware sorts a pixel at a time, so a spot or two looks a little different, like the crossing
   beams of light on the arcade title screen.
@@ -274,6 +285,6 @@ environment variable are relative to the current folder. For example:
     dc = D:/games/cvspro-disc
     mode = dc
 
-While it runs, F9 switches to the other version if its data is there too. It's a fresh start: the port saves all the
+While it runs, F9 switches to the next version whose data is there, and F1's VERSION and the lobby pick one. It's a fresh start: the port saves all the
 game's data when it first starts and puts it back before the switch (`port/sys/restart.c`), so the other version
 starts just as it would from the command line.

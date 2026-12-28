@@ -48,6 +48,7 @@ const char* lobby_room(void);               /* its code, or "" in the public one
 int lobby_games(void);                      /* the others there: in the order above */
 const LOBBY_GAME* lobby_game(int i);
 int lobby_same(const LOBBY_GAME* g);        /* its version is this one's */
+int lobby_playable(const LOBBY_GAME* g);    /* its game's data is here */
 int lobby_newer(const LOBBY_GAME* g);       /* 1: its version is newer than this one's, -1: older, 0: can't say */
 int lobby_direct_better(const LOBBY_GAME* g);   /* the relay is far out of the way: much faster if both chose direct */
 void lobby_host(int on);                    /* this side's game listed, or taken off */

@@ -54,7 +54,7 @@ static SPR_TILE *tile_p;	/* the next one */
 #ifdef TARGET_DC
 static Sint32 spr_unused[2];	/* not used */
 #else
-static Sint32 spr_unused[7];	/* not used */
+static Sint32 spr_unused[VER( 7, 5 )];	/* not used */
 #endif
 
 extern const Uint8 *tile_col_tbl[] ;	/* the places of a tall cell's tiles, by its width in tiles */
@@ -63,7 +63,7 @@ extern const Uint8 *tile_row_tbl[] ;	/* and of a wide one's, by its height */
 int lz_unpack( Uint8 *src, int size, Uint8 *dst ) ;
 static int sprite_mode_set( int mode ) ;
 
-#ifndef TARGET_DC
+#if !defined( TARGET_DC ) && !defined( CVS1 )
 /* the textures of a file read to the first side's place (not used) */
 #define EFF_TEX( ofs )	( ( void * )( 0x0c600000 + ( ofs ) ) )
 static const NLthd eff_thd_tbl[30] = {
@@ -1021,7 +1021,12 @@ void pl_char_set( PLAYER_WORK *w, int tblno, int tblofst )
 		no = 1 ;
 		break ;
 	case 2 :
+#ifdef CVS1
+		w->cancel_cnt = 5 ;
+		w->sp_cancel_cnt = 8 ;
+#endif
 		no = 3 ;
+		CVS( w->esc_cancel_cnt = 1 ; )
 		break ;
 	case 3 :
 		no = 2 ;

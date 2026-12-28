@@ -155,7 +155,7 @@ static void ef_zanzo_int( PLAYER_WORK *w )
 	w->pl_data.col_data = mw->pl_data.col_data ;
 	w->code_ptr = mw->code_ptr ;
 	w->spr_no = mw->spr_no ;
-	w->xyz = mw->xyz ;
+	XY_COPY( w->xyz, mw->xyz ) ;
 	w->tile.listType = -1 ;
 	w->tile.trnsl = dt_tbl[w->type].a[w->id] ;
 	w->scale.x = 1.0f ;
@@ -280,14 +280,14 @@ static void ef_get_pl_data( PLAYER_WORK *w )
 	mw = w->master_add ;
 	pl_id = mw->pl_id ;
 	if( !w->id ){
-		pl_bak_ptr[pl_id][w->id]->pos_x = mw->xyz.x.w.h ;
-		pl_bak_ptr[pl_id][w->id]->pos_y = mw->xyz.y.w.h ;
+		pl_bak_ptr[pl_id][w->id]->pos_x = PIX( mw->xyz.x ) ;
+		pl_bak_ptr[pl_id][w->id]->pos_y = PIX( mw->xyz.y ) ;
 		pl_bak_ptr[pl_id][w->id]->pno = mw->spr_no ;
 		pl_bak_ptr[pl_id][w->id]->chr_dir = mw->chr_dir ;
 	}
 	pl_bak_ptr[pl_id][w->id] = pl_bak_ptr[pl_id][w->id]->next ;
-	w->xyz.x.w.h = pl_bak_ptr[pl_id][w->id]->pos_x ;
-	w->xyz.y.w.h = pl_bak_ptr[pl_id][w->id]->pos_y ;
+	PIX( w->xyz.x ) = pl_bak_ptr[pl_id][w->id]->pos_x ;
+	PIX( w->xyz.y ) = pl_bak_ptr[pl_id][w->id]->pos_y ;
 	w->spr_no = pl_bak_ptr[pl_id][w->id]->pno ;
 	w->chr_dir = pl_bak_ptr[pl_id][w->id]->chr_dir ;
 }

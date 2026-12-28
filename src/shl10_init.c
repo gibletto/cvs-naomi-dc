@@ -66,8 +66,7 @@ static void efct0a_int( PLAYER_WORK *ew )
 	efct0a_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
-	ew->xyz = w->xyz ;
-	ew->xyz.z.w.h -= 4 ;
+	XYZ_COPY_Z( ew->xyz, w->xyz, -4 ) ;
 	ew->tile.trnsl = 1.0f ;
 	ew->tile.listType = -1 ;
 	ew->tile.attr = 0x300a ;
@@ -100,7 +99,7 @@ static void efct0a_mov( PLAYER_WORK *ew )
 	}
 	else efct0a_char_set( ew ) ;
 	ew->chr_dir = w->chr_dir ;
-	ew->xyz = w->xyz ;
+	XY_COPY( ew->xyz, w->xyz ) ;
 }
 
 /*==============================================================*/

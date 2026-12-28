@@ -46,6 +46,15 @@ extern void SwitchToPassport( void ) ;	/* to the browser on the disc */
 extern void ce_sw_set( void ) ;	/* the keys the home menus and the colour edit go by, with their repeats */
 extern char **msg_tbl[MSG_MAX] ;
 
+/* the character asked about has its cards' bits in the second word; the original has only one such character */
+#ifdef CVS1
+#define MSG_CHR_HIGH	( msg_chr == 32 )
+#define MSG_CHR_BIT	1
+#else
+#define MSG_CHR_HIGH	( msg_chr >= 32 )
+#define MSG_CHR_BIT	( 1 << ( msg_chr - 32 ) )
+#endif
+
 void NetworkModeMain( void ) ;
 void net_mode_00( void ) ;
 void net_mode_01( void ) ;
@@ -677,7 +686,7 @@ void nm_model_02( PLAYER_WORK *w )
 	if( nm_end ){
 		w->disp_flag = 0 ;
 		Push_work( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	switch( w->routine_0 ){
 	case 0:
@@ -779,7 +788,7 @@ void nm_model_04( PLAYER_WORK *w )
 	if( nm_end ){
 		w->disp_flag = 0 ;
 		Push_work( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	switch( w->routine_0 ){
 	case 0:
@@ -1250,7 +1259,7 @@ void nm_model_0d( PLAYER_WORK *w )
 	if( nm_end ){
 		w->disp_flag = 0 ;
 		Push_work( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	switch( w->routine_0 ){
 	case 0:
@@ -1283,7 +1292,7 @@ void nm_model_0e( PLAYER_WORK *w )
 	if( nm_end ){
 		w->disp_flag = 0 ;
 		Push_work( w ) ;
-		return ;
+		NOT_CVS_JPDC( return ; )
 	}
 	switch( w->routine_0 ){
 	case 0:
@@ -2114,9 +2123,9 @@ int msg_win_main( void )
 			else msg_step -- ;
 			if( msg_no == 19 ){
 				if( msg_chr < 32 && !( vms_work.card_ex[0][0] & ( 1 << msg_chr ) ) && msg_step == 7 ) msg_step = 6 ;
-				if( msg_chr >= 32 && !( vms_work.card_ex[0][1] & ( 1 << ( msg_chr - 32 ) ) ) && msg_step == 7 ) msg_step = 6 ;
+				if( MSG_CHR_HIGH && !( vms_work.card_ex[0][1] & MSG_CHR_BIT ) && msg_step == 7 ) msg_step = 6 ;
 				if( msg_chr < 32 && !( vms_work.card_open[0][0] & ( 1 << msg_chr ) ) && msg_step == 6 ) msg_step = 8 ;
-				if( msg_chr >= 32 && !( vms_work.card_open[0][1] & ( 1 << ( msg_chr - 32 ) ) ) && msg_step == 6 ) msg_step = 8 ;
+				if( MSG_CHR_HIGH && !( vms_work.card_open[0][1] & MSG_CHR_BIT ) && msg_step == 6 ) msg_step = 8 ;
 			}
 			cs_snd_cur( 0 ) ;
 		}else if( msg_sw_get( msg_side ) & KEY_DOWN ){
@@ -2124,9 +2133,9 @@ int msg_win_main( void )
 			else msg_step ++ ;
 			if( msg_no == 19 ){
 				if( msg_chr < 32 && !( vms_work.card_open[0][0] & ( 1 << msg_chr ) ) && msg_step == 6 ) msg_step = 7 ;
-				if( msg_chr >= 32 && !( vms_work.card_open[0][1] & ( 1 << ( msg_chr - 32 ) ) ) && msg_step == 6 ) msg_step = 7 ;
+				if( MSG_CHR_HIGH && !( vms_work.card_open[0][1] & MSG_CHR_BIT ) && msg_step == 6 ) msg_step = 7 ;
 				if( msg_chr < 32 && !( vms_work.card_ex[0][0] & ( 1 << msg_chr ) ) && msg_step == 7 ) msg_step = 8 ;
-				if( msg_chr >= 32 && !( vms_work.card_ex[0][1] & ( 1 << ( msg_chr - 32 ) ) ) && msg_step == 7 ) msg_step = 8 ;
+				if( MSG_CHR_HIGH && !( vms_work.card_ex[0][1] & MSG_CHR_BIT ) && msg_step == 7 ) msg_step = 8 ;
 			}
 			cs_snd_cur( 0 ) ;
 		}else if( msg_cancel_ck( msg_side ) ){
@@ -2235,7 +2244,7 @@ Float msg_str_w( Uint8 *str )
 	n = strlen( ( char * )str ) ;
 	w = 0.0f ;
 	for( i = 0 ; i < n ; i ++ ){
-		if( msg_han_ck( str[i] ) ) w += 13.333333f ;
+		if( msg_han_ck( str[i] ) ) w += VER_WEST( 13.333333f, 10.0f ) ;
 		else{
 			w += 20.0f ;
 			i ++ ;
@@ -2253,6 +2262,7 @@ void msg_puts( Float x, Float y, Uint32 col, char *str )
 	}else font_print( x, y, col, str ) ;
 }
 
+#ifndef CVS1_WEST
 /* message no's lines, centred in the window, with the card's port, a number or the two data's state */
 void msg_mes_disp( Uint16 no )
 {
@@ -2384,7 +2394,7 @@ void msg_mes_disp( Uint16 no )
 		y += 56.0f ;
 		on = 0 ;
 		if( msg_chr < 32 && ( vms_work.card_open[0][0] & ( 1 << msg_chr ) ) ) on = 1 ;
-		if( msg_chr >= 32 && ( vms_work.card_open[0][1] & ( 1 << ( msg_chr - 32 ) ) ) ) on = 1 ;
+		if( MSG_CHR_HIGH && ( vms_work.card_open[0][1] & MSG_CHR_BIT ) ) on = 1 ;
 		if( !on ) strcpy( str, "‚m‚n@‚c‚`‚s‚`‚P" ) ;
 		else strcpy( str, "‚b‚n‚k‚n‚q@‚c‚`‚s‚`‚P" ) ;
 		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
@@ -2392,7 +2402,7 @@ void msg_mes_disp( Uint16 no )
 		y += 56.0f ;
 		on = 0 ;
 		if( msg_chr < 32 && ( vms_work.card_ex[0][0] & ( 1 << msg_chr ) ) ) on = 1 ;
-		if( msg_chr >= 32 && ( vms_work.card_ex[0][1] & ( 1 << ( msg_chr - 32 ) ) ) ) on = 1 ;
+		if( MSG_CHR_HIGH && ( vms_work.card_ex[0][1] & MSG_CHR_BIT ) ) on = 1 ;
 		if( !on ) strcpy( str, "‚m‚n@‚c‚`‚s‚`‚Q" ) ;
 		else strcpy( str, "‚b‚n‚k‚n‚q@‚c‚`‚s‚`‚Q" ) ;
 		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
@@ -2447,13 +2457,233 @@ void msg_mes_disp( Uint16 no )
 		break ;
 	}
 }
+#else
+/* message no's lines, centred in the window, with the card's port, a number or the two data's state */
+void msg_mes_disp( Uint16 no )
+{
+	char **mes ;
+	int on ;
+	Float y ;
+	Float x ;
+	char str[80] ;
+	int i ;
+
+	mes = msg_tbl[no] ;
+	y = 198.0f - msg_line_num[no] / 2.0f * 28.0f ;
+	switch( no ){
+	case 3:
+		for( i = 0 ; i < msg_line_num[no] ; i ++ ){
+			strcpy( str, mes[i] ) ;
+			x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+			msg_puts( x, y, 0, str ) ;
+			y += 28.0f ;
+		}
+		y += 56.0f ;
+		strcpy( str, "Port  , Slot   used." ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 4, str ) ;
+		switch( vms_work.auto_drive >> 1 ){
+		case 0:
+			strcpy( str, "A" ) ;
+			break ;
+		case 1:
+			strcpy( str, "B" ) ;
+			break ;
+		case 2:
+			strcpy( str, "C" ) ;
+			break ;
+		case 3:
+			strcpy( str, "D" ) ;
+			break ;
+		}
+		msg_puts( x + 50.0f, y, 4, str ) ;
+		if( vms_work.auto_drive & 1 ) strcpy( str, "2" ) ;
+		else strcpy( str, "1" ) ;
+		msg_puts( x + 130.0f, y, 4, str ) ;
+		break ;
+	case 13:
+		i = 0 ;
+		for( ; i < msg_line_num[no] ; i ++ ){
+			strcpy( str, mes[i] ) ;
+			x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+			msg_puts( x, y, 0, str ) ;
+			y += 28.0f ;
+		}
+		y += 56.0f ;
+		strcpy( str, "Port  , Slot   used." ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 4, str ) ;
+		if( vms_work.auto_drive & 1 ) strcpy( str, "2" ) ;
+		else strcpy( str, "1" ) ;
+		msg_puts( x + 50.0f, y, 4, str ) ;
+		switch( vms_work.auto_drive >> 1 ){
+		case 0:
+			strcpy( str, "A" ) ;
+			break ;
+		case 1:
+			strcpy( str, "B" ) ;
+			break ;
+		case 2:
+			strcpy( str, "C" ) ;
+			break ;
+		case 3:
+			strcpy( str, "D" ) ;
+			break ;
+		}
+		msg_puts( x + 130.0f, y, 4, str ) ;
+		break ;
+	case 14:
+		strcpy( str, mes[0] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 2, str ) ;
+		y += 28.0f ;
+		strcpy( str, mes[1] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 2, str ) ;
+		sprintf( str, "%3d", vms_work.add_points[0] ) ;
+		msg_puts( x, y, 2, str ) ;
+		y += 28.0f ;
+		strcpy( str, mes[2] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 2, str ) ;
+		break ;
+	case 15:
+		strcpy( str, mes[0] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		y += 28.0f ;
+		strcpy( str, mes[1] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		msg_puts( x + 70.0f, y, 4, "9" ) ;
+		y += 28.0f ;
+		strcpy( str, mes[2] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		break ;
+	case 16:
+		strcpy( str, mes[0] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		switch( vms_work.auto_drive >> 1 ){
+		case 0:
+			strcpy( str, "A" ) ;
+			break ;
+		case 1:
+			strcpy( str, "B" ) ;
+			break ;
+		case 2:
+			strcpy( str, "C" ) ;
+			break ;
+		case 3:
+			strcpy( str, "D" ) ;
+			break ;
+		}
+		msg_puts( x + 240.0f, y, 4, str ) ;
+		y += 28.0f ;
+		strcpy( str, mes[1] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		if( vms_work.auto_drive & 1 ) strcpy( str, "2" ) ;
+		else strcpy( str, "1" ) ;
+		msg_puts( x + 50.0f, y, 4, str ) ;
+		y += 28.0f ;
+		strcpy( str, mes[2] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		y += 28.0f ;
+		strcpy( str, mes[3] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		break ;
+	case 18:
+	case 19:
+		strcpy( str, mes[0] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		y += 56.0f ;
+		on = 0 ;
+		if( msg_chr < 32 && ( vms_work.card_open[0][0] & ( 1 << msg_chr ) ) ) on = 1 ;
+		if( MSG_CHR_HIGH && ( vms_work.card_open[0][1] & MSG_CHR_BIT ) ) on = 1 ;
+		if( !on ) strcpy( str, "NO DATA1" ) ;
+		else strcpy( str, "COLOR DATA1" ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, msg_step == 6 ? 40 : 41, str ) ;
+		y += 56.0f ;
+		on = 0 ;
+		if( msg_chr < 32 && ( vms_work.card_ex[0][0] & ( 1 << msg_chr ) ) ) on = 1 ;
+		if( MSG_CHR_HIGH && ( vms_work.card_ex[0][1] & MSG_CHR_BIT ) ) on = 1 ;
+		if( !on ) strcpy( str, "NO DATA2" ) ;
+		else strcpy( str, "COLOR DATA2" ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, msg_step == 7 ? 40 : 41, str ) ;
+		break ;
+	case 26:
+		strcpy( str, mes[0] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		msg_puts( x + 80.0f, y, 4, "‚S" ) ;
+		y += 28.0f ;
+		strcpy( str, mes[1] ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 0, str ) ;
+		break ;
+	case 27:
+		for( i = 0 ; i < msg_line_num[no] ; i ++ ){
+			strcpy( str, mes[i] ) ;
+			x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+			msg_puts( x, y, 0, str ) ;
+			y += 28.0f ;
+		}
+		y += 56.0f ;
+		strcpy( str, "Port  , Slot   used." ) ;
+		x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+		msg_puts( x, y, 4, str ) ;
+		if( msg_unit & 1 ) strcpy( str, "2" ) ;
+		else strcpy( str, "1" ) ;
+		msg_puts( x + 50.0f, y, 4, str ) ;
+		switch( msg_unit >> 1 ){
+		case 0:
+			strcpy( str, "A" ) ;
+			break ;
+		case 1:
+			strcpy( str, "B" ) ;
+			break ;
+		case 2:
+			strcpy( str, "C" ) ;
+			break ;
+		case 3:
+			strcpy( str, "D" ) ;
+			break ;
+		}
+		msg_puts( x + 130.0f, y, 4, str ) ;
+		break ;
+	default:
+		for( i = 0 ; i < msg_line_num[no] ; i ++ ){
+			strcpy( str, mes[i] ) ;
+			x = 320.0f - msg_str_w( ( Uint8 * )&str[0] ) ;
+			msg_puts( x, y, 0, str ) ;
+			y += 28.0f ;
+		}
+		break ;
+	}
+}
+#endif
 
 /* the menu's explanations */
 static char *nm_mes00[2] = { "@@@@‘Îíƒƒr[‚ÉÚ‘±‚µ‚Ü‚·B", "@" } ;
+#ifdef CVS1
+static char *nm_mes01[2] = { "@ u‚b‚`‚o‚b‚n‚l@‚u‚rD@‚r‚m‚jv‚Ì", " ƒIƒtƒBƒVƒƒƒ‹ƒz[ƒ€ƒy[ƒW‚ÉÚ‘±‚µ‚Ü‚·B" } ;
+#else
 static char *nm_mes01[2] = { "u‚b‚`‚o‚b‚n‚l@‚u‚rD@‚r‚m‚j@‚o‚q‚nv", "‚ÌƒIƒtƒBƒVƒƒƒ‹ƒz[ƒ€ƒy[ƒW‚ÉÚ‘±‚µ‚Ü‚·B" } ;
+#endif
 static char *nm_mes02[2] = { "@@@ ƒz[ƒ€ƒy[ƒW‚É“Še‚·‚éˆ×‚Ì", "@@@@ ƒtƒ@ƒCƒ‹‚ðì¬‚µ‚Ü‚·B" } ;
 static char *nm_mes03[2] = { "@@@@@ ‚±‚Ìƒ‚[ƒh‚ðI—¹‚µ", "@@@ ƒƒCƒ“ƒƒjƒ…[‚É–ß‚è‚Ü‚·B" } ;
+#ifdef CVS1
+static char *nm_mes_ng[2] = { "@uƒhƒŠ[ƒ€ƒpƒXƒ|[ƒg‚Rv‚ðŽg‚Á‚Ä", "@ƒZƒK‚Éƒ†[ƒU[“o˜^‚ðs‚Á‚Ä‚­‚¾‚³‚¢B" } ;
+#else
 static char *nm_mes_ng[2] = { "ÅV‚ÌƒhƒŠ[ƒ€ƒpƒXƒ|[ƒg‚ðŽg—p‚µ‚Ä", "ƒCƒTƒIƒlƒbƒg‚Éƒ†[ƒU[“o˜^‚µ‚Ä‚­‚¾‚³‚¢B" } ;
+#endif
 char **nm_mes_tbl[4] = { nm_mes00, nm_mes01, nm_mes02, nm_mes03 } ;
 char **nm_mes_ng_tbl[1] = { nm_mes_ng } ;
 VEC2 nm_mes_pos0[1] = { { 120.0f, 378.0f } } ;

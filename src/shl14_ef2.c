@@ -39,7 +39,7 @@ PLAYER_WORK *darkness_eff_set( PLAYER_WORK *w, Uint8 type )
 		ew->scale.z = 1.0f ;
 		if( ew->type ){
 			ew->tile.ang = 0x8000 ;
-			ew->xyz.y.w.h += 128 ;
+			PIX( ew->xyz.y ) += 128 ;
 		}
 		ew->color_flag = 1 ;
 		ew->obj_color = w->obj_color ;
@@ -59,7 +59,7 @@ static void darkness_eff_main( PLAYER_WORK *ew )
 	Sint32 adr, *tbl ;
 
 	ew->xyz = w->xyz ;
-	if( ew->type ) ew->xyz.y.w.h += 128 ;
+	if( ew->type ) PIX( ew->xyz.y ) += 128 ;
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;

@@ -21,7 +21,7 @@ typedef struct PSHL_HIT_EF_TBL {
 /* its local work */
 typedef struct PSHL_HIT_EF_LOCAL {
 	const PART_ANM	*anm;	/* 00 */
-	Sint32	x, y;	/* 04: where it hit, in 16.16 */
+	SPEED	x, y;	/* 04: where it hit, in 16.16 */
 	VEC2	scale;	/* 0c */
 } PSHL_HIT_EF_LOCAL ;
 
@@ -80,9 +80,9 @@ void pshl_hit_ef_set( PLAYER_WORK *ew, int kind )
 	w->trans_type = 1 ;
 	w->type = kind ;
 	w->chr_dir = ew->chr_dir ;
-	lw->x = ew->xyz.x.l ;
-	if( kind == 2 && ew->xyz.y.w.h <= mw->land_pos ) lw->y = ( mw->land_pos + 8 ) << 16 ;
-	else lw->y = ew->xyz.y.l ;
+	lw->x = FIX( ew->xyz.x ) ;
+	if( kind == 2 && PIX( ew->xyz.y ) <= mw->land_pos ) lw->y = DOTS( mw->land_pos + 8 ) ;
+	else lw->y = FIX( ew->xyz.y ) ;
 	w->src_mode = 4 ;
 	w->dst_mode = 1 ;
 	w->obj_prio = 3 ;
@@ -102,8 +102,8 @@ static void pshl_hit_ef_int( PLAYER_WORK *w )
 	w->routine_1 = 0 ;
 	lw->anm = pshl_hit_ef_tbl[w->type].anm ;
 	w->chr_dir = ew->chr_dir ^ 1 ;
-	w->xyz.x.l = lw->x ;
-	w->xyz.y.l = lw->y ;
+	FIX( w->xyz.x ) = lw->x ;
+	FIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = pshl_hit_ef_key[w->routine_1].scale_x ;
 	lw->scale.y = pshl_hit_ef_key[w->routine_1].scale_y ;
 	if( w->chr_dir == 0 ) w->tile.ang = pshl_hit_ef_tbl[w->type].ang ;
@@ -134,8 +134,8 @@ static void pshl_hit_ef_mov( PLAYER_WORK *w )
 			return ;
 		}
 	}
-	w->xyz.x.l = lw->x ;
-	w->xyz.y.l = lw->y ;
+	FIX( w->xyz.x ) = lw->x ;
+	FIX( w->xyz.y ) = lw->y ;
 	no = w->routine_1 ;
 	time = pshl_hit_ef_key[no].time ;
 	lw->scale.x += ( pshl_hit_ef_key[no].scale_x - pshl_hit_ef_key[no - 1].scale_x ) / time ;

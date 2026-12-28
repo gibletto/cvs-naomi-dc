@@ -8,7 +8,7 @@
 /* a spark's own facing, scale and flips */
 typedef struct GR_SPARK_PART {
 	Uint8	unk_00 ;
-	Sint8	dir ;		/* 001: the way it faces */
+	VER( Sint8, Uint8 )	dir ;		/* 001: the way it faces */
 	Float	sx, sy ;	/* 004: its scale */
 	Uint16	attr ;		/* 00c: its picture's flips and blend */
 } GR_SPARK_PART ;
@@ -68,9 +68,9 @@ void ef_gr_spark_set( PLAYER_WORK *w, int x, int y )
 		if( w->pl_id == 0 ) ew->obj_prio = -1 ;
 		else if( w->pl_id == 1 ) ew->obj_prio = -3 ;
 		else ew->obj_prio = -5 ;
-		if( w->chr_dir == 0 ) lw->x = w->xyz.x.w.h + x ;
-		else lw->x = w->xyz.x.w.h - x ;
-		lw->y = w->xyz.y.w.h + y + 16 ;
+		if( w->chr_dir == 0 ) lw->x = PIX( w->xyz.x ) + x ;
+		else lw->x = PIX( w->xyz.x ) - x ;
+		lw->y = PIX( w->xyz.y ) + y + 16 ;
 	}
 }
 
@@ -96,8 +96,8 @@ static void ef_gr_spark_int( PLAYER_WORK *w )
 	w->routine_0 ++ ;
 	lw->anm = &gr_spark_anm[w->id] ;
 	w->chr_dir = gr_spark_part[w->id].dir ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	lw->scale.x = gr_spark_part[w->id].sx ;
 	lw->scale.y = gr_spark_part[w->id].sy ;
 	w->tile.attr = gr_spark_part[w->id].attr ;
@@ -113,8 +113,8 @@ static void ef_gr_spark_mov( PLAYER_WORK *w )
 	GR_SPARK_LOCAL *lw ;
 
 	lw = GR_SPARK_LW( w ) ;
-	w->xyz.x.w.h = lw->x ;
-	w->xyz.y.w.h = lw->y ;
+	PIX( w->xyz.x ) = lw->x ;
+	PIX( w->xyz.y ) = lw->y ;
 	if( part_anm_move( w, lw->anm, &lw->scale ) == -1 ){
 		w->disp_flag = 0 ;
 		w->routine_0 ++ ;

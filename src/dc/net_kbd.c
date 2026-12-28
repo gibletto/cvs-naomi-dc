@@ -45,8 +45,10 @@ typedef struct KBD_WORK {	/* the keyboard's work */
 	Uint8	key_timer;	/* 052: the keyboard's key's repeat, as rep_timer */
 	Uint8	key[2];		/* 053: the keyboard's key down, and the frame before */
 	Uint8	unk_55[3];
+#ifndef CVS1
 	Sint32	kouho_no;	/* 058: the conversion's candidate chosen (kkc_next, kkc_prev) */
 	Sint32	conv_ret;	/* 05c: the converter's last answer (kkc_henkan, kkc_long): above 1, cmd_muhenkan starts the choice again */
+#endif
 } KBD_WORK;
 /* rep_timer's and key_timer's bit while a key repeats, and the frames to its first repeat and between the next */
 #define KB_REP		0x80
@@ -67,11 +69,11 @@ static KBD_WORK *kb ;
 static char basebuf[128] ;	/* the text typed */
 static char inbuf[128] ;	/* the kana not yet decided, two bytes a letter */
 static char nihongo[128] ;	/* and in Shift-JIS */
-static char zenpo[128] ;	/* the part converted */
+PRO( static char zenpo[128] ; )	/* the part converted */
 static char kouho[128] ;	/* the part being converted */
 static char kouzoku[128] ;	/* the part still to convert */
-static char line[128] ;	/* the conversion's choice */
-static char kb_free_buf[128] ;	/* unused */
+PRO( static char line[128] ; )	/* the conversion's choice */
+PRO( static char kb_free_buf[128] ; )	/* unused */
 
 void kbd_exit( void ) ;
 int kbd_reset_ck( void ) ;
@@ -214,8 +216,16 @@ static char *kbd_zen_dat[10] = {	/* by shift and page */
 	"_@@‚`‚a‚b‚c‚d‚e‚f‚g‚h‚i‚j‚k‚l‚m‚n‚o‚p‚q‚r‚s‚t‚u‚v‚w‚x‚y‚P‚Q‚R‚S‚T‚U‚V‚W‚X‚O@@@@@|O—m@nGF@CD^",
 	"_@@‚‚‚‚ƒ‚„‚…‚†‚‡‚ˆ‚‰‚Š‚‹‚Œ‚‚Ž‚‚‚‘‚’‚“‚”‚•‚–‚—‚˜‚™‚š‚P‚Q‚R‚S‚T‚U‚V‚W‚X‚O@@@@@|O—m@nGF@CD^",
 	"b@@a b c d e f g h i j k l m n o p q r s t u v w x y z ‚P‚Q‚R‚S‚T‚U‚V‚W‚X‚O@@@@@[O—u@vGF@ABE",
+#ifdef CVS1
+	"bÊ@@@@@@‚¡@@@@@@@@@@w@@@@@@@@@‚Á@@‚Ÿ‚£‚¥‚§‚á‚ã‚å‚ð@@@@@’X‘u@vƒ–x@ABE",
+#else
 	"bÊ@@@@@@‚¡@@@@@@@@@@w@@@@@@@@@‚Á@@‚Ÿ‚£‚¥‚§‚á‚ã‚å‚ð@@@@@’X‘u@vxƒ–@ABE",
+#endif
+#ifdef CVS1
+	"bÊ@@@@@@ƒB@@@@@@@@@@w@@@@@@@@@ƒb@@ƒ@ƒDƒFƒHƒƒƒ…ƒ‡ƒ’@@@@@’X‘u@vƒ–x@ABE",
+#else
 	"bÊ@@@@@@ƒB@@@@@@@@@@w@@@@@@@@@ƒb@@ƒ@ƒDƒFƒHƒƒƒ…ƒ‡ƒ’@@@@@’X‘u@vxƒ–@ABE",
+#endif
 	"Qb@@‚‚‚‚ƒ‚„‚…‚†‚‡‚ˆ‚‰‚Š‚‹‚Œ‚‚Ž‚‚‚‘‚’‚“‚”‚•‚–‚—‚˜‚™‚šIh”“•fij`@@@@@`eo@p{–@ƒ„H",
 	"Qb@@‚`‚a‚b‚c‚d‚e‚f‚g‚h‚i‚j‚k‚l‚m‚n‚o‚p‚q‚r‚s‚t‚u‚v‚w‚x‚yIh”“•fij`@@@@@`eo@p{–@ƒ„H",
 	"Qb@@A B C D E F G H I J K L M N O P Q R S T U V W X Y Z Ih”“•fij`@@@@@`eo@p{–@ƒ„H",
@@ -507,7 +517,11 @@ char *kinsoku_tbl[2] = {	/* the letters no line starts with, and those none ends
 	"]}):;,.-?!~ABCDEFGHIJK]fhjlnprtvxz",
 	"[{(egikmoqsuwy",
 } ;
-Uint8 page_col_tbl[12] = { 31, 31, 31, 31, 31, 2, 24, 4, 21, 25, 3, 0 } ;	/* the colours of the server's texts */
+#ifdef CVS1
+Uint8 page_col_tbl[8] = { 31, 2, 24, 4, 21, 25, 3, 0 } ;	/* the colours of the server's texts */
+#else
+Uint8 page_col_tbl[12] = { 31, 31, 31, 31, 31, 2, 24, 4, 21, 25, 3, 0 } ;
+#endif
 Sint32 net_mdm_mark_on = 0 ;	/* the time connected is up */
 
 /* the keyboard shut from outside */
@@ -519,6 +533,7 @@ void kbd_exit( void )
 	}
 }
 
+#ifndef CVS1
 /* the network game's reset: Ctrl, Alt and Delete on the keyboard while the network game's menus run */
 int kbd_reset_ck( void )
 {
@@ -526,6 +541,7 @@ int kbd_reset_ck( void )
 	 || net_kbd.key != PDD_KEYUS_DEL ) return 0 ;
 	return 1 ;
 }
+#endif
 
 /* any key but the keyboard's own keys, or the pad's Y button */
 Sint32 kb_input_ck( void )
@@ -567,15 +583,21 @@ Sint32 kb_input_ck( void )
 void kb_input_init( int x, int y, char *str, int max, int kind )
 {
 	PLAYER_WORK *w ;
+	CVS( NET_PAD *pad ; )
 
 	kb = &kb_work ;
 	memset( &kb_work, 0, sizeof( kb_work ) ) ;
+#ifdef CVS1
+	pad = net_pad ;
+	kb->sw[0] |= pad->on ;
+#else
 	kb->sw[0] = net_pad[0].on ;
+#endif
 	kb->key[0] = net_kbd.now ;
 	kb->kind = kind ;
 	if( max > 127 ) max = 127 ;
 	kb->x = x ;
-	if( 0 ) kb->x = x ;	/* makes no code: one more use of x, for its register */
+	PRO( if( 0 ) kb->x = x ; )	/* makes no code: one more use of x, for its register */
 	kb->y = y ;
 	kb->str = str ;
 	kb->max = max ;
@@ -688,9 +710,16 @@ int skb_on_ck( Uint32 sw )
 void skb_main( void )
 {
 	int dir ;
+	CVS( NET_PAD *pad ; )
 
 	kb->sw[1] = kb->sw[0] ;
+#ifdef CVS1
+	kb->sw[0] = 0 ;
+	pad = net_pad ;
+	kb->sw[0] |= pad->on ;
+#else
 	kb->sw[0] = net_pad[0].on ;
+#endif
 	if( kb->pad_on == 0 && skb_on_ck( 0xbff0 ) ){
 		kbd_kill() ;
 		skb_exec() ;
@@ -710,10 +739,10 @@ void skb_main( void )
 			Sound_Heart_SYSTEM( 0, SYS_SE_KEY ) ;
 			return ;
 		}
-		if( skb_on_ck( KEY_HP ) ){
+		CVS( else ) if( skb_on_ck( KEY_HP ) ){
 			if( inbuf[0] != 0 ){
 				cmd_kakutei_all() ;
-				if( 0 ) cmd_kakutei_all() ;	/* makes no code: it turns the compiler's choice of registers */
+				PRO( if( 0 ) cmd_kakutei_all() ; )	/* makes no code: it turns the compiler's choice of registers */
 				Sound_Heart_SYSTEM( 0, SYS_SE_KEY ) ;
 				return ;
 			}
@@ -723,8 +752,12 @@ void skb_main( void )
 			}
 		}
 		else if( skb_on_ck( KEY_P3 ) ){
+#ifdef CVS1
+			cmd_han_zen() ;
+#else
 			if( !( port_peri[0]->support & ( PDD_DGT_TC | PDD_DGT_TZ ) ) ) cmd_han_zen() ;
 			else kb_page_next_all() ;
+#endif
 			Sound_Heart_SYSTEM( 0, SYS_SE_KEY ) ;
 			return ;
 		}
@@ -1156,6 +1189,7 @@ void han2zen2( char *s, Uint8 *d )
 	*d = 0 ;
 }
 
+#ifndef CVS1
 /* the conversion's choice found again */
 void kata_kouho_set( void )
 {
@@ -1169,6 +1203,7 @@ void kata_kouho_set( void )
 		if( kb->kouho_no == 0 ) break ;
 	}
 }
+#endif
 
 /* the keys' page chosen with the cursor */
 void cmd_mode_chg( void )
@@ -1264,6 +1299,7 @@ void cmd_han_zen( void )
 	skb_exec() ;
 }
 
+#ifndef CVS1
 /* the next page, through both widths */
 void kb_page_next_all( void )
 {
@@ -1312,6 +1348,8 @@ void kb_page_next_all( void )
 	skb_exec() ;
 }
 
+#endif
+
 /* shut */
 void cmd_exit( void )
 {
@@ -1332,12 +1370,19 @@ void cmd_henkan( void )
 		p += 2 ;
 	}
 	han2zen2( inbuf, ( Uint8 * )nihongo ) ;
+#ifdef CVS1
+	kkc_henkan( nihongo, kouho, kouzoku ) ;
+	kkc_first( kouho, kouzoku ) ;
+	kkc_next( kouho, kouzoku ) ;
+#else
 	kb->conv_ret = kkc_henkan( nihongo, kouho, kouzoku ) ;
 	kata_kouho_set() ;
 	zenpo[0] = 0 ;
+#endif
 	kb->conv = 1 ;
 }
 
+#ifndef CVS1
 /* the conversion's next choice */
 void cmd_muhenkan( void )
 {
@@ -1383,6 +1428,7 @@ void cmd_prev_bun( void )
 		zenpo[len - strlen( kouho )] = 0 ;
 	}
 }
+#endif
 
 /* the kana, or their conversion, decided into the text */
 void cmd_kakutei_all( void )
@@ -1482,7 +1528,7 @@ void cmd_backspace( int a )
 		kb->blink = 0 ;
 		kmj_kill() ;
 	}
-	else if( a == 0 ) kb->kouho_no = kkc_prev( kouho, kouzoku ) ;
+	else if( a == 0 ) PRO( kb->kouho_no = ) kkc_prev( kouho, kouzoku ) ;
 	else {
 		kb->conv = 0 ;
 		kb->blink = 0 ;
@@ -1519,7 +1565,7 @@ void kbd_input_sub( void )
 			if( ch >= 'A' && ch <= 'Z' || ch >= 'a' && ch <= 'z' ) buf[1] = mode + 1 ;
 		}
 		buf[2] = 0 ;
-		if( !strncmp( buf, "@", 2 ) ) return ;
+		if( !strncmp( buf, "@", 2 ) ) VER( return, goto text_ins ) ;
 		n = insert( inbuf, buf, kb->kana_pos, 38 ) ;
 		kb->kana_pos += n ;
 		if( page == 4 ) roma_ck( mode ) ;
@@ -1539,6 +1585,7 @@ void kbd_input_sub( void )
 		}
 		buf[0] = c ;
 		buf[1] = 0 ;
+	CVS( text_ins: )
 		n = insert( basebuf, buf, kb->len, kb->max ) ;
 		kb->len += n ;
 	}
@@ -1630,7 +1677,7 @@ void key_space( int a )
 		}
 		else cmd_henkan() ;
 	}
-	else kb->kouho_no = kkc_next( kouho, kouzoku ) ;
+	else PRO( kb->kouho_no = ) kkc_next( kouho, kouzoku ) ;
 }
 
 /* the dakuten's key, as kana are typed */
@@ -1677,7 +1724,7 @@ void key_eisuu( void )
 	mode = inp_mode_get() ;
 	if( !zenkaku_ck() ){
 		if( !shift_key_ck() ) return ;
-		if( kb->kinds & 32 ) return ;
+		PRO( if( kb->kinds & 32 ) return ; )
 		if( mode == 3 ) inp_mode_set( 2 ) ;
 		else inp_mode_set( 3 ) ;
 	}
@@ -1751,31 +1798,38 @@ void key_f2( void )
 	kbd_exec() ;
 }
 
+/* the part to convert made as long as it can be */
+#ifdef CVS1
+#define KKC_LONG_ALL	while( kkc_long( kouho, kouzoku ) )
+#else
+#define KKC_LONG_ALL	while( ( n = kkc_long( kouho, kouzoku ) ) ) kb->conv_ret = n
+#endif
+
 /* F6: all the kana converted as one part */
 void key_f6( void )
 {
-	int n ;
+	PRO( int n ; )
 
 	if( !zenkaku_ck() || inbuf[0] == 0 ) return ;
 	if( kb->conv == 0 ){
 		cmd_henkan() ;
-		while( ( n = kkc_long( kouho, kouzoku ) ) ) kb->conv_ret = n ;
+		KKC_LONG_ALL ;
 	}
-	cmd_muhenkan() ;
+	VER( cmd_muhenkan(), kkc_cancel( kouho, kouzoku ) ) ;
 }
 
 /* F7: the same, to its first choice */
 void key_f7( void )
 {
-	int n ;
+	PRO( int n ; )
 
 	if( !zenkaku_ck() || inbuf[0] == 0 ) return ;
 	if( kb->conv == 0 ){
 		cmd_henkan() ;
-		while( ( n = kkc_long( kouho, kouzoku ) ) ) kb->conv_ret = n ;
+		KKC_LONG_ALL ;
 	}
 	kkc_first( kouho, kouzoku ) ;
-	kata_kouho_set() ;
+	PRO( kata_kouho_set() ; )
 }
 
 /* Home */
@@ -1814,7 +1868,7 @@ void key_end( void )
 /* the right arrow */
 void key_r_cursor( void )
 {
-	int n ;
+	PRO( int n ; )
 
 	if( kb->conv == 0 ){
 		if( inbuf[0] != 0 ){
@@ -1832,18 +1886,24 @@ void key_r_cursor( void )
 		kmj_kill() ;
 	}
 	else {
+#ifdef CVS1
+		kkc_long( kouho, kouzoku ) ;
+		kkc_first( kouho, kouzoku ) ;
+		kkc_next( kouho, kouzoku ) ;
+#else
 		n = kkc_long( kouho, kouzoku ) ;
 		if( n > 0 ){
 			kb->conv_ret = n ;
 			kata_kouho_set() ;
 		}
+#endif
 	}
 }
 
 /* the left arrow */
 void key_l_cursor( void )
 {
-	int n ;
+	PRO( int n ; )
 
 	if( kb->conv == 0 ){
 		if( inbuf[0] != 0 ){
@@ -1861,13 +1921,33 @@ void key_l_cursor( void )
 		kmj_kill() ;
 	}
 	else {
+#ifdef CVS1
+		kkc_short( kouho, kouzoku ) ;
+		kkc_first( kouho, kouzoku ) ;
+		kkc_next( kouho, kouzoku ) ;
+#else
 		n = kkc_short( kouho, kouzoku ) ;
 		if( n > 0 ){
 			kb->conv_ret = n ;
 			kata_kouho_set() ;
 		}
+#endif
 	}
 }
+
+#ifdef CVS1
+/* the down arrow: the next choice */
+void cmd_next_bun( void )
+{
+	if( kb->conv != 0 ) kkc_next( kouho, kouzoku ) ;
+}
+
+/* the up arrow: the one before */
+void cmd_prev_bun( void )
+{
+	if( kb->conv != 0 ) kkc_prev( kouho, kouzoku ) ;
+}
+#endif
 
 /* the kana key */
 void key_kata_hira( void )
@@ -1886,7 +1966,7 @@ void key_henkan( void )
 	if( kb->conv == 0 ){
 		if( inbuf[0] != 0 ) cmd_henkan() ;
 	}
-	else kb->kouho_no = kkc_prev( kouho, kouzoku ) ;
+	else PRO( kb->kouho_no = ) kkc_prev( kouho, kouzoku ) ;
 }
 
 /* the key that leaves the kana unconverted */
@@ -1894,26 +1974,38 @@ void key_muhenkan( void )
 {
 	if( !zenkaku_ck() || inbuf[0] == 0 ) return ;
 	if( kb->conv == 0 ) cmd_kakutei_all() ;
+#ifdef CVS1
+	else if( inp_mode_get() == 0 ) kkc_cancel( kouho, kouzoku ) ;
+	else {
+		han2zen2( inbuf, ( Uint8 * )nihongo ) ;
+		kkc_henkan( nihongo, kouho, kouzoku ) ;
+	}
+#else
 	else cmd_muhenkan() ;
+#endif
 }
 
 /* the text drawn, scrolled to show the place typed at */
 void disp_input( void )
 {
 	char str[32] ;
-	char buf[128] ;
+	PRO( char buf[128] ; )
 	int d, i, n, len, x, skip ;
 
 	font_zoom_set( 1.0f, 1.0f ) ;
 	if( kb->conv == 0 ) d = kb->len + kb->kana_pos - kb->scroll ;
-	else d = kb->len + strlen( zenpo ) - kb->scroll ;
+	else d = kb->len PRO( + strlen( zenpo ) ) - kb->scroll ;
 	if( d < 2 ){
 		kb->scroll += d - 6 ;
 		if( kb->scroll < 0 ) kb->scroll = 0 ;
 	}
+#ifdef CVS1
+	else if( d > 28 ) kb->scroll += d - 24 ;
+#else
 	if( kb->conv == 0 ) d = kb->len + kb->kana_pos - kb->scroll ;
 	else d = kb->len + strlen( zenpo ) + strlen( kouho ) - kb->scroll ;
 	if( d > 28 ) kb->scroll += d - 24 ;
+#endif
 	if( strlen( basebuf ) > kb->scroll ){
 		if( ( n = kb->scroll ) > 0 && letlenU( basebuf, n ) < 0 ) kb->scroll-- ;
 		strncpy( str, basebuf + kb->scroll, 30 ) ;
@@ -1928,51 +2020,62 @@ void disp_input( void )
 		font_puts( ( Float )kb->x, ( Float )kb->y, 850.2f, str ) ;
 	}
 	kb->blink++ ;
-	if( inbuf[0] ){
-		if( kb->len - kb->scroll < 0 ){
-			x = 0 ;
-			skip = kb->scroll - kb->len ;
+	if( inbuf[0] == 0 ) goto cursor ;
+	if( kb->len - kb->scroll < 0 ){
+		x = 0 ;
+		skip = kb->scroll - kb->len ;
+	}
+	else {
+		x = kb->len - kb->scroll ;
+		skip = 0 ;
+	}
+	if( kb->conv == 0 ){
+#ifdef CVS1
+		strncpy( str, inbuf + skip, 30 - x ) ;
+		str[30 - x] = 0 ;
+		han2zen2( str, ( Uint8 * )str ) ;
+		font_col_set( 19 ) ;
+		if( letlenU( str, 29 - x ) == 2 ) str[29 - x] = 0 ;
+		font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
+#else
+		han2zen2( inbuf, ( Uint8 * )buf ) ;
+		if( strlen( buf ) > skip ){
+			strncpy( str, buf + skip, 30 - x ) ;
+			str[30 - x] = 0 ;
+			font_col_set( 19 ) ;
+			if( letlenU( str, 29 - x ) == 2 ) str[29 - x] = 0 ;
+			font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
 		}
-		else {
-			x = kb->len - kb->scroll ;
+#endif
+	}
+	else {
+#ifndef CVS1
+		if( strlen( zenpo ) > skip ){
+			strcpy( str, zenpo + skip ) ;
+			font_col_set( 19 ) ;
+			font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
+			x += strlen( str ) ;
 			skip = 0 ;
 		}
-		if( kb->conv == 0 ){
-			han2zen2( inbuf, ( Uint8 * )buf ) ;
-			if( strlen( buf ) > skip ){
-				strncpy( str, buf + skip, 30 - x ) ;
-				str[30 - x] = 0 ;
-				font_col_set( 19 ) ;
-				if( letlenU( str, 29 - x ) == 2 ) str[29 - x] = 0 ;
-				font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
-			}
+#endif
+		n = 29 - x ;
+		if( strlen( kouho ) > skip ){
+			strncpy( str, kouho + skip, 30 - x ) ;
+			str[30 - x] = 0 ;
+			font_col_set( 20 ) ;
+			if( letlenU( str, n ) == 2 ) str[n] = 0 ;
+			font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
+			x += strlen( str ) ;
 		}
-		else {
-			if( strlen( zenpo ) > skip ){
-				strcpy( str, zenpo + skip ) ;
-				font_col_set( 19 ) ;
-				font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
-				x += strlen( str ) ;
-				skip = 0 ;
-			}
-			n = 29 - x ;
-			if( strlen( kouho ) > skip ){
-				strncpy( str, kouho + skip, 30 - x ) ;
-				str[30 - x] = 0 ;
-				font_col_set( 20 ) ;
-				if( letlenU( str, n ) == 2 ) str[n] = 0 ;
-				font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
-				x += strlen( str ) ;
-			}
-			if( x < 30 ){
-				strncpy( str, kouzoku, 30 - x ) ;
-				str[30 - x] = 0 ;
-				font_col_set( 19 ) ;
-				if( letlenU( str, 29 - x ) == 2 ) str[29 - x] = 0 ;
-				font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
-			}
+		if( x < 30 ){
+			strncpy( str, kouzoku, 30 - x ) ;
+			str[30 - x] = 0 ;
+			font_col_set( 19 ) ;
+			if( letlenU( str, 29 - x ) == 2 ) str[29 - x] = 0 ;
+			font_puts( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
 		}
 	}
+cursor :
 	if( kb->conv == 0 && !( kb->blink & 32 ) ){
 		if( kb->kind & 0x80 ) font_col_set( 0 ) ;
 		else font_col_set( 2 ) ;
@@ -2177,6 +2280,7 @@ int kkc_fix( char *s )
 	return func( s ) ;
 }
 
+#ifndef CVS1
 int kkc_kouho_get( int no, char *d, char *a, char *b, int *n )
 {
 	int ( *func )() ;
@@ -2184,6 +2288,7 @@ int kkc_kouho_get( int no, char *d, char *a, char *b, int *n )
 	func = KKC_FUNC( 12 ) ;
 	return func( no, d, a, b, n ) ;
 }
+#endif
 
 int kkc_long( char *a, char *b )
 {
@@ -2201,6 +2306,7 @@ int kkc_short( char *a, char *b )
 	return func( a, b ) ;
 }
 
+#ifndef CVS1
 int kkc_func20( char *a, char *b )
 {
 	int ( *func )() ;
@@ -2216,6 +2322,7 @@ int kkc_func21( char *a, char *b )
 	func = KKC_FUNC( 21 ) ;
 	return func( a, b ) ;
 }
+#endif
 
 int kkc_first( char *a, char *b )
 {
@@ -2363,7 +2470,7 @@ static void srv_mes2_mv( PLAYER_WORK *w )
 		if( srv_mes2_on == 0 ){
 			dialog_act = 0 ;
 			tk_eff_release( w ) ;
-			return ;
+			NOT_CVS_JP( return ; )
 		}
 		if( net_srv_mes2[0] == 0 ) break ;
 		w->routine_0 ++ ;
@@ -2428,6 +2535,7 @@ static void page_text_disp( void )
 {
 	char str[4] ;
 	Uint8 *p ;
+	CVS( Uint8 code ; )
 	int i, n, x, y, len, col ;
 
 	for( i = 4 ; i >= 0 ; i -- ){
@@ -2439,9 +2547,14 @@ static void page_text_disp( void )
 		p = NET_PUB_PTR->news_text[i] ;
 		x = 104 ;
 		while( *p ){
+#ifdef CVS1
+			code = *p ++ ;
+			font_col_set( page_col_tbl[code - 4] ) ;
+#else
 			col = *p ++ ;
 			if( col > 11 ) col = 11 ;
 			font_col_set( page_col_tbl[col] ) ;
+#endif
 			len = 0 ;
 			str[len ++] = *p ++ ;
 			if( SJIS_1ST( ( Uint8 )str[len - 1] ) ) str[len ++] = *p ++ ;

@@ -14,6 +14,7 @@ extern char host_span_data_begin[], host_span_data_end[], host_span_bss_begin[],
 HOST_ARCADE host_arcade;
 /* the front end's settings, here so that the switch to the test program and back keeps them */
 int host_freeplay;
+int host_unlock;
 uint32_t host_tex_serials;
 /* the log's file and the crumb hook, set before the host is kept: here, a restart doesn't clear them */
 FILE* host_log_file;    /* a copy of the log, written as it goes (the PC's cvspro.log) */
@@ -24,7 +25,7 @@ static const HOST_SPAN host_span = { host_span_data_begin, host_span_data_end, h
 static struct {
     const HOST_SPAN* span;
     char* data;
-} kept[5];          /* the host, the arcade's two games and test program, and the Dreamcast's */
+} kept[10];         /* the host, and each program that has run */
 static int nkept;
 
 /* 0 if s was kept already */

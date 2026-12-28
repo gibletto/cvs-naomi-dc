@@ -1,6 +1,7 @@
 # Capcom vs. SNK Pro (NAOMI GD-ROM): the game image, SNKGD_SL.BIN decrypted; make dc builds the
-# Dreamcast's program, 1ST_READ.BIN. Set SHC to the bin folder of Hitachi SHC 5.1 Release 08,
-# SHC_5_0R10 to SHC 5.0 Release 10's, for dc SHC_5_0R28 to Release 28's, and SDK_LIBS to the SDK's
+# Dreamcast's program, 1ST_READ.BIN, and make cvs1, cvs1test, cvs1dc, cvs1us and cvs1eu the original
+# Capcom vs. SNK's (its cartridge's two and its three discs'). Set SHC to the bin folder of Hitachi SHC 5.1 Release 08,
+# SHC_5_0R10 to SHC 5.0 Release 10's, for the discs SHC_5_0R28 to Release 28's, and SDK_LIBS to the SDK's
 # library folders (README.md), and put your disc and its PIC in rom/ (or the folder ROM_DIR names).
 ifndef SHC
 $(error set SHC to the folder of SHC 5.1 Release 08)
@@ -86,7 +87,7 @@ build/obj/test/%.obj: src/test/%.src | build/obj/test
 $(DATA):
 	$(PYTHON) tools/cvsrom.py $(ROM_DIR) build
 # the program Sega's library sends to the I/O controller is written with it
-build/obj/nlam.obj: | $(DATA)
+build/obj/nlam.obj: | $(if $(filter cvs1%,$(MAKECMDGOALS)),build/orig/nla6149.h,$(DATA))
 
 # shc writes no dependency lists, so a header change rebuilds everything
 $(OBJS) $(TESTOBJS): $(wildcard include/*.h)
@@ -170,76 +171,125 @@ image: $(IMAGE)
 	@$(call check,$(IMAGE),$(IMAGE_SHA1),the arcade's)
 	@$(PYTHON) tools/cvsrom.py --encrypt $(ROM_DIR) $(IMAGE) build/gdrom/SNKGD_SL.BIN
 
-# The Dreamcast program, 1ST_READ.BIN of the Japanese disc (make dc). SDK_LIBS has three more folders
-# (README.md). Each object that cvsdc.sub links is compiled from the first of src/dc, src, src/dc/lib and src/lib that has it:
-# Capcom's with TARGET_DC defined, Sega's (and the start-up's, which has its own options) with theirs.
+# The programs that are linked by their own lists: the Dreamcast's of Japan's disc (make dc), and the original's: its
+# cartridge's game and test programs (cvs1, cvs1test) and its Japanese, USA and European discs' (cvs1dc, cvs1us,
+# cvs1eu). The discs' take three more folders in SDK_LIBS (README.md). Each object that the list takes from
+# build/obj/PROGRAM is compiled from the first of the program's folders (DIRS) that has it, then of Sega's: Capcom's
+# with the program's MACROS defined, Sega's (and the start-up's, which has its own options) with theirs.
+PROGRAMS = dc cvs1 cvs1test cvs1dc cvs1us cvs1eu
+DISCS = dc cvs1dc cvs1us cvs1eu
 comma = ,
-DCOPTS = $(COPTS),TARGET_DC
-DC_SHA1 = d030cc0acfcba94bb29fa3948d31893b63b90283
-DCNAMES = $(shell tr -d '\r' <cvsdc.sub | sed -n 's/^input build.obj.dc.\(.*\)\.obj$$/\1/p')
-DCOBJS = $(patsubst %,build/obj/dc/%.obj,$(DCNAMES))
-dcsrc = $(firstword $(wildcard src/dc/$1.c src/dc/$1.src src/$1.c src/$1.src src/dc/lib/*/$1.c \
-	src/dc/lib/*/$1.cpp src/dc/lib/*/$1.src src/lib/*/$1.c src/lib/*/$1.src $(call libsrc,$1)))
+SUB_dc = cvsdc
+MACROS_dc = TARGET_DC
+DIRS_dc = src/dc src
+SHA1_dc = d030cc0acfcba94bb29fa3948d31893b63b90283
+BIN_dc = build/1ST_READ.BIN
+IS_dc = the disc's
+MACROS_cvs1 = CVS1,CVS1_AC
+DIRS_cvs1 = src/cvs1 src
+SHA1_cvs1 = 782845d8f74c91056aaa122e4e3de66f80580798
+IS_cvs1 = the original's cartridge's head and main program
+MACROS_cvs1test = CVS1,CVS1_AC
+DIRS_cvs1test = src/test
+SHA1_cvs1test = 96783926ac45809bbf4ccf76e1e881c6fd95cd92
+IS_cvs1test = the original's cartridge's test program
+MACROS_cvs1dc = TARGET_DC,CVS1,CVS1_DC
+DIRS_cvs1dc = src/cvs1/dc src/dc src/cvs1 src
+SHA1_cvs1dc = 9155ad6087f7148955d5a1dceb383c611c4b426d
+IS_cvs1dc = the original's Japanese disc's
+MACROS_cvs1us = TARGET_DC,CVS1,CVS1_DC,CVS1_WEST,CVS1_US
+DIRS_cvs1us = $(DIRS_cvs1dc)
+SHA1_cvs1us = 11d2d17efdb7a32c69fccbb283b8915510b1a293
+IS_cvs1us = the original's USA disc's
+MACROS_cvs1eu = TARGET_DC,CVS1,CVS1_DC,CVS1_WEST,CVS1_EU
+DIRS_cvs1eu = $(DIRS_cvs1dc)
+SHA1_cvs1eu = d960a9e5713ce1e05b7b24c51466d973582892cb
+IS_cvs1eu = the original's European disc's
+subof = $(or $(SUB_$1),$1)
+disc = $(filter $1,$(DISCS))
+binof = $(or $(BIN_$1),$(if $(call disc,$1),build/$1/1ST_READ.BIN,build/$1.bin))
+# a disc's program runs from 8C010000 to the end of DSG, its gaps 0; the cartridge's, from 0C020000, have 0xFF there
+fillof = $(if $(call disc,$1),-b 00 -s 8C010000,-b ff -s 0C020000)
+# the names of the program's own objects, and of those it shares with Pro's arcade build
+names = $(shell tr -d '\r' <$(call subof,$1).sub | sed -n 's/^input build.obj.$1.\(.*\)\.obj$$/\1/p')
+shared = $(shell tr -d '\r' <$(call subof,$1).sub | sed -n 's/^input build.obj.\([A-Za-z0-9_]*\)\.obj$$/\1/p')
+# $1: a module, $2: its program
+libdirs = $(if $(call disc,$2),src/dc/lib/$1) src/lib/$1
+srcof = $(firstword $(wildcard $(foreach d,$(DIRS_$2),$d/$1.c $d/$1.src) \
+	$(foreach d,$(call libdirs,*,$2),$d/$1.c $d/$1.cpp $d/$1.src) $(call libsrc,$1,$2)))
 # LIBRARY_NAME: a library's module with the name of one of Capcom's
-libsrc = $(foreach l,$(firstword $(subst _, ,$1)),src/dc/lib/$l/$(1:$l_%=%).c src/lib/$l/$(1:$l_%=%).c)
+libsrc = $(foreach l,$(firstword $(subst _, ,$1)),$(foreach d,$(call libdirs,$l,$2),$d/$(1:$l_%=%).c))
 # a module's own options, its folder's, or else its library's in src/lib
-dcopts = $(or $(wildcard $(basename $1).options),$(wildcard $(dir $1)options),src/lib/$(notdir $(patsubst %/,%,$(dir $1)))/options)
+optsof = $(or $(wildcard $(basename $1).options),$(wildcard $(dir $1)options),src/lib/$(notdir $(patsubst %/,%,$(dir $1)))/options)
 sega = $(filter src/lib/% src/dc/lib/%,$1)$(wildcard $(basename $1).options)
+# the folders of headers of a module of Capcom's: its own first, then include and the program's others
+empty =
+space = $(empty) $(empty)
+own = $(patsubst %/,%,$(dir $1))
+incs = $(subst $(space),$(comma),$(strip $(filter-out src,$(own)) include $(filter-out src $(own),$(DIRS_$2))))
 
-define DCMODULE
-build/obj/dc/$1.obj: $2 $(if $(filter %.c %.cpp,$2),$(wildcard include/*.h $(dir $2)*.h)) | build/obj/dc
+# $1: a module, $2: its source, $3: its program
+define MODULE
+build/obj/$3/$1.obj: $2 $(if $(filter %.c %.cpp,$2),$(wildcard include/*.h $(DIRS_$3:%=%/*.h) $(dir $2)*.h)) | build/obj/$3
 	@echo $2
 ifneq ($(filter %.src,$2),)
-	@"$$(SHC)/asmsh.exe" $$(call win,$2) -object='build\obj\dc\$1.obj' $$(AFLAGS) >build/obj/dc/$1.log; r=$$$$?; \
-		grep '(E)\|(W)' build/obj/dc/$1.log; rm -f build/obj/dc/$1.log; [ $$$$r = 0 ]
+	@"$$(SHC)/asmsh.exe" $$(call win,$2) -object='build\obj\$3\$1.obj' $$(AFLAGS) >build/obj/$3/$1.log; r=$$$$?; \
+		grep '(E)\|(W)' build/obj/$3/$1.log; [ $$$$r = 0 ]
 else ifneq ($(filter %.cpp,$2),)
 	@# a C++ module (Sega's modem library), by the release's shcpp.exe: its command line is too short
 	@# for the options, so they go in a subcommand file
-	@mkdir -p build/tmp/dc_$1; printf '%s\n' '$$(shell cat $(call dcopts,$2)) -include=$(subst /,\,$(dir $2)),include -object=build\obj\dc\$1.obj' \
-		>build/tmp/dc_$1/options.sub; SHCPP_TMP='build\tmp\dc_$1' SHCPP_LIB='$$(call shcof,$2)' "$$(call shcof,$2)/shcpp.exe" \
-		$$(call win,$2) -subcommand='build\tmp\dc_$1\options.sub' >build/obj/dc/$1.log 2>&1; r=$$$$?; \
-		rm -rf build/tmp/dc_$1; grep ') : \|(E)' build/obj/dc/$1.log; rm -f build/obj/dc/$1.log; [ $$$$r = 0 ]
+	@mkdir -p build/tmp/$3_$1; printf '%s\n' '$$(shell cat $(call optsof,$2)) -include=$(subst /,\,$(dir $2)),include -object=build\obj\$3\$1.obj' \
+		>build/tmp/$3_$1/options.sub; SHCPP_TMP='build\tmp\$3_$1' SHCPP_LIB='$$(call shcof,$2)' "$$(call shcof,$2)/shcpp.exe" \
+		$$(call win,$2) -subcommand='build\tmp\$3_$1\options.sub' >build/obj/$3/$1.log 2>&1; r=$$$$?; \
+		grep ') : \|(E)' build/obj/$3/$1.log; [ $$$$r = 0 ]
 else ifneq ($(call sega,$2),)
-	@mkdir -p build/tmp/dc_$1; SHC_TMP='build\tmp\dc_$1' SHC_LIB='$$(call shcof,$2)' "$$(call shcof,$2)/shc.exe" $$(call win,$2) $$(shell cat $(call dcopts,$2)) \
-		-include=$$(call win,$(dir $2)),include \
-		$(if $(shell grep -l 'pragma inline_asm' $2),-code=asmcode -object='build\tmp\dc_$1\$1.src',-object='build\obj\dc\$1.obj') \
-		>build/obj/dc/$1.log 2>&1; r=$$$$?; \
-		$(if $(shell grep -l 'pragma inline_asm' $2),[ $$$$r = 0 ] && { "$$(call shcof,$2)/asmsh.exe" 'build\tmp\dc_$1\$1.src' -object='build\obj\dc\$1.obj' $$(AFLAGS) >>build/obj/dc/$1.log; r=$$$$?; };) \
-		rm -rf build/tmp/dc_$1; grep ') : \|(E)' build/obj/dc/$1.log; rm -f build/obj/dc/$1.log; [ $$$$r = 0 ]
+	@mkdir -p build/tmp/$3_$1; SHC_TMP='build\tmp\$3_$1' SHC_LIB='$$(call shcof,$2)' "$$(call shcof,$2)/shc.exe" $$(call win,$2) $$(shell cat $(call optsof,$2)) \
+		-include=$$(call win,$(dir $2)),include,'build\orig' \
+		$(if $(shell grep -l 'pragma inline_asm' $2),-code=asmcode -object='build\tmp\$3_$1\$1.src',-object='build\obj\$3\$1.obj') \
+		>build/obj/$3/$1.log 2>&1; r=$$$$?; \
+		$(if $(shell grep -l 'pragma inline_asm' $2),[ $$$$r = 0 ] && { "$$(call shcof,$2)/asmsh.exe" 'build\tmp\$3_$1\$1.src' -object='build\obj\$3\$1.obj' $$(AFLAGS) >>build/obj/$3/$1.log; r=$$$$?; };) \
+		grep ') : \|(E)' build/obj/$3/$1.log; [ $$$$r = 0 ]
 else
-	@mkdir -p build/tmp/dc_$1; SHC_TMP='build\tmp\dc_$1' "$$(SHC)/shc.exe" $$(call win,$2) $$(DCOPTS) \
-		-include=$(if $(filter src/dc/%,$2),'src\dc'$$(comma)include,include$$(comma)'src\dc') -object='build\obj\dc\$1.obj' >build/obj/dc/$1.log 2>&1; \
-		r=$$$$?; rm -rf build/tmp/dc_$1; grep ') : ' build/obj/dc/$1.log; rm -f build/obj/dc/$1.log; [ $$$$r = 0 ]
+	@mkdir -p build/tmp/$3_$1; SHC_TMP='build\tmp\$3_$1' "$$(SHC)/shc.exe" $$(call win,$2) $$(COPTS),$(MACROS_$3) \
+		-include='$(subst /,\,$(call incs,$2,$3))' -object='build\obj\$3\$1.obj' >build/obj/$3/$1.log 2>&1; \
+		r=$$$$?; grep ') : ' build/obj/$3/$1.log; [ $$$$r = 0 ]
 endif
 endef
-ifneq ($(filter dc build/1ST_READ.BIN build/cvsdc.%,$(MAKECMDGOALS)),)
-$(foreach n,$(DCNAMES),$(eval $(call DCMODULE,$n,$(call dcsrc,$n))))
-endif
 
-build/obj/dc:
-	mkdir -p $@
+# $1: a program
+define PROGRAM
+$(foreach n,$(call names,$1),$(eval $(call MODULE,$n,$(or $(call srcof,$n,$1),$(error no source for $n of $1)),$1)))
 
-# the libraries the Dreamcast link takes, as build/sdk/libs has the arcade's
-build/sdk/dclibs: cvsdc.sub
-	@n=0; printf '%s\n' '$(SDK_LIBS)' | tr ';' '\n' | while read -r d; do n=$$((n + 1)); mkdir -p build/sdk/$$n; \
-		for f in $$(grep -oh "sdk.$$n.[a-z0-9_]*[.][a-z]*" cvsdc.sub | sort -u | sed 's/sdk.[0-9]*.//'); do \
-			cp "$$d/$$f" build/sdk/$$n/ || exit 1; done; done
-	@touch $@
+build/obj/$1:
+	mkdir -p $$@
 
-build/cvsdc.abs: $(DCOBJS) build/sdk/dclibs cvsdc.sub
-	"$(SHC)/lnk.exe" -subcommand=cvsdc.sub >build/lnkdc.log 2>&1; r=$$?; grep '^[*][*]' build/lnkdc.log; [ $$r = 0 ]
+# the libraries its link takes, as build/sdk/libs has the arcade's
+build/sdk/$1libs: $(call subof,$1).sub
+	@n=0; printf '%s\n' '$$(SDK_LIBS)' | tr ';' '\n' | while read -r d; do n=$$$$((n + 1)); mkdir -p build/sdk/$$$$n; \
+		for f in $$$$(grep -oh "sdk.$$$$n.[a-z0-9_]*[.][a-z]*" $$< | sort -u | sed 's/sdk.[0-9]*.//'); do \
+			cp "$$$$d/$$$$f" build/sdk/$$$$n/ || exit 1; done; done
+	@touch $$@
 
-# from 8C010000 to the end of DSG; the Dreamcast's gaps are 0
-build/1ST_READ.BIN: build/cvsdc.abs
-	rm -f $@; cd build && $(ELF2BIN) -b 00 -s 8C010000 cvsdc.abs 1ST_READ.BIN >cvsdc.log 2>&1
+build/$(call subof,$1).abs: $(patsubst %,build/obj/$1/%.obj,$(call names,$1)) $(patsubst %,build/obj/%.obj,$(call shared,$1)) build/sdk/$1libs $(call subof,$1).sub
+	"$$(SHC)/lnk.exe" -subcommand=$(call subof,$1).sub >build/lnk$1.log 2>&1; r=$$$$?; grep '^[*][*]' build/lnk$1.log; [ $$$$r = 0 ]
 
-dc: build/1ST_READ.BIN
-	@echo "$(DC_SHA1) *build/1ST_READ.BIN" | sha1sum -c - >/dev/null 2>&1 \
-		&& echo "build/1ST_READ.BIN is the disc's: SHA-1 $(DC_SHA1)" \
-		|| { echo "build/1ST_READ.BIN is not the disc's"; exit 1; }
+$(call binof,$1): build/$(call subof,$1).abs
+	@mkdir -p $$(dir $$@)
+	$$(ELF2BIN) $(call fillof,$1) $$(call win,$$<) $$(call win,$$@) >build/$(call subof,$1).log 2>&1
+
+$1: $(call binof,$1)
+	@$$(call check,$(call binof,$1),$(SHA1_$1),$(IS_$1))
+endef
+$(foreach p,$(filter $(PROGRAMS),$(MAKECMDGOALS)),$(eval $(call PROGRAM,$p)))
+
+# the program Sega's library sends to the I/O controller, from the original's cartridge (or Pro's disc)
+build/orig/nla6149.h:
+	$(PYTHON) tools/cvsrom.py --io $(ROM_DIR) build
+build/obj/cvs1/nlam.obj: | build/orig/nla6149.h
 
 clean:
-	rm -rf build/obj build/tmp build/data $(CHARDATA) build/sdk/libs build/sdk/dclibs build/cvs.* build/cvstest.* build/cvsdc.* \
+	rm -rf build/obj build/tmp build/data $(CHARDATA) build/sdk/libs $(PROGRAMS:%=build/sdk/%libs) build/cvs.* build/cvstest.* build/cvsdc.* \
+		$(foreach p,$(filter cvs1%,$(PROGRAMS)),build/$p.* build/$p) \
 		build/fill.* build/tail.bin build/lnk*.log $(IMAGE) build/gdrom build/1ST_READ.BIN
 
-.PHONY: all image databins dc clean
+.PHONY: all image databins $(PROGRAMS) clean

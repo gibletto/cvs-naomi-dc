@@ -378,6 +378,7 @@ int naomi_init(const HOST_PROGRAM* prog, const char* rom_path) {
         host_log("the arcade program needs 32 MB of RAM: this build maps %u KB", (unsigned)host_ram_size >> 10);
         return 0;
     }
+    naomi_rom_game = prog->game;
     if (!naomi_rom_open(rom_path)) {
         return 0;
     }
