@@ -1,6 +1,6 @@
 # Netplay
 
-Play *Capcom vs. SNK Pro* against someone else on Windows, Linux or the MiSTer. This page has two parts:
+Play *Capcom vs. SNK Pro* or the original *Capcom vs. SNK* against someone else on Windows, Linux or the MiSTer. This page has two parts:
 
 - **[Playing](#playing)**: the online lobby, private lobbies, and playing with a code or on your own network.
 - **[How it works](#how-it-works)**: for anyone reading or changing the code.
@@ -12,8 +12,9 @@ Play *Capcom vs. SNK Pro* against someone else on Windows, Linux or the MiSTer. 
 | Windows, Linux | yes | yes | rollback or delay-based |
 | MiSTer | yes | yes | rollback or delay-based |
 
-**You both need the same version of this port.** If someone in the lobby has another version, you'll see them but you
-can't play them until one of you updates. You also both need the game data for whatever the host is playing.
+**You both need the same release of this port.** If someone in the lobby has another release, you'll see them but you
+can't play them until one of you updates. You also both need the data for the game you're going to play: see
+[Which game will we play?](#which-game-will-we-play)
 
 ### Signing in
 
@@ -32,7 +33,7 @@ the folder with it in.
 
 This is where you meet other players.
 
-<img src="https://github.com/gibletto/cvs-naomi-dc/releases/download/1.0.0/lobby.png" width="560" alt="The lobby, with players hosting, idle, busy and playing, and a ping beside each">
+<img src="https://github.com/gibletto/cvs-naomi-dc/releases/download/1.2.0/lobby-your-game.png" width="560" alt="The lobby: your game at the top, then the players, each with their region, what they're doing, their game, mode and ping">
 
 - **Hosting:** they're waiting for someone. Pick them and choose **Join**.
 - **Idle:** they're here but not hosting. You can still **challenge** them.
@@ -52,6 +53,43 @@ If you pick **Not now**, they have to wait a bit before asking again. You can al
 forever, and undo it later from the list. Don't want challenges at all? Turn **Challenges** off.
 
 After a match, you're both back in the lobby.
+
+### Which game will we play?
+
+There are six games in here, and everyone in the lobby can be on a different one. The list shows each player's:
+
+| In the list | The game |
+|---|---|
+| PRO AC, PRO DC | *Capcom vs. SNK Pro*, arcade or Dreamcast |
+| CVS AC | the original *Capcom vs. SNK*, arcade |
+| CVS JP, CVS US, CVS EU | the original's Japanese, USA or European Dreamcast disc |
+
+**You always play the game of the player who was asked.**
+
+| What happens | The game you both play |
+|---|---|
+| You join someone who's hosting | theirs |
+| You challenge someone who's idle | theirs |
+| Someone joins or challenges you | yours |
+
+- **Your game**, at the top of the lobby, is the one people get when they join or challenge you. Press left or right to
+  change it. You can only pick games you have the data for.
+- **You don't have to switch first.** If you're on *Pro* and join someone on the original's USA disc, your game changes to
+  the USA disc for the match. Afterwards you're back on your own.
+- **To play your own game with someone**, host it, or let them challenge you.
+
+<img src="https://github.com/gibletto/cvs-naomi-dc/releases/download/1.2.0/join-another-game.png" width="560" alt="TerryB is hosting the original's USA disc: join, ignore or go back">
+
+If someone's row is grey and the line at the bottom says **This version's data isn't here**, you don't have their game's
+ROM or disc, so you can't join them. Add it, restart, and you can.
+
+<img src="https://github.com/gibletto/cvs-naomi-dc/releases/download/1.2.0/no-data.png" width="560" alt="A player on the European disc, in grey: this version's data isn't here">
+
+The two sides always play the same game: the USA disc against the USA disc, never against the Japanese one. The exception is
+*Pro* on the Dreamcast, where a player with the English patch and one without can play each other.
+
+**Unlock all**, which opens the original's hidden fighters, EX versions and colours, follows the same rule: the setting of the
+player who was asked counts, for both of you.
 
 ### Private lobbies
 

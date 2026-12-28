@@ -72,7 +72,7 @@ game's own window, so it works with a controller in Steam's Game Mode.
 - F3: frame times. In a netplay match, it changes what shows at the top instead: nothing, names,
   names and ping, or all.
 - P or Pause: pause, and press again to carry on. P only works if no control uses it. Not in netplay.
-- F9: the next version whose data you have. VERSION on F1's SETTINGS page does the same, and the game starts there next
+- F9: cycles through the versions whose data you have. VERSION on F1's SETTINGS page does the same, and the game starts there next
   time.
 - F10: scaling (integer, fit, stretch).
 - F11 or Alt+Enter: full screen.

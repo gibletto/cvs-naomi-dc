@@ -225,7 +225,7 @@ static const struct {
     { "cvs-europe", "disc", ON_PC | ON_MISTER, NEEDS_CVS_DC, NULL },
     { "mode", "arcade", ON_PC, NEEDS_BOTH,
       "Which to start when several are found: arcade or dc (Capcom vs. SNK Pro's), cvs-arcade, cvs-japan, cvs-usa or\n"
-      "cvs-europe (the original's). Asked the first time, then the one played last (F1's GAME and F9 change it)" },
+      "cvs-europe (the original's). Asked the first time, then the one played last (F1's VERSION and F9 change it)" },
     { "mode", "arcade", ON_MISTER, NEEDS_BOTH,
       "Which to start when several are found: arcade or dc (Capcom vs. SNK Pro's), cvs-arcade, cvs-japan, cvs-usa or\n"
       "cvs-europe (the original's). The one played last (the OSD's Change game sets it)" },
@@ -826,7 +826,7 @@ int pick_game(int argc, char** argv) {
             }
         }
         if (mode < 0) {
-            mode = ask("Which version do you want to play?\nF1's GAME changes it later, and F9 plays the next one.");
+            mode = ask("Which version do you want to play?\nF1's VERSION changes it later, and F9 cycles through them.");
             if (mode < 0) {
                 return 0;
             }

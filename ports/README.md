@@ -167,7 +167,7 @@ So an arcade stick's top row punches and its bottom row kicks, like on the cabin
 | F2                           | the arcade's test button, which opens its test program            |
 | 9                            | the arcade's service button                                       |
 | F3                           | game and drawing time per frame, and the frame rate               |
-| F9                           | switch to the next version whose data is there                    |
+| F9                           | cycles through the versions whose data is there                   |
 | F10                          | scaling: `integer` (whole multiples), `fit` (4:3) or `stretch`    |
 | F4                           | custom colours: everyone's, only yours, or none                   |
 | F11, Alt+Enter               | full screen, `desktop` or `exclusive` (F1's FULL SCREEN)          |
@@ -285,6 +285,6 @@ environment variable are relative to the current folder. For example:
     dc = D:/games/cvspro-disc
     mode = dc
 
-While it runs, F9 switches to the next version whose data is there, and F1's VERSION and the lobby pick one. It's a fresh start: the port saves all the
+While it runs, F9 cycles through the versions whose data is there, and F1's VERSION and the lobby pick one. It's a fresh start: the port saves all the
 game's data when it first starts and puts it back before the switch (`port/sys/restart.c`), so the other version
 starts just as it would from the command line.
