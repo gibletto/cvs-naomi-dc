@@ -6,6 +6,7 @@
 #ifndef NET_STATS_H
 #define NET_STATS_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 /* the place in the picture: one line in the nine rows the fight leaves free between the names' bar and the health
@@ -16,5 +17,9 @@ enum { STATS_X = 104, STATS_Y = 30, STATS_W = 432, STATS_H = 9, STATS_GAP = 52 }
 int net_stats_read(void);       /* 1: something to show has changed since the last call */
 int net_stats_shown(void);      /* 0: no match, or net_stats is off */
 void net_stats_paint(uint32_t* px, int k);     /* into STATS_W by STATS_H ARGB pixels, each k by k */
+/* how far a watched match is (net_watch_progress), as 1:23 / 4:56 and as a bar with an edge k wide */
+void net_progress_text(char* s, size_t n, int at, int of);
+void net_progress_bar(uint32_t* px, int stride, int x, int y, int w, int h, int k, int at, int of);
+void net_progress_draw(uint32_t* px, int w, int h, int at, int of);     /* both, under a pause's PAUSED */
 
 #endif

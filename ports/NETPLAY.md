@@ -101,6 +101,9 @@ A private lobby is just for you and your friends. Nobody else can see it.
 2. Give your friends the code. On a PC, Ctrl+C copies it.
 3. They pick **Private lobby** too, then **Enter a code**.
 
+If you made the lobby, you can also put someone out. Pick them in the list, then **Kick from lobby**. They can't come
+back to that lobby, watch its matches or see its replays, except the ones they played in.
+
 **No keyboard? Every code is also a combo.** Pick **Enter a combo** and do the nine moves with your stick and
 buttons.
 
@@ -140,6 +143,28 @@ At the top you see:
 F3 shows more, less or nothing. On the MiSTer, it's **On screen** on the Netplay page.
 
 To leave a match, press Escape. On the MiSTer, hold Start and Coin.
+
+### Watching matches and replays
+
+Matches being played show up in the lobby with a small TV beside them, and the game they're of. Pick one and choose
+**Watch**. You join at what's happening now, a few seconds behind the players, even if the match started a while ago. Up
+to 100 people can watch the same match. You need that game's data to watch it.
+
+**Replays** in the lobby lists the latest finished matches. Pick one to watch it from the start, or press left and right
+to start from a later game. The website has a watch link beside matches too.
+
+- **Start** to pause, and again to carry on.
+- **Left** to rewind 10 seconds, **Right** to skip 10 seconds. Hold either to keep going.
+- **Hold Start** to restart from the beginning.
+- **Hold Down** to leave. You go back to the lobby you came from.
+
+**Don't want to be watched?** Turn **Spectators** off in the lobby. A match can only be watched if both of you have it
+on, and nobody who watches connects to you. If you're "Anonymous" on the website, you're anonymous to anyone watching.
+In a private lobby, only the people in it can watch live, and only those who were
+there can watch the replay.
+
+Replays aren't deleted after a while. New versions of the game play the old ones. A replay from a newer version than
+yours needs you to update first.
 
 ### Match results and your privacy
 
@@ -218,6 +243,8 @@ On a LAN, `--join lan` finds the host by itself, so you don't need a code. A hos
   connection to the server, `lobby_relay.c` its relay, and `port/sdl/lobby_view.c` draws its screens.
 - `port/net/net_report.c`: a lobby match's finished games as whole numbers, read once a frame can't be rolled back any more,
   so both sides get the same. `lobby_report.c` sends them.
+- `port/net/net_replay.c`: a match as a replay: both players' inputs, their own colours and checksums. `lobby_tv.c` sends
+  a match being played to the lobby's server for others to watch, and gets one to watch.
 - `port/ext/monocypher`: [Monocypher](https://monocypher.org), for the keys (X25519) and encryption
   (XChaCha20-Poly1305).
 - `port/naomi/naomi_state.c`, `state_undo.c`, `state_syms.c`, `state_min.c` and `port/sys/state_watch.c`: saving and
@@ -356,6 +383,9 @@ Switches, set in the environment:
 - `CVSPRO_NET_MODE=delay`: plays delay-based.
 - `CVSPRO_NET_DELAY_FIXED=1`: delay-based play keeps the delay you set, instead of raising it from the ping.
 - `CVSPRO_NET_DELAY_MOST=N`: like `net_delay_most`.
+- `CVSPRO_REPLAY_SAVE=FILE`: keeps the match as a replay. `--replay FILE` plays it, and says at its end how many of its
+  checksums were different. `CVSPRO_REPLAY_FROM=N` starts from frame N, the frames before it not drawn, and
+  `CVSPRO_REPLAY_MOVE=A:B,...` goes from frame A to frame B.
 - `CVSPRO_NET_TEST_DELAYS=d,d,...`: rollback takes these delays at the round set-ups, one each, instead of auto's.
 - `CVSPRO_NET_SUMS=N`: compares the checksum every N frames instead of 16 (set it the same on both sides). In delay-based
   play 1 hashes the whole state on every frame into a sum that keeps it, so that a frame that differs once still shows

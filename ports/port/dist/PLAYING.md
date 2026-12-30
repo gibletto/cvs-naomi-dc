@@ -288,10 +288,16 @@ match they can, so only play those with people you trust, or use a relay of your
   directly instead, and only goes ahead if you both say yes.
 - **Private lobby:** in the lobby, pick **Private lobby** to make one, and give your friends its code. They pick
   **Private lobby** too and put the code in. Only the players in it see each other, and you stay in it between matches
-  until you leave. A code is also a combo of nine moves, like up, up, down, HK: pick **Enter a combo** and do it with
-  the buttons you play with. On a PC, CTRL+C copies both and CTRL+V pastes either. It closes ten minutes after
-  everyone's gone, or after two hours with no match and nobody new. Its games aren't listed on the website: only the
-  two who played can see them, on their account's **Your matches** page.
+  until you leave. If you made it, you can also kick a player from it: pick them in the list. A code is also a combo
+  of nine moves, like up, up, down, HK: pick **Enter a combo** and do it with the buttons you play with. On a PC,
+  CTRL+C copies both and CTRL+V pastes either. It closes ten minutes after everyone's gone, or after two hours with no
+  match and nobody new. Its games aren't listed on the website: only the two who played can see them, on their
+  account's **Your matches** page.
+- **Watching:** matches being played are in the lobby's list with a small TV beside them. Pick one to watch it, a few
+  seconds behind the players. **Replays** lists finished matches, and left and right pick which game to start from.
+  Start pauses, left rewinds 10 seconds, right skips 10, holding Start restarts from the beginning, and holding
+  Down leaves. You need the data
+  of the game the match is of. Turn **Spectators** off if you don't want to be watched: both players have to allow it.
 - **Your sign-in** is in `lobby.key` next to the game. Don't share that file, or a copy of the folder with it in.
 - **Game stats:** games you finish from **Play online** are listed on the lobby's website: who played, who won, and each
   round's result, time left and longest combo. The player you fought always sees your name. Only game stats and your player name are shown, never your email or
@@ -315,8 +321,14 @@ and then both routers let each other through.
 
 - `cvspro --host` or `cvspro --host PORT`: host.
 - `cvspro --join CODE`, `cvspro --join IP:PORT` or `cvspro --join lan`: join.
-- `cvspro cvspro://join/CODE`: opens the F1 menu's NETPLAY tab with the code filled in. Press Enter to join. A
-  `cvspro://` link handler can pass this to the game.
+- `cvspro cvspro://join/CODE`: opens the F1 menu's NETPLAY tab with the code filled in. Press Enter to join.
+- `cvspro cvspro://lobby`: opens the online lobby. `cvspro://lobby/CODE` opens a private one.
+- `cvspro cvspro://watch/CODE`: watches a match or its replay.
+- `cvspro --replay FILE`: plays a replay file. You can also drop the file on the game.
+
+**Links on web pages:** turn on **Web links** in F1's NETPLAY tab, and `cvspro://` links open this copy of the game. It's
+off until you turn it on. A link only opens the lobby, fills in a code or shows a match. It never joins or starts a match
+for you. On Linux it needs the AppImage. If you move the game to another folder, turn it on again there.
 
 **In `cvspro.cfg`**, for a machine that should always host or join:
 
@@ -333,6 +345,8 @@ and then both routers let each other through.
 - `net_delay`: `auto` (the default), `auto_delay` (prefer delay), `auto_rollback` (prefer rollback), or a fixed 0 to
   10 frames (see below).
 - `net_challenges = off`: in the lobby, nobody can challenge you unless you host.
+- `net_watch = off`: nobody can watch your matches.
+- `replays = on`: keeps each netplay match as a small file in the `replays` folder beside the game.
 - `menu_language`: the menus' language, `en`, `ja` or `auto` (the computer's, the default).
 - `net_stats`: what shows in a match, on one line between the names and the health bars: `off`, `names`, `ping` (names and ping) or `all` (the default).
 - `net_delay_most`: the most delay plain `auto` picks. 2 by default, or 3 on a screen of 120 Hz or more, which shows

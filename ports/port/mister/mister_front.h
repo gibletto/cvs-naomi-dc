@@ -18,6 +18,7 @@ int mister_gl_init(void);                   /* 0 without the core's library or c
 int mister_gl_ordered(void);                /* the driver's thread orders the translucent list, on CPU 1 */
 void mister_gl_draw(void);                  /* the frame's lists, before rd_begin_frame */
 void mister_gl_swap(void);                  /* shown from the next vblank, waited for when vsynced */
+void mister_gl_hold(void);                  /* netplay's: the next swap a refresh later */
 int mister_gl_vsynced(void);
 int mister_gl_crop(void);                   /* crop= as taken at the start, or -1 without the core */
 void mister_gl_show(const uint32_t* argb);   /* a whole RD_WIDTH x RD_HEIGHT picture, piped or not */
@@ -93,12 +94,14 @@ int mister_net_start(void);
 /* a match from the lobby, begun and ended while the program runs. mister_net_match: the other side met and the settings
    agreed, or 0; mister_net_end: over, and the lobby told why */
 int mister_net_match(void);
+int mister_net_watch(const char* code);     /* or a match to watch: 1 when it can start */
 void mister_net_end(void);
 /* the lobby (mister_lobby.c): opened; a frame of its screens over the picture under, 0 when the player is done there;
    the screen while a match connects, 0 when the player cancels; the names and ping over a match's frames */
 void mister_lobby_open(void);
 int mister_lobby_frame(const uint32_t* under, int* coins);
 int mister_lobby_connecting(int fresh, int late);
+int mister_lobby_watching(int fresh, int far);
 void mister_lobby_stats(void);
 /* CVSPRO_NET_CATCHUP=1: frames run late are made up unshown; otherwise netplay only holds frames */
 int mister_net_catches_up(void);

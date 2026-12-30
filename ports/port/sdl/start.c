@@ -343,9 +343,15 @@ static const struct {
     { "net_direct", "off", ON_PC | ON_MISTER, NEEDS_ANY,
       "The lobby's matches go through its relay, which keeps your IP address from the other player (off). On: straight\n"
       "to the other player, when they have it on too. The ping can be lower, and you can see each other's IP address" },
+    { "net_watch", "on", ON_PC | ON_MISTER, NEEDS_ANY,
+      "Others can watch your lobby matches live, a few seconds late, and their replays after: on or off. Both\n"
+      "players have to allow it. Nobody who watches connects to you, and they only see your name if your account shows it" },
     { "net_stats", "all", ON_PC | ON_MISTER, NEEDS_ANY,
       "Under the names in a match: off, names, ping (names and ping), or all: the frames rolled back (R) and the input\n"
       "delay (D) too. F3 (the MiSTer's: its OSD) changes it in a match" },
+    { "replays", "off", ON_PC | ON_MISTER, NEEDS_ANY,
+      "Each netplay match kept as a small file in the replays folder beside the game, to watch again: on or off. To\n"
+      "watch one, drop it on the game, or start the game with --replay and its name" },
 #endif
     { "update_remind", "on", ON_PC, NEEDS_ANY,
       "The note at the start when a newer release is out (UPDATE NOW, LATER, DON'T REMIND ME): on or off. F1 shows a\n"

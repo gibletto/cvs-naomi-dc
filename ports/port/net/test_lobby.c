@@ -95,6 +95,28 @@ const char* host_save_path(const char* name) {
 
 /* ---- */
 
+/* no match is watched here, nor played */
+const char* net_end_why(int* seconds) {
+    *seconds = 0;
+    return "left";
+}
+
+int net_watch_head(const unsigned char* p, size_t n) {
+    return (void)p, (void)n, 0;
+}
+
+int net_watch_data(const unsigned char* p, size_t n) {
+    return (void)p, (void)n, 0;
+}
+
+void net_watch_from(unsigned frame) {
+    (void)frame;
+}
+
+void net_watch_end(const char* why) {
+    (void)why;
+}
+
 static void shot(const char* path, double now) {
     FILE* f = fopen(path, "wb");
     int i;

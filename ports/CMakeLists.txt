@@ -321,7 +321,7 @@ endif()
         ${PORT}/sdl/sdl_audio.c ${PORT}/sdl/sdl_save.c ${PORT}/sdl/menu_font.c ${PORT}/sdl/menu_look.c
         ${PORT}/sdl/menu_words.c ${PORT}/sdl/front_art.c ${PORT}/sdl/front_ground.c ${PORT}/sdl/diag.c
         ${PORT}/sdl/update_check.c ${PORT}/sdl/update_install.c ${PORT}/sdl/color_file.c ${PORT}/sdl/custom_color.c
-        ${PORT}/sdl/pad_fix.c)
+        ${PORT}/sdl/pad_fix.c ${PORT}/sdl/web_links.c)
     # the update check knows the build's version (a release's 0.9.8; dev, or a commit's, checks nothing)
     if(DEFINED CVSPRO_VERSION)
         set_property(SOURCE ${PORT}/sdl/update_check.c APPEND PROPERTY COMPILE_DEFINITIONS CVSPRO_VERSION_STR="${CVSPRO_VERSION}")
@@ -744,7 +744,7 @@ endif()
 set(CHDR ${PORT}/ext/libchdr)
 file(GLOB CHDR_SOURCES ${CHDR}/src/*.c)
 add_library(cvspro_chdr STATIC ${CHDR_SOURCES} ${CHDR}/deps/lzma-26.02/src/LzmaDec.c ${CHDR}/deps/miniz-3.1.2/miniz.c
-            ${CHDR}/deps/zstd-1.5.7/zstddeclib.c)
+            ${CHDR}/deps/zstd-1.6.0/zstddeclib.c)
 target_compile_definitions(cvspro_chdr PRIVATE MINIZ_NO_ARCHIVE_APIS MINIZ_NO_DEFLATE_APIS MINIZ_NO_STDIO MINIZ_NO_TIME
                            WANT_RAW_DATA_SECTOR=0 WANT_SUBCODE=0 VERIFY_BLOCK_CRC=0 LOWRAM_TARGET=0)
 target_compile_options(cvspro_chdr PRIVATE -O2 -w ${HOST_ABI} ${HOST_FLOAT})
@@ -790,7 +790,7 @@ if(CVSPRO_NETPLAY)
     target_link_libraries(test_net_delay PRIVATE test_net_gekkonet $<$<NOT:$<BOOL:${WIN32}>>:m>)
     # port/net/test_lobby.c, built when asked: the lobby and its screens without the game (tools/maint/lobby_check.py)
     add_executable(test_lobby EXCLUDE_FROM_ALL ${PORT}/net/test_lobby.c ${PORT}/net/lobby.c ${PORT}/net/lobby_link.c
-        ${PORT}/net/lobby_turn.c ${PORT}/net/net_turn.c ${PORT}/net/net_udp.c
+        ${PORT}/net/lobby_turn.c ${PORT}/net/lobby_tv.c ${PORT}/net/net_replay.c ${PORT}/net/net_turn.c ${PORT}/net/net_udp.c
         ${PORT}/net/lobby_report.c ${PORT}/net/net_report.c ${PORT}/net/net_opts.c ${PORT}/net/qr.c ${PORT}/sdl/lobby_view.c
         ${PORT}/sdl/menu_look.c ${PORT}/sdl/menu_font.c ${PORT}/sdl/menu_words.c)
     target_include_directories(test_lobby PRIVATE ${PORT}/include ${PORT}/net ${PORT}/sdl ${GEKKO}/include)
@@ -877,10 +877,10 @@ function(cvspro_executable TARGET)
     endif()
     if(CVSPRO_NETPLAY)
         set(NET_SOURCES ${PORT}/net/net_play.c ${PORT}/net/net_udp.c ${PORT}/net/net_code.c ${PORT}/net/net_relay.c
-            ${PORT}/net/lobby_relay.c ${PORT}/net/lobby_turn.c ${PORT}/net/net_turn.c ${PORT}/net/update_sig.c
+            ${PORT}/net/net_replay.c ${PORT}/net/lobby_relay.c ${PORT}/net/lobby_turn.c ${PORT}/net/net_turn.c ${PORT}/net/update_sig.c
             ${PORT}/ext/monocypher/monocypher.c)
         set(LOBBY_SOURCES ${PORT}/net/lobby.c ${PORT}/net/lobby_link.c ${PORT}/net/qr.c ${PORT}/net/net_opts.c
-            ${PORT}/net/net_stats.c ${PORT}/net/net_report.c ${PORT}/net/lobby_report.c
+            ${PORT}/net/net_stats.c ${PORT}/net/net_report.c ${PORT}/net/lobby_report.c ${PORT}/net/lobby_tv.c
             ${PORT}/sdl/lobby_view.c)
         if(CVSPRO_VERSION)
             set_source_files_properties(${PORT}/net/lobby.c PROPERTIES COMPILE_DEFINITIONS CVSPRO_VERSION_STR="${CVSPRO_VERSION}")
