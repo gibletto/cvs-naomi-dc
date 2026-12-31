@@ -51,6 +51,7 @@ void board_stack_load(const void* from, size_t n);
 const HOST_PROGRAM* board_program(void);
 void state_dump(unsigned frame);         /* CVSPRO_STATE_DUMP's, for that frame */
 extern int board_resim;                 /* frames run again after a load: none drawn */
+extern int snd_skipping;                /* those frames are a jump's: their sounds are never made */
 extern int board_unseen;                /* a test's guessed frames: heard, but not shown or counted as shown */
 extern unsigned board_runs;             /* frames run, again or not (not in the state) */
 extern int board_flush;                 /* denormals flushed to zero: -1 as CVSPRO_FLUSH says (on unless 0) */

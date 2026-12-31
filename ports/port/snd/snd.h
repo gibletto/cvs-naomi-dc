@@ -45,6 +45,17 @@ void s3l_stage(void);                       /* s3l.c, for snd_prepare: the strea
 void s3l_settle(void);                      /* s3l.c: the streams made what the game's state asks (snd_settle) */
 void snd_settle(void);                      /* before each frame that isn't run again after a load */
 
+/* a jump in a match watched: what the game has set in the driver for good, kept with a point to go back to (to) and
+   given back with it (from), either NULL; snd_jumped has it sent before the next frame, and the effects stopped */
+#define SND_SETS_MOST 128
+typedef struct {
+    int n;
+    uint32_t mono, req[SND_SETS_MOST];
+} SND_SETS;
+void snd_sets(SND_SETS* to, const SND_SETS* from);
+void snd_jumped(void);
+extern int snd_landing;                     /* snd_settle at work after a jump */
+
 /* what is mixed after the AICA (the Dreamcast's ADX music): made by snd_prepare, on the game's thread */
 typedef void (*SND_MIXER)(int16_t* buf, int n);
 void snd_set_mixer(SND_MIXER fn);

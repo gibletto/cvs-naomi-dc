@@ -726,10 +726,11 @@ void ADXT_SetOutVol(ADXT adxt, Sint32 vol) {
     }
 }
 
-/* a file started frames ago, just opened again: on from where it would be by now, or ended */
+/* a file started frames ago, just opened again: on from where it would be by now, or ended. The frame to come isn't
+   counted in frames yet */
 #define ADX_LATE 16         /* a start that few frames ago is one the frames run again made: from its beginning */
 static void resume(ADXT p, uint32_t frames) {
-    uint64_t gone = (uint64_t)frames * snd_base_us() * p->rate / 1000000;
+    uint64_t gone = (uint64_t)(frames + 1) * snd_base_us() * p->rate / 1000000;
     if (frames <= ADX_LATE || p->stat != ADXT_STAT_PLAYING) {
         return;
     }

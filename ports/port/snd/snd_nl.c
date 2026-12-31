@@ -45,6 +45,11 @@
 #define SND_REQ_VALID 0x80
 #define SND_REQ_STATUS 0x2000a0
 #define SND_REQ_PACK 0x18a0
+#define SND_REQ_ALL_OFF 0x0100a0
+#define SND_REQ_STEREO 0x0800a0
+#define SND_REQ_MONO 0x0900a0
+#define SND_REQ_SONG 0xa8       /* its low byte */
+#define SND_REQ_SE_OFF 0x0300a0 /* every effect and voice stopped; the streams play on */
 #define SND_ERR_TIMEOUT -256
 #define SND_DRIVER_MIN 0x6f4
 
@@ -291,6 +296,54 @@ static int heard_new(uint32_t request) {
     return 1;
 }
 
+/* what stays set in the driver, the last request of each: the channels' volumes and pans, and stereo or mono (the
+   packs' levels are in level). Kept as the game asks, for a jump in a match watched: the sounds of the frames gone past
+   are never made, or the driver's ring (64) would fill with them and lose the next song's start, and going back leaves
+   the driver with what came later. Where it lands, snd_settle stops the effects and sends these */
+int snd_skipping;
+static SND_SETS sets;
+static int jumped;
+int snd_landing;
+static uint32_t seq_song;       /* the song a pack holds, started in the frames gone past; 0 none */
+
+static void set_request(uint32_t request) {
+    uint32_t kind = request & 0xff00ffffu, what = request & 0xffffff;
+    int i;
+    jumped |= snd_skipping;
+    if (snd_skipping && ((request & 0xff) == SND_REQ_SONG || what == SND_REQ_ALL_OFF)) {
+        seq_song = what == SND_REQ_ALL_OFF ? 0 : request;
+    }
+    if (what == SND_REQ_STEREO || what == SND_REQ_MONO) {
+        sets.mono = request;
+        return;
+    }
+    if ((request & 0xf0) != 0xb0) {
+        return;
+    }
+    for (i = 0; i < sets.n && (sets.req[i] & 0xff00ffffu) != kind; i++) {
+    }
+    if (i == sets.n && sets.n == SND_SETS_MOST) {
+        return;
+    }
+    if (i < sets.n) {       /* to the end: one for all of a port's channels comes after those before it */
+        memmove(&sets.req[i], &sets.req[i + 1], (size_t)(--sets.n - i) * sizeof *sets.req);
+    }
+    sets.req[sets.n++] = request;
+}
+
+void snd_sets(SND_SETS* to, const SND_SETS* from) {
+    if (to != NULL) {
+        *to = sets;
+    }
+    if (from != NULL) {
+        sets = *from;
+    }
+}
+
+void snd_jumped(void) {
+    jumped = 1;
+}
+
 /* the game never looks at the result, so it can be put in after the frame being made */
 int32_t nlsndSeqRequest(uint32_t request) {
     if (!(request & SND_REQ_VALID)) {
@@ -299,7 +352,11 @@ int32_t nlsndSeqRequest(uint32_t request) {
     if (inited) {
         level_request(request);
     }
-    if (!snd_enabled() || !inited || !heard_new(request)) {
+    if (!snd_enabled() || !inited) {
+        return 0;
+    }
+    set_request(request);
+    if (snd_skipping || !heard_new(request)) {
         return 0;
     }
     if (!snd_defer(seq_work, (int)request, 0)) {
@@ -1194,15 +1251,49 @@ void snd_state(STATE_ADD add) {
     s3l_state(add);
 }
 
+/* after a jump: the packs' levels and what else stays set sent again, all of it gone through before the streams' own
+   requests, which don't wait for room */
+static void settle_sets(void) {
+    static const uint16_t kinds[4] = { 0x04a0, 0x10a0, 0x05a0, 0x11a0 };
+    int i;
+    SND_CALL();
+    for (i = 0; i < SND_PORTS * 4; i++) {
+        if (slot[i / 4].id != -1) {
+            request_now((uint32_t)i / 4 << 24 | (level[i / 4][i % 4] & 0x7fu) << 16 | kinds[i % 4]);
+        }
+    }
+    for (i = 0; i < sets.n; i++) {
+        request_now(sets.req[i]);
+    }
+    if (sets.mono != 0) {
+        request_now(sets.mono);
+    }
+    if (seq_song != 0) {
+        request_now(seq_song);
+        seq_song = 0;
+    }
+    wait_for(ring == MB_RING ? MB_RING_END - 4 : ring - 4, 1);
+}
+
 /* before each frame that isn't run again: the driver's packs and the streams made what the game's state asks, after
    a load and frames run again that asked for others */
 void snd_settle(void) {
     if (!inited) {
         return;
     }
+    if (snd_enabled() && jumped) {
+        SND_CALL();
+        request_now(SND_REQ_SE_OFF);
+    }
     if (snd_enabled() && held_differ()) {
         SND_CALL();
         held_arrange(NULL, -1);
     }
+    if (snd_enabled() && jumped) {
+        settle_sets();
+    }
+    snd_landing = jumped;
+    jumped = 0;
     s3l_settle();
+    snd_landing = 0;
 }

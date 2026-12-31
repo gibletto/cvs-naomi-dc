@@ -661,18 +661,41 @@ static void s3l_start(int port)
     p->read = p->start;
     p->base = 0;
     p->pos = 0;
+    aica_adpcm_from(p->buf[0][0], 0, 127);
+    if (p->chs == 2) {
+        aica_adpcm_from(p->buf[1][0], 0, 127);
+    }
 }
 
-/* a port started frames ago that a wrong guess stopped or set to another stream: started again from where
+/* a 4-bit stream started partway: each sample is a step from the one before, so the bytes gone are decoded first */
+static void s3l_decode_gone(const S3LPORT* p, uint32_t bytes)
+{
+    static uint8_t half[S3L_HALF];
+    uint32_t at;
+    int ch;
+
+    for (ch = 0; ch < p->chs; ch++) {
+        int32_t prev = 0, step = 127;
+        for (at = 0; at < bytes; at += S3L_HALF) {
+            s3l_fetch(p->start + at * (uint32_t)p->chs + (uint32_t)ch * S3L_HALF, half);
+            aica_adpcm_run(&prev, &step, half, bytes - at < S3L_HALF ? bytes - at : S3L_HALF);
+        }
+        aica_adpcm_from(p->buf[ch][0], prev, step);
+    }
+}
+
+/* a port started frames ago that a wrong guess stopped or set to another stream, or that a jump in a match watched
+   went past: started again from where
    it would be by now (a stereo one from the nearest half buffer, as its channels' halves take turns in the ROM), or
-   left quiet if it would have ended (a looped one starts over) */
+   left quiet if it would have ended. The frame to come isn't counted in frames yet. The bytes gone are decoded only
+   after a jump: a long song's take the MiSTer a tenth of a second, too long in a match being played */
 #define S3L_LATE 16         /* a start that few frames ago is one the frames run again made: from its beginning */
 static void s3l_resume(int port, uint32_t frames)
 {
     S3LPORT* p = &s3l_port[port];
     uint32_t freq = p->hd.freq != 0 ? p->hd.freq : 44100;
     uint32_t half = p->wrap / 2;
-    uint64_t gone = (uint64_t)frames * snd_base_us() * freq / 1000000;
+    uint64_t gone = (uint64_t)(frames + 1) * snd_base_us() * freq / 1000000;
     uint32_t n;
 
     s3l_start(port);
@@ -680,22 +703,29 @@ static void s3l_resume(int port, uint32_t frames)
     if (frames <= S3L_LATE) {
         return;
     }
+    if (p->loop && p->end != 0) {
+        gone %= p->end;
+    }
     if (gone >= p->end) {
-        p->state = p->loop ? 0 : S3L_STOP;
+        p->state = S3L_STOP;
         return;
     }
     if (p->chs == 2) {
         n = (uint32_t)((gone + half / 2) / half);
-        if (n * half >= p->end) {
+        if (n > 0 && n * half >= p->end) {
             n--;
         }
         p->read += n * S3L_HALF * 2;
         p->left -= n * S3L_HALF;
         p->base = n * half;
+        n *= S3L_HALF;
     } else {
         n = (uint32_t)(gone * S3L_HALF / half) & ~31u;      /* the bytes gone: the ROM is read from 32 */
         p->read += n;
         p->base = (uint32_t)((uint64_t)n * half / S3L_HALF);
+    }
+    if (snd_landing && n > 0 && s3l_bits[p->hd.format] == 4) {
+        s3l_decode_gone(p, n);
     }
 }
 

@@ -250,15 +250,12 @@ static void pause_frame(void) {
     memset(&in, 0, sizeof in);
     mister_input_read(&in);
     memcpy(shown, frozen, sizeof shown);
-    menu_paused(shown, RD_WIDTH, RD_HEIGHT);
 #ifdef CVSPRO_NETPLAY
-    {
-        int at, of;
-        if (net_watch_progress(&at, &of)) {
-            net_progress_draw(shown, RD_WIDTH, RD_HEIGHT, at, of);
-        }
-    }
+    if (net_watching()) {
+        net_watch_pause_draw(shown, RD_WIDTH, RD_HEIGHT);
+    } else
 #endif
+    menu_paused(shown, RD_WIDTH, RD_HEIGHT);
     mister_gl_show(shown);
     pace();
 }
@@ -1227,6 +1224,12 @@ void host_present(void) {
         pause_grab = 0;
         paused = 1;
         host_log("pause: at frame %u", host_frame());
+#ifdef CVSPRO_NETPLAY
+        if (watch_stops) {      /* the pause is shown next, not this */
+            rd_begin_frame();
+            return;
+        }
+#endif
     }
     mister_prof_phase = 1;
     if (mister_gl_piped()) {
@@ -1755,6 +1758,12 @@ int main(int argc, char** argv) {
         sounded = span_us();
         span_add(T_CPU, span_cpu() - cpu - (present_cpu - cpu_presenting));
         mister_prof_phase = 2;
+#ifdef CVSPRO_NETPLAY
+        if (net_watch_moved()) {
+            mister_audio_cut();
+        }
+        mister_audio_unheard = net_watch_paused() != 0;
+#endif
         mister_audio_frame();
         mister_prof_phase = 0;
         span_add(T_SOUND, span_us() - sounded);
